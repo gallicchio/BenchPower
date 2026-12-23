@@ -1,0 +1,56 @@
+"""Where every tile stands on the board, and so every part: the only place that knows both.
+
+Board coordinates are millimetres from the top left corner, x right, y down. USB on the front (bottom) edge, the 12 V
+outputs and the input on the back (top), the supplies on the right, the PC's socket, the debug and the Qwiic sockets on
+the left.
+"""
+import json, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "place")]
+W, H, RADIUS = 200.0, 150.0, 3.0
+HOLES = [(4.5, 4.5), (195.5, 4.5), (4.5, 145.5), (195.5, 145.5), (62.0, 80.0)]                    # M3
+# tile, its instance (added to the references' numbers), its top left corner on the board, its turn (counter-clockwise)
+PLACED = []
+for n in range(8):
+    PLACED.append(("out12", 100 * n, (10.0 + 13.5 * n, 0.0), 180))
+    PLACED.append(("usba" if n < 4 else "usbc", 100 * (n % 4), (14.0 + 18.5 * n, 108.0), 0))
+for n in range(4):
+    PLACED.append(("supply", 100 * n, (139.0, 8.0 + 25.0 * n), 90))
+PLACED += [("intake", 0, (118.5, 0.0), 180), ("buck3", 0, (119.0, 65.0), 0), ("buck5", 0, (163.0, 110.5), 0),
+           ("pc", 0, (0.0, 37.0), 270), ("probe", 0, (0.0, 60.0), 270), ("probe", 50, (0.0, 83.5), 270), ("strip", 0, (0.0, 107.0), 270),
+           ("h0", 0, (31.0, 37.0), 0), ("hs", 0, (34.5, 59.0), 0), ("ha", 0, (46.0, 84.5), 0), ("hc", 0, (119.2, 84.5), 0),
+           ("controller", 0, (52.5, 37.0), 90), ("analog", 0, (79.5, 37.0), 0), ("contacts", 0, (90.0, 64.5), 0), ("expanders", 0, (55.0, 64.5), 0), ("usbio", 0, (72.0, 86.8), 0)]
+EXTRA = {"TH501": (140.2, 60.0, 90)}                                                            # the air between supplies 2 and 3
+
+
+def rename(ref, add):
+    return re.sub(r"\d+", lambda m: str(int(m.group()) + add), ref)
+
+
+def out(p, size, at, turn):
+    """A tile's point on the board."""
+    (x, y), (w, h), (x0, y0) = p, size, at
+    return [(x0 + x, y0 + y), (x0 + y, y0 + w - x), (x0 + w - x, y0 + h - y), (x0 + h - y, y0 + x)][turn // 90 % 4]
+
+
+def back(p, size, at, turn):
+    """A board's point in a tile."""
+    (w, h), x, y = size, p[0] - at[0], p[1] - at[1]
+    return [(x, y), (w - y, x), (w - x, h - y), (y, h - x)][turn // 90 % 4]
+
+
+def positions(tiles, answers):
+    """{reference: (x, y, rotation)} on the board, from the solved tiles; a tile not solved yet stands at its middle."""
+    P = dict(EXTRA)
+    for name, add, at, turn in PLACED:
+        t = tiles[name]
+        for r in t["parts"]:
+            x, y, rot = answers.get(name, {}).get("at", {}).get(r, (t["size"][0] / 2, t["size"][1] / 2, 0))
+            X, Y = out((x, y), t["size"], at, turn)
+            assert rename(r, add) not in P, rename(r, add)
+            P[rename(r, add)] = (round(X, 3), round(Y, 3), (rot + turn) % 360)
+    return P
+
+
+def answers():
+    return json.load(open(os.path.join(HERE, "place", "tiles.json")))

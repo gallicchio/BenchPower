@@ -4,7 +4,7 @@ documents. No imports, so every Python can read it."""
 # the controller
 GPIO = {0: "I2CA_SDA", 1: "I2CA_SCL", 2: "I2CB_SDA", 3: "I2CB_SCL", 4: "QW1_SDA_M", 5: "QW1_SCL_M", 6: "QW2_SDA_M", 7: "QW2_SCL_M",
         8: "ADC_MISO", 9: "ADC_CS1_N", 10: "ADC_SCK", 11: "ADC_MOSI", 12: "ADC_CS2_N", 13: "ADC_DRDY_N",
-        14: "MUX_S0", 15: "MUX_S1", 16: "MUX_S2", 17: "MUX_S3", 18: "LED_DATA", 19: "ALLOFF_N", 20: "PC_PRESENT",
+        14: "MUX_S0", 15: "MUX_S1", 16: "MUX_S2", 17: "MUX_S3", 18: "LED_DATA", 19: "ALLOFF_N", 20: "HOST_PRESENT",
         21: "ADC_MCLK", 22: "PRB1_RUN", 23: "PRB2_RUN", 24: "PRB_BOOT_N", 25: "ADC_SYNC_N", 26: "MUX1_OUT", 27: "MUX2_OUT",
         28: "DBG_TX", 29: "DBG_RX"}
 # a probe: Raspberry Pi's own debug_probe configuration (include/board_debug_probe_config.h, read 2026-12-23)

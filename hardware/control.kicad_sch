@@ -5529,7 +5529,7 @@
 	(global_label "LED_DATA" (shape bidirectional) (at 302.2600 139.7000 0) (fields_autoplaced yes) (effects (font (size 1.00 1.00)) (justify left)) (uuid "4c8161fb-aaba-0088-bd76-e4002b3ca539")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 302.2600 139.7000 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(hierarchical_label "ALLOFF_N" (shape bidirectional) (at 302.2600 142.2400 0) (effects (font (size 1.00 1.00)) (justify left)) (uuid "7707328c-9dae-c4ec-2a7a-baa291618494"))
-	(hierarchical_label "PC_PRESENT" (shape bidirectional) (at 302.2600 144.7800 0) (effects (font (size 1.00 1.00)) (justify left)) (uuid "823b9f5f-d4cf-0196-0872-d0d651c1c9e7"))
+	(hierarchical_label "HOST_PRESENT" (shape bidirectional) (at 302.2600 144.7800 0) (effects (font (size 1.00 1.00)) (justify left)) (uuid "0eb507ed-5480-a9ae-6866-a438beecc8a4"))
 	(hierarchical_label "ADC_MCLK" (shape bidirectional) (at 302.2600 147.3200 0) (effects (font (size 1.00 1.00)) (justify left)) (uuid "d6d3470c-3e40-826e-e4fa-fdfd2a437680"))
 	(hierarchical_label "PRB1_RUN" (shape bidirectional) (at 302.2600 149.8600 0) (effects (font (size 1.00 1.00)) (justify left)) (uuid "a9601f58-8c8b-ec48-d117-13aae1d432cc"))
 	(hierarchical_label "PRB2_RUN" (shape bidirectional) (at 302.2600 152.4000 0) (effects (font (size 1.00 1.00)) (justify left)) (uuid "7c946f70-dd90-7b4e-070e-92deabd8a4a5"))

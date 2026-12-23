@@ -757,7 +757,7 @@ def draw_upstream(c):
              "the bench's 3.3 V.\n- PGOOD tells the controller and the first hub that a PC is there.\n- The crystal must start in 0.3 ms: small "
              "load capacitors, 8.2 pF.", cols=56, dx=0.0, dy=8 * G)
     # the hubs
-    h0 = hub("H0", 120, x + 122 * G, y, "The first hub: controller, probes, ports 1 to 4, ports 5 to 8")
+    h0 = hub("H0", 120, x + 122 * G, y, "The first hub: probes, ports 1 to 4, ports 5 to 8, controller")
     W(xy(u, "DD_P"), xy(h0, "UP_P"))
     W(xy(u, "DD_N"), xy(h0, "UP_N"))
     p = xy(u, "DD_P")
@@ -766,14 +766,14 @@ def draw_upstream(c):
     xg = xy(u, "PGOOD")
     vd = xy(h0, "VBUS_DET")
     W(xg, (xg[0] + 6 * G, xg[1]))
-    port(xg[0] + 6 * G, xg[1], "PC_PRESENT", face="right", shape="output", size=1.0)
+    port(xg[0] + 6 * G, xg[1], "HOST_PRESENT", face="right", shape="output", size=1.0)
     xh = x + 122 * G + 86 * G
     hs = {}
     for i, (h, base, cap) in enumerate((("HS", 140, "The probes' hub"), ("HA", 160, "Ports 1 to 4"), ("HC", 180, "Ports 5 to 8"))):
         hs[h] = hub(h, base, xh, y + i * 58 * G, cap)
     for i, h in enumerate(("HS", "HA", "HC")):
         for leg, pin, k in (("P", "UP_P", 0), ("N", "UP_N", 1)):
-            s, d = xy(h0, "DN%d_%s" % (i + 2, leg)), xy(hs[h], pin)
+            s, d = xy(h0, "DN%d_%s" % (i + 1, leg)), xy(hs[h], pin)
             xv = s[0] + (20 - 5 * i - 2 * k) * G
             W(s, (xv, s[1]), (xv, d[1]), d)
             tag(d[0] - 6 * G, d[1], netof(hs[h].ref, pin), up=(k == 0), size=0.8)

@@ -1,0 +1,334 @@
+"""The copper laid by plan, before any router: planes, power pours, a filled via in every plane pad, the RP2354As'
+regulator copper, the programmable supplies' lanes to the USB-C ports; and the routes kept from the router."""
+import collections, json, math, os, re
+import floorplan as FP, stack
+HERE = os.path.dirname(os.path.abspath(__file__))
+E = 0.5                                                                      # planes end this far inside the board's edge
+W, H = FP.W, FP.H
+# the PC's side: its copper stays inside this, and everything else 5.1 mm outside what is really there
+PC_AREA = [(0.5, 42.6), (18.9, 42.6), (18.9, 53.4), (0.5, 53.4)]
+PC_HOLE = [(0.0, 37.45), (24.0, 37.45), (24.0, 58.55), (0.0, 58.55)]         # no plane of the bench's side in here
+AREA_5V = [(13.5, 107.2), (181.5, 107.2), (181.5, H - E), (13.5, H - E)]
+AREA_3V3 = [(E, 38.0), (119.0, 38.0), (119.0, 78.0), (139.2, 78.0), (139.2, 106.7), (E, 106.7)]
+# net -> its region on In3; the first to hold a point owns it
+REGIONS = [("5V", AREA_5V), ("3V3", AREA_3V3), ("12V", [(E, E), (W - E, E), (W - E, H - E), (181.7, H - E), (181.7, 106.95), (119.2, 106.95), (119.2, 37.4), (E, 37.4)])]
+
+
+def inside(x, y, poly):
+    hit = False
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
+            hit = not hit
+    return hit
+
+
+def deep(x, y, poly, m=0.6):
+    return all(inside(x + dx, y + dy, poly) for dx in (-m, m) for dy in (-m, m))
+
+
+def plane_at(net, x, y):
+    """Is there a plane of this net under this point?"""
+    if net == "PC_GND":
+        return deep(x, y, PC_AREA, 0.3)
+    if deep(x, y, PC_HOLE, -0.6) or inside(x, y, PC_HOLE):
+        return False
+    if net == "GND":
+        return True
+    for n, poly in REGIONS:
+        if inside(x, y, poly):
+            return n == net and deep(x, y, poly)
+    return False
+
+
+def hull(pts):
+    pts = sorted(set(pts))
+    def half(ps):
+        h = []
+        for p in ps:
+            while len(h) > 1 and (h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0]) <= 0:
+                h.pop()
+            h.append(p)
+        return h
+    a, b = half(pts), half(pts[::-1])
+    return a[:-1] + b[:-1]
+
+
+def area(p):
+    return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(p, p[1:] + p[:1]))) / 2
+
+
+# ---- vias in pads -------------------------------------------------------------------------------------------------------
+class Vias:
+    """Places vias and refuses one that would come too near another net's pad or another hole."""
+    def __init__(self, cu, pads):
+        self.cu, self.pads, self.at = cu, pads, []
+        self.grid = collections.defaultdict(list)
+        for p in pads:
+            for i in range(int((p[3] - p[5] / 2 - 1) // 2), int((p[3] + p[5] / 2 + 1) // 2) + 1):
+                for j in range(int((p[4] - p[6] / 2 - 1) // 2), int((p[4] + p[6] / 2 + 1) // 2) + 1):
+                    self.grid[i, j].append(p)
+
+    def free(self, net, x, y, size, gap=0.13):
+        r = size[0] / 2
+        for q in self.grid[int(x // 2), int(y // 2)]:
+            dx, dy = max(0, abs(x - q[3]) - q[5] / 2), max(0, abs(y - q[4]) - q[6] / 2)
+            if q[2] != net and math.hypot(dx, dy) < r + gap:
+                return False
+            if q[7] and math.hypot(x - q[3], y - q[4]) < (size[1] + q[7]) / 2 + 0.27:
+                return False
+        return all(math.hypot(x - a, y - b) >= max((size[1] + d) / 2 + 0.27, (r + s / 2 + gap) if n != net else 0) for n, a, b, s, d in self.at if abs(a - x) < 2 and abs(b - y) < 2)
+
+    def put(self, net, x, y, size, gap=0.13):
+        if not self.free(net, x, y, size, gap):
+            return False
+        self.at.append((net, x, y, *size)); self.cu.via(net, round(x, 3), round(y, 3), size)
+        return True
+
+
+SHOVE = {"3V3", "5V", "12V", "GND", "PC_GND"}                                # nets with a plane
+
+
+def pad_vias(v, pads):
+    """One filled and capped via in every surface pad of a net whose plane runs under it; a grid of them in the big ones."""
+    missed = []
+    for ref, num, net, x, y, w, h, drill, tht in pads:
+        if tht or net not in SHOVE or not plane_at(net, x, y) or min(w, h) < 0.24:
+            continue
+        size = stack.VIA if min(w, h) >= 0.45 else stack.VIA_FINE
+        pitch = 0.85
+        nx, ny = max(1, int((w - 0.25) // pitch)), max(1, int((h - 0.25) // pitch))
+        nx, ny = min(nx, 4), min(ny, 4)
+        ok = 0
+        for i in range(nx):
+            for j in range(ny):
+                ok += v.put(net, x + (i - (nx - 1) / 2) * pitch, y + (j - (ny - 1) / 2) * pitch, size)
+        if not ok:                                                            # crowded: the fine via, in the middle or towards either end
+            long = (1, 0) if w >= h else (0, 1)
+            ok = any(v.put(net, x + long[0] * t, y + long[1] * t, stack.VIA_FINE) for t in (0, -0.15, 0.15, -0.3, 0.3) if abs(t) <= max(w, h) / 2 - 0.1)
+        if not ok:
+            missed.append("%s.%s" % (ref, num))
+    return missed
+
+
+# ---- power pours --------------------------------------------------------------------------------------------------------
+# nets that carry amperes, as patterns: a pour over the hull of their pads within one block, on these layers
+OUTER = ["F.Cu"]
+THICK = ["F.Cu", "In2.Cu", "B.Cu"]
+POURS = [("VBSW#", OUTER), ("VBUS#", OUTER), ("P#_SW", OUTER), ("OUT#", OUTER), ("S#_SW1", OUTER), ("S#_SW2", OUTER), ("S#_VO", OUTER), ("SW_5V", OUTER), ("5V_L", OUTER), ("SW_3V3", OUTER),
+         ("12V_XT", THICK), ("12V_IN", THICK), ("12V_MID", THICK), ("12V_SW", THICK)]
+# pins that only sense or drive: left out of the hull, joined by a track
+THIN = {("U200", None), ("R202", None), ("C202", None), ("C201", None), ("C200", None), ("U201", None), ("U230", None), ("R233", None), ("C241", None)}
+
+
+def power_pours(cu, pads):
+    byn = collections.defaultdict(list)
+    for p in pads:
+        byn[p[2]].append(p)
+    todo = []
+    for pat, layers in POURS:
+        rx = re.compile("^" + pat.replace("#", r"\d") + "$")
+        for net in sorted(n for n in byn if rx.match(n)):
+            ps = [p for p in byn[net] if (p[0], None) not in THIN and not re.match(r"^(U\d\d01|U1\d02|R\d\d\d\d)$", p[0] if min(p[5], p[6]) < 0.7 else "")]
+            todo.append((net, layers, ps))
+    for n in range(1, 5):                                                     # the supplies' outputs stay on their own tile
+        ps = [p for p in byn["SUP%d" % n] if p[0][0] in "JRCD" and re.match(r"^\D+3%d\d\d$" % n, p[0])]
+        todo.append(("SUP%d" % n, OUTER, ps))
+    out = []
+    for net, layers, ps in todo:
+        m = 0.25
+        h = hull([(round(p[3] + sx * (p[5] / 2 + m), 3), round(p[4] + sy * (p[6] / 2 + m), 3)) for p in ps for sx in (-1, 1) for sy in (-1, 1)])
+        out.append((area(h), net, layers, h))
+    for k, (a, net, layers, h) in enumerate(sorted(out, reverse=True)):
+        cu.zone(net, layers, h, 20 + k, clearance=0.15, width=0.25, name=net + " pour")
+
+
+# ---- the RP2354As' regulators, Raspberry Pi's copper -----------------------------------------------------------------------
+def regulators(cu, v, where, nets_of):
+    d = json.load(open(os.path.join(HERE, "rpi_minimal", "regulator.json")))
+    for ref, tag in (("U300", "M"), ("U350", "P1"), ("U400", "P2")):
+        x0, y0, rot = where[ref]
+        a = math.radians(rot)
+        T = lambda p: (round(x0 + p[0] * math.cos(a) + p[1] * math.sin(a), 4), round(y0 - p[0] * math.sin(a) + p[1] * math.cos(a), 4))
+        name = {"+3V3": "3V3", "GND": "GND", "+1V1": "1V1_" + tag, "/VREG_LX": "LX_" + tag, "/VREG_AVDD": "AV_" + tag}
+        for z in d["zones"]:
+            cu.zone(name[z["net"]], z["layers"], [T(p) for p in z["outline"]], 100 + z["priority"], clearance=z["clearance"], width=z["min_width"], name="regulator " + name[z["net"]])
+        for t in d["tracks"]:
+            if min(t["start"][0], t["end"][0]) > 0.3:                          # their 3.3 V stubs at the left go to a capacitor that stands elsewhere here
+                cu.track(name[t["net"]], t["layer"], T(t["start"]), T(t["end"]), t["width"])
+        for q in d["vias"]:
+            if q["at"][0] > 0.3:
+                v.at.append((name[q["net"]], *T(q["at"]), q["diameter"], q["drill"])); cu.via(name[q["net"]], *T(q["at"]), (q["diameter"], q["drill"]))
+        for net, pts in ((tag + "_UDP", [(0.4, -3.438), (0.4, -4.0), (-1.15, -5.55), (-1.15, -6.92)]), (tag + "_UDM", [(0.8, -3.438), (0.775, -3.463), (0.775, -4.101), (-0.1, -4.976), (-0.1, -6.92)])):
+            for p, q in zip(pts, pts[1:]):
+                cu.track(net, "F.Cu", T(p), T(q), 0.15)
+
+
+# ---- the programmable supplies' lanes to the USB-C ports -------------------------------------------------------------------
+LANE = 3.6
+
+
+def lanes(cu, v, where):
+    """5 A each on the back: from the sense resistor's end left, down beside or under the 12 V input, and to the port's second
+    fuse. Nested, so that none crosses another; clear of the vias under the hub at (129, 95)."""
+    y1, y2 = where["R3106"][1], where["R3206"][1]
+    route = {1: [(140.6, y1), (140.6, y2 - 4.1), (120.9, y2 - 4.1), (120.9, 100.7)], 2: [(124.9, y2), (124.9, 104.8)], 3: [(134.0, where["R3306"][1]), (134.0, 105.6)], 4: [(None, where["R3406"][1])]}
+    for n in range(1, 5):
+        net = "SUP%d" % n
+        rx, ry, _ = where["R3%d06" % n]
+        ux, uy, _ = where["U1%d01" % (n + 4)]
+        sx = rx + 3.4
+        path = [(sx, ry)] + [(ux if x is None else x, y) for x, y in route[n]]
+        path += [(ux, path[-1][1]), (ux, uy - 2.0)]
+        a = LANE / 2
+        boxes = []
+        for p, q in zip(path, path[1:]):
+            x0, x1, y0, y1 = min(p[0], q[0]) - a, max(p[0], q[0]) + a, min(p[1], q[1]) - a, max(p[1], q[1]) + a
+            if p == path[0]:
+                x1 = sx
+            if q == path[-1]:
+                y1 = uy - 1.9
+            boxes.append([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+        cu.zone(net, ["B.Cu"], boxes, 12, clearance=0.25, width=0.3, name=net + " lane")
+        # down at the sense resistor, up at the fuse
+        cu.zone(net, ["F.Cu"], [(ux - 1.3, uy - 5.3), (ux + 1.3, uy - 5.3), (ux + 1.3, uy - 2.3), (ux + 0.05, uy - 1.1), (ux - 0.4, uy - 1.1), (ux - 1.3, uy - 2.3)], 60, clearance=0.15, width=0.2, name=net + " into the fuse")
+        k = sum(v.put(net, ux + dx, uy + dy, stack.VIA) for dx in (-0.85, 0, 0.85) for dy in (-4.9, -4.05, -3.2, -2.35))
+        k2 = sum(v.put(net, rx + dx, ry + dy, stack.VIA) for dx in (1.05, 1.9, 2.75) for dy in (-1.3, -0.45, 0.45, 1.3))
+        print("   %s: %d vias at the port, %d at the supply" % (net, k, k2))
+
+
+def ball_ties(cu, v, where):
+    """The bus switches' inner balls: SEL2 (B2) to SEL1 (A1) and the unused fault pin (B3) to ground (A4), each on the
+    diagonal between two balls: 0.12 mm wide, 0.108 mm from both. No via stands in a ball."""
+    for ref, (x, y, rot) in where.items():
+        m = re.match(r"^U1(\d)0(2|3)$", ref)
+        if m and (m.group(2) == "2") == (int(m.group(1)) <= 4):
+            k = 1 if rot == 0 else -1
+            assert rot in (0, 180)
+            cu.track("SWAP" + m.group(1), "F.Cu", (x - 0.6 * k, y - 0.4 * k), (x - 0.2 * k, y), 0.12)
+            cu.track("GND", "F.Cu", (x + 0.6 * k, y - 0.4 * k), (x + 0.2 * k, y), 0.12)
+            g = (x + 1.1 * k, y - 0.75 * k)
+            cu.track("GND", "F.Cu", (x + 0.6 * k, y - 0.4 * k), g, 0.15)
+            if not v.put("GND", *g, stack.VIA_FINE):
+                print("   %s: no room for its ground via" % ref)
+
+
+# ---- the USB pairs of the eight ports ----------------------------------------------------------------------------------------
+def offset(line, d):
+    """A polyline moved d to one side (towards -x where it runs down the board), its corners mitred."""
+    def unit(p, q):
+        n = math.hypot(q[0] - p[0], q[1] - p[1])
+        return (q[0] - p[0]) / n, (q[1] - p[1]) / n
+    out = []
+    for i, p in enumerate(line):
+        t0 = unit(line[i - 1], p) if i else unit(p, line[1])
+        t1 = unit(p, line[i + 1]) if i < len(line) - 1 else t0
+        nx, ny = -(t0[1] + t1[1]), t0[0] + t1[0]
+        k = d / (1 + t0[0] * t1[0] + t0[1] * t1[1])
+        out.append((p[0] + nx * k, p[1] + ny * k))
+    return out
+
+
+def port_pairs(cu, v, where, net):
+    """From each hub's pins to the port's switch, and from the switch to the socket: laid once here for all eight, D- on the
+    left everywhere. The switch wants D- on its two outer balls: a hop of 1.4 mm on the back joins them."""
+    from tiles import HALF, SWITCH_A, SWITCH_C
+    w, gap = stack.PAIR
+    def leg(n, pts, width=w, layer="F.Cu"):
+        for p, q in zip(pts, pts[1:]):
+            cu.track(n, layer, p, q, width)
+    for port in range(1, 9):
+        x0, y0 = 14.0 + 18.5 * (port - 1), 108.0
+        is_c = port > 4
+        sx, sy = SWITCH_C if is_c else SWITCH_A
+        xs, ys, xc = x0 + sx, y0 + sy, x0 + 9.25
+        # the hub's side
+        hub = "U160" if port <= 4 else "U180"
+        k = (port - 1) % 4
+        hx, hy, rot = where[hub]
+        assert rot == 90 and net[hub, str((1, 3, 6, 8)[k])] == "HD%d_DM" % port
+        xh = hx + (-1.75, -0.75, 0.75, 1.75)[k]
+        level = hy + (10.65 if k in (0, 3) else 11.85)
+        side = 1 if xs > xh else -1
+        c = min(1.0, abs(xs - xh) / 2)
+        line = [(xh, hy + 3.75), (xh, level - c), (xh + side * c, level), (xs - side * c, level), (xs, level + c), (xs, ys - 1.75)]
+        dm, dp = "HD%d_DM" % port, "HD%d_DP" % port
+        a, b = offset(line, HALF), offset(line, -HALF)
+        leg(dm, [(xh - 0.25, hy + 2.94), (xh - 0.25, hy + 3.67)] + a + [(xs - 0.6, ys - 1.32), (xs - 0.6, ys - 0.4)])
+        leg(dp, [(xh + 0.25, hy + 2.94), (xh + 0.25, hy + 3.67)] + b + [(xs + HALF, ys - 0.8), (xs + 0.2, ys - 0.4)])
+        leg(dp, [(xs - 0.2, ys - 0.4), (xs + 0.2, ys - 0.4)], 0.15)
+        hop = [(xs - 0.6, ys - 1.15), (xs + 0.75, ys - 1.15)]
+        for p in hop:
+            assert v.put(dm, *p, stack.VIA_FINE), (port, p)
+        leg(dm, hop, 0.15, "B.Cu")
+        leg(dm, [hop[1], (xs + 0.6, ys - 0.9), (xs + 0.6, ys - 0.4)], 0.15)
+        # the socket's side
+        dm, dp = "J%d_DM" % port, "J%d_DP" % port
+        end = y0 + (32.5 if is_c else 26.9)
+        line = [(xs, ys + 0.8), (xs, ys + 1.4), (xc, ys + 1.4 + (xs - xc)), (xc, end)]
+        a, b = offset(line, HALF), offset(line, -HALF)
+        f = 0.75 if is_c else 1.0
+        pin = y0 + (34.8 if is_c else 29.4)
+        leg(dm, [(xs - 0.2, ys + 0.4)] + a + [(xc - f, end + f - HALF), (xc - f, pin)])
+        leg(dp, [(xs + 0.2, ys + 0.4)] + b + [(xc + f, end + f - HALF), (xc + f, pin)])
+        if is_c:                                                              # the socket's second pair of pins: one under its row, one over it
+            leg(dm, [(xc - 0.75, pin), (xc - 0.75, y0 + 35.85), (xc + 0.25, y0 + 35.85), (xc + 0.25, pin)], 0.15)
+            leg(dp, [(xc - 0.25, pin), (xc - 0.25, y0 + 33.8), (xc + 0.75, y0 + 33.8)], 0.15)
+
+
+def rail_inlets(cu, v, where):
+    """5 V and 12 V up from the planes into each fuse: a pour from its input bar to a field of vias."""
+    short = []
+    for ref, (x, y, rot) in sorted(where.items()):
+        if not re.match(r"^U(1\d00|2\d00)$", ref):
+            continue
+        net = "5V" if ref[1] == "1" else "12V"
+        s = 1 if rot == 0 else -1
+        poly = [(-1.3, -5.0), (1.3, -5.0), (1.3, -2.3), (0.05, -1.1), (-0.4, -1.1), (-1.3, -2.3)]
+        cu.zone(net, ["F.Cu"], [(x + s * a, y + s * b) for a, b in poly], 60, clearance=0.15, width=0.2, name=net + " into " + ref)
+        k = sum(v.put(net, x + s * dx, y + s * dy, stack.VIA) for dx in (-0.85, 0, 0.85) for dy in (-4.05, -3.2, -2.35))
+        if k < 6:
+            short.append("%s %d" % (ref, k))
+    if short:
+        print("   fuses with fewer than six vias at the input: " + ", ".join(short))
+
+
+def planes(cu, fills=True):
+    whole = [(E, E), (W - E, E), (W - E, H - E), (E, H - E)]
+    ground = [(E, E), (W - E, E), (W - E, H - E), (E, H - E), (E, PC_HOLE[3][1]), PC_HOLE[2], PC_HOLE[1], (E, PC_HOLE[0][1])]
+    for name in stack.GROUND:
+        cu.zone("GND", [name], ground, 0, connect="tht", name="ground")
+    for name in ("F.Cu", "In2.Cu", "B.Cu") if fills else ():                    # not on the router's board: it would take them for obstacles
+        cu.zone("GND", [name], ground, 0, connect="tht", width=0.25, name="ground fill")
+    for k, (net, poly) in enumerate(REGIONS):
+        if net == "3V3":
+            poly = [(E, PC_HOLE[3][1]), PC_HOLE[2], PC_HOLE[1], (E + 24, PC_HOLE[0][1] + 0.55)][1:3] + [(24.0, 38.0)] + poly[1:] + [(E, PC_HOLE[3][1])]
+        cu.zone(net, ["In3.Cu"], poly, 10 - k, name=net + " plane")
+    for name in ("F.Cu", "In1.Cu", "In4.Cu", "B.Cu"):
+        cu.zone("PC_GND", [name], PC_AREA, 5, connect="tht", name="the PC's ground")
+    return whole
+
+
+def planned(cu, pads, where, fills=True):
+    planes(cu, fills)
+    v = Vias(cu, pads)
+    regulators(cu, v, where, None)
+    ball_ties(cu, v, where)
+    port_pairs(cu, v, where, {(p[0], p[1]): p[2] for p in pads})
+    rail_inlets(cu, v, where)
+    lanes(cu, v, where)
+    power_pours(cu, pads)
+    missed = pad_vias(v, pads)
+    print("   plane pads without a via of their own: %d%s" % (len(missed), (" (" + " ".join(missed[:60]) + ")") if missed else ""))
+
+
+def routes(cu):
+    """The router's work, kept in gen/routes.json: [net, layer, x0, y0, x1, y1, width] and [net, x, y, diameter, drill]."""
+    path = os.path.join(HERE, "routes.json")
+    if not os.path.exists(path):
+        print("   no gen/routes.json: the board is not routed")
+        return
+    d = json.load(open(path))
+    for net, layer, x0, y0, x1, y1, w in d["tracks"]:
+        cu.track(net, layer, (x0, y0), (x1, y1), w)
+    for net, x, y, a, b in d["vias"]:
+        cu.via(net, x, y, (a, b))

@@ -85,14 +85,14 @@ def upstream(c):
     k.add(lib.USBLC6, IO1="PC_DP", IO2="PC_DM", GND=PCG, VBUS="PC_5V")
     k.C("4u7", "PC_5V", PCG, "0603"); k.C("100n", "PC_5V", PCG)
     k.add(lib.ADUM3165, VBUS1="PC_5V", GND1=PCG, VDD1="PC_VDD1", XI1="PC_XI", XO1="PC_XO", UD_P="PC_DP", UD_N="PC_DM",
-          GND2=G, DD_P="H0_UP_DP", DD_N="H0_UP_DM", PGOOD="PC_PRESENT", VDD2="3V3", VBUS2="3V3")
+          GND2=G, DD_P="H0_UP_DP", DD_N="H0_UP_DM", PGOOD="HOST_PRESENT", VDD2="3V3", VBUS2="3V3")
     k.C("100n", "PC_VDD1", PCG)
     k.add(lib.X24, X1="PC_XI", X2="PC_XO", GND=PCG)
     k.C("8p2", "PC_XI", PCG); k.C("8p2", "PC_XO", PCG)
     k.C("100n", "3V3", G); k.C("100n", "3V3", G)
     c.pair("PC", "PC_DP", "PC_DM"); c.pair("H0_UP", "H0_UP_DP", "H0_UP_DM")
     # each hub: its upstream pair, its downstream pairs in port order, its reset, what tells it a host is there
-    hub(c, 120, "H0", "H0_UP", ["MCU", "HS_UP", "HA_UP", "HC_UP"], "PG_3V3", "PC_PRESENT")
+    hub(c, 120, "H0", "H0_UP", ["HS_UP", "HA_UP", "HC_UP", "MCU"], "PG_3V3", "HOST_PRESENT")
     hub(c, 140, "HS", "HS_UP", ["PRB1", "PRB2", None, None], "PG_3V3", "3V3")
     hub(c, 160, "HA", "HA_UP", ["HD1", "HD2", "HD3", "HD4"], "HUBA_RST_N", "3V3")
     hub(c, 180, "HC", "HC_UP", ["HD5", "HD6", "HD7", "HD8"], "HUBC_RST_N", "3V3")

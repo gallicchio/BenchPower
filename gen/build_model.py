@@ -25,7 +25,7 @@ def isolation(c):
     """Every part's nets belong to the PC's side (PC_*) or the bench's; only the isolator may have both."""
     for ref, inst in c.parts.items():
         nets = {n for n in inst.net.values() if n}
-        pc = {n for n in nets if n.startswith("PC_") and n != "PC_PRESENT"}
+        pc = {n for n in nets if n.startswith("PC_") and n != "HOST_PRESENT"}
         if pc and nets - pc and ref not in ISOLATOR:
             c.say("error", "isolation", "%s (%s) joins the PC's side (%s) to the bench (%s)" % (ref, inst.value, sorted(pc), sorted(nets - pc)))
 
