@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Fetch every data sheet the design rests on into datasheets/ (git ignores it: they are copyrighted), with a
+pdftotext copy of each in datasheets/txt/ for searching.
+
+    python3 tools/fetch_datasheets.py          fetch what is missing
+    python3 tools/fetch_datasheets.py --list   print the table, fetch nothing
+
+A source is a URL, or an LCSC code (fetched through JLCPCB's file endpoint, because LCSC's own links refuse scripts).
+docs/DATASHEETS.md says what was read in each.  The method is GPiBridge's.
+"""
+import os, re, subprocess, sys, urllib.request
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(os.path.dirname(HERE), "datasheets")
+sys.path.insert(0, HERE)
+UA = "kicad-release-tooling/1.0"
+TI = "https://www.ti.com/lit/ds/symlink/%s.pdf"
+
+SHEETS = [(n + ".pdf", TI % n, w) for n, w in [
+    ("tps25947", "electronic fuse, 23 V, 0.5 to 6 A, reverse blocking"),
+    ("tps55288", "I2C buck-boost, two external FETs"),
+    ("tps55289", "I2C buck-boost, all FETs inside"),
+    ("tps56a37", "10 A buck, 28 V"), ("tps56837", "8 A buck, 28 V"), ("tps548a28", "15 A buck, 16 V"),
+    ("tps62933", "3 A buck, 30 V"), ("tps54202", "2 A buck, 28 V"),
+    ("lm7480-q1", "ideal diode controller with load disconnect"),
+    ("tps25982", "15 A electronic fuse"), ("tps2595", "4 A electronic fuse, no reverse blocking"),
+    ("ina226", "current and voltage monitor, 36 V"), ("ina237", "current and voltage monitor, 85 V"),
+    ("tca9539", "16-bit I2C expander with reset"), ("tca6416a", "16-bit I2C expander, two supplies, reset"),
+    ("tca9535", "16-bit I2C expander"),
+    ("ts5usbc402", "USB 2.0 2:1 switch, over-voltage protected"),
+    ("ts3usb221", "USB 2.0 2:1 switch"), ("ts3usb221a", "USB 2.0 2:1 switch"),
+    ("tpd4s480", "USB-C port protector, 48 V"), ("tpd6s300a", "USB-C port protector, 20 V"),
+    ("ads131m08", "8-channel simultaneous 24-bit ADC"),
+]] + [
+    ("adum3165.pdf", "C7457605", "480 Mbit/s USB isolator"),
+    ("usb2517.pdf", "C1521556", "7-port USB 2.0 hub"),
+    ("usb2514b.pdf", "https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/00001692C.pdf",
+     "4-port USB 2.0 hub"),
+    ("rp2350-datasheet.pdf", "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf", "RP2354A"),
+    ("hardware-design-with-rp2350.pdf", "https://datasheets.raspberrypi.com/rp2350/hardware-design-with-rp2350.pdf", "RP2350 minimal design"),
+    ("pico-2-datasheet.pdf", "https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf", "Pico 2"),
+    ("debug-connector-specification.pdf", "https://datasheets.raspberrypi.com/debug/debug-connector-specification.pdf",
+     "Raspberry Pi 3-pin debug connector, RP-003139-SP"),
+]
+
+
+def fetch_urls(urls, path):
+    err = "no URL"
+    for u in urls:
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "*/*"})
+            with urllib.request.urlopen(req, timeout=90) as r:
+                data = r.read()
+            if data[:4] == b"%PDF":
+                open(path, "wb").write(data)
+                return None
+            err = "not a PDF: %s" % u[:70]
+        except Exception as e:
+            err = "%s: %s" % (u[:70], e)
+    return err
+
+
+def fetch_lcsc(code, path):
+    import jlc_api
+    part, _ = jlc_api.by_code(code)
+    if part is None:
+        return "not found at JLCPCB"
+    urls = []
+    if part.get("dataManualFileAccessId"):
+        urls.append("https://jlcpcb.com/api/file/downloadByFileSystemAccessId/%s" % part["dataManualFileAccessId"])
+    if part.get("dataManualUrl"):
+        urls.append(part["dataManualUrl"])
+    return fetch_urls(urls, path)
+
+
+def main():
+    if "--list" in sys.argv:
+        for name, src, what in SHEETS:
+            print("%-38s %-12s %s" % (name, src if not src.startswith("http") else "url", what))
+        return 0
+    os.makedirs(os.path.join(OUT, "txt"), exist_ok=True)
+    bad = 0
+    for name, src, what in SHEETS:
+        path = os.path.join(OUT, name)
+        if not (os.path.exists(path) and os.path.getsize(path) > 5000):
+            err = fetch_urls([src], path) if src.startswith("http") else fetch_lcsc(src, path)
+            print("%-38s %s" % (name, "fetched" if err is None else "FAILED: " + err))
+            bad += err is not None
+        txt = os.path.join(OUT, "txt", re.sub(r"\.pdf$", ".txt", name))
+        if os.path.exists(path) and not os.path.exists(txt):
+            subprocess.run(["pdftotext", "-layout", path, txt], capture_output=True)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
