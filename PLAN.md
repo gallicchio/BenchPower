@@ -48,7 +48,7 @@ Not in rev A: USB 3, USB Power Delivery, flipping a USB-C plug, quiet analog rai
 6. **Levels:** D+ and D- of all eight ports and both CC wires of the four USB-C ports go through 100 k to two multiplexers and the controller's ADC. Each CC wire has its own three pull-up lines (0.5, 1.5, 3 A): shared lines would couple one wire to the other and make 0.5 A read as 1.5 A.
 7. **Three RP2354A blocks,** the same tile, copied from GPiBridge.
 8. **Four USB2514B hubs,** the same tile, configured by straps, so a blank controller can be programmed over the one cable.
-9. **16 voltage inputs,** two ADS131M08, +-30 V, 1 M; **8 contact closures,** photo-relays of 60 V, floating.
+9. **16 voltage inputs,** two ADS131M08, +-35 V, 1 M; **8 contact closures,** photo-relays of 60 V, floating.
 10. **Two Qwiic sockets,** each on its own bus; the 3.3 V pin is open until commanded and limited.
 11. **An RGB LED beside every connector.** It shows what is measured there, and blinks to answer "which one is port 6?".
 
@@ -77,13 +77,13 @@ Ratings from the data sheets; nothing is measured. The first column is the last 
 | Shorts VBUS | the cell's fuse: fast trip at twice the limit in 0.5 us, then latched | 23 V, 5.5 A |
 | Puts 20 V on VBUS | both fuses block (output to 28 V, 21 V above the input at most); the monitor stands 40 V | OUT - IN is 15 V on the 5 V path. With the unit off 21 V is the fuse's limit: 20 V, not more |
 | Puts 20 V on D+ or D- | the data switch opens at 4.8 V and stands it | 20 V (402), 18 V (400) |
-| Puts 20 V on CC | 2.2 k, then a clamp to 3.3 V: 7.3 mA, 116 mW | 0805, 125 mW. With the unit off: 155 mW, accepted |
+| Puts 20 V on CC | 2.2 k, then a clamp to 3.3 V: 7.3 mA, 116 mW | 0805, a 250 mW part. With the unit off: 169 mW |
 | Feeds current back | the fuse blocks it | true reverse blocking |
 | Anything worse | parts on this unit die; **the PC's side shares no copper with them** | 3.75 kV rms isolator, 5.05 mm of gap; we claim 60 V until tested |
 
 ## 5. The power budget
 
-Everything at once would ask 418 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](docs/DESIGN_NUMBERS.md)). With the 5 V rail and the 12 V outputs at their totals, 81 W is left for the four supplies. The firmware keeps the sum of the promises inside the input's 20 A and refuses a command that would pass it. The 5 V rail gives 10 A for minutes and 8 A continuously (*est.* 53 C rise in the converter), watched by a thermistor.
+Everything at once would ask 417 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](docs/DESIGN_NUMBERS.md)). With the 5 V rail and the 12 V outputs at their totals, 82 W is left for the four supplies. The firmware keeps the sum of the promises inside the input's 20 A and refuses a command that would pass it. The 5 V rail gives 10 A for minutes and 8 A continuously (*est.* 53 C rise in the converter), watched by a thermistor.
 
 ## 6. The board
 
@@ -108,7 +108,7 @@ Everything at once would ask 418 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 | **All** | **1056** | **128.82** | |
 <!-- /parts -->
 
-JLCPCB's prices on the day of the release, for two boards' worth. The rest of an order (boards, stencil, feeders for 69 codes that are not Basic, minimum quantities, duty, shipping) is in `mfg/release/COST.md`: about $710 of goods and $1,010 delivered for 5 boards with 2 assembled; $420 of the goods is the same however many are assembled.
+JLCPCB's prices on the day of the release, for two boards' worth. The rest of an order (boards, stencil, feeders for 70 codes that are not Basic, minimum quantities, duty, shipping) is in `mfg/release/COST.md`: about $710 of goods and $1,020 delivered for 5 boards with 2 assembled; $420 of the goods is the same however many are assembled.
 
 ## 7. Order of work, and where it stands
 
@@ -118,13 +118,13 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 | Design arithmetic (`gen/design.py`) | 29 checks pass |
 | Circuit model and its checks (`gen/build_model.py`) | 0 errors in five power states |
 | Schematic drawn from the model and read back (`gen/draw.py`) | 9 sheets; KiCad's netlist equals the model's; ERC clean |
-| Firmware and simulated board | 0.1.0; 76 tests pass, 38 of them planted faults that must be found |
+| Firmware and simulated board | 0.1.0; 90 tests pass, 47 of them planted faults that must be found |
 | Driver for the bench PC | written, in `lab-instrument-control/bench/`; tested on the simulator |
 | Placement, planned copper, silkscreen | done; drop and heating checked (`sim/pi/dc.py`) |
 | Routing | done, 2026-12-23: 625 nets, none open; KiCad's DRC clean and the board equal to the schematic; barrier, pairs, bypass capacitors, power nets, input loops, sense lines and edge pass (`tools/check_board.py`), each with a planted fault that it finds |
 | Release files (`mfg/make_release.py`) | made by `build.py`: gerbers, parts list, placement, notes for the form, cost, what to look at in the preview |
-| Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 11 steps with a runner, 6 for a person; rehearsed on the simulated board, 10 planted faults found |
-| Reviews ([`docs/reviews/`](docs/reviews/README.md)) | the circuit: 13 findings, 9 fixed; the layout: after routing |
+| Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 11 steps with a runner, 8 for a person; rehearsed on the simulated board, 10 planted faults found |
+| Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; each answered there. Then the whole board against the brief that other models will get |
 | **Stop for Jason before the order** | |
 
 ## 8. Risks, largest first
@@ -133,7 +133,7 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 2. **Size.** 1056 parts, of 107 order codes. Repeated tiles, laid once, keep it possible.
 3. **Four switching supplies beside USB.** Opposite ends of the board.
 4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
-5. **Cost.** About $710 of goods and $1,010 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $248 of it is duty). The brief guessed $700.
+5. **Cost.** About $710 of goods and $1,020 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $248 of it is duty). The brief guessed $700.
 6. **The USB-A sockets are rated 1.5 A** and the ports go to 2 A when asked (0.5 A after a reset).
 7. **Heat:** 4.5 W a supply at 60 W (*est.*), 2.6 W in the 5 V converter at 10 A.
 

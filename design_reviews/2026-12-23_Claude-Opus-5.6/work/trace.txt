@@ -1,0 +1,139 @@
+## USB: + and - from the PC to every jack
+ok   PC jack A6, B6 (D+) on the isolator's UD+ (8); A7, B7 (D-) on UD- (9)
+ok   isolator DD+ (12) and DD- (13) on U120's D+ (31) and D- (30)
+ok   U120 port 1: D+ and D- to U140's upstream, + to +
+ok   U120 port 2: D+ and D- to U160's upstream, + to +
+ok   U120 port 3: D+ and D- to U180's upstream, + to +
+ok   U120 port 4: U300's USB_DP and USB_DM through R301 27R, R302 27R
+ok   U140 port 1: U350's USB_DP and USB_DM through R351 27R, R352 27R
+ok   U140 port 2: U400's USB_DP and USB_DM through R401 27R, R402 27R
+ok   U140 port 3: both lines pulled to 3.3 V, the strap that turns a port off (usb2514b p12)
+ok   U140 port 4: both lines pulled to 3.3 V, the strap that turns a port off (usb2514b p12)
+ok   U160 port 1: U1102, SEL low straight, SEL high exchanged; J1100, D+ on pin 3, D- on 2
+ok   U160 port 2: U1202, SEL low straight, SEL high exchanged; J1200, D+ on pin 3, D- on 2
+ok   U160 port 3: U1302, SEL low straight, SEL high exchanged; J1300, D+ on pin 3, D- on 2
+ok   U160 port 4: U1402, SEL low straight, SEL high exchanged; J1400, D+ on pin 3, D- on 2
+ok   U180 port 1: U1503, SEL low straight, SEL high exchanged; J1500, D+ on A6 and B6, D- on A7 and B7
+ok   U180 port 2: U1603, SEL low straight, SEL high exchanged; J1600, D+ on A6 and B6, D- on A7 and B7
+ok   U180 port 3: U1703, SEL low straight, SEL high exchanged; J1700, D+ on A6 and B6, D- on A7 and B7
+ok   U180 port 4: U1803, SEL low straight, SEL high exchanged; J1800, D+ on A6 and B6, D- on A7 and B7
+
+## I2C: who is where, by its straps
+ok   U201   INA226    bus B 0x4a
+ok   U230   INA226    bus A 0x4a
+ok   U1101  INA226    bus A 0x40
+ok   U1201  INA226    bus A 0x41
+ok   U1301  INA226    bus A 0x42
+ok   U1401  INA226    bus A 0x43
+ok   U1502  INA226    bus A 0x44
+ok   U1602  INA226    bus A 0x45
+ok   U1702  INA226    bus A 0x46
+ok   U1802  INA226    bus A 0x47
+ok   U2101  INA226    bus B 0x40
+ok   U2201  INA226    bus B 0x41
+ok   U2301  INA226    bus B 0x42
+ok   U2401  INA226    bus B 0x43
+ok   U2501  INA226    bus B 0x44
+ok   U2601  INA226    bus B 0x45
+ok   U2701  INA226    bus B 0x46
+ok   U2801  INA226    bus B 0x47
+ok   U3101  INA226    bus B 0x48
+ok   U3201  INA226    bus B 0x49
+ok   U3301  INA226    bus A 0x48
+ok   U3401  INA226    bus A 0x49
+ok   U500   TCA6416A  bus A 0x20
+ok   U501   TCA6416A  bus A 0x21
+ok   U502   TCA6416A  bus B 0x20
+ok   U503   TCA6416A  bus B 0x21
+ok   U504   TCA9539   bus A 0x76
+ok   U3100  TPS55288  bus B 0x74
+ok   U3200  TPS55288  bus B 0x75
+ok   U3300  TPS55288  bus A 0x74
+ok   U3400  TPS55288  bus A 0x75
+
+## The monitors: address, shunt and what they measure
+ok   USB1  U1101  A 0x40, IN- on VBUS1, shunt R1105 20m; L_EN_USB1 through a resistor to U1100.1, the alarm on the same pin
+ok   USB2  U1201  A 0x41, IN- on VBUS2, shunt R1205 20m; L_EN_USB2 through a resistor to U1200.1, the alarm on the same pin
+ok   USB3  U1301  A 0x42, IN- on VBUS3, shunt R1305 20m; L_EN_USB3 through a resistor to U1300.1, the alarm on the same pin
+ok   USB4  U1401  A 0x43, IN- on VBUS4, shunt R1405 20m; L_EN_USB4 through a resistor to U1400.1, the alarm on the same pin
+ok   USB5  U1502  A 0x44, IN- on VBUS5, shunt R1511 10m; L_EN_USB5 through a resistor to U1500.1, the alarm through a BAT54C on both fuses' enables
+ok   USB6  U1602  A 0x45, IN- on VBUS6, shunt R1611 10m; L_EN_USB6 through a resistor to U1600.1, the alarm through a BAT54C on both fuses' enables
+ok   USB7  U1702  A 0x46, IN- on VBUS7, shunt R1711 10m; L_EN_USB7 through a resistor to U1700.1, the alarm through a BAT54C on both fuses' enables
+ok   USB8  U1802  A 0x47, IN- on VBUS8, shunt R1811 10m; L_EN_USB8 through a resistor to U1800.1, the alarm through a BAT54C on both fuses' enables
+ok   OUT1  U2101  B 0x40, IN- on OUT1, shunt R2103 20m; L_EN_12V1 through a resistor to U2100.1, the alarm on the same pin
+ok   OUT2  U2201  B 0x41, IN- on OUT2, shunt R2203 20m; L_EN_12V2 through a resistor to U2200.1, the alarm on the same pin
+ok   OUT3  U2301  B 0x42, IN- on OUT3, shunt R2303 20m; L_EN_12V3 through a resistor to U2300.1, the alarm on the same pin
+ok   OUT4  U2401  B 0x43, IN- on OUT4, shunt R2403 20m; L_EN_12V4 through a resistor to U2400.1, the alarm on the same pin
+ok   OUT5  U2501  B 0x44, IN- on OUT5, shunt R2503 20m; L_EN_12V5 through a resistor to U2500.1, the alarm on the same pin
+ok   OUT6  U2601  B 0x45, IN- on OUT6, shunt R2603 20m; L_EN_12V6 through a resistor to U2600.1, the alarm on the same pin
+ok   OUT7  U2701  B 0x46, IN- on OUT7, shunt R2703 20m; L_EN_12V7 through a resistor to U2700.1, the alarm on the same pin
+ok   OUT8  U2801  B 0x47, IN- on OUT8, shunt R2803 20m; L_EN_12V8 through a resistor to U2800.1, the alarm on the same pin
+ok   SUP1  U3101  B 0x48, IN- on SUP1, shunt R3106 10m; L_EN_SUP1 through a resistor to U3100.4, the alarm on the same pin
+ok   SUP2  U3201  B 0x49, IN- on SUP2, shunt R3206 10m; L_EN_SUP2 through a resistor to U3200.4, the alarm on the same pin
+ok   SUP3  U3301  A 0x48, IN- on SUP3, shunt R3306 10m; L_EN_SUP3 through a resistor to U3300.4, the alarm on the same pin
+ok   SUP4  U3401  A 0x49, IN- on SUP4, shunt R3406 10m; L_EN_SUP4 through a resistor to U3400.4, the alarm on the same pin
+ok   5V    U230   A 0x4a, IN- on 5V, shunt R235 5m; the alarm on ALLOFF_N
+ok   12V   U201   B 0x4a, IN- on 12V, shunt R205 1m; the alarm on ALLOFF_N
+ok   SUP1 is U3100, bus B 0x74
+ok   SUP2 is U3200, bus B 0x75
+ok   SUP3 is U3300, bus A 0x74
+ok   SUP4 is U3400, bus A 0x75
+
+## The USB-C ports' second fuse, its enable and its lock
+ok   USB5 from SUP1: U1501, enable L_EN_PSV5, lock: Q1500 on its gate UNLOCK5 (drain on OVLO, source GND)
+ok   USB6 from SUP2: U1601, enable L_EN_PSV6, lock: Q1600 on its gate UNLOCK6 (drain on OVLO, source GND)
+ok   USB7 from SUP3: U1701, enable L_EN_PSV7, lock: Q1700 on its gate UNLOCK7 (drain on OVLO, source GND)
+ok   USB8 from SUP4: U1801, enable L_EN_PSV8, lock: Q1800 on its gate UNLOCK8 (drain on OVLO, source GND)
+
+## Data switches, CC, contacts, sockets
+ok   USB1: U1102 OE on L_DATA_OFF1, SEL1 and SEL2 on L_SWAP1
+ok   USB2: U1202 OE on L_DATA_OFF2, SEL1 and SEL2 on L_SWAP2
+ok   USB3: U1302 OE on L_DATA_OFF3, SEL1 and SEL2 on L_SWAP3
+ok   USB4: U1402 OE on L_DATA_OFF4, SEL1 and SEL2 on L_SWAP4
+ok   USB5: U1503 OE on L_DATA_OFF5, SEL1 and SEL2 on L_SWAP5
+ok   USB6: U1603 OE on L_DATA_OFF6, SEL1 and SEL2 on L_SWAP6
+ok   USB7: U1703 OE on L_DATA_OFF7, SEL1 and SEL2 on L_SWAP7
+ok   USB8: U1803 OE on L_DATA_OFF8, SEL1 and SEL2 on L_SWAP8
+ok   USB5 CC1 (A5): 36.2 k, 12.0 k, 4.72 k with one, two and three lines high
+ok   USB5 CC2 (B5): 36.2 k, 12.0 k, 4.72 k with one, two and three lines high
+ok   USB6 CC1 (A5): 36.2 k, 12.0 k, 4.72 k with one, two and three lines high
+ok   USB6 CC2 (B5): 36.2 k, 12.0 k, 4.72 k with one, two and three lines high
+ok   USB7 CC1 (A5): 36.2 k, 12.0 k, 4.72 k with one, two and three lines high
+ok   USB7 CC2 (B5): 36.2 k, 12.0 k, 4.72 k with one, two and three lines high
+ok   USB8 CC1 (A5): 36.2 k, 12.0 k, 4.72 k with one, two and three lines high
+ok   USB8 CC2 (B5): 36.2 k, 12.0 k, 4.72 k with one, two and three lines high
+ok   contact 1: U700, J700 pins 1 and 2
+ok   contact 2: U701, J700 pins 3 and 4
+ok   contact 3: U702, J700 pins 5 and 6
+ok   contact 4: U703, J700 pins 7 and 8
+ok   contact 5: U704, J700 pins 9 and 10
+ok   contact 6: U705, J700 pins 11 and 12
+ok   contact 7: U706, J700 pins 13 and 14
+ok   contact 8: U707, J700 pins 15 and 16
+ok   Qwiic sockets 1 and 2: U720 and U721
+
+## Multiplexers
+ok   30 channels as the firmware has them
+
+## The LEDs' chain
+     the chain: D300 D2102 D2202 D2302 D2402 D2502 D2602 D2702 D2802 D3102 D3202 D3302 D3402 D1805 D1705 D1605 D1505 D1404 D1304 D1204 D1104
+ok   21 LEDs, and each outlet's number is the LED of its own block; the first is the status LED D300
+
+## The controller's pins
+ok   30 GPIOs as the firmware has them
+
+## ADCs, sockets
+ok   U600: CS ADC_CS1_N, SCK, DIN from MOSI, DOUT through its resistor to MISO; DRDY ADC_DRDY_N
+ok   U601: CS ADC_CS2_N, SCK, DIN from MOSI, DOUT through its resistor to MISO; DRDY ADC_DRDY2_N
+ok   J600: pin 2k-1 to U600 channel k-1 through its 1 M, pin 2k ground: inputs 1 to 8
+ok   J601: pin 2k-1 to U601 channel k-1 through its 1 M, pin 2k ground: inputs 9 to 16
+     J300: 1 DBG_SWCLK, 2 GND, 3 DBG_SWDIO
+     J350: 1 PRB1_J_SWCLK, 2 GND, 3 PRB1_J_SWDIO
+     J400: 1 PRB2_J_SWCLK, 2 GND, 3 PRB2_J_SWDIO
+     J301: 1 DBG_RXJ, 2 GND, 3 DBG_TXJ
+     J351: 1 PRB1_J_TX, 2 GND, 3 PRB1_J_RX
+     J401: 1 PRB2_J_TX, 2 GND, 3 PRB2_J_RX
+     J720: 1 GND, 2 QW1_3V3, 3 QW1_SDA, 4 QW1_SCL
+     J721: 1 GND, 2 QW2_3V3, 3 QW2_SDA, 4 QW2_SCL
+
+Nothing is crossed.

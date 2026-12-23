@@ -119,6 +119,9 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **No USB connector and no 5 V of its own.** USB comes from a hub on the board, 3.3 V from the board's converter. The controller has BOOT and RUN buttons; the two probes have none: the controller drives their RUN and BOOT (`:PROBe:BOOT`).
 - **A watchdog restart must change no output.** Outputs sit on I2C expanders that the reset does not touch, and the firmware reads them back (`firmware/src/`, "adopt").
 
+- **The regulator's coil has a direction:** its dot (pad 1) at the 1.1 V end. All three were turned here until a reviewer looked. BenchRF, GPiBridge and OWLternatingCurrent have it right (their boards read on 2026-12-23).
+- **The two capacitors beside it need Raspberry Pi's wide 0402 land** (`C_0402_RPi_wide`), or the switching copper that passes between their pads is filled in two pieces.
+
 ### Agreed with BenchRF, by each other's repositories
 
 - **`*IDN?`** answers `Gallicchio,BenchPower,<serial>,<firmware>` (BenchRF: the same with its name).
@@ -130,8 +133,11 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 - **Placement decides routability here, not the router.** Twenty-two chips on I2C and 100 lines from expanders: the first placement had 19 nets the router could not finish, and moving each expander beside what it switches brought that to 6. After any change of placement run `tools/assign_pins.py --write`, then `build.py`.
 - **The supplies' plane is three regions on one layer** (12 V, 5 V, 3.3 V). Parts over another supply's region get theirs from tracks, routed as a stage of their own before the signals.
-- **After a change to a net or the plan, `python3 tools/route.py mend NET ...`** lays only those nets and whatever crosses a guard, in about 5 minutes; all the stages take 30. Then `gen/board.py`, `tools/check_board.py`, `tools/drc.py`, `sim/pi/dc.py`, or simply `build.py` (8 minutes).
+- **After a change to a net or the plan, `python3 tools/route.py mend NET ...`** lays only those nets and whatever crosses a guard, in about 5 minutes; all the stages take 30. Then `gen/board.py`, `tools/check_board.py`, `tools/drc.py`, `sim/pi/dc.py`, or simply `build.py` (6 minutes).
 - **What needs amperes is planned, not routed:** `gen/copper.py`, judged by `sim/pi/dc.py` (drop, heating, current per via) and by `tools/check_board.py` (each such net in one piece without its tracks).
+- **After a turned or moved part in one block, `gen/place/solve.py --keep TILE`** puts only the parts fixed by hand in their new places. A full solve moves every tile, and then everything is routed again.
+- **A clamp's supply pin on a socket stays open** (`gen/build_model.py`, `visitors`): a live board on a unit that is off must find no way into its 3.3 V.
+- **"Off" must mean off:** an "off" that an expander does not take pulls the all-off wire. And the firmware looks round every monitor for its limit, because one that has lost it reads on and stops nothing.
 - **The simulator's wiring comes from the schematic's netlist, the firmware's tables from `gen/pins.py`.** They were one source at first, and three planted faults went unseen.
 
 ### Outside this repository

@@ -35,6 +35,8 @@ that touches the design, and read `git diff` afterwards.
 - **Every check has a planted fault** that shows it can fail: `tools/check_board.py --planted`,
   `firmware/test/test_mutants.py`, `bringup/test_bringup.py`, `mfg/jlc_rotation.py`. A new
   check gets one too.
+- **Design reviews are in [`design_reviews/`](design_reviews/README.md)** and nowhere else: the brief for a reviewer, each reviewer's directory, and what was
+  done about each finding. Change no board or circuit file while a reviewer works.
 - **Three tables say how the board behaves,** and must agree: `docs/COMMANDS.md` (its
   examples are run as tests), the firmware, and `bringup/steps.py` (the bench's tests, run on
   the simulated board at every build).
