@@ -14,6 +14,7 @@ enum { R_ID = 0, R_MODE = 2, R_CLOCK = 3 };
 #define WREG(a) (uint16_t)(0x6000 | (a) << 7)
 #define CLOCK 0xff96                /* all channels, no crystal, oversampling 4096 (976 readings a second at 8 MHz), high resolution */
 
+#define READING_US 1024             /* 4096 of half the clock */
 #define MODE 0x0110                 /* as it wakes up, but its RESET bit cleared: then the status word says it if the chip starts again by itself */
 #define STATUS_MASK 0x0700          /* in the status word: RESET, and the words' length */
 #define STATUS_GOOD 0x0100
@@ -74,16 +75,23 @@ static bool acquire(float volts[16], unsigned average)
     double sum[16] = {0};
     if ((!started[0] || !started[1]) && !inputs_start())
         return false;
-    hal_adc_sync(2);                                    /* start both together, with nothing old in them */
-    uint64_t due = hal_us() + 4100;                     /* the filter's settling: 3 readings and a little */
+    /* Start both together. Each keeps two readings until they are fetched (8.5.1.9.1), so what is read after a wait is old: the first two, of which one is not
+     * settled (table 8-3: 8792 clocks), are fetched and forgotten, and from then on every reading is fetched as it comes. */
+    hal_adc_sync(2);
+    uint64_t due = hal_us() + 2 * READING_US + 100;
+    while (hal_us() < due)
+        hal_poll();
+    for (unsigned c = 0; c < 2; c++)
+        for (int k = 0; k < 2; k++)
+            frame(c, 0, 0, 0, 0);
     inputs_over = 0;
     for (unsigned k = 0; k < average; k++) {
-        while (hal_us() < due)
+        due = hal_us() + 5 * READING_US;
+        while (hal_get(PIN_ADC_DRDY_N)) {
             hal_poll();
-        while (hal_get(PIN_ADC_DRDY_N))
-            if (hal_us() > due + 5000)
+            if (hal_us() > due)
                 return started[0] = false;
-        due = hal_us() + 900;
+        }
         uint16_t new_in_first = 0;
         for (unsigned c = 0; c < 2; c++) {
             int32_t v[8];

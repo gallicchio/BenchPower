@@ -61,7 +61,7 @@ def wiring():
             sup[p["ISN"]] = (bus(p), {"6k19": 0x74, "24k9": 0x75}[mode[0]])
     nets = ["VBUS%d" % n for n in range(1, 9)] + ["OUT%d" % n for n in range(1, 9)] + ["SUP%d" % n for n in range(1, 5)] + ["5V", "12V"]
     en = ["EN_USB%d" % n for n in range(1, 9)] + ["EN_12V%d" % n for n in range(1, 9)] + ["EN_SUP%d" % n for n in range(1, 5)]
-    h = "/* Written by gen/firmware_tables.py from the schematic's netlist, for test/sim_board.c. Do not edit. */\n#pragma once\nenum {\n"
+    h = "/* Written by gen/firmware_tables.py from the schematic's netlist, for test/board_model.c. Do not edit. */\n#pragma once\nenum {\n"
     h += "".join("    W_%s = %d,\n" % (n, k) for n, k in lines.items() if n and re.fullmatch(r"\w+", n)) + "};\n"
     h += "static const struct { unsigned char bus, addr; } w_expanders[] = {%s};\n" % ", ".join("{%d, 0x%02x}" % e for e in exp)
     h += "static const struct { unsigned char bus, addr; unsigned short shunt_10uohm; } w_monitors[] = {%s};\n" % ", ".join("{%d, 0x%02x, %d}" % mon[n] for n in nets)
@@ -79,6 +79,8 @@ def wiring():
     outs = nets[:20]
     h += "/* uF and ohms from each outlet's jack to ground */\nstatic const double w_farad[] = {%s};\n" % ", ".join("%.4ge-6" % (1e6 * sum(map(farads, to_ground(n, "C")))) for n in outs)
     h += "static const double w_bleed[] = {%s};\n" % ", ".join("%.0f" % (1 / sum(1 / design_ohms(r.split()[0]) for r in to_ground(n, "R"))) for n in outs)
+    rc = {r[0]: value[r] for r, e in ends.items() if r[0] in "RC" and "ALLOFF_N" in e and len(e) == 2}
+    h += "/* s: the resistor and the capacitor at ALLOFF_N */\n#define ALLOFF_S %.3e\n" % (design_ohms(rc["R"]) * farads(rc["C"]))
     at = {}
     for z in (0, 1):
         r = next(r for r, p in pin.items() if value[r] == "74HC4067" and p["Z"] == "MUX%d_OUT" % (z + 1))

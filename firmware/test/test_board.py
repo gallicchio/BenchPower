@@ -392,10 +392,10 @@ def test_expander_forgets(b):
 
 def test_off_means_off(b):
     some_on(b)
-    b.side("dead B 0x20")                           # the expander that holds OUT1's enable
-    b.send(":OUTPut 1 OFF")
+    b.side("dead B 0x20")                           # the expander that holds OUT3's enable, which is on
+    b.send(":OUTPut 3 OFF")
     assert -240 in [c for c, _ in b.errors()]
-    assert not b.fed("OUT1")                     # by the wire that needs no bus, before the command has answered
+    assert not b.fed("OUT3")                     # by the wire that needs no bus, before the command has answered
     assert everything_is_off(b)
     b.side("skip 3000")
     assert len(b.errors()) <= 2                     # said, and not over and over
@@ -571,6 +571,15 @@ def test_a_press_too_short_to_see(b, cmd):
     b.send(cmd)
     assert [c for c, _ in b.errors()] in ([102, 102], [-240, 102]) and b.ask(":STOP?") == "1,BUTTON"
     assert everything_is_off(b) and b.state()["contacts"] == [0] * 8
+
+
+def test_a_press_while_the_flash_is_written(b):
+    """45 ms in which nothing else runs. The finger is gone again before the firmware can look: only the pin's own latch has seen it."""
+    b.do(":OUTPut 1 ON")
+    b.side("press flash")
+    b.send(":HOST:LOST HOLD")
+    b.side("skip 60")
+    assert [c for c, _ in b.errors()] == [102] and b.ask(":STOP?") == "1,BUTTON" and everything_is_off(b)
 
 
 @pytest.mark.parametrize("kind", ["glitch 2", "misread 7"])
@@ -966,3 +975,25 @@ def test_a_line_too_long_and_nonsense(b):
     assert b.fails(":PRT 1 ON") == -113
     assert b.fails(":PORT:LIMit 1,xyz") == -104
     assert not b.fed("USB1")
+
+
+# ---- what the finer model of the board showed (its converters keep two readings, and its all-off wire takes a millisecond to rise)
+
+def test_a_voltage_that_changed_is_read_at_once(b):
+    """The converters keep the two oldest readings that nobody fetched, and the first after a start is not settled: one reading asked for must be neither."""
+    for v in (24, -5, 10):
+        b.side("vin 3 %g" % v)
+        assert abs(float(b.ask(":MEASure:INput? 3,1")) - v) < 0.03 * abs(v)
+        b.side("skip 300")
+
+
+def test_a_stop_blames_no_chip(b):
+    """While the wire is still rising the expanders are in reset and do not answer; that is no fault of theirs."""
+    for _ in range(4):
+        some_on(b)
+        b.side("press")
+        b.side("skip 30")
+        assert [c for c, _ in b.errors()] == [102] and b.ask(":STOP?").endswith("BUTTON")
+        b.clear()
+    some_on(b)
+    b.do(":OFF")

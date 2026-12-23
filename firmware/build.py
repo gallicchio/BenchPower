@@ -61,7 +61,7 @@ def host(out=None, src=None, quick=False):
     test, core = os.path.join(HERE, "test"), src or os.path.join(HERE, "src")
     c = [os.path.join(core, f) for f in sorted(os.listdir(core)) if f.endswith(".c") and f not in TARGET_ONLY]
     cc = ["gcc", "-std=gnu11", "-O0", "-w"] if quick else ["gcc", *WARN]
-    run([*cc, "-I" + core, "-I" + test, "-o", os.path.join(out, "benchpower-sim"), os.path.join(test, "sim_board.c"), *c, "-lm", "-lutil"])
+    run([*cc, "-I" + core, "-I" + test, "-o", os.path.join(out, "benchpower-sim"), os.path.join(test, "sim_board.c"), os.path.join(test, "board_model.c"), *c, "-lm", "-lutil"])
     return os.path.join(out, "benchpower-sim")
 
 

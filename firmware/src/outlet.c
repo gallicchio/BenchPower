@@ -364,7 +364,26 @@ static void dependents_off(unsigned o)
     }
 }
 
-bool held_off(void) { return !hal_get(PIN_ALLOFF_N); }
+/* ALLOFF_N has 10 k and 100 nF: it falls at once and rises in a millisecond. This controller may read "high" from 0.8 V on, 0.3 ms after it was let go, and the
+ * expanders leave their reset at up to 2.3 V, 1.3 ms after: until then it counts as low, or chips that are only being held look like chips that are broken. */
+#define WIRE_RISES_US 3000
+static uint64_t wire_low_at;
+static bool wire_was_low, wire_fell;                    /* fell: since outlets_task() last looked, however short */
+static void wire_look(void)
+{
+    const bool edge = hal_fell(PIN_ALLOFF_N);
+    if (edge || !hal_get(PIN_ALLOFF_N)) {
+        wire_low_at = hal_us();
+        wire_was_low = true;
+    }
+    wire_fell |= edge;
+}
+bool held_off(void)
+{
+    wire_look();
+    wire_was_low = wire_was_low && hal_us() - wire_low_at < WIRE_RISES_US;
+    return wire_was_low;
+}
 
 /* A supply's converter holds its limit; the monitor stands 20 % above it and switches it off if the converter does not. */
 static float guard_amps(unsigned o, float amps) { return o >= SUP1 ? fminf(amps * 1.2f + 0.05f, monitor_limit_most(o)) : amps; }
@@ -725,12 +744,13 @@ bool everything_off(why because)
     hal_pull_low(PIN_ALLOFF_N, true);
     hal_delay_us(1000);
     hal_pull_low(PIN_ALLOFF_N, false);
-    for (int k = 0; k < 50 && held_off(); k++)          /* 10 k and 100 nF; the button may be down as well */
+    for (int k = 0; k < 50 && held_off(); k++)          /* the button may be down as well */
         hal_delay_us(1000);
     monitor_alarm(MON_IN);
     monitor_alarm(MON_5V);
     const unsigned bad = all_are_off(because);          /* an expander whose reset has failed was told in words, and looked at */
-    hal_fell(PIN_ALLOFF_N);                             /* that was us */
+    wire_look();
+    wire_fell = false;                                  /* that was us */
     for (unsigned o = 0; o < N_OUTLET; o++)
         if (!held_off() && bad >> enable_line[o] / 16 & 1)
             return bad_line(o);
@@ -801,7 +821,8 @@ void outlets_task(void)
 {
     static unsigned next, turn;
     static bool was_low;
-    const bool held = held_off(), fell = hal_fell(PIN_ALLOFF_N);        /* in this order; the edge also when it was too short to be seen low: the expanders saw it */
+    const bool held = held_off(), fell = wire_fell;     /* the edge also when it was too short to be seen low: the expanders saw it */
+    wire_fell = false;
     if (held || fell) {
         if (!was_low || fell)
             line_was_low();
@@ -928,6 +949,7 @@ bool outlets_start(void)
         for (unsigned o = 0; o < N_OUTLET; o++)
             monitor_alarm(o);
     hal_fell(PIN_ALLOFF_N);
+    wire_was_low = wire_fell = false;
     return running;
 }
 
