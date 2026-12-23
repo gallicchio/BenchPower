@@ -79,14 +79,16 @@ void lines_forget(void)
         out[x] = in[x] = 0xffff;
 }
 
-int lines_check(void)
+int lines_check(unsigned x)
 {
-    static unsigned next;
-    unsigned x = next++ % N_EXPANDER;
     uint16_t i, o;
-    if (!get16(x, R_CONFIG, &i) || !get16(x, R_OUT, &o) || i != in[x] || o != out[x])
-        return (int)x;
-    return -1;
+    int is = LINES_GOOD;
+    for (int k = 0; k < 2; k++) {
+        is = !get16(x, R_CONFIG, &i) || !get16(x, R_OUT, &o) ? LINES_SILENT : i != in[x] || o != out[x] ? LINES_CHANGED : LINES_GOOD;
+        if (is == LINES_GOOD)
+            break;
+    }
+    return is;
 }
 
 bool lines_answer(unsigned chip)

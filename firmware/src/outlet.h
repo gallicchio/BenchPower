@@ -47,4 +47,3 @@ bool held_off(void);                            /* that line is low now */
 
 float budget_watts(void);                       /* what the input has promised */
 extern float budget_most;
-extern float hot_limit;                         /* C: above it at any thermistor of the converters, everything off */

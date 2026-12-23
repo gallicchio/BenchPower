@@ -176,8 +176,10 @@ bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r
     i2c_inst_t *i = bus == BUS_A ? i2c0 : i2c1;
     bool ok = (!nw || i2c_write_timeout_us(i, addr, w, nw, nr > 0, I2C_PATIENCE_US) == (int)nw) &&
               (!nr || i2c_read_timeout_us(i, addr, r, nr, false, I2C_PATIENCE_US) == (int)nr);
-    if (!ok)
+    if (!ok) {                                          /* after a timeout the block is still in the middle of its transfer: it starts afresh too */
+        i2c_init(i, I2C_HZ);
         bus == BUS_A ? bus_free(PIN_I2CA_SDA, PIN_I2CA_SCL) : bus_free(PIN_I2CB_SDA, PIN_I2CB_SCL);
+    }
     return ok;
 }
 

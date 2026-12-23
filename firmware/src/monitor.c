@@ -61,6 +61,12 @@ bool monitor_limit(unsigned m, float amps)
     return put(m, R_LIMIT, (uint16_t)code) && get(m, R_LIMIT, &back) && back == (uint16_t)code && put(m, R_MASK, MASK);
 }
 
+bool monitor_holds(unsigned m, float amps)
+{
+    uint16_t c, v;
+    return get(m, R_CONFIG, &c) && c == CONFIG && get(m, R_LIMIT, &v) && v == (uint16_t)(amps * ohms(m) / SHUNT_LSB + 0.5f);
+}
+
 float monitor_limit_now(unsigned m)
 {
     uint16_t v;

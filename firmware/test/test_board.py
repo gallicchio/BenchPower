@@ -189,6 +189,8 @@ def test_ramp(b):
 def test_supply_to_a_port_and_its_interlock(b):
     set_supply(b, 2, 9, 1, 10)
     b.do(":PORT:SOURce 6,SUPPly")
+    assert b.fails(":PORT:LIMit 6,3.4") == -222     # the port's own most, whatever feeds it
+    b.do(":PORT:LIMit 6,3.3")
     assert b.fails(":PORT 6 ON") == -221            # the supply is off
     b.do(":SUPPly 2 ON")
     b.side("skip 20")
@@ -287,10 +289,22 @@ def test_input_over_its_limit(b):
 
 def test_hot(b):
     some_on(b)
-    b.side("temp 2 101")
+    b.side("temp 2 64")                             # the supplies' thermistor stands farther from its chips, and has a limit of its own
+    b.side("temp 1 90")
+    b.side("temp 3 90")
+    b.side("skip 1500")
+    assert not everything_is_off(b)
+    b.side("temp 2 67")
     b.side("skip 1500")
     assert everything_is_off(b)
     assert b.ask(":OUTPut? 3") == "TRIPPED,HOT"
+
+
+def test_hot_converter(b):
+    some_on(b)
+    b.side("temp 1 101")
+    b.side("skip 1500")
+    assert everything_is_off(b)
 
 
 def test_host_goes_away(b):
@@ -369,6 +383,61 @@ def test_expander_forgets(b):
     codes = [c for c, _ in b.errors()]
     assert -240 in codes
     b.do(":PORT 1 ON")
+
+
+def test_off_means_off(b):
+    some_on(b)
+    b.side("dead B 0x20")                           # the expander that holds OUT1's enable
+    b.send(":OUTPut 1 OFF")
+    assert -240 in [c for c, _ in b.errors()]
+    assert b.volts("OUT1") == 0                     # by the wire that needs no bus, before the command has answered
+    assert everything_is_off(b)
+    b.side("skip 3000")
+    assert len(b.errors()) <= 2                     # said, and not over and over
+    b.side("dead ok")
+    b.side("skip 200")
+    b.do(":OUTPut 1 ON")
+    b.side("skip 100")
+    assert abs(b.volts("OUT1") - 12) < 0.1
+
+
+def test_a_failed_on_leaves_nothing_on(b):
+    b.do(":PORT:CC 5,OFF")
+    b.side("dead A 0x21")                           # USB5's data line hangs on this expander, its power on another
+    b.side("skip 3000")
+    b.errors()
+    b.send(":PORT 5 ON")
+    assert -240 in [c for c, _ in b.errors()]
+    assert b.volts("USB5") == 0 and b.ask(":PORT? 5") == "OFF"
+
+
+def test_a_monitor_forgets_its_limit(b):
+    some_on(b)
+    b.side("forget B 0x42")                         # OUT3's: it reads on, and would stop nothing
+    b.side("skip 500")
+    assert b.errors()[0][0] == 101
+    assert b.volts("OUT3") == 0 and b.volts("USB1") > 5
+    b.side("forget B 0x4a")                         # the input's: set again, and said
+    b.side("skip 500")
+    assert [c for c, _ in b.errors()] == [-240]
+    b.side("skip 500")
+    assert b.errors() == [] and b.volts("USB1") > 5
+    b.do(":OUTPut 3 ON")
+
+
+def test_the_shared_monitors_must_answer(b):
+    b.do(":PORT 1 ON")
+    b.side("dead A 0x4a")                           # the 5 V rail's
+    b.side("skip 1000")
+    assert [c for c, _ in b.errors()] == [-240]     # said, once
+    assert b.fails(":PORT 2 ON") == -240 and b.volts("USB2") == 0
+    b.do(":OUTPut 1 ON")                            # does not hang on that rail
+    b.side("dead B 0x4a")                           # the input's
+    assert b.fails(":OUTPut 2 ON") == -240 and b.volts("OUT2") == 0
+    b.side("dead ok")
+    b.side("skip 500")
+    b.errors()
+    b.do(":PORT 2 ON"), b.do(":OUTPut 2 ON")
 
 
 def test_supply_that_does_not_answer(b):

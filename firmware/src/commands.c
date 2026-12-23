@@ -79,7 +79,7 @@ static bool get_value(const char *s, const char *unit, double lo, double hi, flo
     char a[24], b[24];
     if (!parse_number(s, unit, &x))
         return err(E_DATA_TYPE, "a number in %s, not %s", unit, s);
-    if (x < lo || x > hi)
+    if ((float)x < (float)lo || (float)x > (float)hi)           /* as floats: a limit of 3.3f is 3.2999999, and "3.3" is to pass */
         return err(E_RANGE, "%s to %s %s, not %s", fmt_sig(a, lo, 4), fmt_sig(b, hi, 4), unit, s);
     *v = (float)x;
     return true;

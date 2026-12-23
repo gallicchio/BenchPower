@@ -16,13 +16,14 @@ The line's form, the error queue and `*IDN?` are the same on BenchRF.
 :PORT 3 ON                      # 5 V, and 20 ms later D+ and D-: as a plug does it
 :PORT? 3                        → ON
 :PORT 3 OFF                     # data first, then 5 V
-:PORT 3 ON; :PORT:CYCLe 3,800   # out for 800 ms, and in again
+:PORT 3 ON; :PORT:CYCLe 3,800   # out for 800 ms, and in again (with nothing else to empty it, a port takes about 200 ms to fall under 0.8 V)
 :PORT?                          → OFF,OFF,ON,OFF,OFF,OFF,OFF,OFF
 :PORT:LIMit 3,0.9               # A, 0.02 to 2 (USB5 to USB8: 3.3). 0.5 after *RST
 :PORT:LIMit? 3                  → 0.900
 ```
 
 **The limit is hardware.** Each outlet's monitor compares every reading with it and pulls the outlet's own enable low, within about a millisecond, whether the firmware runs or not. The outlet stays off until it is switched on again.
+Two more monitors do the same for the whole board (input over 21 A, 5 V rail over 11 A: everything off). The firmware looks round all 22 of them, whether each still holds its limit: an outlet whose monitor has lost it goes off, and nothing is switched on while a shared one does not answer.
 
 Power without data, or data exchanged (a board whose D+ and D- are swapped):
 
@@ -166,9 +167,9 @@ When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIP
 | `FUSE` | its electronic fuse opened: a short circuit faster than the monitor, or no supply behind it |
 | `BUTTON` | the all-off button |
 | `INPUT`, `RAIL5` | the whole unit over 21 A, or the 5 V rail over 11 A: everything goes off, in hardware |
-| `HOT` | a converter over 95 C: everything |
+| `HOT` | the 5 V converter's or the input's thermistor over 95 C, or the supplies' over 65 C (it stands farther from the chips): everything. Several supplies at 60 W for long want a fan; one can run from `OUT8` |
 | `HOST` | the PC went away, with `:HOST:LOST DROP` |
-| `LOST` | a chip stopped answering |
+| `LOST` | a chip stopped answering. If it is one that holds an output, or an "off" that does not reach it, everything goes off by the hardware wire |
 
 ```
 :HOST:LOST DROP                 # when the PC's 5 V is gone for 5 s: everything off. Kept without power

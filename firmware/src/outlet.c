@@ -14,7 +14,7 @@
 outlet outlets[N_OUTLET];
 usb_port ports[8];
 supply_state sup[4];
-float budget_most, hot_limit;
+float budget_most;
 const char *const why_words[] = {"NONE", "LIMIT", "FUSE", "BUTTON", "INPUT", "RAIL5", "LOST", "HOT", "HOST"};
 
 #define V_RAIL 5.21f                    /* docs/DESIGN_NUMBERS.md */
@@ -29,7 +29,10 @@ const char *const why_words[] = {"NONE", "LIMIT", "FUSE", "BUTTON", "INPUT", "RA
 #define RAIL_TRIP 11.0f
 #define RISE_US 80000                   /* the fuses rise at 0.43 V/ms: 28 ms for 12 V; twice that for a big capacitor, and a margin */
 #define DATA_AFTER_US 20000
-#define HOT 95.0f
+/* C at the thermistor of the 5 V converter, of the supplies and of the input: above it everything goes off. The first and the last stand beside what they
+   watch. The supplies' one stands 12 mm from the two chips in the middle and 37 mm from the others, and reads a third to a half of their rise: 65 is an
+   estimate for a chip at about 125 C, to be set again from the first board (bringup/steps.py, "The supplies' heat") */
+static const float hot_limit[] = {[T_5V] = 95.0f, [T_SUPPLIES] = 65.0f, [T_INPUT] = 95.0f};
 
 static bool is_usb(unsigned o) { return o < OUT1; }
 static bool is_12v(unsigned o) { return o >= OUT1 && o < SUP1; }
@@ -161,8 +164,6 @@ bool port_source(int p, source from)
         return err(E_CONFLICT, "USB%d is USB-A: only USB5 to USB8 can take a supply", p + 1);
     if (outlets[p].on && ports[p].from != from)
         return err(E_CONFLICT, "USB%d is on: switch it off first", p + 1);
-    if (from == FROM_RAIL && outlets[p].limit > 3.3f)
-        return err(E_CONFLICT, "USB%d's limit is above the 3.3 A that the 5 V rail gives a port", p + 1);
     ports[p].from = from;
     return true;
 }
@@ -202,8 +203,10 @@ static bool release(unsigned o, bool *ok)
     }
     outlets[o].on = false;
     outlets[o].low = 0;
-    if (!*ok)
-        return false;                                   /* an enable that may still be high: leave the alarm holding it */
+    if (!*ok) {                                         /* an enable that may still be high: off is to mean off, so the wire that needs no bus */
+        everything_off(WHY_LOST);
+        return false;
+    }
     *ok = data;
     return monitor_alarm(o);
 }
@@ -234,10 +237,13 @@ static void dependents_off(unsigned o)
 bool held_off(void) { return !hal_get(PIN_ALLOFF_N); }
 
 /* A supply's converter holds its limit; the monitor stands 20 % above it and switches it off if the converter does not. */
-static bool guard(unsigned o, float amps)
-{
-    return monitor_limit(o, o >= SUP1 ? fminf(amps * 1.2f + 0.05f, monitor_limit_most(o)) : amps);
-}
+static float guard_amps(unsigned o, float amps) { return o >= SUP1 ? fminf(amps * 1.2f + 0.05f, monitor_limit_most(o)) : amps; }
+static bool guard(unsigned o, float amps) { return monitor_limit(o, guard_amps(o, amps)); }
+
+/* The input's and the 5 V rail's: above these limits everything goes off, by their two chips alone. */
+static float shared_trip(unsigned m) { return m == MON_IN ? INPUT_TRIP : RAIL_TRIP; }
+static bool shared_holds(unsigned m) { return monitor_holds(m, shared_trip(m)); }
+static bool shared_set(unsigned m) { return monitor_start(m) && monitor_limit(m, shared_trip(m)); }
 
 static bool begin(unsigned o)
 {
@@ -247,6 +253,10 @@ static bool begin(unsigned o)
         return err(E_ALL_OFF, "%s: the all-off line is held low", n);
     if (!lines_answer(enable_line[o] / 16))
         return bad_line(o);
+    if (!shared_holds(MON_IN) && !shared_set(MON_IN))
+        return err(E_HARDWARE, "%s: the input's monitor does not answer: nothing is switched on without its limit", n);
+    if (is_usb(o) && ports[o].from == FROM_RAIL && !shared_holds(MON_5V) && !shared_set(MON_5V))
+        return err(E_HARDWARE, "%s: the 5 V rail's monitor does not answer: not switched on without its limit", n);
     if (!monitor_start(o) || !guard(o, outlets[o].limit))
         return err(E_HARDWARE, "%s: its monitor does not answer: not switched on without a limit", n);
     monitor_alarm(o);                                   /* off now: an old alarm goes */
@@ -297,10 +307,8 @@ bool outlet_on(unsigned o)
         if (!supply_on((int)(o - SUP1)))
             return false;
     } else {
-        if (is_c(o) && ports[o].cc > 0 && !cc_drive((int)o, ports[o].cc, ports[o].cc_side))
-            return bad_line(o);
-        if (!line_drive(power_line(o), true)) {
-            bool ok;
+        bool ok;
+        if ((is_c(o) && ports[o].cc > 0 && !cc_drive((int)o, ports[o].cc, ports[o].cc_side)) || !line_drive(power_line(o), true)) {
             release(o, &ok);
             return bad_line(o);
         }
@@ -310,8 +318,11 @@ bool outlet_on(unsigned o)
     if (is_usb(o) && ports[o].data) {                   /* power, then data, as a plug's longer pins do it */
         while (hal_us() - outlets[o].since < DATA_AFTER_US)
             hal_poll();
-        if (!line_drive(data_line[o], false))
+        if (outlets[o].on && !line_drive(data_line[o], false)) {      /* it may have tripped meanwhile; and an error leaves nothing half on */
+            bool ok;
+            release(o, &ok);
             return bad_line(o);
+        }
     }
     return true;
 }
@@ -334,14 +345,13 @@ static bool lower(unsigned o, float amps)
     return true;
 }
 
-float outlet_limit_most(unsigned o) { return is_c(o) ? 5.0f : is_usb(o) ? 2.0f : is_12v(o) ? 3.5f : 5.0f; }
+/* A: a USB-C port 3.3 from either source (a cable without a marker is made for 3, and the copper from the supplies is checked at 3.3: sim/pi/dc.py) */
+float outlet_limit_most(unsigned o) { return is_c(o) ? 3.3f : is_usb(o) ? 2.0f : is_12v(o) ? 3.5f : 5.0f; }
 
 bool outlet_limit(unsigned o, float amps)
 {
     char n[8];
     outlet_name(o, n);
-    if (is_c(o) && ports[o].from == FROM_RAIL && amps > 3.3f)
-        return err(E_RANGE, "%s: 3.3 A at the most from the 5 V rail", n);
     if (outlets[o].on && !fits(o, amps))
         return false;
     if (o >= SUP1 && !supply_fits((int)(o - SUP1), sup[o - SUP1].volts, amps))
@@ -523,11 +533,35 @@ static void temperatures(void)
         bool any = false;
         for (unsigned o = 0; o < N_OUTLET; o++)
             any |= outlets[o].on;
-        if (any && c > hot_limit) {
+        if (any && c > hot_limit[t]) {
             char x[24];
             everything_off(WHY_HOT);
             err(E_ALL_OFF, "%s C at the %s", fmt_fixed(x, (double)c, 1), t == T_5V ? "5 V converter" : t == T_SUPPLIES ? "supplies" : "input");
         }
+    }
+}
+
+/* Do the monitors still hold their limits? One that lost its registers reads on and stops nothing. */
+static void limits(void)
+{
+    static unsigned next;
+    static bool said[2];
+    unsigned m = next++ % N_MONITOR;
+    if (m < N_OUTLET) {
+        float a = guard_amps(m, outlets[m].limit);
+        if (outlets[m].on && !monitor_holds(m, a) && !monitor_holds(m, a))
+            gone(m, WHY_LOST, "its monitor lost its limit");
+        return;
+    }
+    bool *once = &said[m == MON_IN];
+    const char *what = m == MON_IN ? "input" : "5 V rail";
+    if (shared_holds(m) || shared_holds(m)) {
+        *once = false;
+    } else if (shared_set(m)) {
+        err(E_HARDWARE, "the %s's monitor had lost its limit; it is set again", what);
+    } else if (!*once) {
+        err(E_HARDWARE, "the %s's monitor does not answer: its limit may be gone", what);
+        *once = true;
     }
 }
 
@@ -552,10 +586,17 @@ void outlets_task(void)
         else if (outlets[m].on)
             gone(m, WHY_LOST, "its monitor stopped answering");
     }
+    if (turn % 4 == 2)
+        limits();
     if (turn++ % 4 == 0 && !held_off()) {
-        int x = lines_check();
-        if (x >= 0 && lines_check() != x && !held_off()) {      /* an expander that lost its registers has let go of all its lines */
-            err(E_HARDWARE, "expander X%d lost its settings", x + 1);
+        static unsigned chip, silent;                       /* silent: a bit for each expander that has been reported so */
+        unsigned x = chip++ % N_EXPANDER;
+        int is = lines_check(x);
+        if (is == LINES_GOOD) {
+            silent &= ~(1u << x);
+        } else if (!held_off() && (is == LINES_CHANGED || !(silent >> x & 1))) {      /* one that lost its registers has let go of all its lines */
+            err(E_HARDWARE, "expander X%u %s", x + 1, is == LINES_CHANGED ? "lost its settings" : "does not answer");
+            silent |= (unsigned)(is == LINES_SILENT) << x;
             everything_off(WHY_LOST);
         }
     }
@@ -567,7 +608,6 @@ void outlets_task(void)
 static void defaults(void)
 {
     budget_most = BUDGET_WATTS;
-    hot_limit = HOT;
     for (unsigned o = 0; o < N_OUTLET; o++)
         outlets[o] = (outlet){.limit = is_12v(o) ? 1.0f : 0.5f};
     for (int p = 0; p < 8; p++)
@@ -607,8 +647,11 @@ static void adopt(void)
             ports[o].unlocked = is_c(o) && line_state(unlock_line[o - 4]) == 1;
         }
     }
-    for (unsigned o = 0; o < N_OUTLET; o++)
+    for (unsigned o = 0; o < N_OUTLET; o++) {
+        if (outlets[o].on)
+            guard(o, outlets[o].limit);                 /* a supply's limit comes back in the converter's steps; and one that was lost is set */
         outlets[o].since = hal_us();
+    }
 }
 
 void outlets_start(void)
@@ -619,8 +662,8 @@ void outlets_start(void)
         monitor_start(m);
     if (running)
         adopt();
-    monitor_limit(MON_IN, INPUT_TRIP);
-    monitor_limit(MON_5V, RAIL_TRIP);
+    shared_set(MON_IN);
+    shared_set(MON_5V);
     if (!running)
         for (unsigned o = 0; o < N_OUTLET; o++)
             monitor_alarm(o);

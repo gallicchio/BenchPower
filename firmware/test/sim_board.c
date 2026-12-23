@@ -490,6 +490,7 @@ static const char help[] =
     "button down|up; host on|off; qwiic on|off; flash broken|good\n"
     "dead A|B ADDR|ok        a chip on a bus that stops answering; dead ADC 1|2\n"
     "drop N                  expander N loses its registers\n"
+    "forget A|B ADDR         a monitor loses its registers\n"
     "skip MS; restart        time passes; the controller starts again and the board does not\n"
     "state\n";
 
@@ -539,7 +540,11 @@ static bool side(char *s)
         memset(dead, 0, sizeof dead);
     else if (!strcmp(c, "dead") && sscanf(s, "%*s %*s %i", &n) == 1 && n >= 0 && n < 128)
         dead[(*a == 'B') * 128 + (!strcmp(a, "ADC") ? n - 1 : n)] = true;
-    else if (!strcmp(c, "drop") && sscanf(s, "%*s %d", &n) == 1 && n >= 1 && n <= N_EXPANDER)
+    else if (!strcmp(c, "forget") && sscanf(s, "%*s %*s %i", &n) == 1) {
+        for (unsigned m = 0; m < N_MONITOR; m++)
+            if (w_monitors[m].bus == (*a == 'B') && w_monitors[m].addr == n)
+                mon[m].config = 0x4127, mon[m].mask = mon[m].limit = 0, mon[m].alarm = false;
+    } else if (!strcmp(c, "drop") && sscanf(s, "%*s %d", &n) == 1 && n >= 1 && n <= N_EXPANDER)
         x[n - 1].out = x[n - 1].config = 0xffff, dropped = true;
     else if (!strcmp(c, "skip") && sscanf(s, "%*s %lf", &v) == 1)
         for (uint64_t end = hal_us() + (uint64_t)(v * 1000); hal_us() < end; board_task())
