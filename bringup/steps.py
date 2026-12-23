@@ -67,7 +67,7 @@ def cold(b, bench, r):
     r.inside("ohms from the PC's USB-C shell to any other socket's shell", bench.read("ohms, PC socket's shell to USB1's shell"), 5e6, 1e12)
 
 
-@step("First power", "The bench supply on the XT60: 12.0 V, limited to 0.5 A. No USB cable, nothing on any output.",
+@step("First power", "The bench supply on the XT60: 12.0 V, limited to 2.0 A (filling the board takes 1.3 A for 20 ms; a lower limit makes it start over and over). No USB cable, nothing on any output.",
       "A blank controller, so only resistors hold the outputs off. Everything on 3.3 V takes 1.42 A at the very most with every port "
       "busy (docs/DESIGN_NUMBERS.md), 0.45 A of 12 V; with nothing running it must be less.", meter=True)
 def first_power(b, bench, r):

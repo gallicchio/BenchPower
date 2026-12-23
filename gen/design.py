@@ -139,6 +139,15 @@ put(G, "R_UVIN_TOP", ruv, "turn-on divider %s over 10k: %.1f V" % (fmt_r(ruv), 1
 put(G, "P_INFET", IN_A ** 2 * 1.4e-3 * 1.4, "%.2f W in each input FET at 20 A, hot" % (IN_A ** 2 * 1.4e-3 * 1.4), "BSC014N04LS 1.4 mohm, x1.4 hot, est")
 put(G, "P_INSH", IN_A ** 2 * 1e-3, "%.2f W in the 1 mohm input shunt; 20 mV of 81.92" % (IN_A ** 2 * 1e-3))
 
+# Switching on: the gate's 39 to 75 uA into 100 nF ramp the whole 12 V plane. Behind the cut-off stand 8 x 220 uF and 24 x 22 uF (half of it left at 12 V,
+# an estimate). 22 nF, as first drawn, gave 5 A and 60 W for some milliseconds, which needs the MOSFET's own curve; 100 nF does not.
+c_bus, c_gate = 8 * 220e-6 * 1.2 + 24 * 22e-6 * .5, 100e-9
+put(G, "I_INRUSH", 55e-6 / c_gate * c_bus, "inrush %.1f A (%.1f A at the most) for %.0f ms into %.1f mF; the cut-off MOSFET takes %.0f W at the start, %.2f J in all" % (
+    55e-6 / c_gate * c_bus, 75e-6 / c_gate * c_bus, 12e3 * c_gate / 55e-6, c_bus * 1e3, 12 * 55e-6 / c_gate * c_bus, .5 * c_bus * 144),
+    "I(HGATE) 39, 55, 75 uA, SNOSD95C 6.5; its equation 2")
+need("a 3 A bench supply starts the board", 75e-6 / c_gate * c_bus < 2.5, "%.1f A at the most" % (75e-6 / c_gate * c_bus))
+need("the cut-off MOSFET stays under 25 W while the board fills", 13.2 * 75e-6 / c_gate * c_bus < 25, "%.0f W for some %.0f ms at 13.2 V" % (13.2 * 75e-6 / c_gate * c_bus, 12e3 * c_gate / 75e-6))
+
 # ---- USB-C CC pull-ups to 3.3 V, behind 2.2 k in each CC wire ---------------------------------------------------------
 G = "USB-C CC"
 RS = 2.2e3

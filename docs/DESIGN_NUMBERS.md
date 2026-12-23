@@ -55,6 +55,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | `R_UVIN_TOP` | turn-on divider 69k8 over 10k: 9.8 V | V(UVLOR) 1.231 V, falling 1.132 V |
 | `P_INFET` | 0.78 W in each input FET at 20 A, hot | BSC014N04LS 1.4 mohm, x1.4 hot, est |
 | `P_INSH` | 0.40 W in the 1 mohm input shunt; 20 mV of 81.92 |  |
+| `I_INRUSH` | inrush 1.3 A (1.8 A at the most) for 22 ms into 2.4 mF; the cut-off MOSFET takes 16 W at the start, 0.17 J in all | I(HGATE) 39, 55, 75 uA, SNOSD95C 6.5; its equation 2 |
 
 ## USB-C CC
 
@@ -96,6 +97,8 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | 5 A at low voltage: 5.8 A peak in buck |
 | ok | a 12 V supply 10 % high is not cut off: lowest cut-off 14.7 V |
 | ok | the 12 V outputs never pass 16.5 V: highest cut-off 16.1 V |
+| ok | a 3 A bench supply starts the board: 1.8 A at the most |
+| ok | the cut-off MOSFET stays under 25 W while the board fills: 24 W for some 16 ms at 13.2 V |
 | ok | CC pull-up for 0.5 A: 0.56 % off |
 | ok | CC pull-up for 1.5 A: -0.29 % off |
 | ok | CC pull-up for 3 A: 0.47 % off |

@@ -12,7 +12,7 @@ Written by `bringup/run.py --write` from [`steps.py`](steps.py); do not edit. **
    - *Connect:* Nothing connected at all. A meter on ohms.
    - *Why that number:* A solder bridge on a rail is found here for nothing, and with power for the price of a board.
 2. **First power** (`first_power`, with a meter)
-   - *Connect:* The bench supply on the XT60: 12.0 V, limited to 0.5 A. No USB cable, nothing on any output.
+   - *Connect:* The bench supply on the XT60: 12.0 V, limited to 2.0 A (filling the board takes 1.3 A for 20 ms; a lower limit makes it start over and over). No USB cable, nothing on any output.
    - *Why that number:* A blank controller, so only resistors hold the outputs off. Everything on 3.3 V takes 1.42 A at the very most with every port busy (docs/DESIGN_NUMBERS.md), 0.45 A of 12 V; with nothing running it must be less.
 3. **Who it is, and its own rails** (`itself`)
    - *Connect:* The PC's USB cable; the firmware loaded (picotool, or the BOOT button held while RUN is pressed).

@@ -4,10 +4,10 @@ BenchPower is an isolated USB hub and power unit for bringing up boards with nob
 room: eight switched, measured USB ports, four programmable supplies, eight switched 12 V
 outputs, and debug sockets, all behind one USB cable to the bench PC.
 
-**Rev A, not yet designed (2026-12-22).** Start with [`HANDOFF.md`](HANDOFF.md): it says
-where things stand, what to read and what to do first. [`PLAN.md`](PLAN.md) is the brief.
-Rewrite this file as the project takes shape; `~/pcbs/GPiBridge/AGENTS.md` shows what it
-should grow into.
+**Rev A, designed from 2026-12-23, not ordered; nothing is measured yet.** Section 2 of
+[`HANDOFF.md`](HANDOFF.md) says where things stand; [`PLAN.md`](PLAN.md) says what was
+decided and why. `python3 build.py` makes and checks everything; run it before a commit
+that touches the design, and read `git diff` afterwards.
 
 ## Ground rules
 
@@ -18,8 +18,28 @@ should grow into.
   there as its `MAINTAINING.md` says, in the session that teaches them.
 - **Log every prompt** verbatim in [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md), followed by
   your response with the real time range of the work.
-- **Generated, not drawn.** The KiCad files will be written by scripts in `gen/`, as on
-  Jason's other boards: change the generator and rebuild. One command builds everything.
+- **Generated, not drawn.** `hardware/` is written by `gen/`: change the generator and
+  rebuild. Where each thing is decided:
+  - `gen/design.py`: every value, from the data sheet's equation, with checks on the spread
+    (`docs/DESIGN_NUMBERS.md`).
+  - `gen/blocks.py`: the circuit, block by block, as parts and nets. `gen/lib.py`: the parts'
+    pins, footprints and order codes; `gen/passives.json`: the resistors' and capacitors'.
+  - `gen/pins.py`: which controller pin and which expander line does what. The firmware's
+    tables and the simulator's wiring come from it (`gen/firmware_tables.py`).
+  - `gen/sheets.py`: the drawing of the schematic. KiCad's netlist of it must equal the model.
+  - `gen/floorplan.py`: where the blocks go. `gen/place/tiles.py`: the rules of a repeated
+    block; `gen/place/solve.py` solves them into `tiles.json`.
+  - `gen/copper.py`: planes, pours, current paths, USB pairs' starts. `gen/silk.py`: text.
+  - `gen/routes.json`: what the router laid (`tools/route.py`; [`tools/ROUTER.md`](tools/ROUTER.md)).
+    **After moving a part or changing a net, route again:** old routes are kept as they are.
+- **Every check has a planted fault** that shows it can fail: `tools/check_board.py --planted`,
+  `firmware/test/test_mutants.py`, `bringup/test_bringup.py`, `mfg/jlc_rotation.py`. A new
+  check gets one too.
+- **Three tables say how the board behaves,** and must agree: `docs/COMMANDS.md` (its
+  examples are run as tests), the firmware, and `bringup/steps.py` (the bench's tests, run on
+  the simulated board at every build).
+- **Coordinates** are millimetres from the board's top-left corner, x right, y down. KiCad's
+  page has that corner at (50, 30).
 - **Read the data sheet of every part before designing its block.** `PLAN.md` names
   candidates from sellers' listings only. Data sheets go in `datasheets/`, which git
   ignores; [`docs/DATASHEETS.md`](docs/DATASHEETS.md) lists each one and where it came from.

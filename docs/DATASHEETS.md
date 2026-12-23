@@ -34,6 +34,21 @@ ratings, the electrical rows quoted here, and the application and layout section
 | TPS548A28 (15 A, $1.22) | 16 V input at most; the TPS56A37 stands 28 V |
 | INA3221 | One critical alarm for three channels, so it cannot trip one port by itself |
 
-## Not read yet
+## Not read: ratings from the seller's listing only
 
-The connectors' drawings, the photo-relay, the MOSFETs, the inductors and the crystals.
+LCSC gives its PDFs to no script, and Nexperia, Infineon, Alpha & Omega and Panasonic refused one too (2026-12-23). A person with a browser
+can open them. What the design uses of these parts is what JLCPCB's listing states; their pads and pin numbers were compared with
+JLCPCB's own symbol and land pattern ([`LAND_CHECKS.md`](LAND_CHECKS.md)), not with the maker's drawing.
+
+| Part | What the design takes from the listing | Look this up before ordering |
+|---|---|---|
+| **BSC014N04LS**, input MOSFETs | 40 V, 1.4 mohm at 10 V, 85 nC | Safe operating area at 12 V, 10 to 20 ms: the board needs 1.3 A (1.8 A at the most) while it fills |
+| **AON7544**, supplies' MOSFETs | 30 V, 5 mohm at 10 V, 22.5 nC, +-20 V gate | Resistance at the 5.2 V the TPS55288 drives (8.5 mohm at 4.5 V, by a search result quoting its sheet) |
+| **GAQY212GS**, photo-relay | 60 V, 0.8 A, 0.24 ohm, 2.5 kV, 1.2 V LED | LED current for guaranteed closing |
+| **FXL1040-4R7**, **MWSA1004S-3R3**, inductors | 9 A and 15 A; 11 A and 16 A | Which of the two currents is the heating one |
+| **SMF20A**, clamp at each supply and port | 20 V stand-off, breakdown to 24.5 V, 32.4 V at 6.2 A | It holds the fuse's output under its 28 V only for small pulses |
+| **SRV05-4**, **PESD24VF1BL**, **SMBJ24CA**, **SMBJ15A**, **USBLC6-2** | Stand-off and clamp voltages | Nothing rests on a close margin |
+| **74HC4067**, **WS2812B-2020-V6**, **2N7002**, **BAT54C**, **SS34** | Common parts, used far inside their ratings | WS2812B-2020: that 3.3 V data is enough for the V6; it is driven through a 5 V buffer anyway |
+| **BSMD2410C-2250T**, 25 A fuse | 25 A, 250 V, 100 A breaking | Its derating at 20 A in a warm case |
+| **DS1095** (USB-A), **DC-005-5A-2.0** (barrel), **KF2EDGR-5.08** (terminal), **XT60PW-M**, **TYPE-C-31-M-12** | 1.5 A; 5 A, 24 V; 15 A; -; 5 A, 20 V | The barrel jack's pin is 2.0 mm, which takes 5.5 x 2.1 mm plugs. **The USB-A socket is listed for 1.5 A; the ports go to 2 A** |
+| **ABM8-272-T3**, **X322524MMB4SI**, **AOTA-B201610S3R3** | The first and last are the parts Raspberry Pi's design guide names | - |

@@ -70,7 +70,7 @@ Bus A also has the USB ports' monitors, the 5 V rail's, and supplies 3 and 4; bu
 
 ## 4. What a board can do to a port, and what takes it
 
-To be completed with measured ratings before the order; the first column is the test list for the bench.
+Ratings from the data sheets; nothing is measured. The first column is the last step of the bench's tests ([`bringup/BRINGUP.md`](bringup/BRINGUP.md)).
 
 | The board does | What takes it | Its rating |
 |---|---|---|
@@ -79,7 +79,7 @@ To be completed with measured ratings before the order; the first column is the 
 | Puts 20 V on D+ or D- | the data switch opens at 4.8 V and stands it | 20 V (402), 18 V (400) |
 | Puts 20 V on CC | 2.2 k, then a clamp to 3.3 V: 7.3 mA, 116 mW | 0805, 125 mW |
 | Feeds current back | the fuse blocks it | true reverse blocking |
-| Anything worse | parts on this unit die; **the PC's side shares no copper with them** | 3.75 kV rms isolator, 5.3 mm; we claim 60 V until tested |
+| Anything worse | parts on this unit die; **the PC's side shares no copper with them** | 3.75 kV rms isolator, 5.05 mm of gap; we claim 60 V until tested |
 
 ## 5. The power budget
 
@@ -98,15 +98,16 @@ Everything at once would ask 418 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 | | State |
 |---|---|
 | Data sheets of the main parts | read ([`docs/DATASHEETS.md`](docs/DATASHEETS.md) says which are not) |
-| Design arithmetic (`gen/design.py`) | 27 checks pass |
+| Design arithmetic (`gen/design.py`) | 29 checks pass |
 | Circuit model and its checks (`gen/build_model.py`) | 0 errors in five power states |
 | Schematic drawn from the model and read back (`gen/draw.py`) | 9 sheets; KiCad's netlist equals the model's; ERC clean |
-| Firmware and simulated board | 0.1.0; 37 tests pass, and 37 planted faults are found |
+| Firmware and simulated board | 0.1.0; 38 tests pass, and 38 planted faults are found |
 | Driver for the bench PC | written, in `lab-instrument-control/bench/`; tested on the simulator |
 | Placement, planned copper, silkscreen | done; drop and heating checked (`sim/pi/dc.py`) |
 | Routing | under way |
 | Release files (`mfg/make_release.py`) | written, tried on the unrouted board |
-| Bench test table, reviews | |
+| Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 11 steps with a runner, 5 for a person; rehearsed on the simulated board, 10 planted faults found |
+| Reviews | |
 | **Stop for Jason before the order** | |
 
 ## 8. Risks, largest first
@@ -116,7 +117,8 @@ Everything at once would ask 418 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 3. **Four switching supplies beside USB.** Opposite ends of the board.
 4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
 5. **Cost.** About $707 of goods and $1,013 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $248 of it is duty). The brief guessed $700.
-6. **Heat:** 4.5 W a supply at 60 W (*est.*), 2.6 W in the 5 V converter at 10 A.
+6. **Ratings taken from a seller's listing.** The input MOSFETs' safe operating area and the USB-A sockets' 1.5 A (the ports go to 2 A) are the two to look up before the order ([`docs/DATASHEETS.md`](docs/DATASHEETS.md)).
+7. **Heat:** 4.5 W a supply at 60 W (*est.*), 2.6 W in the 5 V converter at 10 A.
 
 ## 9. Questions
 

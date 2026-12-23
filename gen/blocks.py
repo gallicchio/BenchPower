@@ -140,7 +140,7 @@ def power(c):
     k.C("100n", "12V_MID", G); k.C("100n", "IN_CAP", "12V_MID"); k.C("100n", "12V_IN", G)
     k.two(RV("R_OVIN_TOP"), "IN_SW", "IN_OV"); k.R("10k", "IN_OV", G)
     k.two(RV("R_UVIN_TOP"), "12V_IN", "IN_UV"); k.R("10k", "IN_UV", G)
-    k.R("100R", "HGATE", "HG_SLOW"); k.C("22n", "HG_SLOW", G)
+    k.R("100R", "HGATE", "HG_SLOW"); k.C("100n", "HG_SLOW", G)      # the inrush: gen/design.py, I_INRUSH
     k.two(lib.SH1M, "12V_SW", "12V")
     monitor(k, "IN", "12V_SW", "12V", "12V", "ALLOFF_N")         # over the input's limit: everything off, in hardware
     k.two(lib.TVS_BUS, "12V", G)
