@@ -37,6 +37,7 @@ _Static_assert(PIN_MUX_S1 == PIN_MUX_S0 + 1 && PIN_MUX_S2 == PIN_MUX_S0 + 2 && P
 _Static_assert(48000000 % MCLK_HZ == 0, "the ADCs' clock is no whole fraction of 48 MHz");
 #define I2C_HZ 400000
 #define I2C_PATIENCE_US 2000
+#define I2C_STOP_US 50              /* from an address that nobody answers to the end of the STOP: 5 us at 400 kHz */
 #define MUX_SETTLE_US 400           /* 100 k and 1 nF at a level's divider, then 100 pF at the output: four times 100 us */
 
 /* ---- open drain: the output is only ever low */
@@ -186,8 +187,15 @@ bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r
     i2c_inst_t *i = bus == BUS_A ? i2c0 : i2c1;
     bool ok = (!nw || i2c_write_timeout_us(i, addr, w, nw, nr > 0, I2C_PATIENCE_US) == (int)nw) &&
               (!nr || i2c_read_timeout_us(i, addr, r, nr, false, I2C_PATIENCE_US) == (int)nr);
-    if (!ok) {                                          /* after a timeout the block is still in the middle of its transfer: it starts afresh too */
-        i2c_init(i, I2C_HZ);
+    if (!ok) {                                          /* a chip that does not answer: the block makes a STOP by itself, and the SDK does not always wait for it */
+        const uint64_t end = time_us_64() + I2C_STOP_US;
+        while (i->hw->status & I2C_IC_STATUS_MST_ACTIVITY_BITS && time_us_64() < end)
+            tight_loop_contents();
+        busy_wait_us(2);                                /* the bus stays free for 1.3 us */
+        const unsigned sda = bus == BUS_A ? PIN_I2CA_SDA : PIN_I2CB_SDA, scl = bus == BUS_A ? PIN_I2CA_SCL : PIN_I2CB_SCL;
+        if (!(i->hw->status & I2C_IC_STATUS_MST_ACTIVITY_BITS) && gpio_get(sda) && gpio_get(scl))
+            return false;
+        i2c_init(i, I2C_HZ);                            /* still in the middle of its transfer, or a wire is held low: afresh */
         bus == BUS_A ? bus_free(PIN_I2CA_SDA, PIN_I2CA_SCL) : bus_free(PIN_I2CB_SDA, PIN_I2CB_SCL);
     }
     return ok;

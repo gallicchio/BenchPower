@@ -1,0 +1,134 @@
+"""emuboard.py: the emulated board with the interface of ../test/simboard.py, so that the tests written for the quick simulator run on the program that
+was compiled for the chip, at the parts' pins. Time here is the board's own: seconds are seconds of the board. (The idea and much of it are BenchRF's.)
+
+    install()           # from now on `from simboard import Board` gives this one"""
+import ctypes as ct
+import json
+import os
+import re
+import sys
+import types
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from emu import Emu, Stopped                                            # noqa: E402
+
+# Seen, looked into, and no reason for a test to fail. README.md says why each is no harm.
+KNOWN = [r"U50\d pin \d+ \(CONT\d\)",
+         r"U50[14] pin \d+ \(CC[5-8][AB]_\d\)"]                         # TODO: 100k to ground on each CC line, then this goes
+
+
+class Board(Emu):
+    netlist = None                                                      # a test sets this to run on a wiring with a fault
+    options = {}
+
+    def __init__(self, *_, sim=None, options=None):
+        self.away, self.gone = False, None
+        super().__init__(self.netlist() if self.netlist else None, start=False, boot_rom=True, **(options or self.options))
+        self.boot()
+        self.run(0.02)
+        self.at_start = self.findings()                                 # what the supplies' rise shows: test_start.py looks at it
+        self.lib.emu_findings_clear()
+
+    # ---- as simboard.py has them
+    def send(self, line):
+        self.lib.emu_in_command(1)
+        super().send(line)
+
+    def line(self, seconds=20):
+        out = super().line(seconds)
+        self.lib.emu_in_command(0)
+        return out
+
+    def block(self, line):
+        self.send(line)
+        assert self.bytes(1) == b"#"
+        n = int(self.bytes(int(self.bytes(1))))
+        data = self.bytes(n)
+        assert self.line() == ""
+        return data.decode()
+
+    def errors(self):
+        out = []
+        while True:
+            e = self.ask(":SYSTem:ERRor?")
+            if e.startswith("0,"):
+                return out
+            out.append((int(e.split(",")[0]), e))
+
+    def do(self, line):
+        self.send(line)
+        e = self.errors()
+        assert not e, "%s: %s" % (line, e)
+
+    def clear(self):
+        self.errors()
+        self.do(":STOP:CLEar " + self.ask(":STOP?").split(",")[0])
+
+    def fails(self, line):
+        self.send(line)
+        n = self.ask(":SYSTem:ERRor:COUNt?")
+        assert n == "1", "%s: %s, %s" % (line, n, self.errors())
+        return self.errors()[0][0]
+
+    def volts(self, outlet):
+        return self.state()["outlets"][outlet][0] if re.match(r"(USB|OUT|SUP)\d", outlet) else super().volts(outlet)
+
+    def fed(self, outlet):
+        return bool(self.state()["fed"][outlet])
+
+    def new_findings(self):
+        return [f for f in self.findings() if len(f) == 4 and not any(re.search(k, f[1]) for k in KNOWN)]
+
+    def breaches(self):
+        s = self.state()
+        new = self.new_findings()
+        return "; ".join(([s["what"]] if s["breaches"] else []) + ["%s: %s (%d times, first at %.4f s)" % f for f in new])
+
+    # ---- the side channel
+    def side(self, line):
+        self.run(0.001)                                                 # what was sent is on its way: a person's hand comes later
+        if re.match(r"host off \d", line):
+            self.gone = self.us + float(line.split()[2]) * 1e3          # the next one waits for it
+            return {}
+        if self.gone:
+            self.run(max(0, self.gone - self.us) * 1e-6)
+            self.gone = None
+            self.side("host off")
+        before = self.new_findings() if line.split()[0] == "restart" else []
+        assert not before, before
+        got = self.lib.emu_side(line.encode()).decode().strip()
+        if ct.c_char.in_dll(self.lib, "stop_why").value != b"\0":
+            self.run(0)
+        out = json.loads(got) if got else {}
+        assert "error" not in out, (line, out)
+        w = line.split()
+        if w[0] == "host":
+            on = w[1] == "on"
+            if on != (not self.away):
+                self.away = not on
+                self.lib.emu_plug(int(on), 0)
+                if on:
+                    self.boot()
+                else:
+                    self.run(0.01)
+        elif w[0] == "restart":                                         # in the middle of whatever it did: both wires of a bus go up together
+            self.run(0.4) if self.away else self.boot()
+            self.lib.emu_findings_clear()
+        return out
+
+    def state(self):
+        self.quiet()
+        return self.side("state")
+
+    def quiet(self):
+        """Until what was sent has been taken and worked on: the quick simulator answers its side channel only between two commands."""
+        if not self.away:
+            self.until(lambda: not self.lib.emu_usb_unsent(), 3, 0.0005)
+            self.run(0.003)
+
+
+def install():
+    m = types.ModuleType("simboard")
+    m.Board, m.SIM = Board, "firmware/emu"
+    sys.modules["simboard"] = m

@@ -17,7 +17,7 @@ bool flash_broken;
 static char breaches[2000];
 static unsigned n_breach;
 static unsigned long resets;
-static uint64_t press_at;           /* a finger that comes while a command waits */
+static uint64_t press_at, gone_at;  /* a finger that comes while a command waits; the cable pulled then */
 static bool press_in_flash;
 void model_flash_writes(void) { if (press_in_flash) press_at = model_us() + 10000, press_in_flash = false; }
 
@@ -43,17 +43,33 @@ static double jack_v[N_OUTLET];         /* the capacitors behind each fuse */
 /* ALLOFF_N has 10 k and 100 nF: it falls at once and rises in a millisecond. The expanders come out of their reset at 0.7 of 3.3 V (TCA6416A, VIH at the most), and the
  * controller may read "high" from 0.8 V on (RP2350, VIL at the most): between the two it sees a wire that is up and chips that do not answer. */
 static bool alloff_pulled(void) { return button || ctl_low || mon[MON_IN].alarm || mon[MON_5V].alarm; }
-static bool alloff_low(void) { return alloff_v < 0.7 * 3.3; }
+static bool held_plain(unsigned c) { (void)c; return alloff_v < 0.7 * 3.3; }
 double model_alloff_volts(void) { return alloff_v; }
 
 /* an expander's line as the board sees it: driven, or what its resistor does */
-static bool line(unsigned l)
+static bool line_plain(unsigned l)
 {
     unsigned c = l / 16, bit = 1u << l % 16;
     if (!(x[c].config & bit))
         return x[c].out & bit;
     return w_pulled_up[l];
 }
+static bool on_plain(unsigned f)
+{
+    unsigned o = f < 20 ? f : f - 16;
+    return line_plain(f < 20 ? w_enable[f] : w_psv[f - 20]) && !mon[o].alarm;
+}
+static double lockout_plain(unsigned p) { return line_plain(w_unlock[p]) ? 99 : 5.69; }
+static double at_input(int k);
+static double input_plain(unsigned k) { return at_input((int)k) / INPUT_GAIN; }
+static bool apart_plain(unsigned o) { return line_plain(w_data[o]); }
+static bool closed_plain(unsigned n) { return line_plain(w_contact[n]); }
+wires_t wires = {line_plain, held_plain, on_plain, lockout_plain, input_plain, apart_plain, closed_plain};
+FILE *model_says;
+static bool line(unsigned l) { return wires.line(l); }
+int model_drives(unsigned c, unsigned bit) { return x[c].config >> bit & 1 ? -1 : x[c].out >> bit & 1; }
+bool model_alarm(unsigned m) { return mon[m].alarm; }
+bool model_button(void) { return button; }
 static bool driven_low(unsigned l) { return !(x[l / 16].config >> l % 16 & 1) && !(x[l / 16].out >> l % 16 & 1); }
 
 static void converter_reset(int s)
@@ -147,12 +163,13 @@ void model_physics(void)
             button = then < press_at + 5000;
             press_at = button ? press_at : 0;
         }
+        if (gone_at && then >= gone_at)
+            gone_at = 0, front_host(host = false);
         alloff_v = alloff_pulled() ? 0 : alloff_v + (3.3 - alloff_v) * (1 - exp(-dt / ALLOFF_S));
-        bool low = alloff_low();
-        if (low)
-            for (int c = 0; c < N_EXPANDER; c++)
-                if (!no_reset[c])
-                    x[c].out = x[c].config = 0xffff, x[c].pol = 0, dropped = false;
+        bool low = wires.held(0);
+        for (int c = 0; c < N_EXPANDER; c++)
+            if (wires.held((unsigned)c) && !no_reset[c])
+                x[c].out = x[c].config = 0xffff, x[c].pol = 0, dropped = false;
         if (low && !was_low)
             resets++;
         was_low = low;
@@ -160,7 +177,7 @@ void model_physics(void)
         input_i = 0.5;
         for (int s = 0; s < 4; s++) {
             unsigned o = SUP1 + (unsigned)s;
-            bool en = line(w_enable[o]) && !mon[o].alarm;
+            bool en = wires.on(o);
             if (!en)
                 converter_reset(s);
             conv[s].alive = en;
@@ -184,14 +201,14 @@ void model_physics(void)
             convert(o, out_v[o], out_i[o], then);
         }
         for (unsigned o = 0; o < SUP1; o++) {
-            bool c = o >= 4 && o < 8, en = line(w_enable[o]) && !mon[o].alarm;
+            bool c = o >= 4 && o < 8, en = wires.on(o);
             double v;
             run_fuse((int)o, en, o < 8 ? 5.10 : v_in, o >= 8 ? FUSE_12V : c ? FUSE_USBC : FUSE_USBA, o < 8 ? 5.69 : 99, o, dt);
             v = fuse[o].v;
             if (c) {
                 int s = (int)o - 4;
                 bool unlocked = line(w_unlock[o - 4]);
-                run_fuse(20 + s, line(w_psv[o - 4]) && !mon[o].alarm, conv[s].v, FUSE_SUP, unlocked || no_lock[s] ? 99 : 5.69, o, dt);
+                run_fuse(20 + s, wires.on(20 + (unsigned)s), conv[s].v, FUSE_SUP, no_lock[s] ? 99 : wires.lockout((unsigned)s), o, dt);
                 if (en && line(w_psv[o - 4]))
                     breach("both sources of a port enabled");
                 v = fmax(v, fuse[20 + s].v);
@@ -218,7 +235,7 @@ void model_physics(void)
         if (out_v[0] < 0)
             breach("impossible");
         for (unsigned o = 0; o < 8; o++)
-            if (!dropped && !line(w_data[o]) && !line(w_enable[o]) && !(o >= 4 && line(w_psv[o - 4])))
+            if (!dropped && !wires.apart(o) && !line(w_enable[o]) && !(o >= 4 && line(w_psv[o - 4])))
                 breach("data connected to a port that is off");
         dt = fmin(0.0005, (double)(now - then) * 1e-6);
     } while (now > then + 20);
@@ -372,7 +389,7 @@ bool chip_start(unsigned bus, uint8_t addr, bool read, bool again)
     wrong_now = read && wrong.times && (int)bus == wrong.bus && addr == wrong.addr;
     for (int c = 0; c < N_EXPANDER; c++)
         if (w_expanders[c].bus == bus && w_expanders[c].addr == addr) {
-            if (alloff_low() && !no_reset[c])
+            if (wires.held((unsigned)c) && !no_reset[c])
                 return false;                                   /* held in reset: no answer */
             if (in_command && reset_in_command[c])
                 reset_in_command[c] = false, x[c].out = x[c].config = 0xffff, dropped = true;
@@ -469,7 +486,7 @@ static void adc_follow(int c)
         /* the first reading after a start is not settled yet (table 8-3: 8792 clocks, a period is 8192): it is somewhere between nothing and the voltage */
         double part = adc[c].done == 0 ? 0.9 : 1;
         for (int k = 0; k < 8; k++) {
-            double v = (part * at_input(8 * c + k) / INPUT_GAIN * hidden_gain(c * 8 + k) + 0.0002) / 1.2 * 8388608;
+            double v = (part * wires.input((unsigned)(8 * c + k)) * hidden_gain(c * 8 + k) + 0.0002) / 1.2 * 8388608;
             q[k] = (int32_t)fmax(-8388608, fmin(8388607, floor(v + 0.5)));
         }
     }
@@ -593,6 +610,20 @@ void model_probe(unsigned n, bool run_low, bool boot_low)
 static uint32_t lights[N_LED];
 void model_lights(const uint32_t *grb, unsigned n) { memcpy(lights, grb, (n < N_LED ? n : N_LED) * sizeof *grb); }
 
+void model_light(unsigned k, uint32_t grb) { if (k < N_LED) lights[k] = grb; }
+double model_outlet(unsigned o) { return out_v[o]; }
+double model_bench(char what, unsigned n, unsigned which)
+{
+    switch (what) {
+    case 'D': return which ? dminus[n] : dplus[n];
+    case 'C': return cc_rd[n][which];
+    case 'T': return temp_c[n] > 900 ? 1e9 : 10e3 * exp(3380 * (1 / (temp_c[n] + 273.15) - 1 / 298.15));
+    case 'V': return at_input((int)n);
+    case 'S': return v_in;
+    }
+    return 0;
+}
+
 void model_start(void)
 {
     for (int c = 0; c < N_EXPANDER; c++)
@@ -617,7 +648,7 @@ static const char help[] =
     "supply VOLTS            the 12 V input\n"
     "bounce N                the button goes down and up N times, 2 ms each\n"
     "button down|up; press   the all-off button; press: too short for the firmware to see; press MS: later, for 5 ms; press flash: while the next write to the flash goes on\n"
-    "host on|off; qwiic on|off; flash broken|good\n"
+    "host on|off; host off MS: the cable is pulled then; qwiic on|off; flash broken|good\n"
     "dead A|B ADDR|ok        a chip on a bus that stops answering; dead ADC 1|2\n"
     "drop N                  expander N loses its registers\n"
     "glitch N; misread N     the next N transfers on a bus are refused; every Nth read has a wrong bit, 0: none\n"
@@ -655,9 +686,11 @@ bool model_side(char *s)
     double v = 0, u = 0;
     unsigned o;
     int n, m2;
+    if (!model_says)
+        model_says = stdout;
     sscanf(s, "%15s %15s", c, a);
     if (!strcmp(c, "help"))
-        printf("%s", help);
+        fprintf(model_says, "%s", help);
     else if (!strcmp(c, "load") && outlet_of(a, &o) && sscanf(s, "%*s %*s %lf %lf", &v, &u) >= 1)
         load[o].ohms = v, load[o].amps = u;
     else if (!strcmp(c, "back") && outlet_of(a, &o) && sscanf(s, "%*s %*s %lf", &v) == 1)
@@ -683,6 +716,8 @@ bool model_side(char *s)
         }
     else if (!strcmp(c, "button"))
         button = !strcmp(a, "down");
+    else if (!strcmp(c, "host") && sscanf(s, "%*s off %lf", &v) == 1)
+        gone_at = model_us() + (uint64_t)(v * 1000);
     else if (!strcmp(c, "host"))
         front_host(host = !strcmp(a, "on"));
     else if (!strcmp(c, "qwiic"))
@@ -745,32 +780,32 @@ bool model_side(char *s)
         front_restart();
     else if (!strcmp(c, "state")) {
         model_physics();
-        printf("{\"breaches\": %u, \"what\": \"%s\", \"resets\": %lu, \"outlets\": {", n_breach, breaches, resets);
+        fprintf(model_says, "{\"breaches\": %u, \"what\": \"%s\", \"resets\": %lu, \"outlets\": {", n_breach, breaches, resets);
         for (o = 0; o < N_OUTLET; o++) {
             char name[8];
             name_of(o, name);
-            printf("%s\"%s\": [%.3f, %.4f]", o ? ", " : "", name, out_v[o], out_i[o]);
+            fprintf(model_says, "%s\"%s\": [%.3f, %.4f]", o ? ", " : "", name, out_v[o], out_i[o]);
         }
-        printf("}, \"fed\": {");
+        fprintf(model_says, "}, \"fed\": {");
         for (o = 0; o < N_OUTLET; o++) {
             char name[8];
             name_of(o, name);
             bool is = o < SUP1 ? fuse[o].v > 0.3 || (o >= 4 && o < 8 && fuse[16 + o].v > 0.3) : conv[o - SUP1].alive && conv[o - SUP1].r[6] & 0x80;
-            printf("%s\"%s\": %d", o ? ", " : "", name, is);
+            fprintf(model_says, "%s\"%s\": %d", o ? ", " : "", name, is);
         }
-        printf("}, \"converting\": [");
+        fprintf(model_says, "}, \"converting\": [");
         for (n = 0; n < 4; n++)
-            printf("%s%d", n ? ", " : "", conv[n].alive && conv[n].r[6] & 0x80 ? 1 : 0);
-        printf("], \"unlocked\": [%d, %d, %d, %d]", line(w_unlock[0]), line(w_unlock[1]), line(w_unlock[2]), line(w_unlock[3]));
-        printf(", \"adc\": [%u, %u]", adc[0].reg[3], adc[1].reg[3]);
-        printf(", \"data\": [");
+            fprintf(model_says, "%s%d", n ? ", " : "", conv[n].alive && conv[n].r[6] & 0x80 ? 1 : 0);
+        fprintf(model_says, "], \"unlocked\": [%d, %d, %d, %d]", line(w_unlock[0]), line(w_unlock[1]), line(w_unlock[2]), line(w_unlock[3]));
+        fprintf(model_says, ", \"adc\": [%u, %u]", adc[0].reg[3], adc[1].reg[3]);
+        fprintf(model_says, ", \"data\": [");
         for (n = 0; n < 8; n++)
-            printf("%s%d", n ? ", " : "", line(w_data[n]) ? 0 : line(w_swap[n]) ? 2 : 1);
-        printf("], \"contacts\": [%d, %d, %d, %d, %d, %d, %d, %d]", line(W_CONT1), line(W_CONT2), line(W_CONT3), line(W_CONT4), line(W_CONT5), line(W_CONT6), line(W_CONT7), line(W_CONT8));
-        printf(", \"probes\": [[%u, %u], [%u, %u]], \"hubs\": [%d, %d], \"lights\": [", probe_starts[0], probe_boots[0], probe_starts[1], probe_boots[1], line(W_HUBA_RST_N), line(W_HUBC_RST_N));
+            fprintf(model_says, "%s%d", n ? ", " : "", wires.apart((unsigned)n) ? 0 : line(w_swap[n]) ? 2 : 1);
+        fprintf(model_says, "], \"contacts\": [%d, %d, %d, %d, %d, %d, %d, %d]", wires.closed(0), wires.closed(1), wires.closed(2), wires.closed(3), wires.closed(4), wires.closed(5), wires.closed(6), wires.closed(7));
+        fprintf(model_says, ", \"probes\": [[%u, %u], [%u, %u]], \"hubs\": [%d, %d], \"lights\": [", probe_starts[0], probe_boots[0], probe_starts[1], probe_boots[1], line(W_HUBA_RST_N), line(W_HUBC_RST_N));
         for (n = 0; n < N_LED; n++)
-            printf("%s%u", n ? ", " : "", lights[n]);
-        printf("]}");
+            fprintf(model_says, "%s%u", n ? ", " : "", lights[n]);
+        fprintf(model_says, "]}");
     } else
         return front_side(s);
     return true;

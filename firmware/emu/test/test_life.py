@@ -1,0 +1,171 @@
+"""The life of a board, from the empty chip: what only the real program on the wired chip can show. (Much of it is BenchRF's.)"""
+import ctypes as ct
+import os
+import re
+import subprocess
+
+import pytest
+from emu import ELF, elf_segments
+from emuboard import KNOWN, Board, Emu
+
+WATCHDOG_US = 2e6                                                       # hal.h, HAL_WATCHDOG_MS
+
+
+def new(e):
+    return [f for f in e.findings() if len(f) == 4 and not any(re.search(k, f[1]) for k in KNOWN)]
+
+
+def symbol(name):
+    for line in subprocess.run(["arm-none-eabi-nm", ELF], capture_output=True, text=True).stdout.splitlines():
+        w = line.split()
+        if len(w) == 3 and w[2] == name:
+            return int(w[0], 16) & ~1
+    raise KeyError(name)
+
+
+@pytest.fixture
+def b():
+    with Board() as board:
+        yield board
+        assert not board.breaches()
+
+
+def everything_on(b):
+    for n in range(1, 9):
+        b.send(":PORT %d ON; :OUTPut:LIMit %d,0.5; :OUTPut %d ON; :CONTact %d CLOSE" % (n, n, n, n))
+    for n in range(1, 5):
+        b.send(":SUPPly:VOLTage %d,5; :SUPPly %d ON" % (n, n))
+    assert not b.errors()
+    b.side("skip 60")
+    s = b.state()
+    assert all(s["fed"].values()) and s["contacts"] == [1] * 8
+    return s
+
+
+# ---- the first power-up
+def test_an_empty_chip_takes_the_program_over_usb_and_nothing_is_on():
+    """Raspberry Pi's own ROM, from reset: a drive appears, the .uf2 is copied, the program starts and is a serial port. Until then, and with 12 V there,
+    every output is off by its resistors alone."""
+    e = Emu(boot_rom=True, blank=True)
+    assert e.names["product"] == "RP2350 Boot"
+    e.run(0.3)
+    import json
+    s = json.loads(e.lib.emu_side(b"state").decode())
+    assert not any(s["fed"].values()) and s["converting"] == [0] * 4 and s["data"] == [0] * 8 and s["contacts"] == [0] * 8 and not any(s["unlocked"])
+    e.copy_uf2(ELF)
+    assert e.until(lambda: e.lib.emu_usb_state() != 3, 3, 0.001)
+    flash = ct.string_at(e.lib.emu_memory(1), 1 << 21)
+    assert all(flash[at - 0x10000000:][:len(d)] == d for at, d in elf_segments(ELF))
+    e.boot()
+    assert e.names["product"].startswith("BenchPower") and e.ask("*IDN?").split(",")[1] == "BenchPower"
+
+
+def test_the_boot_button():
+    """Held while RUN is pressed: the ROM's drive in place of the program."""
+    e = Emu(boot_rom=True)
+    assert e.names["product"].startswith("BenchPower")
+    e.lib.emu_push(0, 1)
+    e.lib.emu_push(1, 1)
+    e.run(0.05)
+    e.lib.emu_push(1, 0)
+    e.boot()
+    assert e.names["product"] == "RP2350 Boot"
+
+
+@pytest.mark.parametrize("flip", [0, 1])
+def test_the_pcs_plug_goes_in_either_way(flip):
+    e = Emu(flip=flip)
+    assert e.us < 1e6 and e.ask("*IDN?").split(",")[1] == "BenchPower"
+
+
+# ---- the host
+def test_a_host_that_never_raises_dtr():
+    """Some terminal programs leave DTR low, which TinyUSB takes for nobody there."""
+    e = Emu()
+    e.dtr(False)
+    e.run(0.05)
+    assert e.ask("*IDN?", 1).count(",") == 3 and e.ask(":SYSTem:ERRor?", 1).startswith("0,")
+
+
+def test_a_bus_reset_changes_no_output(b):
+    s = everything_on(b)
+    b.lib.emu_usb_bus_reset()
+    b.boot()
+    b.run(0.1)
+    assert b.state()["fed"] == s["fed"] and not b.errors()
+
+
+# ---- hangs
+def test_the_watchdog_ends_a_hang_and_the_outputs_stay(b):
+    """The main loop runs into 'b .': 2 s later the controller starts again. The outlets are watched all the while."""
+    s = everything_on(b)
+    at = b.lib.emu_memory(1) + symbol("outlets_task") - 0x10000000
+    was = ct.string_at(at, 2)
+    ct.memmove(at, b"\xfe\xe7", 2)
+    t = b.us
+    gaps = 0
+    while b.us - t < 2.5e6 and b.lib.emu_usb_state() == 3:
+        b.run(0.002)
+        gaps += min(b.lib.emu_part_volts(6, k, 6) for k in range(8)) < 4.5   # the fuses of USB1 to USB8 (netlist.FUSE), OUT
+    assert 1.9e6 < b.us - t < 2.1e6 and not gaps
+    ct.memmove(at, was, 2)
+    b.boot()                                                            # once is forgiven
+    b.run(0.2)
+    assert 105 in [c for c, _ in b.errors()] and b.state()["fed"] == s["fed"]
+
+
+def test_the_watchdog_is_fed_in_time_whatever_the_board_does(b):
+    fed = b.variable("chip_fed_gap", ct.c_uint64)
+    worst = {}
+    everything_on(b)
+    for what in ("*TST?", ":MEASure:INput? 3,200", ":MEASure:ALL?", ":HOST:LOST DROP", ":HOST:LOST HOLD", ":OUTPut:CYCLe 1,500", ":SUPPly 1 OFF", ":PORT:CYCLe 3,300", ":OFF"):
+        fed.value = 0
+        b.send(what)
+        b.ask("*IDN?") if "?" not in what else b.line()
+        worst[what] = fed.value / 12e6
+    b.errors()
+    print({k: "%.2f ms" % v for k, v in worst.items()})
+    assert max(worst.values()) * 1000 < WATCHDOG_US / 4, worst
+
+
+def test_the_stack_has_room(b):
+    """Painted first; then the lowest byte that anything has written, after a run through the commands with interrupts between them."""
+    top, size = symbol("__StackTop"), 4096
+    ram = b.lib.emu_memory(2) + top - size - 0x20000000
+    free = b.lib.emu_reg(13) - (top - size) - 64
+    assert 2048 < free < size
+    ct.memset(ram, 0xa5, free)
+    everything_on(b)
+    for c in ("*TST?", ":MEASure:ALL?", ":MEASure:INput?", ":HOST:LOST DROP", ":HOST:LOST HOLD", ":PORT:LEVels? 5", ":BUDGet?", "*LST?", ":OFF"):
+        b.send(c)
+        b.side("skip 30")
+    b.rx = b""
+    b.more()
+    b.rx = b""
+    b.errors()
+    used = size - next(i for i, x in enumerate(ct.string_at(ram, size)) if x != 0xa5)
+    print("stack: %d of %d bytes used" % (used, size))
+    assert used < size * 3 // 4
+
+
+# ---- the pins' timing
+@pytest.mark.parametrize("stall, pull, answer", [(0, 32e3, 50), (0, 113e3, 900), (3, 50e3, 300), (12, 50e3, 900)])
+def test_timing_at_the_corners(stall, pull, answer):
+    """The processor's fastest and slow (so many clocks more for every instruction from the flash), the pads' pulls from end to end, and the bus's
+    chips quick or as slow as their data sheets allow. Every part looks at set-up, hold and widths at its own pins (parts.c)."""
+    with Board(options={"pull": pull}) as b:
+        b.variable("emu_stall").value = stall
+        b.variable("i2c_valid_ns", ct.c_double).value = answer
+        everything_on(b)
+        assert b.ask("*TST?") == "0"
+        b.ask(":MEASure:ALL?"), b.ask(":MEASure:INput?")
+        b.do(":OFF")
+        assert not b.breaches()
+
+
+def test_the_lights_bits(b):
+    """WS2812B-2020: a 0 is high for 0.22 to 0.38 us, a 1 for 0.58 to 1 us, low for 0.58 us and more, or 0.22 after a 1: its data sheet's table."""
+    everything_on(b)
+    low, high0, high1, max0, max1 = (b.lib.emu_led_ns(k) for k in (0, 1, 2, 3, 4))
+    print(low, high0, high1, max0, max1)
+    assert 220 <= high0 and max0 <= 380 and 580 <= high1 and max1 <= 1000 and low >= 220

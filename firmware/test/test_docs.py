@@ -34,6 +34,14 @@ def fits(name, header):
         y.upper() in (x.upper(), re.match(r"[^a-z]*", x)[0]) for x, y in zip(a, b))
 
 
+def like(what, got):
+    """'...' stands for anything; a number with a point may be a tenth off: a converter has steps."""
+    if re.fullmatch(".*".join(re.escape(x) for x in what.split("...")), got):
+        return True
+    a, b = what.split(","), got.split(",")
+    return len(a) == len(b) and all(x == y or (re.fullmatch(r"-?\d+\.\d", x) and re.fullmatch(r"-?\d+\.\d", y) and abs(float(x) - float(y)) < 0.11) for x, y in zip(a, b))
+
+
 def test_every_example():
     done, last = 0, None
     with Board() as b:
@@ -47,7 +55,7 @@ def test_every_example():
             elif kind == "reply":
                 assert "?" in cmd, where
                 got = b.ask(cmd)
-                assert re.fullmatch(".*".join(re.escape(x) for x in what.split("...")), got), "%s: %s" % (where, got)
+                assert like(what, got), "%s: %s" % (where, got)
                 assert not b.errors(), where
             else:
                 assert "?" not in cmd, where + ": a query without its reply"

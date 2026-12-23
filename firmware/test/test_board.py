@@ -270,20 +270,16 @@ def test_button(b):
 
 
 def test_input_over_its_limit(b):
-    some_on(b)
-    b.side("supply 4")                              # a supply that sags: the same watts need more than 21 A of it
-    for n in (1, 2, 3, 4):
-        b.side("load SUP%d 0 1" % n)
-    b.side("load OUT3 0 0")
-    b.side("supply 12")
-    b.do(":SUPPly 1 OFF")
-    b.do("*CLS")
     for n in (1, 2, 3):
         set_supply(b, n, 20, 3, 20)
         b.side("load SUP%d 0 2.9" % n)
-    b.do(":SUPPly 1 ON"), b.do(":SUPPly 2 ON")
+        b.do(":SUPPly %d ON" % n)
+    b.do(":OUTPut:LIMit 3,2.1")
+    b.side("load OUT3 0 2")
+    b.do(":OUTPut 3 ON")
     b.side("skip 30")
-    b.side("supply 6")                              # half the voltage: twice the current
+    assert not everything_is_off(b)                 # all that the budget allows, and 12 V bear it
+    b.side("supply 9.3")                            # a supply that sags: the same watts take more than 21 A of it. Below 9.0 V the input circuit opens
     b.side("skip 50")
     assert everything_is_off(b)
     assert b.ask(":SUPPly? 1") == "TRIPPED,INPUT"
@@ -322,8 +318,8 @@ def test_host_goes_away(b):
     assert not everything_is_off(b)                 # a USB restart is shorter
     b.side("skip 3000")
     assert everything_is_off(b)
-    b.do("*CLS")
     b.side("host on")
+    b.do("*CLS")
     b.do(":HOST:LOST HOLD")
 
 
@@ -546,12 +542,13 @@ def test_what_waits_does_not_switch_on_after_a_stop(b, stop):
     b.do(":HOST:LOST DROP"), b.do(":OUTPut 1 ON")
     if stop == "button":
         b.side("press 300")
+        b.send(":OUTPut:CYCLe 1,900")               # it waits, and meanwhile everything goes off
+        b.side("skip 1000")
     else:
-        b.side("host off")
-        b.side("skip 4600")
-    b.send(":OUTPut:CYCLe 1,900")                   # it waits, and meanwhile everything goes off
-    b.side("skip 1000")
-    b.side("host on")
+        b.side("host off 500")                      # the cable is pulled while it waits
+        b.send(":OUTPut:CYCLe 1,6000")
+        b.side("skip 7000")
+        b.side("host on")
     assert [c for c, _ in b.errors()] == [102, 102] and everything_is_off(b)
     b.clear()
     b.do(":OUTPut 1 ON")
