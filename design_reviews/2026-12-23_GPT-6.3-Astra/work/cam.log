@@ -1,0 +1,11 @@
+PTH Counter({('T3', 'round'): 3350, ('T1', 'round'): 314, ('T8', 'round'): 48, ('T2', 'round'): 36, ('T8', 'slot'): 36, ('T4', 'round'): 27, ('T5', 'slot'): 20, ('T7', 'round'): 16, ('T9', 'round'): 8, ('T10', 'round'): 8, ('T11', 'round'): 2, ('T6', 'slot'): 2})
+NPTH Counter({('T1', 'round'): 10, ('T2', 'round'): 5})
+drills including slots, same dimensions and centers within 1 um 3882 needing rounding allowance 5
+min trace 0.12 vias (drill,land) Counter({(0.25, 0.45): 3335, (0.2, 0.35): 314, (0.25, 0.6): 15})
+front copper, numbered pads 3624 not at named D03 flash (incl region draws) 0 []
+F 3595 flashes/regions, 3554 distinct mask openings; gaps <=.151 mm [(0.15, 176), (0.09, 136), (0.14, 16)]
+min gaps 0.09 (28.7, 121.4, 28.3, 121.4)
+min gaps 0.09 (28.7, 121.4, 29.1, 121.4)
+min gaps 0.09 (28.7, 121.4, 28.7, 121.0)
+overlapping numbered pad 3537 openings spanning unlike pad nets 0 []
+B 155 flashes/regions, 155 distinct mask openings; gaps <=.151 mm []

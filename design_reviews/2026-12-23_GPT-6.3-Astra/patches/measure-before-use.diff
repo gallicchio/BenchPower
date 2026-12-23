@@ -1,0 +1,59 @@
+diff --git a/firmware/src/inputs.c b/firmware/src/inputs.c
+index adb52d1..c59dd2b 100644
+--- a/firmware/src/inputs.c
++++ b/firmware/src/inputs.c
+@@ -15,8 +15,8 @@ enum { R_ID = 0, R_MODE = 2, R_CLOCK = 3 };
+ #define CLOCK 0xff96                /* all channels, no crystal, oversampling 4096 (976 readings a second at 8 MHz), high resolution */
+ 
+ #define MODE 0x0110                 /* as it wakes up, but its RESET bit cleared: then the status word says it if the chip starts again by itself */
+-#define STATUS_MASK 0x0700          /* in the status word: RESET, and the words' length */
+-#define STATUS_GOOD 0x0100
++#define STATUS_MASK 0x07ff          /* RESET, word length and DRDY for each of the eight channels */
++#define STATUS_GOOD 0x01ff
+ 
+ unsigned inputs_over;
+ static bool started[2];
+diff --git a/firmware/src/outlet.c b/firmware/src/outlet.c
+index 7af3e18..30979a4 100644
+--- a/firmware/src/outlet.c
++++ b/firmware/src/outlet.c
+@@ -343,14 +343,17 @@ static bool supply_on(int s)
+         return bad_line(o);
+     hal_delay_us(2000);                                 /* its supply VCC rises and its registers answer */
+     const bool set = supply_begin(s, sup[s].range, start, outlets[o].limit);
+-    if (set && monitor_read(o) && readings[o].v > start + 0.5f && !falls_to(o, start + 0.5f, EMPTY_US)) {       /* it can give current and take none: not onto a live wire */
++    bool ok;
++    if (!set || !monitor_read(o)) {
++        release(o, &ok);
++        return err(E_HARDWARE, "SUP%d: %s: not switched on", s + 1, set ? "cannot read its voltage" : "does not take its settings");
++    }
++    if (readings[o].v > start + 0.5f && !falls_to(o, start + 0.5f, EMPTY_US)) {       /* it can give current and take none: not onto a live wire */
+         char v[24];
+-        bool ok;
+         release(o, &ok);
+         return err(E_CONFLICT, "SUP%d: %s V stand on it from outside: not switched on", s + 1, fmt_fixed(v, (double)readings[o].v, 2));
+     }
+-    if (!set || !supply_output(s, true)) {
+-        bool ok;
++    if (!supply_output(s, true)) {
+         release(o, &ok);
+         return err(E_HARDWARE, "SUP%d does not take its settings: off", s + 1);
+     }
+diff --git a/firmware/test/test_mutants.py b/firmware/test/test_mutants.py
+index 1b7ae06..6b798c0 100644
+--- a/firmware/test/test_mutants.py
++++ b/firmware/test/test_mutants.py
+@@ -82,11 +82,11 @@ MUTANTS = [     # what is broken, the file, what stands there, what stands there
+     ("a supply's current is rounded up", "outlet.c", "floorf(amps * 20 + 0.01f) / 20", "ceilf(amps * 20) / 20", "test_a_supplys_current_goes"),
+     ("off leaves a supply full", "outlet.c", "supply_output((int)(o - SUP1), false))\n        falls_to", "0)\n        falls_to", "test_off_empties"),
+     ("the button leaves a supply full", "outlet.c", "        if (was_low)\n            empty_supplies();\n", "", "test_off_empties"),
+-    ("a supply goes onto a live wire", "outlet.c", "if (set && monitor_read(o)", "if (0 && monitor_read(o)", "test_not_onto_a_live_wire"),
++    ("a supply goes onto a live wire", "outlet.c", "if (readings[o].v > start + 0.5f", "if (0", "test_not_onto_a_live_wire"),
+     ("a cable's marker is taken for a board", "commands.c", "va > least && va < most, two = vb > least && vb < most", "va < most, two = vb < most", "test_a_markers_resistor"),
+     ("what hangs on a silent shared monitor stays on", "outlet.c", 'gone(o, WHY_LOST, "a shared limit is gone");', ";", "test_the_shared_monitors_must_answer"),
+     ("an ADC's frame is not checked", "inputs.c", "if (!frame(c, 0, 0, v, &status) || (status & STATUS_MASK) != STATUS_GOOD)", "if (frame(c, 0, 0, v, &status), 0)", "test_an_adc_that_dies"),
+-    ("an ADC that started again is not noticed", "inputs.c", "#define STATUS_MASK 0x0700", "#define STATUS_MASK 0x0300", "test_an_adc_that_dies"),
++    ("an ADC that started again is not noticed", "inputs.c", "#define STATUS_MASK 0x07ff", "#define STATUS_MASK 0x03ff", "test_an_adc_that_dies"),
+     ("two commands with one short form", "commands.c", '":OUTPUTS?"', '":OUTPuts?"', "test_every_short_form"),
+     ("the calibration is not kept", "settings.c", "if (!hal_keep(&kept, sizeof kept))", "if (0)", "test_calibration"),
+     ("a calibration that was not written is said to be", "settings.c", "return !memcmp(&back, &kept, sizeof kept);", "return true;", "test_calibration_that_is_not_kept"),

@@ -1,0 +1,7 @@
+check: one 0.4 mm line 49.2 ohm, by formula 50.2 ohm
+legs 0.18 mm: gap 0.12  90.3  gap 0.15  96.2  gap 0.18 101.0  gap 0.20 103.6   ohm
+legs 0.20 mm: gap 0.12  87.3  gap 0.15  92.9  gap 0.18  97.3  gap 0.20  99.8   ohm
+legs 0.22 mm: gap 0.12  84.6  gap 0.15  89.9  gap 0.18  94.0  gap 0.20  96.4   ohm
+legs 0.24 mm: gap 0.12  82.1  gap 0.15  87.1  gap 0.18  91.0  gap 0.20  93.2   ohm
+legs 0.26 mm: gap 0.12  79.7  gap 0.15  84.5  gap 0.18  88.2  gap 0.20  90.3   ohm
+this board: legs 0.220, gap 0.150: 89.9 ohm between the legs with the pour 0.2 mm away, 92.4 without it (USB wants 90 +- 15 %)

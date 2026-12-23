@@ -1,0 +1,74 @@
+parts that fit their pads turned round, by footprint:
+   CP_Elec_6.3x7.7                                        4  ELSEWHERE seen when fitted  mark 1.31 to 1.31 mm2   C3118 C3218 C3318 C3418
+   CP_Elec_8x10                                          10  mark      seen when fitted  mark 1.17 to 1.17 mm2   C205 C206 C207 C208 C243 C244 C3105 C3205 ...
+   Crystal_SMD_3225-4Pin_3.2x2.5mm                        8  mark      seen when fitted  mark 1.09 to 1.09 mm2   Y100 Y120 Y140 Y160 Y180 Y300 Y350 Y400
+   D_SMA                                                 20  mark      seen when fitted  mark 0.91 to 0.91 mm2   D1101 D1201 D1301 D1401 D1502 D1602 D1702 D1802 ...
+   D_SMB                                                  2  mark      seen when fitted  mark 1.06 to 1.06 mm2   D200 D201
+   D_SOD-123                                              1  mark      seen when fitted  mark 0.47 to 0.47 mm2   D202
+   D_SOD-123F                                            20  mark      seen when fitted  mark 0.43 to 0.43 mm2   D1100 D1200 D1300 D1400 D1501 D1601 D1701 D1801 ...
+   D_SOD-882                                             16  mark      seen when fitted  mark 0.24 to 0.24 mm2   D1102 D1103 D1202 D1203 D1302 D1303 D1402 D1403 ...
+   LED_WS2812B-2020_PLCC4_2.0x2.0mm                      21  mark      seen when fitted  mark 0.18 to 0.18 mm2   D1104 D1204 D1304 D1404 D1505 D1605 D1705 D1805 ...
+   MSOP-10_3x3mm_P0.5mm                                  22  mark      seen when fitted  mark 0.17 to 0.17 mm2   U1101 U1201 U1301 U1401 U1502 U1602 U1702 U1802 ...
+   PinHeader_2x08_P2.54mm_Vertical                        3  mark      seen when fitted  mark 1.06 to 1.06 mm2   J600 J601 J700
+   QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias        4  mark      seen when fitted  mark 0.14 to 0.14 mm2   U120 U140 U160 U180
+   RP2350A_QFN-60_7x7mm_P0.4mm_RPi                        3  mark      seen when fitted  mark 0.27 to 0.27 mm2   U300 U350 U400
+   SO-4_4.4x4.3mm_P2.54mm                                 8  mark      seen when fitted  mark 0.17 to 0.17 mm2   U700 U701 U702 U703 U704 U705 U706 U707
+   SOT-23-6                                               8  mark      seen when fitted  mark 0.16 to 0.17 mm2   D100 D350 D400 D530 D531 D720 U720 U721
+   SOT-583-8                                              1  mark      seen when fitted  mark 0.11 to 0.11 mm2   U220
+   SSOP-20_5.3x7.2mm_P0.65mm                              1  mark      seen when fitted  mark 0.28 to 0.28 mm2   U100
+   TQFP-32_5x5mm_P0.5mm                                   2  mark      seen when fitted  mark 0.28 to 0.28 mm2   U600 U601
+   TSSOP-24_4.4x7.8mm_P0.65mm                             3  mark      seen when fitted  mark 0.17 to 0.17 mm2   U504 U505 U506
+   Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm               20  mark      seen when fitted  mark 0.26 to 0.26 mm2   U1100 U1200 U1300 U1400 U1500 U1501 U1600 U1601 ...
+   Texas_YFP0012_DSBGA-12_1.2x1.6mm_P0.4mm                8  mark      seen when fitted  mark 0.26 to 0.26 mm2   U1102 U1202 U1302 U1402 U1503 U1603 U1703 U1803
+   WQFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm                   4  mark      seen when fitted  mark 0.14 to 0.14 mm2   U500 U501 U502 U503
+   WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm                   1  mark      seen when fitted  mark 0.27 to 0.27 mm2   U200
+257 parts looked at: 67 fit their pads one way only, 0 are wired the same either way, 190 need a mark
+of those 190: 186 have a mark on the silkscreen at pin 1 (57 of them dots this tool added), 0 of them covered once the parts are fitted; 4 have NONE or one elsewhere
+   C207   F its mark is printed over by U201's drawing
+   C208   F its mark is printed over by D201's drawing
+   D1100  F its mark is printed over by J1100's drawing
+   D1102  F its mark is printed over by D1103's drawing
+   D1103  F its mark is printed over by D1102's drawing
+   D1200  F its mark is printed over by J1200's drawing
+   D1202  F its mark is printed over by D1203's drawing
+   D1203  F its mark is printed over by D1202's drawing
+   D1300  F its mark is printed over by J1300's drawing
+   D1302  F its mark is printed over by D1303's drawing
+   D1303  F its mark is printed over by D1302's drawing
+   D1400  F its mark is printed over by J1400's drawing
+   D1402  F its mark is printed over by D1403's drawing
+   D1403  F its mark is printed over by D1402's drawing
+   D1503  F its mark is printed over by D1504's drawing
+   D1504  F its mark is printed over by D1503's drawing
+   D1603  F its mark is printed over by D1604's drawing
+   D1604  F its mark is printed over by D1603's drawing
+   D1703  F its mark is printed over by D1704's drawing
+   D1704  F its mark is printed over by D1703's drawing
+   D1803  F its mark is printed over by D1804's drawing
+   D1804  F its mark is printed over by D1803's drawing
+   D200   F its mark is printed over by the board's text's text '12V IN 20A'
+   D2100  F its mark is printed over by J2100's drawing
+   D2200  F its mark is printed over by J2200's drawing
+   D2300  F its mark is printed over by J2300's drawing
+   D2400  F its mark is printed over by J2400's drawing
+   D2500  F its mark is printed over by J2500's drawing
+   D2600  F its mark is printed over by J2600's drawing
+   D2700  F its mark is printed over by J2700's drawing
+   D2800  F its mark is printed over by J2800's drawing
+   D3100  F its mark is printed over by J3100's drawing
+   D3101  F its mark is printed over by J3100's drawing
+   D3200  F its mark is printed over by J3200's drawing
+   D3201  F its mark is printed over by J3200's drawing
+   D3300  F its mark is printed over by J3300's drawing
+   D3301  F its mark is printed over by J3300's drawing
+   D3400  F its mark is printed over by J3400's drawing
+   D3401  F its mark is printed over by J3400's drawing
+   U1500  F its mark is printed over by U1500's text 'U1500'
+   U1600  F its mark is printed over by U1600's text 'U1600'
+   U1700  F its mark is printed over by U1700's text 'U1700'
+   U1800  F its mark is printed over by U1800's text 'U1800'
+   C3118  F CP_Elec_6.3x7.7                          ELSEWHERE (mark 1.307 mm2)
+   C3218  F CP_Elec_6.3x7.7                          ELSEWHERE (mark 1.307 mm2)
+   C3318  F CP_Elec_6.3x7.7                          ELSEWHERE (mark 1.307 mm2)
+   C3418  F CP_Elec_6.3x7.7                          ELSEWHERE (mark 1.307 mm2)
+references: 446 printed, 615 not

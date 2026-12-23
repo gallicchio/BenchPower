@@ -1,0 +1,219 @@
+
+Direction update instrumented: reset-gap
+:OUTP 1 OFF -> U502 before direction write: latch ffdf direction ffff; reset, then write ffdf
+[]
+@skip 100 -> OUT1 1.044 V, firmware on=0, line=1
+OUT1 2.094 V, firmware on=0, line=1
+OUT1 0.000 V, firmware on=0, line=0
+{}
+:OUTP? 1 -> OFF
+=OUT1 -> [0.0, 0.0] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [(-240, '-240,"Hardware error; expander X3 lost its settings"')] sim flags none
+
+Monitor guard instrumented: no-mask
+:OUTP:LIM 1,0.1;:OUTP 1 ON -> OUT1: 06h only lost
+[]
+@skip 100 -> {}
+@load OUT1 24 -> {}
+@skip 1000 -> {}
+:OUTP:LIM? 1 -> 0.100
+:OUTP? 1 -> ON
+=OUT1 -> [12.0, 0.5] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [] sim flags none
+
+Prebias instrumented: no-preflight
+@back SUP1 12 -> {}
+@skip 100 -> {}
+:SUPP:VOLT 1,3.3;:SUPP 1 ON -> SUP1: missing preflight read
+SUP1: missing preflight read
+SUP1: missing preflight read
+[]
+@skip 100 -> {}
+:SUPP? 1 -> ON
+=SUP1 -> [12.0, 0.0] OE [1, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [] sim flags none
+
+Lost DRDY instrumented: not-ready
+@vin 9 12 -> {}
+:MEAS:IN? 9 -> 11.8859
+queue [] sim flags none
+
+One bad adoption bit instrumented: adopt-bit
+:SUPP:CEIL 1,20;:SUPP:VOLT 1,20;:SUPP:CURR 1,3;:SUPP 1 ON -> []
+@skip 100 -> {}
+@restart -> SUP1: readback of REF high 03 -> 01
+{}
+:SUPP:CEIL? 1 -> 9.766
+:SUPP:CURR 1,5 -> [(105, '105,"Restarted; what was on is on; ceilings, the budget and the limits of what is off are the defaults"')]
+@load SUP1 4.2 -> {}
+@skip 500 -> {}
+:SUPP:VOLT? 1 -> 9.746
+:BUDG? -> 60.0,228.0
+=SUP1 -> [19.995, 4.7607] OE [1, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [] sim flags none
+
+Uncertain voltage commit instrumented: lost-result
+:SUPP:CEIL 1,20;:SUPP:VOLT 1,5;:SUPP:CURR 1,3;:SUPP 1 ON -> []
+@skip 100 -> {}
+:SUPP:VOLT 1,20 -> SUP1: REF accepted, transfer reported failed
+SUP1: REF accepted, transfer reported failed
+SUP1: REF accepted, transfer reported failed
+[(-240, '-240,"Hardware error; SUP1 does not take the voltage"')]
+@skip 100 -> {}
+:SUPP:CURR 1,5 -> []
+@load SUP1 4.2 -> {}
+@skip 500 -> {}
+:SUPP:VOLT? 1 -> 5.000
+:BUDG? -> 34.2,228.0
+=SUP1 -> [19.995, 4.7607] OE [1, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [] sim flags none
+
+Down ramp stock
+:SUPP:CEIL 1,20;:SUPP:VOLT 1,20;:SUPP:CURR 1,3;:SUPP 1 ON -> []
+@skip 100 -> {}
+:SUPP:RAMP 1,0.1;:SUPP:VOLT 1,5;:SUPP:CURR 1,5 -> [(103, '103,"Over the budget; SUP1: 100.0 W of 60 at 20.0 V; lower its limit or its voltage first"')]
+:BUDG? -> 72.2,228.0
+:SUPP:RAMP 1,0 -> []
+@skip 40 -> {}
+:BUDG? -> 23.3,228.0
+=SUP1 -> [19.247, 0.0] OE [1, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [] sim flags none
+
+Fast down stock
+:SUPP:CEIL 1,20;:SUPP:VOLT 1,20;:SUPP:CURR 1,3;:SUPP 1 ON -> []
+@skip 100 -> {}
+:SUPP:VOLT 1,5;:SUPP:CURR 1,5 -> []
+:BUDG? -> 34.2,228.0
+:SUPP:MODE? 1 -> VOLTAGE
+=SUP1 -> [19.964, 0.0] OE [1, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [] sim flags none
+
+Orphan unlock stock
+:SUPP:CEIL 1,20;:SUPP:VOLT 1,20;:SUPP:CURR 1,3;:SUPP 1 ON -> []
+@skip 100 -> {}
+:PORT:UNL 5,ON -> []
+@restart -> {}
+:PORT:UNL? 5 -> OFF
+:SUPP:RAMP 1,0.1;:SUPP:VOLT 1,5;:PORT:SOUR 5,SUPP;:PORT 5 ON -> [(105, '105,"Restarted; what was on is on; ceilings, the budget and the limits of what is off are the defaults"'), (104, '104,"Locked; USB5: SUP1 is above 5.5 V; :PORT:UNLock first if the board wants that"')]
+@skip 120 -> {}
+=USB5 -> [0.0, 0.0] OE [1, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [] sim flags none
+
+Lost converter stock
+:SUPP:CEIL 1,20;:SUPP:VOLT 1,20;:SUPP:CURR 1,3;:SUPP 1 ON -> []
+@skip 100 -> {}
+@dead B 0x74 -> {}
+@restart -> {}
+@skip 200 -> {}
+:SUPP? 1 -> TRIPPED,LOST
+:BUDG? -> 7.0,228.0
+=SUP1 -> [16.56, 0.0] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [(101, '101,"Tripped; SUP1: its converter did not answer after a restart; its last reading was 19.995 V"'), (105, '105,"Restarted; what was on is on; ceilings, the budget and the limits of what is off are the defaults"')] sim flags none
+
+Normal stop stock
+:SUPP:CEIL 1,20;:SUPP:VOLT 1,20;:SUPP:CURR 1,3;:SUPP 1 ON -> []
+@skip 100 -> {}
+:SUPP 1 OFF -> []
+=SUP1 -> [0.468, 0.0] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [] sim flags none
+
+External drive stock
+:SUPP:CEIL 1,20;:SUPP:VOLT 1,20;:SUPP:CURR 1,3;:SUPP 1 ON -> []
+@skip 100 -> {}
+@back SUP1 12 -> {}
+:SUPP 1 OFF -> []
+:SUPP? 1 -> OFF
+=SUP1 -> [12.0, 0.0] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [] sim flags none
+
+Lost monitor stock
+:OUTP:LIM 1,0.1;:OUTP 1 ON -> []
+@forget B 0x40 -> {}
+@restart -> {}
+@skip 300 -> {}
+:OUTP? 1 -> TRIPPED,LOST
+=OUT1 -> [0.0, 0.0] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [(101, '101,"Tripped; OUT1: its limit was lost before a restart; its last reading was 3.466 V"'), (105, '105,"Restarted; what was on is on; ceilings, the budget and the limits of what is off are the defaults"')] sim flags none
+
+Shared silent stock
+:OUTP 1 ON -> []
+@dead B 0x4a -> {}
+@skip 1000 -> {}
+:OUTP? 1 -> TRIPPED,LOST
+=OUT1 -> [0.0, 0.0] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [(-240, '-240,"Hardware error; the input\'s monitor does not answer: its limit may be gone"'), (101, '101,"Tripped; OUT1: a shared limit is gone; its last reading was 12.000 V"')] sim flags none
+
+Broken NTC stock
+:OUTP 1 ON -> []
+@temp 3 999 -> {}
+@skip 3500 -> {}
+:OUTP? 1 -> TRIPPED,HOT
+=OUT1 -> [0.0, 0.0] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+:OUTP 1 ON -> [(102, '102,"All off; the thermistor at the input does not read"'), (-240, '-240,"Hardware error; OUT1: the thermistor at the input says nan C: not switched on"')]
+queue [] sim flags none
+
+Host absent on entry stock
+:HOST:LOST DROP;:OUTP 1 ON -> []
+@host off -> {}
+@restart -> {}
+@skip 6100 -> {}
+=OUT1 -> [0.0, 0.0] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+@host on -> {}
+:OUTP? 1 -> TRIPPED,HOST
+queue [(105, '105,"Restarted; what was on is on; ceilings, the budget and the limits of what is off are the defaults"'), (102, '102,"All off; the PC went away"')] sim flags none
+
+In-flight and queued stock
+:OUTP 1 ON -> []
+@press 300 -> {}
+>:OUTP:CYCL 1,700;:OUTP 3 ON -> queued
+>:OUTP 2 ON -> queued
+:OUTP? -> OFF,ON,OFF,OFF,OFF,OFF,OFF,OFF
+@skip 100 -> {}
+=OUT2 -> [12.0, 0.0] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [(102, '102,"All off; the button"'), (102, '102,"All off; OUT1: everything went off while this line ran: not switched on"')] sim flags none
+
+Limit granularity stock
+:SUPP:CURR 1,0.020 -> [(-222, '-222,"Data out of range; 0.05 to 5 A, not 0.020"')]
+:SUPP:CURR 1,0.026 -> [(-222, '-222,"Data out of range; 0.05 to 5 A, not 0.026"')]
+:SUPP:CURR 1,0.0999 -> []
+:SUPP:CURR? 1 -> 0.100
+:SUPP:CURR 1,0.079 -> []
+:SUPP:CURR? 1 -> 0.050
+queue [] sim flags none
+
+Short forms stock
+:OUTP? 1 -> OFF
+:OUTPUT? 1 -> OFF
+:OUTPUTS? -> 8
+queue [] sim flags none
+
+Marker stock
+@cc 5 A 5100 -> {}
+@cc 5 B 1000 -> {}
+:PORT 5 ON -> []
+:PORT:ATT? 5 -> A
+:PORT:LEV? 5 -> 0.00,0.00,0.41,0.09
+queue [] sim flags none
+
+ADC lost stock
+@vin 9 12 -> {}
+:MEAS:IN? 9 -> 11.8859
+@dead ADC 2 -> {}
+!:MEAS:IN? 9 -> error -240
+queue [] sim flags none
+
+Reset branch stock
+:PORT 5 OFF;:SUPP:VOLT 1,5;:SUPP 1 ON -> []
+@noreset 4 -> {}
+:OFF -> []
+=SUP1 -> [0.505, 0.0] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+=USB5 -> [0.0, 0.0] OE [0, 0, 0, 0] unlock [0, 0, 0, 0]
+queue [] sim flags none
+
+Ceiling staircase stock
+1 actual 3.302 adopted 3.302 ceiling 3.307 [(105, '105,"Restarted; what was on is on; ceilings, the budget and the limits of what is off are the defaults"')]
+2 actual 3.307 adopted 3.307 ceiling 3.312 [(105, '105,"Restarted; what was on is on; ceilings, the budget and the limits of what is off are the defaults"')]
+3 actual 3.312 adopted 3.312 ceiling 3.317 [(105, '105,"Restarted; what was on is on; ceilings, the budget and the limits of what is off are the defaults"')]
+4 actual 3.317 adopted 3.317 ceiling 3.322 [(105, '105,"Restarted; what was on is on; ceilings, the budget and the limits of what is off are the defaults"')]
+5 actual 3.322 adopted 3.322 ceiling 3.327 [(105, '105,"Restarted; what was on is on; ceilings, the budget and the limits of what is off are the defaults"')]
+end 3.327

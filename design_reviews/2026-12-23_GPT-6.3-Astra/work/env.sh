@@ -5,7 +5,7 @@ export PYTHONDONTWRITEBYTECODE=1
 K=~/.local/kicad10/AppDir/AppRun
 E=~/.local/micromamba/envs/em/bin/python
 slow() {
-    echo "$BASHPID $1 $2" >> "$D/work/pids.txt"
+    echo "$BASHPID ${1/#$HOME/\~} $2" >> "$D/work/pids.txt"
     nice -n 19 ionice -c 3 taskset -c 0-5 "$@"
 }
 ds() { python3 "$D/work/pages.py" "$@"; }

@@ -1,0 +1,228 @@
+GND In1.Cu fill polygons 1 clean components 1 area 27258.03
+GND In4.Cu fill polygons 1 clean components 1 area 27266.82
+GND F.Cu fill count 401 without direct hole center 19 max area 44.491
+GND B.Cu fill count 78 without direct hole center 0 max area 0
+GND In2.Cu fill count 54 without direct hole center 0 max area 0
+PC_GND In1.Cu fill polygons 1 clean components 1 area 185.16
+PC_GND In4.Cu fill polygons 1 clean components 1 area 185.16
+PC_GND F.Cu fill count 3 without direct hole center 0 max area 0
+PC_GND B.Cu fill count 1 without direct hole center 0 max area 0
+PC_GND In2.Cu fill count 0 without direct hole center 0 max area 0
+through grounds including pads 1267 20
+ground land U180 37 13.69 mm2: drilled pads 9 additional vias 12 closest to center 0.0
+ground land U3100 24 0.532 mm2: drilled pads 0 additional vias 3 closest to center 0.0
+ground land U400 61 11.56 mm2: drilled pads 9 additional vias 0 closest to center 0.0
+ground land U220 4 0.199 mm2: drilled pads 0 additional vias 1 closest to center 0.0
+ground land U600 25 0.437 mm2: drilled pads 0 additional vias 1 closest to center 0.001
+ground land U501 25 6.76 mm2: drilled pads 0 additional vias 4 closest to center 0.601
+ground land U350 61 11.56 mm2: drilled pads 9 additional vias 0 closest to center 0.0
+ground land U703 2 0.96 mm2: drilled pads 0 additional vias 1 closest to center 0.0
+ground land U503 25 6.76 mm2: drilled pads 0 additional vias 4 closest to center 0.601
+ground land U702 2 0.96 mm2: drilled pads 0 additional vias 1 closest to center 0.0
+ground land U300 61 11.56 mm2: drilled pads 9 additional vias 0 closest to center 0.0
+ground land U704 2 0.96 mm2: drilled pads 0 additional vias 1 closest to center 0.0
+ground land U705 2 0.96 mm2: drilled pads 0 additional vias 1 closest to center 0.0
+ground land U500 25 6.76 mm2: drilled pads 0 additional vias 4 closest to center 0.601
+ground land U160 37 13.69 mm2: drilled pads 9 additional vias 12 closest to center 0.0
+ground land U701 2 0.96 mm2: drilled pads 0 additional vias 1 closest to center 0.0
+ground land U3200 24 0.532 mm2: drilled pads 0 additional vias 3 closest to center 0.0
+ground land U3300 24 0.532 mm2: drilled pads 0 additional vias 3 closest to center 0.0
+ground land U706 2 0.96 mm2: drilled pads 0 additional vias 1 closest to center 0.0
+ground land U700 2 0.96 mm2: drilled pads 0 additional vias 1 closest to center 0.0
+ground land U3400 24 0.532 mm2: drilled pads 0 additional vias 3 closest to center 0.0
+ground land U601 25 0.437 mm2: drilled pads 0 additional vias 1 closest to center 0.001
+ground land U140 37 13.69 mm2: drilled pads 9 additional vias 12 closest to center 0.0
+ground land U502 25 6.76 mm2: drilled pads 0 additional vias 4 closest to center 0.601
+ground land U210 3 0.148 mm2: drilled pads 0 additional vias 1 closest to center 0.0
+ground land U210 9 0.838 mm2: drilled pads 0 additional vias 4 closest to center 0.27
+ground land U707 2 0.96 mm2: drilled pads 0 additional vias 1 closest to center 0.0
+ground land U120 37 13.69 mm2: drilled pads 9 additional vias 12 closest to center 0.0
+bypass C101 ground pad center to nearest same ground hole (0.0, 16.15, 44.02)
+bypass C102 ground pad center to nearest same ground hole (0.0, 15.22, 46.0)
+bypass C105 ground pad center to nearest same ground hole (0.0, 27.58, 45.05)
+bypass C106 ground pad center to nearest same ground hole (0.0, 26.65, 47.33)
+bypass C162 ground pad center to nearest same ground hole (0.0, 52.85, 100.53)
+bypass C233 ground pad center to nearest same ground hole (0.0, 185.68, 124.0)
+bypass C261 ground pad center to nearest same ground hole (0.0, 128.6, 75.38)
+bypass C3104 ground pad center to nearest same ground hole (0.0, 163.5, 25.17)
+bypass C3114 ground pad center to nearest same ground hole (0.0, 165.65, 18.93)
+bypass C3115 ground pad center to nearest same ground hole (0.0, 159.75, 13.875)
+bypass C3215 ground pad center to nearest same ground hole (0.0, 159.75, 38.875)
+bypass C3315 ground pad center to nearest same ground hole (0.0, 159.75, 63.875)
+bypass C3415 ground pad center to nearest same ground hole (0.0, 159.75, 88.875)
+USB H0_UP_DM F.Cu:18.26 outside reference centerline mm 0
+USB H0_UP_DP F.Cu:18.27 outside reference centerline mm 0
+USB HA_UP_DM F.Cu:48.98 B.Cu:2.94 outside reference centerline mm 1.492
+USB HA_UP_DP F.Cu:50.42 B.Cu:2.09 outside reference centerline mm 1.502
+USB HC_UP_DM F.Cu:129.78 outside reference centerline mm 0
+USB HC_UP_DP F.Cu:126.89 B.Cu:2.53 outside reference centerline mm 1.127
+USB HD1_DM F.Cu:48.07 B.Cu:1.35 outside reference centerline mm 1.661
+USB HD1_DP F.Cu:47.51 outside reference centerline mm 0
+USB HD2_DM F.Cu:30.57 B.Cu:1.35 outside reference centerline mm 1.661
+USB HD2_DP F.Cu:30.01 outside reference centerline mm 0
+USB HD3_DM F.Cu:31.87 B.Cu:1.35 outside reference centerline mm 1.661
+USB HD3_DP F.Cu:31.31 outside reference centerline mm 0
+USB HD4_DM F.Cu:49.37 B.Cu:1.35 outside reference centerline mm 1.661
+USB HD4_DP F.Cu:48.81 outside reference centerline mm 0
+USB HD5_DM F.Cu:52.17 B.Cu:1.35 outside reference centerline mm 1.661
+USB HD5_DP F.Cu:51.61 outside reference centerline mm 0
+USB HD6_DM F.Cu:34.67 B.Cu:1.35 outside reference centerline mm 1.661
+USB HD6_DP F.Cu:34.11 outside reference centerline mm 0
+USB HD7_DM F.Cu:38.97 B.Cu:1.35 outside reference centerline mm 1.661
+USB HD7_DP F.Cu:38.41 outside reference centerline mm 0
+USB HD8_DM F.Cu:56.47 B.Cu:1.35 outside reference centerline mm 1.661
+USB HD8_DP F.Cu:55.91 outside reference centerline mm 0
+USB HS_UP_DM F.Cu:6.80 B.Cu:15.63 outside reference centerline mm 1.426
+USB HS_UP_DP F.Cu:3.78 B.Cu:16.19 outside reference centerline mm 1.467
+USB J1_DM F.Cu:18.68 outside reference centerline mm 0.912
+USB J1_DP F.Cu:18.68 outside reference centerline mm 0.912
+USB J2_DM F.Cu:18.68 outside reference centerline mm 0.912
+USB J2_DP F.Cu:18.68 outside reference centerline mm 0.912
+USB J3_DM F.Cu:18.68 outside reference centerline mm 0.912
+USB J3_DP F.Cu:18.68 outside reference centerline mm 0.912
+USB J4_DM F.Cu:18.68 outside reference centerline mm 0.912
+USB J4_DP F.Cu:18.68 outside reference centerline mm 0.912
+USB J5_DM F.Cu:21.76 outside reference centerline mm 0
+USB J5_DP F.Cu:20.66 outside reference centerline mm 0
+USB J6_DM F.Cu:21.76 outside reference centerline mm 0
+USB J6_DP F.Cu:20.66 outside reference centerline mm 0
+USB J7_DM F.Cu:21.76 outside reference centerline mm 0
+USB J7_DP F.Cu:20.66 outside reference centerline mm 0
+USB J8_DM F.Cu:21.76 outside reference centerline mm 0
+USB J8_DP F.Cu:20.66 outside reference centerline mm 0
+USB MCU_DM F.Cu:15.05 B.Cu:1.74 outside reference centerline mm 1.492
+USB MCU_DP F.Cu:13.61 B.Cu:2.59 outside reference centerline mm 1.501
+USB M_UDM F.Cu:3.85 outside reference centerline mm 0
+USB M_UDP F.Cu:4.12 outside reference centerline mm 0
+USB P1_UDM F.Cu:3.85 outside reference centerline mm 0
+USB P1_UDP F.Cu:4.12 outside reference centerline mm 0
+USB P2_UDM F.Cu:3.85 outside reference centerline mm 0
+USB P2_UDP F.Cu:4.12 outside reference centerline mm 0
+USB PC_DM F.Cu:4.43 B.Cu:10.59 In2.Cu:1.45 outside reference centerline mm 4.268
+USB PC_DP F.Cu:5.38 B.Cu:7.57 In2.Cu:1.45 outside reference centerline mm 2.165
+USB PRB1_DM F.Cu:10.57 B.Cu:1.74 outside reference centerline mm 1.492
+USB PRB1_DP F.Cu:9.69 B.Cu:2.59 outside reference centerline mm 1.501
+USB PRB2_DM F.Cu:36.33 B.Cu:3.00 outside reference centerline mm 1.493
+USB PRB2_DP F.Cu:32.09 B.Cu:3.24 outside reference centerline mm 1.738
+longest individual gaps, incl antipads
+(0.9125, 'J4_DP', 'F.Cu', (79.75, 136.94))
+(0.9125, 'J4_DM', 'F.Cu', (77.75, 136.94))
+(0.9125, 'J3_DP', 'F.Cu', (61.25, 136.94))
+(0.9125, 'J3_DM', 'F.Cu', (59.25, 136.94))
+(0.9125, 'J2_DP', 'F.Cu', (42.75, 136.94))
+(0.9125, 'J2_DM', 'F.Cu', (40.75, 136.94))
+(0.9125, 'J1_DP', 'F.Cu', (24.25, 136.94))
+(0.9125, 'J1_DM', 'F.Cu', (22.25, 136.94))
+(0.8511, 'PC_DM', 'F.Cu', (8.6, 48.85))
+(0.6005, 'PRB2_DP', 'F.Cu', (30.85, 93.49))
+USB signal vias 46 over 2 mm from return center 18
+(3.589, 'PRB2_DP', 32.5, 95.1967, 29.853, 92.773)
+(3.109, 'PRB2_DM', 31.8, 95.1967, 29.853, 92.773)
+(2.938, 'PRB1_DP', 31.9, 70.1533, 34.827, 69.903)
+(2.938, 'MCU_DP', 55.2, 52.4967, 52.273, 52.747)
+(2.655, 'PC_DM', 6.3, 47.25, 7.195, 44.75)
+(2.445, 'HD8_DM', 159.85, 125.45, 161.05, 127.58)
+(2.445, 'HD7_DM', 141.35, 125.45, 142.55, 127.58)
+(2.445, 'HD6_DM', 122.85, 125.45, 124.05, 127.58)
+(2.445, 'HD5_DM', 104.35, 125.45, 105.55, 127.58)
+(2.359, 'HD4_DM', 85.15, 119.85, 87.21, 118.7)
+(2.359, 'HD3_DM', 66.65, 119.85, 68.71, 118.7)
+(2.359, 'HD2_DM', 48.15, 119.85, 50.21, 118.7)
+(2.359, 'HD1_DM', 29.65, 119.85, 31.71, 118.7)
+(2.316, 'PC_DM', 11.75, 49.2, 14.0, 49.75)
+(2.242, 'PC_DP', 11.75, 47.3, 9.96, 45.95)
+(2.241, 'PRB1_DM', 32.6, 70.1533, 34.827, 69.903)
+(2.241, 'MCU_DM', 54.5, 52.4967, 52.273, 52.747)
+(2.153, 'HC_UP_DP', 42.0, 50.6, 41.425, 48.525)
+(1.965, 'HD8_DM', 158.5, 125.45, 158.0, 127.35)
+(1.965, 'HD7_DM', 140.0, 125.45, 139.5, 127.35)
+(1.965, 'HD6_DM', 121.5, 125.45, 121.0, 127.35)
+(1.965, 'HD5_DM', 103.0, 125.45, 102.5, 127.35)
+(1.965, 'HD4_DM', 83.8, 119.85, 83.3, 121.75)
+(1.965, 'HD3_DM', 65.3, 119.85, 64.8, 121.75)
+(1.965, 'HD2_DM', 46.8, 119.85, 46.3, 121.75)
+(1.965, 'HD1_DM', 28.3, 119.85, 27.8, 121.75)
+(1.507, 'HS_UP_DM', 43.45, 67.75, 44.48, 66.65)
+(1.423, 'HA_UP_DP', 52.3467, 91.6, 51.15, 92.37)
+(1.267, 'PC_DP', 10.3, 47.3, 9.462, 48.25)
+(1.267, 'PC_DM', 10.3, 49.2, 9.462, 48.25)
+(1.199, 'HA_UP_DM', 52.3467, 92.3, 51.15, 92.37)
+(1.148, 'HS_UP_DP', 44.15, 67.75, 44.48, 66.65)
+(1.099, 'PRB2_DP', 30.7885, 93.35, 29.853, 92.773)
+(1.082, 'HC_UP_DP', 44.2, 49.8, 43.938, 48.75)
+(1.078, 'HS_UP_DM', 40.3, 53.85, 41.0, 53.03)
+(1.05, 'PC_DM', 8.6, 48.85, 9.462, 48.25)
+(0.703, 'HS_UP_DP', 40.3, 53.1, 41.0, 53.03)
+(0.686, 'MCU_DP', 52.85, 51.8115, 52.273, 51.4412)
+(0.686, 'HA_UP_DP', 52.2385, 89.6, 52.6093, 89.023)
+(0.685, 'PRB1_DP', 34.25, 70.8385, 34.827, 71.2076)
+(0.679, 'PRB2_DM', 30.2115, 93.35, 29.853, 92.773)
+(0.679, 'PRB1_DM', 34.25, 70.2615, 34.827, 69.903)
+(0.679, 'MCU_DM', 52.85, 52.3885, 52.273, 52.747)
+(0.679, 'HA_UP_DM', 51.6615, 89.6, 51.303, 89.023)
+(0.625, 'PC_DP', 17.9, 49.6, 17.9, 48.975)
+(0.625, 'PC_DM', 17.9, 50.3, 17.9, 50.925)
+tap center R1210 J2_DM offset 0.16
+tap center R1715 J7_DP offset 0.16
+tap center R1109 J1_DP offset 0.16
+tap center R1309 J3_DP offset 0.16
+tap center R1410 J4_DM offset 0.16
+tap center R1209 J2_DP offset 0.16
+tap center R1310 J3_DM offset 0.16
+tap center R1615 J6_DP offset 0.16
+tap center R1716 J7_DM offset 0.16
+tap center R1516 J5_DM offset 0.16
+tap center R1815 J8_DP offset 0.16
+tap center R1816 J8_DM offset 0.16
+tap center R1409 J4_DP offset 0.16
+tap center R1110 J1_DM offset 0.16
+tap center R1515 J5_DP offset 0.16
+tap center R1616 J6_DM offset 0.16
+front gap SW to FB 5V 0.939
+front gap SW to FB 3V3 0.995
+SUP 1 front SW to COMP / ISP pin / ISN pin 0.151 0.82 1.271
+SUP 2 front SW to COMP / ISP pin / ISN pin 0.151 0.82 1.271
+SUP 3 front SW to COMP / ISP pin / ISN pin 0.15 0.82 1.271
+SUP 4 front SW to COMP / ISP pin / ISN pin 0.15 0.82 1.271
+I2CA_SCL 393.09 mm 33 drills
+I2CA_SDA 418.89 mm 35 drills
+I2CB_SCL 330.59 mm 30 drills
+I2CB_SDA 394.59 mm 34 drills
+S1_SDA 18.15 mm 2 drills
+S1_SCL 14.24 mm 3 drills
+S2_SDA 15.14 mm 3 drills
+S2_SCL 13.11 mm 2 drills
+S3_SDA 28.94 mm 2 drills
+S3_SCL 15.37 mm 2 drills
+S4_SDA 18.3 mm 2 drills
+S4_SCL 18.63 mm 3 drills
+erode GND In1.Cu 0.1 mm: main and next 3 areas 26388.12 0.12 0.12 0.12
+erode GND In1.Cu 0.25 mm: main and next 3 areas 25133.51 5.44 1.85 1.85
+erode GND In1.Cu 0.5 mm: main and next 3 areas 23055.71 3.08 0.54 0.54
+erode GND In4.Cu 0.1 mm: main and next 3 areas 26399.58 0.12 0.12 0.12
+erode GND In4.Cu 0.25 mm: main and next 3 areas 25148.7 5.44 1.85 1.85
+erode GND In4.Cu 0.5 mm: main and next 3 areas 23075.36 3.08 0.54 0.54
+erode PC_GND In1.Cu 0.1 mm: main and next 3 areas 170.87
+erode PC_GND In1.Cu 0.25 mm: main and next 3 areas 148.7 0.14 0.14 0.14
+erode PC_GND In1.Cu 0.5 mm: main and next 3 areas 117.48 0.0
+erode PC_GND In4.Cu 0.1 mm: main and next 3 areas 170.87
+erode PC_GND In4.Cu 0.25 mm: main and next 3 areas 148.7 0.14 0.14 0.14
+erode PC_GND In4.Cu 0.5 mm: main and next 3 areas 117.48 0.0
+grounded capacitor pads 405 over 1 mm from hole center 0 largest [(0.45, 'C3420'), (0.45, 'C3413'), (0.45, 'C3412'), (0.45, 'C3411'), (0.45, 'C3410'), (0.45, 'C3409'), (0.45, 'C3408'), (0.45, 'C3403')]
+pad/trace/via minimum (no fills) F.Cu (0.11006, '3V3', 'U1102.B1', 'SWAP1', 'track')
+front SW_5V 45.16 mm2 (178.8, 113.5, 186.555, 121.5)
+front SW_3V3 10.63 mm2 (130.655, 74.85, 135.45, 77.5)
+front S1_SW1 64.37 mm2 (151.3, 19.675, 161.765, 28.472)
+front S1_SW2 45.53 mm2 (151.3, 12.55, 163.562, 19.438)
+front S1_VCC 6.82 mm2 (159.275, 9.65, 174.125, 17.575)
+front S1_CP 1.0 mm2 (160.73, 15.44, 162.41, 17.4)
+front LX_M 2.34 mm2 (57.65, 48.45, 62.6, 49.65)
+front LX_P1 2.34 mm2 (24.5, 73.05, 29.45, 74.25)
+front LX_P2 2.34 mm2 (24.5, 96.55, 29.45, 97.75)
+USB nearest power pad/trace/via (no fills) (0.97, 'M_UDM', 'U300.51', 'LX_M', 'U300.48', (61.9, 50.585, 62.6, 50.815)) (0.97, 'P1_UDM', 'U350.51', 'LX_P1', 'U350.48', (24.5, 71.885, 25.2, 72.115)) (0.97, 'P2_UDM', 'U400.51', 'LX_P2', 'U400.48', (24.5, 95.385, 25.2, 95.615))
+USB nearest clock pad/trace/via (no fills) (0.137, 'HC_UP_DM', 'track', 'HC_XO', 'via', (119.79, 93.09, 120.66, 93.96)) (0.137, 'HC_UP_DM', 'track', 'HC_XO', 'via', (120.44, 93.74, 120.71, 93.96)) (0.137, 'HC_UP_DM', 'track', 'HC_XO', 'via', (120.49, 93.74, 120.76, 94.01))
+pad/trace/via minimum (no fills) In1.Cu (0.127, 'HA_UP_DM', 'via', 'HA_UP_DP', 'via')
+pad/trace/via minimum (no fills) In2.Cu (0.127, 'HA_UP_DM', 'via', 'HA_UP_DP', 'via')
+pad/trace/via minimum (no fills) In3.Cu (0.127, 'HA_UP_DM', 'via', 'HA_UP_DP', 'via')
+pad/trace/via minimum (no fills) In4.Cu (0.127, 'HA_UP_DM', 'via', 'HA_UP_DP', 'via')
+pad/trace/via minimum (no fills) B.Cu (0.12426, 'SUP4', 'via', 'SWAP8', 'track')
