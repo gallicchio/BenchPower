@@ -40,8 +40,10 @@ def cases():
     yield "5 V, the converter's switch node", "SW_5V", ("U210", "6"), [(("L230", "1"), 10)], 0.1, 30
     for n in range(1, 5):
         yield "SUPPLY %d to USB %d, 3.3 A" % (n, n + 4), "SUP%d" % n, ("R3%d06" % n, "2"), [(("U1%d01" % (n + 4), "5"), 3.3)], 0.25, 120
+        for net, x, y in (("S%d_SW1", ("L3%d00", "1"), ("Q3%d01", "5")), ("S%d_SW2", ("L3%d00", "2"), ("U3%d00", "25")), ("S%d_VO", ("R3%d06", "1"), ("U3%d00", "26"))):
+            yield net % n + ", 6 A", net % n, (x[0] % n, x[1]), [((y[0] % n, y[1]), 6)], 0.1, 40
         yield "SUPPLY %d to its jack, 5 A" % n, "SUP%d" % n, ("R3%d06" % n, "2"), [(("J3%d00" % n, "1"), 5)], 0.2, 60
-    for net, a, b, amps in (("VBSW5", ("U1500", "6"), None, 3.3), ("VBUS5", None, ("J1500", "A4"), 3.3), ("VBUS1", None, ("J1100", "1"), 2.0), ("OUT1", None, ("J2100", "1"), 3.0), ("P1_SW", ("U2100", "6"), None, 3.0), ("S1_VO", ("U3100", "12"), ("R3106", "1"), 5.0)):
+    for net, a, b, amps in (("VBSW5", ("U1500", "6"), None, 3.3), ("VBUS5", None, ("J1500", "A4"), 3.3), ("VBUS1", None, ("J1100", "1"), 2.0), ("OUT1", None, ("J2100", "1"), 3.0), ("P1_SW", ("U2100", "6"), None, 3.0)):
         yield "%s, %.1f A" % (net, amps), net, a, [(b, amps)], 0.1, 40
     yield "3.3 V: 2 A to the far left", "3V3", ("L260", "2"), [(("U350", "11"), 0.3), (("U400", "11"), 0.3), (("U720", "1"), 0.5), (("U721", "1"), 0.5), (("U120", "10"), 0.4)], 0.4, 60
 
@@ -123,7 +125,7 @@ def main():
 
 def C_pads(C, B, net, e):
     """The cells of a pad, and of the part's other pads of the same net beside it (a transistor's drain, a chip's twin pins)."""
-    ps = [p for p in B.pads_by_ref[e[0]] if p["net"] == B.net(net) and (p["num"] == str(e[1]) or e[0][0] in "QU" and p["net"] == B.net(net))]
+    ps = [p for p in B.pads_by_ref[e[0]] if p["net"] == B.net(net) and (p["num"] == str(e[1]) or e[0][0] in "QU" and p["net"] == B.net(net)) and (e[0][:2] != "U3" or p["num"] not in ("12", "13") or p["num"] == str(e[1]))]     # ISP and ISN only sense
     m, o = C.models[B.net(net)], C.off[B.net(net)]
     out = []
     for p in ps:

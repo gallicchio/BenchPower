@@ -100,7 +100,7 @@ def pad_vias(v, pads):
     """One filled and capped via in every surface pad of a net whose plane runs under it; a grid of them in the big ones."""
     missed = []
     for ref, num, net, x, y, w, h, drill, tht in pads:
-        if tht or net not in SHOVE or not plane_at(net, x, y) or min(w, h) < 0.24:
+        if (ref, str(num)) in MEASURED or tht or net not in SHOVE or not plane_at(net, x, y) or min(w, h) < 0.24:
             continue
         size = stack.VIA if min(w, h) >= 0.45 else stack.VIA_FINE
         pitch = 0.85
@@ -218,6 +218,68 @@ def boot_tie(cu, pads):
         cu.track("BST_5V", "F.Cu", p, q, 0.2)
 
 
+# ---- what the monitors measure ---------------------------------------------------------------------------------------------
+# In each tile's own coordinates: the lines from the INA226's IN+ (pin 10), IN- (pin 9) and VBUS (pin 8) to the inner edges of its shunt's pads,
+# where no current runs. A router joins such a pin to the nearest copper of its net, a plane if there is one, and the monitor then reads the
+# plane's drop as current. tools/check_board.py (sense) follows them on the finished board.
+SENSE = {
+    "usba": ("U1%d01", (1, 2, 3, 4), [("10", [(5.4, 12.0), (6.6, 12.0), (7.15, 12.45)]), ("9", [(5.4, 12.5), (6.25, 12.5), (7.45, 13.7), (7.45, 14.7)]), ("9", [(6.0, 12.5), (6.0, 13.0)])]),
+    "usbc": ("U1%d02", (5, 6, 7, 8), [("10", [(5.8, 12.6), (7.0, 12.6), (7.55, 13.05)]), ("9", [(5.8, 13.1), (6.65, 13.1), (7.85, 14.3), (7.85, 15.3)]), ("9", [(6.4, 13.1), (6.4, 13.6)])]),
+    "out12": ("U2%d01", (1, 2, 3, 4, 5, 6, 7, 8), [("10", [(6.6, 10.0), (7.8, 10.0), (8.3, 10.45)]), ("9", [(6.6, 10.5), (7.45, 10.5), (8.65, 11.7), (8.65, 12.7)]), ("9", [(7.2, 10.5), (7.2, 11.0)])]),
+    "supply": ("U3%d01", (1, 2, 3, 4), [("10", [(9.9, 32.2), (11.2, 32.2), (11.9, 31.5), (11.9, 31.2)]), ("9", [(9.4, 32.65), (9.4, 33.75), (11.0, 33.75), (11.3, 33.5)]), ("9", [(9.4, 33.2), (8.9, 33.2)])]),
+    "intake": ("U201", (0,), [("10", [(9.25, 24.2), (7.1, 24.2), (6.2, 25.1)]), ("9", [(9.25, 23.7), (7.3, 23.7), (6.2, 22.6), (6.2, 20.1)]), ("9", [(8.7, 23.7), (8.7, 23.2)])]),
+    "buck5": ("U230", (0,), [("10", [(6.05, 13.6), (8.0, 13.6), (9.1, 12.5)]), ("9", [(6.05, 14.1), (8.0, 14.1), (9.1, 15.2), (9.1, 17.6)]), ("9", [(6.6, 14.1), (6.6, 14.6)])]),
+}
+# the TPS55288's ISP pin, in the middle of the output's pour (left there it would see 1.6 mohm of copper besides the 10 of the shunt, and a limit of
+# 5 A act at 4.3): a patch without pour, a via, a way on In2.Cu, a via in the shunt's pad
+ISP = [(15.12, 25.3), (15.15, 25.9), (15.0, 26.05), (15.0, 30.2), (13.95, 31.25), (12.4, 31.25)]
+# its ISN pin to the same shunt, under the output's pour: a via beside the pin, a way on In2.Cu, one of the lane's vias in the shunt's pad
+ISN = [(16.0, 25.085), (16.55, 25.085), (15.6, 26.035), (15.6, 31.2), (14.4, 32.4), (13.3, 32.4), (12.35, 33.35), (12.35, 33.4)]
+MEASURED = {(t[0] % n if "%" in t[0] else t[0], pin) for t in SENSE.values() for n in t[1] for pin in ("8", "9", "10")}
+
+
+def senses(cu, v, pads):
+    net, at = {(p[0], str(p[1])): p[2] for p in pads}, {(p[0], str(p[1])): p[3:5] for p in pads}
+    for tile, (ref, numbers, ways) in SENSE.items():
+        placed = [(a, xy, turn) for name, a, xy, turn in FP.PLACED if name == tile]
+        assert len(placed) == len(numbers), tile
+        size = _tiles()[tile]["size"]
+        for n, (_, xy, turn) in zip(numbers, placed):
+            r = ref % n if "%" in ref else ref
+            on = lambda q: FP.out(q, size, xy, turn)                       # noqa: E731, B023
+            for pin, way in ways:
+                assert math.dist(on(way[0]), at[r, pin]) < 0.8, "%s.%s has moved from its sense line" % (r, pin)
+                for a, b in zip(way, way[1:]):
+                    cu.track(net[r, pin], "F.Cu", on(a), on(b), 0.2)
+            if tile == "supply":
+                u = "U3%d00" % n
+                assert net[u, "13"] == "SUP%d" % n
+                cu.track(net[u, "13"], "F.Cu", on(ISN[0]), on(ISN[1]), 0.2)
+                for a, b in zip(ISN[1:], ISN[2:]):
+                    cu.track(net[u, "13"], "In2.Cu", on(a), on(b), 0.2)
+                if not v.put(net[u, "13"], *on(ISN[1]), stack.VIA_FINE) or not any(math.dist(q[1:3], on(ISN[-1])) < 0.02 for q in v.at if q[0] == net[u, "13"]):
+                    raise SystemExit("no room for %s's ISN line" % u)
+                assert net[u, "12"] == "S%d_VO" % n and math.dist(on(ISP[0]), at[u, "12"]) < 0.1
+                cu.track(net[u, "12"], "F.Cu", on(ISP[0]), on(ISP[1]), 0.2)
+                for a, b in zip(ISP[1:], ISP[2:]):
+                    cu.track(net[u, "12"], "In2.Cu", on(a), on(b), 0.2)
+                if not all([v.put(net[u, "12"], *on(q), stack.VIA_FINE) for q in (ISP[1], ISP[-1])]):
+                    raise SystemExit("no room for %s's ISP line" % u)
+                cu.bare(["F.Cu"], [on(q) for q in ((14.86, 24.78), (15.42, 24.78), (15.42, 26.22), (14.86, 26.22))], "ISP of " + u)
+                box = [on(q) for q in ((8.68, 31.6), (10.9, 31.6), (10.9, 34.0), (8.68, 34.0))]      # the output's pour kept off the monitor's pins
+                cu.bare(["F.Cu"], box, "sense lines of " + r)
+
+
+_TILES = {}
+
+
+def _tiles():
+    if not _TILES:
+        import blocks, model, tiles
+        _TILES.update(tiles.tiles(blocks.build(model.Circuit("x"))))
+    return _TILES
+
+
 # ---- the programmable supplies' lanes to the USB-C ports -------------------------------------------------------------------
 LANE = 3.6
 
@@ -245,9 +307,10 @@ def lanes(cu, v, where):
             boxes.append([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
         cu.zone(net, ["B.Cu"], boxes, 12, clearance=0.25, width=0.3, name=net + " lane")
         # down at the sense resistor, up at the fuse
+        FUSES.append((ux, uy))
         cu.zone(net, ["F.Cu"], [(ux - 1.3, uy - 5.3), (ux + 1.3, uy - 5.3), (ux + 1.3, uy - 2.3), (ux + 0.05, uy - 1.1), (ux - 0.4, uy - 1.1), (ux - 1.3, uy - 2.3)], 60, clearance=0.15, width=0.2, name=net + " into the fuse")
         k = sum(v.put(net, ux + dx, uy + dy, stack.VIA) for dx in (-0.85, 0, 0.85) for dy in (-4.9, -4.05, -3.2, -2.35))
-        k2 = sum(v.put(net, rx + dx, ry + dy, stack.VIA) for dx in (1.05, 1.9, 2.75) for dy in (-1.3, -0.45, 0.45, 1.3))
+        k2 = sum(v.put(net, rx + dx, ry + dy, stack.VIA) for dx in (1.05, 1.9, 2.75) for dy in (-1.3, -0.45, 0.45, 1.3) if (dx, dy) != (1.05, 1.3))      # there the monitor's lines pass
         print("   %s: %d vias at the port, %d at the supply" % (net, k, k2))
 
 
@@ -363,6 +426,33 @@ def planes(cu, fills=True):
     return whole
 
 
+# ---- where the router may not cut -----------------------------------------------------------------------------------------
+# On the front, in each tile's coordinates: necks and loops of the pours that carry a converter's current. The router takes a pour for ground it
+# may cross, since the fill flows round a track; in its first run it cut all four supplies' switching nodes from their coils. Vias may pass.
+GUARD = {
+    "supply": [(13.6, 22.3, 15.3, 24.4),                # SW2, between the chip's middle pads and its pins
+               (8.2, 23.75, 9.6, 27.0),                 # ground, from the lower MOSFET to the input capacitors
+               (4.6, 23.9, 7.7, 25.4),                  # 12 V, from the upper MOSFET to the same capacitors
+               (4.8, 13.0, 11.3, 20.1),                 # SW1, from the MOSFETs to the coil
+               (13.6, 13.0, 19.5, 21.2),                # SW2, from the chip to the coil
+               (13.9, 26.2, 19.6, 31.4)],               # the output, from the chip past its capacitors to the shunt
+    "buck3": [(9.9, 9.55, 11.0, 9.95)],
+}
+
+
+def guards():
+    """Rectangles on the board, for gen/board.py's keep-outs."""
+    out = []
+    for name, _, xy, turn in FP.PLACED:
+        for x0, y0, x1, y1 in GUARD.get(name, ()):
+            a, b = FP.out((x0, y0), _tiles()[name]["size"], xy, turn), FP.out((x1, y1), _tiles()[name]["size"], xy, turn)
+            out.append((min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])))
+    return out + [(ux - 1.3, uy - 5.3, ux + 1.3, uy - 1.2) for ux, uy in FUSES]
+
+
+FUSES = []                                                                    # the USB-C ports' second fuses, where the lanes come up (lanes())
+
+
 def planned(cu, pads, where, fills=True):
     planes(cu, fills)
     v = Vias(cu, pads)
@@ -371,6 +461,7 @@ def planned(cu, pads, where, fills=True):
     port_pairs(cu, v, where, {(p[0], p[1]): p[2] for p in pads})
     rail_inlets(cu, v, where)
     lanes(cu, v, where)
+    senses(cu, v, pads)
     boot_tie(cu, pads)
     power_pours(cu, pads)
     missed = pad_vias(v, pads)

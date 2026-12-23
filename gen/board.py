@@ -151,10 +151,25 @@ class Copper:
         return z
 
 
-def keepout(board, name, x0, y0, x1, y1):
+    def bare(self, layers, pts, name):
+        """No pour here, on these layers; tracks, vias and pads as they like."""
+        z = pcbnew.ZONE(self.b); z.SetIsRuleArea(True); z.SetZoneName(name)
+        z.SetDoNotAllowTracks(False); z.SetDoNotAllowVias(False); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(True)
+        ls = pcbnew.LSET()
+        for n in layers:
+            ls.AddLayer(self.layer[n])
+        z.SetLayerSet(ls)
+        ch = pcbnew.SHAPE_LINE_CHAIN()
+        for q in pts:
+            ch.Append(P(*q))
+        ch.SetClosed(True); z.Outline().AddOutline(ch); self.b.Add(z)
+
+
+def keepout(board, name, x0, y0, x1, y1, front=False):
     z = pcbnew.ZONE(board); z.SetIsRuleArea(True); z.SetZoneName(name)
-    z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(False)
-    z.SetLayerSet(pcbnew.LSET.AllCuMask(len(stack.COPPER)))
+    z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(not front); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(False)
+    ls = pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu)
+    z.SetLayerSet(ls if front else pcbnew.LSET.AllCuMask(len(stack.COPPER)))
     ch = pcbnew.SHAPE_LINE_CHAIN()
     for p in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
         ch.Append(P(*p))
@@ -191,6 +206,8 @@ def main():
     if not planned:
         copper.routes(cu, router[1:] if router else None)
     if router:
+        for k, r in enumerate(copper.guards()):
+            keepout(board, "pour %d" % k, *r, front=True)
         (x0, y0), (x1, y1) = copper.PC_AREA[0], copper.PC_AREA[2]
         if router[0] == "pc":
             for k, r in enumerate(((0, 0, FP.W, y0), (0, y1, FP.W, FP.H), (x1, y0, FP.W, y1))):
