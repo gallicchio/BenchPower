@@ -34,7 +34,7 @@ Not in rev A: USB 3, USB Power Delivery, flipping a USB-C plug, quiet analog rai
                                                   └─ hub C ─ 4 data switches ─ USB-C 5..8
 
  12 V, 20 A ─ XT60 ─ fuse ─ ideal diode + cut-off ─ 1 mohm ─ 12V bus ─┬─ 8 x [cell] ─ 12 V barrel jacks 1..8
-                                                                      ├─ 5.2 V, 10 A ─ 8 x [cell] ─ USB VBUS 1..8
+                                                                      ├─ 5.1 V, 10 A ─ 8 x [cell] ─ USB VBUS 1..8
                                                                       ├─ 3.3 V, 3 A ─ logic
                                                                       └─ 4 x TPS55288 ─ monitor ─ barrel jack + terminal
                                                                                       └─ [locked cell] ─ USB-C VBUS 5..8

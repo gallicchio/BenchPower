@@ -79,7 +79,7 @@ need("limit under the monitor's full scale", i12 * .02 < 0.08192 and iua * .02 <
 
 # ---- 5 V rail, TPS56A37 (SLVSHC9) -------------------------------------------------------------------------------------
 G = "5 V rail"
-r5 = near((5.2 / 0.6 - 1) * 10e3)
+r5 = near((5.1 / 0.6 - 1) * 10e3)
 v5 = 0.6 * (1 + r5 / 10e3)
 put(G, "R_FB_5V", r5, "feedback %s over 10k: %.2f V" % (fmt_r(r5), v5), "0.6 V at FB")
 L, f = 3.3e-6, 500e3
@@ -89,7 +89,7 @@ need("5 V inductor saturation", RAIL5_A + rip / 2 < 16, "%.1f A peak, MWSA1004S-
 need("5 V inductor heating", RAIL5_A <= 11, "10 A, rated 11 A")
 drop = USBC_A * (0.045 + 0.010)
 need("5 V at a USB-C port at 3 A", v5 * .975 - drop > 4.75, "%.2f V at worst (USB-C asks 4.75 V)" % (v5 * .975 - drop))
-need("5 V at no load", v5 * 1.025 < 5.5, "%.2f V at most" % (v5 * 1.025))
+need("the LEDs stand the 5 V rail", v5 * 1.025 < 5.3, "%.2f V at most; WS2812B-2020-V6 5.3 V" % (v5 * 1.025))
 def loss5(a, hot=1.4):
     d5 = v5 / IN_V
     return a * a * (19.4e-3 * d5 + 8.5e-3 * (1 - d5)) * hot + 0.5 * IN_V * a * 20e-9 * f + 0.1       # 20 ns of edges, est
@@ -139,14 +139,16 @@ put(G, "R_UVIN_TOP", ruv, "turn-on divider %s over 10k: %.1f V" % (fmt_r(ruv), 1
 put(G, "P_INFET", IN_A ** 2 * 1.4e-3 * 1.4, "%.2f W in each input FET at 20 A, hot" % (IN_A ** 2 * 1.4e-3 * 1.4), "BSC014N04LS 1.4 mohm, x1.4 hot, est")
 put(G, "P_INSH", IN_A ** 2 * 1e-3, "%.2f W in the 1 mohm input shunt; 20 mV of 81.92" % (IN_A ** 2 * 1e-3))
 
-# Switching on: the gate's 39 to 75 uA into 100 nF ramp the whole 12 V plane. Behind the cut-off stand 8 x 220 uF and 24 x 22 uF (half of it left at 12 V,
-# an estimate). 22 nF, as first drawn, gave 5 A and 60 W for some milliseconds, which needs the MOSFET's own curve; 100 nF does not.
-c_bus, c_gate = 8 * 220e-6 * 1.2 + 24 * 22e-6 * .5, 100e-9
-put(G, "I_INRUSH", 55e-6 / c_gate * c_bus, "inrush %.1f A (%.1f A at the most) for %.0f ms into %.1f mF; the cut-off MOSFET takes %.0f W at the start, %.2f J in all" % (
-    55e-6 / c_gate * c_bus, 75e-6 / c_gate * c_bus, 12e3 * c_gate / 55e-6, c_bus * 1e3, 12 * 55e-6 / c_gate * c_bus, .5 * c_bus * 144),
+# Switching on: the gate's 39 to 75 uA into 1 uF ramp the whole 12 V plane. Behind the cut-off stand 8 x 220 uF (20 % high) and 24 x 22 uF (half of it
+# left at 12 V, an estimate). The MOSFET carries that current with the whole input across it, where its operating area is small: diagram 3 of its sheet
+# (rev. 2.7) reads 4.6 A at 4 V, 0.51 A at 12 V and 0.42 A at 13.2 V for ever, 1.1 A at 12 V for 10 ms. 22 nF, as first drawn, gave 5.9 A for 5 ms.
+c_bus, c_gate = 8 * 220e-6 * 1.2 + 24 * 22e-6 * .5, 1e-6
+i_most = 75e-6 / (.9 * c_gate) * c_bus
+put(G, "I_INRUSH", 55e-6 / c_gate * c_bus, "inrush %.2f A (%.2f A at the most) for %.0f ms into %.1f mF; %.1f W in the cut-off MOSFET at the start, %.2f J in all" % (
+    55e-6 / c_gate * c_bus, i_most, 12e3 * c_gate / 55e-6, c_bus * 1e3, 12 * 55e-6 / c_gate * c_bus, .5 * c_bus * 144),
     "I(HGATE) 39, 55, 75 uA, SNOSD95C 6.5; its equation 2")
-need("a 3 A bench supply starts the board", 75e-6 / c_gate * c_bus < 2.5, "%.1f A at the most" % (75e-6 / c_gate * c_bus))
-need("the cut-off MOSFET stays under 25 W while the board fills", 13.2 * 75e-6 / c_gate * c_bus < 25, "%.0f W for some %.0f ms at 13.2 V" % (13.2 * 75e-6 / c_gate * c_bus, 12e3 * c_gate / 75e-6))
+need("switch-on stays inside half the MOSFET's continuous operating area at 13.2 V", i_most < .5 * .42, "%.2f A of 0.42 A" % i_most)
+need("and with the converters' 1.5 A from 7.9 V on, 5.3 V across it", 1.5 + i_most < 4.6 * (4 / 5.3) ** 2.01, "%.1f A of %.1f A" % (1.5 + i_most, 4.6 * (4 / 5.3) ** 2.01))
 
 # ---- USB-C CC pull-ups to 3.3 V, behind 2.2 k in each CC wire ---------------------------------------------------------
 G = "USB-C CC"

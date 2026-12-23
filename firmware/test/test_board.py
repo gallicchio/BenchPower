@@ -45,7 +45,7 @@ def test_port_on_and_off(b):
     b.side("skip 60")
     assert b.state()["data"] == [0, 0, 1, 0, 0, 0, 0, 0]
     v, i, w = num(b.ask(":MEASure? USB3"))
-    assert abs(v - 5.21) < 0.01 and abs(i - 0.26) < 0.003 and abs(w - v * i) < 0.01
+    assert abs(v - 5.10) < 0.01 and abs(i - 0.255) < 0.003 and abs(w - v * i) < 0.01
     b.do(":PORT 3 OFF")
     assert b.volts("USB3") == 0 and b.state()["data"] == [0] * 8
 

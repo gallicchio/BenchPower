@@ -8,7 +8,7 @@
 Each stage starts from a board that gen/board.py writes afresh: the planned copper and the earlier stages' routes, all
 locked. What the router adds is what is not locked in its answer. The router is build/kct (its commit in tools/ROUTER.md).
 """
-import json, os, re, subprocess, sys, time
+import json, math, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "gen")]
@@ -23,12 +23,31 @@ PAIR = ["--layers", "F.Cu", "B.Cu", "--layer-costs", "1", "3", "--track-width", 
 ONE = ["--layers", "F.Cu", "In2.Cu", "B.Cu", "--track-width", "0.15", "--class-track-widths", "--clearance", "0.127", "--via-size", "0.45", "--via-drill", "0.25", "--grid-step", "0.05", "--fab-tier", "standard",
        "--keep-input-copper", "--max-iterations", "3000000"]                                # its own 200000 ends a 20 mm way on this grid
 # stage: the side of the barrier, the router's script, its nets, its options
+OTHER = re.compile(r"PC_|GND$|3V3$|5V$|12V$|.*_D[PM]$|SW_|unconnected")
 STAGES = {"pcpair": ("pc", "route_diff.py", ["PC_DP", "PC_DM"], PAIR),
           "pc": ("pc", "route.py", ["PC_*"], ONE),
           "pairs": ("bench", "route_diff.py", ["*_UP_DP", "*_UP_DM", "MCU_DP", "MCU_DM", "PRB*_DP", "PRB*_DM"], PAIR),
+          # what has the least room for a detour goes first: a crystal, a regulator's coil, a strap
+          "near": ("bench", "route.py", lambda far: sorted(n for n, mm in far.items() if mm < 8 and not OTHER.match(n)), ONE),
           # the small loads that stand over another supply's part of the plane: before the signals fill the way
           "rails": ("bench", "route.py", ["3V3", "5V"], ONE + ["--power-nets", "3V3", "5V", "--power-nets-widths", "0.3", "0.4", "--layer-costs", "1.5", "1", "1"]),
+          "buses": ("bench", "route.py", ["I2C*", "ALLOFF_N", "TRIP*"], ONE + ["--layer-costs", "1.5", "1", "1"]),
           "rest": ("bench", "route.py", ["*", "!PC_*", "!GND", "!3V3", "!5V", "!12V"], ONE + ["--rip-existing-nets", "*"])}
+
+
+def reach(path):
+    """net -> how far its pads lie apart, in mm: the longer side of the box round them."""
+    doc, at = parse(open(path, encoding="utf-8").read())[0], {}
+    num = lambda e: [float(x[1]) for x in e[1:]]                                                             # noqa: E731
+    for fp in kids(doc, "footprint"):
+        x, y, turn = (num(kid(fp, "at")) + [0])[:3]
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        for pad in kids(fp, "pad"):
+            n = kid(pad, "net")
+            if n:
+                a, b = num(kid(pad, "at"))[:2]
+                at.setdefault(val(n, len(n) - 1), []).append((x + a * c + b * s, y - a * s + b * c))
+    return {n: max(max(q[k] for q in v) - min(q[k] for q in v) for k in (0, 1)) for n, v in at.items() if len(v) > 1}
 
 
 def new_copper(path):
@@ -69,7 +88,8 @@ def run(stage, loud):
     a, b, log = os.path.join(W, "in.kicad_pcb"), os.path.join(W, stage + ".kicad_pcb"), os.path.join(W, stage + ".log")
     if os.path.exists(b):
         os.remove(b)
-    kp = kienv.python()
+    if callable(nets):
+        nets = nets(reach(a))
     env = dict(os.environ, PYTHONHASHSEED="0", KICAD_PYTHON=kicad_python())
     cmd = [os.path.join(KCT, ".venv", "bin", "python"), os.path.join(KCT, "py_router", script), a, b, "--nets"] + nets + options
     t = time.time()

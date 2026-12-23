@@ -68,7 +68,7 @@
 		)
 		(uuid "5885439e-8e68-61f6-22e4-1e55c1930582")
 	)
-	(text "XT60, fuse, ideal diode and cut-off, meter; 5.2 V at 10 A for the ports; 3.3 V for the board."
+	(text "XT60, fuse, ideal diode and cut-off, meter; 5.1 V at 10 A for the ports; 3.3 V for the board."
 		(exclude_from_sim no)
 		(at 185.42 88.9 0)
 		(effects
@@ -11195,7 +11195,7 @@
 				(justify left top)
 			)
 		)
-		(pin "PRB1_RUN" passive
+		(pin "PRB1_RUN" input
 			(at 180.34 172.72 180)
 			(uuid "a9fbb490-4e26-2c59-0c3a-018920fcbc04")
 			(effects
@@ -11205,7 +11205,7 @@
 				(justify left)
 			)
 		)
-		(pin "PRB2_RUN" passive
+		(pin "PRB2_RUN" input
 			(at 180.34 175.26 180)
 			(uuid "2a473209-c972-883d-92bd-f5c712ce870c")
 			(effects
@@ -13450,7 +13450,7 @@
 				(justify left)
 			)
 		)
-		(pin "I2CA_SDA" output
+		(pin "I2CA_SDA" bidirectional
 			(at 180.34 449.58 180)
 			(uuid "685ff855-3fc0-9b9b-6448-186eef6e11cc")
 			(effects
@@ -13470,7 +13470,7 @@
 				(justify left)
 			)
 		)
-		(pin "I2CB_SDA" output
+		(pin "I2CB_SDA" bidirectional
 			(at 180.34 454.66 180)
 			(uuid "800d3497-e982-a918-3f7b-e0ffd12b8822")
 			(effects

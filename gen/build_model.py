@@ -46,6 +46,17 @@ def bleeders(c):
             c.say("error", "resistor's power", "%s (%s %s) on %s at %.1f V: %.0f mW" % (ref, i.value, i.type.footprint, net[0], v, 1e3 * v * v / model.ohms(i.value)))
 
 
+def released(c):
+    """A TPS55288 that is off has no VCC and may see 0.3 V on SCL and SDA: no part but a transistor whose gate is that VCC may join them to a bus."""
+    for ref, i in c.parts.items():
+        if i.value == "TPS55288":
+            net = {p.name: i.net[p.num] for p in i.type.pins}
+            for w in ("SCL", "SDA"):
+                on = [(r, q) for r, q in c.parts.items() if r != ref and net[w] in q.net.values()]
+                if len(on) != 1 or on[0][1].value != "2N7002" or on[0][1].net["1"] != net["VCC"] or on[0][1].net["2"] != net[w]:
+                    c.say("error", "bus of a supply that is off", "%s %s is on %s with %s" % (ref, w, net[w], [r for r, _ in on]))
+
+
 def addresses(c):
     seen = {}
     rows = ([("X", n, b, a) for n, (b, a, _, _) in pins.EXPANDER.items()] + [("monitor", n, b, a) for n, (b, a, _) in pins.MONITOR.items()]
@@ -62,6 +73,7 @@ def main():
     isolation(c)
     bleeders(c)
     addresses(c)
+    released(c)
     tree = c.tree({"5V": [("21 LEDs, full white", 21 * 30)], "3V3": [("two Qwiic sockets", 500), ("eight photo-relays", 40)]})
     os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
     c.dump(os.path.join(ROOT, "build", "model.json"))

@@ -35,7 +35,13 @@ def wiring():
     for n in kids(kid(doc, "nets"), "net"):
         for x in kids(n, "node"):
             ends.setdefault(val(kid(x, "ref")), []).append(val(kid(n, "name")).lstrip("/"))
-    bus = lambda p: "AB".index(p["SCL"][3])                                    # noqa: E731
+    # a supply's bus pins go through a transistor each: from its source to its drain is the same wire
+    past = {p["S"]: p["D"] for r, p in pin.items() if value.get(r) == "2N7002" and p["D"].startswith("I2C")}
+
+    def bus(p):
+        scl, sda = [past.get(p[w], p[w]) for w in ("SCL", "SDA")]
+        assert scl[:4] == sda[:4] and (scl[4:], sda[4:]) == ("_SCL", "_SDA"), (scl, sda)
+        return "AB".index(scl[3])
     lines, exp, mon, sup = {}, [], {}, {}
     for ref in sorted(value, key=lambda r: (len(r), r)):
         v, p = value[ref], pin.get(ref, {})

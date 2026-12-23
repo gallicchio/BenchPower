@@ -418,6 +418,18 @@ def supply_cell(n, x, y):
     globals_tag(q[0] - 2 * G, q[1], en)
     r = ser(part("R", "EN_SUP%d" % n, en), nn[0], nn[1], dx=-1, text="below")
     port(r[0], r[1], "EN_SUP%d" % n, face="left", shape="input", size=1.0)
+    # the bus, through a transistor each: they let go of it when the converter is off
+    bus = pins.SUPPLY[n][0]
+    for pin, far_ in (("SDA", 8), ("SCL", 24)):
+        z = xy(u, pin)
+        q9 = chip(the("2N7002", S=p + pin), z[0] - far_ * G, z[1], pin="S", rot=90, ref_at=(z[0] - (far_ + 6) * G, z[1] + 2.4 * G), val_at=(z[0] - (far_ + 6) * G, z[1] + 3.2 * G), fsize=1.0)
+        W(z, xy(q9, "S"))
+        tag(z[0] - G, z[1], p + pin, up=(pin == "SCL"), right=False, size=0.8)
+        d9, g9 = xy(q9, "D"), xy(q9, "G")
+        W(d9, (d9[0] - G, d9[1]))
+        port(d9[0] - G, d9[1], "I2C%s_%s" % (bus, pin), face="left", shape="bidirectional" if pin == "SDA" else "input", size=1.0)
+        W(g9, (g9[0], g9[1] + G))
+        name_v(g9[0], g9[1] + G, p + "VCC")
     # the parts on the bottom row
     grounds(u, ["9", "24", "10", "7"])
     for pin, kind in (("FSW", "R"), ("MODE", "R"), ("ILIM", "R"), ("VCC", "C")):
@@ -487,7 +499,7 @@ def draw_supplies(c):
 
 # ---- the input and the rails -----------------------------------------------------------------------------------------------------
 def draw_power(c):
-    title(25.4, 25.4, "The 12 V input, 5.2 V and 3.3 V")
+    title(25.4, 25.4, "The 12 V input, 5.1 V and 3.3 V")
     tile(200, 20)
     x, y = 63.5, 81.28
     heading(x - 10 * G, y - 12 * G, "12 V in: fuse, reverse and over-voltage cut-off, meter")
@@ -535,6 +547,10 @@ def draw_power(c):
     tag(r[0], y + 7 * G, "HG_SLOW", right=False, size=0.8)
     s = xy(q2, "S")
     o = xy(u, "OUT")
+    dz = ser(part("D", "HGATE", "12V_SW"), g2[0], y + 10 * G, text="below", lead=G, flip=True)
+    J(g2[0], y + 10 * G)
+    J(o[0], y + 10 * G)
+    W(dz, (o[0], y + 10 * G))
     W(s, (o[0], y))
     W((o[0], y), o)
     J(o[0], y)
@@ -576,7 +592,7 @@ def draw_power(c):
              "together.", cols=44, dx=30.0, dy=4 * G)
 
     y2 = y + 76 * G
-    heading(x - 10 * G, y2 - 10 * G, "5.2 V, 10 A, for the USB ports")
+    heading(x - 10 * G, y2 - 10 * G, "5.1 V, 10 A, for the USB ports")
     tile(210, 50)
     u, xe, yo = buck("TPS56A37", x + 24 * G, y2, "EN_5V", "FB_5V", "SW_5V", "BST_5V", "5V_L", ["100n", "22u", "22u", "22u"])
     for pin, kind in (("MODE", "R"), ("SS", "C")):
@@ -599,7 +615,7 @@ def draw_power(c):
     down(part("C", "5V", "GND", "220u"), xe + 5 * G, yo)
     for h in (u, m):
         finish(h, stub=2 * G, size=1.0)
-    about(u, "TPS56A37, 10 A buck converter at 500 kHz. 5.21 V, so that 5.0 V is left at a board's connector after a fuse, a shunt and "
+    about(u, "TPS56A37, 10 A buck converter at 500 kHz. 5.10 V, so that 4.9 V is left at a board's connector after a fuse, a shunt and "
              "a metre of cable.", cols=52, dx=0.0, dy=8 * G)
 
     y3 = y2 + 44 * G
@@ -1021,8 +1037,22 @@ def probe_cell(n, x, y):
     tile(300 + 50 * n, 50)
     p_ = "PRB%d_" % n
     heading(x - 60 * G, y - 16 * G, "Debug probe %d" % n)
-    u, z = rp("P%d" % n, x, y, "PRB%d" % n, p_ + "RUN", "PRB_BOOT_N")
-    port(z[0], z[1], "PRB_BOOT_N", face="left", shape="input", size=1.0)
+    u, z = rp("P%d" % n, x, y, "PRB%d" % n, p_ + "RUN", p_ + "BOOT")
+    tag(z[0], z[1], p_ + "BOOT", right=False, size=0.8)
+    b = chip(the("BAT54C", A1=p_ + "BOOT"), z[0] - 6 * G, z[1], pin="A1", mirror="y", ref_at=(z[0] - 11 * G, z[1] + 3.4 * G), val_at=(z[0] - 11 * G, z[1] + 4.0 * G), fsize=1.0)
+    b1, b2, k = xy(b, "A1"), xy(b, "A2"), xy(b, "K")
+    W(z, b1)
+    W((b1[0] + G, b1[1]), (b1[0] + G, b2[1]), b2)
+    J(b1[0] + G, b1[1])
+    W(k, (k[0] - 4 * G, k[1]))
+    up(part("R", "3V3", "PRB_BOOT_N"), k[0] - 2 * G, k[1])
+    J(k[0] - 2 * G, k[1])
+    port(k[0] - 4 * G, k[1], "PRB_BOOT_N", face="left", shape="input", size=1.0)
+    r = xy(u, "RUN")
+    W(r, (r[0] - 13 * G, r[1]))
+    up(part("R", "3V3", p_ + "RUN"), r[0] - 11 * G, r[1])
+    J(r[0] - 11 * G, r[1])
+    port(r[0] - 13 * G, r[1], p_ + "RUN", face="left", shape="input", size=1.0)
     # out to the target's side: a column of buffers and resistors, the clamps, the two sockets
     xs = xy(u, "GPIO4")[0]
     xx = xs + 34 * G

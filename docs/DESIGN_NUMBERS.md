@@ -6,11 +6,11 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 
 | Load | How much | Delivered, W | From the 12 V input, W |
 |---|---|---|---|
-| eight USB ports | 4 x 1.5 A + 4 x 3.0 A = 18 A asked, the rail gives 10 A | 52 | 57 |
+| eight USB ports | 4 x 1.5 A + 4 x 3.0 A = 18 A asked, the rail gives 10 A | 51 | 55 |
 | four programmable supplies | 60 W each | 240 | 258 |
 | eight 12 V outputs | 3 A each, 8 A in all | 96 | 96 |
 | the unit itself | 3.3 V rail at its most, LEDs | 6 | 7 |
-| **All at once** | | | **418** (the input gives 240) |
+| **All at once** | | | **417** (the input gives 240) |
 
 ## Electronic fuses
 
@@ -27,9 +27,9 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 
 | Name | Value | Source |
 |---|---|---|
-| `R_FB_5V` | feedback 76k8 over 10k: 5.21 V | 0.6 V at FB |
-| `L_5V` | 3.3 uH: ripple 1.79 A, peak 10.9 A at 10 A | equations 8, 9 |
-| `P_5V` | loss in the chip 2.6 W at 10 A (77 C rise at 30 C/W), 1.8 W at 8 A (53 C) | 19.4 and 8.5 mohm x1.4 hot; 20 ns of edges, est; 30 C/W on TI's board |
+| `R_FB_5V` | feedback 75k over 10k: 5.10 V | 0.6 V at FB |
+| `L_5V` | 3.3 uH: ripple 1.78 A, peak 10.9 A at 10 A | equations 8, 9 |
+| `P_5V` | loss in the chip 2.5 W at 10 A (76 C rise at 30 C/W), 1.8 W at 8 A (53 C) | 19.4 and 8.5 mohm x1.4 hot; 20 ns of edges, est; 30 C/W on TI's board |
 | `RAIL5_CONT` | the firmware shares out 8 A continuously; 10 A for minutes, watched by a thermistor beside the chip |  |
 
 ## 3.3 V rail
@@ -55,7 +55,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | `R_UVIN_TOP` | turn-on divider 69k8 over 10k: 9.8 V | V(UVLOR) 1.231 V, falling 1.132 V |
 | `P_INFET` | 0.78 W in each input FET at 20 A, hot | BSC014N04LS 1.4 mohm, x1.4 hot, est |
 | `P_INSH` | 0.40 W in the 1 mohm input shunt; 20 mV of 81.92 |  |
-| `I_INRUSH` | inrush 1.3 A (1.8 A at the most) for 22 ms into 2.4 mF; the cut-off MOSFET takes 16 W at the start, 0.17 J in all | I(HGATE) 39, 55, 75 uA, SNOSD95C 6.5; its equation 2 |
+| `I_INRUSH` | inrush 0.13 A (0.20 A at the most) for 218 ms into 2.4 mF; 1.6 W in the cut-off MOSFET at the start, 0.17 J in all | I(HGATE) 39, 55, 75 uA, SNOSD95C 6.5; its equation 2 |
 
 ## USB-C CC
 
@@ -87,8 +87,8 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | limit under the monitor's full scale: 78.9, 44.5 and 55.2 mV of 81.92 mV |
 | ok | 5 V inductor saturation: 10.9 A peak, MWSA1004S-3R3MT 16 A |
 | ok | 5 V inductor heating: 10 A, rated 11 A |
-| ok | 5 V at a USB-C port at 3 A: 4.91 V at worst (USB-C asks 4.75 V) |
-| ok | 5 V at no load: 5.34 V at most |
+| ok | 5 V at a USB-C port at 3 A: 4.81 V at worst (USB-C asks 4.75 V) |
+| ok | the LEDs stand the 5 V rail: 5.23 V at most; WS2812B-2020-V6 5.3 V |
 | ok | 5 V converter at 8 A in a 40 C room: junction about 93 C |
 | ok | 3.3 V stays under the isolator's 3.5 V: 3.43 V at most |
 | ok | 3.3 V inductor: 1.93 A peak, FNR4020S4R7MT 2 A |
@@ -97,12 +97,12 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | 5 A at low voltage: 5.8 A peak in buck |
 | ok | a 12 V supply 10 % high is not cut off: lowest cut-off 14.7 V |
 | ok | the 12 V outputs never pass 16.5 V: highest cut-off 16.1 V |
-| ok | a 3 A bench supply starts the board: 1.8 A at the most |
-| ok | the cut-off MOSFET stays under 25 W while the board fills: 24 W for some 16 ms at 13.2 V |
+| ok | switch-on stays inside half the MOSFET's continuous operating area at 13.2 V: 0.20 A of 0.42 A |
+| ok | and with the converters' 1.5 A from 7.9 V on, 5.3 V across it: 1.7 A of 2.6 A |
 | ok | CC pull-up for 0.5 A: 0.56 % off |
 | ok | CC pull-up for 1.5 A: -0.29 % off |
 | ok | CC pull-up for 3 A: 0.47 % off |
 | ok | 2.2 k with 20 V on CC: 116 mW |
 | ok | voltage input range: +-34.0 V within 0.96 of full scale |
 | ok | 100 V on an input: 0.1 mA into a pin good for 10 mA |
-| ok | three of the four groups' typical use fits: 160 W with the supplies idle, leaving 80 W for them |
+| ok | three of the four groups' typical use fits: 158 W with the supplies idle, leaving 82 W for them |

@@ -131,7 +131,7 @@ POURS = [("VBSW#", OUTER), ("VBUS#", OUTER), ("P#_SW", OUTER), ("OUT#", OUTER), 
 # how far a pour reaches past its pads, where the current asks for more than 0.25 mm
 WIDER = {"SW_#V": 0.8, "VBUS#": 0.5, "S#_VO": 0.5, "#V_L": 0.6}
 # pins that only sense or drive: left out of the hull, joined by a track
-THIN = {("U200", None), ("R202", None), ("C202", None), ("C201", None), ("C200", None), ("U201", None), ("U230", None), ("R233", None), ("C241", None)}
+THIN = {("U200", None), ("R202", None), ("C202", None), ("C201", None), ("C200", None), ("U201", None), ("U230", None), ("R233", None), ("C241", None), ("D202", None)}
 
 
 def power_pours(cu, pads):
@@ -204,6 +204,15 @@ def regulators(cu, v, where, nets_of):
         for net, pts in ((tag + "_UDP", [(0.4, -3.438), (0.4, -4.0), (-1.15, -5.55), (-1.15, -6.92)]), (tag + "_UDM", [(0.8, -3.438), (0.775, -3.463), (0.775, -4.101), (-0.1, -4.976), (-0.1, -6.92)])):
             for p, q in zip(pts, pts[1:]):
                 cu.track(net, "F.Cu", T(p), T(q), 0.15)
+
+
+def boot_tie(cu, pads):
+    """The 5 V converter's bootstrap pin to its capacitor, inside the pour of the switching node, which a router may not cut."""
+    a, b = [[(p[3], p[4]) for p in pads if (p[0], str(p[1])) == q][0] for q in (("U210", "7"), ("C235", "1"))]
+    assert math.dist(a, b) < 1.6, "the 5 V converter's bootstrap capacitor has moved away"
+    k = (a[0], b[1] + abs(b[0] - a[0]))
+    for p, q in ((a, k), (k, b)):
+        cu.track("BST_5V", "F.Cu", p, q, 0.2)
 
 
 # ---- the programmable supplies' lanes to the USB-C ports -------------------------------------------------------------------
@@ -359,6 +368,7 @@ def planned(cu, pads, where, fills=True):
     port_pairs(cu, v, where, {(p[0], p[1]): p[2] for p in pads})
     rail_inlets(cu, v, where)
     lanes(cu, v, where)
+    boot_tie(cu, pads)
     power_pours(cu, pads)
     missed = pad_vias(v, pads)
     fields(cu, v)

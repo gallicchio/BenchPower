@@ -4,7 +4,7 @@ Written by `gen/draw.py`; do not edit.
 
 ## Against the model
 
-KiCad's exported netlist (3490 pins) compared with the model's, pin by pin: **the same.**
+KiCad's exported netlist (3530 pins) compared with the model's, pin by pin: **the same.**
 
 
 ## KiCad's ERC

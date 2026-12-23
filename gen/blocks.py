@@ -35,7 +35,7 @@ def rails(c):
     c.rail("PC_5V", 5.0, lo=4.5, hi=5.25, source="the PC's USB port")
     c.rail(PCG, 0.0, source="the PC's ground: joined to nothing on the bench side")
     c.regulator("U200", "OUT", "12V", 12.0, 0.05, "12V_IN", kind="switch", dropout=0.15)
-    c.regulator("U210", "SW", "5V", 5.21, 0.025, "12V", kind="buck", dropout=1.5, imax=10000, eff=0.92)
+    c.regulator("U210", "SW", "5V", 5.10, 0.025, "12V", kind="buck", dropout=1.5, imax=10000, eff=0.92)
     c.regulator("U220", "SW", "3V3", 3.328, 0.03, "12V", kind="buck", dropout=1.5, imax=3000, eff=0.88)
 
 
@@ -137,10 +137,10 @@ def power(c):
     c.filtered("12V_MID", "12V_IN", 0.05)
     k.add(lib.LM74800, A="12V_IN", C="12V_MID", VS="12V_MID", CAP="IN_CAP", DGATE="DGATE", HGATE="HGATE", OUT="12V_SW", VSNS="12V_IN",
           SW="IN_SW", OV="IN_OV", EN="IN_UV", GND=G)
-    k.C("100n", "12V_MID", G); k.C("100n", "IN_CAP", "12V_MID"); k.C("100n", "12V_IN", G)
+    k.C("100n", "12V_MID", G); k.C("220n", "IN_CAP", "12V_MID"); k.C("100n", "12V_IN", G)
     k.two(RV("R_OVIN_TOP"), "IN_SW", "IN_OV"); k.R("10k", "IN_OV", G)
     k.two(RV("R_UVIN_TOP"), "12V_IN", "IN_UV"); k.R("10k", "IN_UV", G)
-    k.R("100R", "HGATE", "HG_SLOW"); k.C("100n", "HG_SLOW", G)      # the inrush: gen/design.py, I_INRUSH
+    k.R("100R", "HGATE", "HG_SLOW"); k.C("1u", "HG_SLOW", G, "0603")      # the inrush: gen/design.py, I_INRUSH
     k.two(lib.SH1M, "12V_SW", "12V")
     monitor(k, "IN", "12V_SW", "12V", "12V", "ALLOFF_N")         # over the input's limit: everything off, in hardware
     k.two(lib.TVS_BUS, "12V", G)
@@ -148,8 +148,10 @@ def power(c):
         k.two(lib.E220, "12V", G)
     for _ in range(4):
         k.two(lib.C22, "12V", G)
+    # when 12 V goes away the gate's capacitor would hold the gate up while the source falls: past the LM74800's 15 V
+    k.two(lib.ZENER12, "HGATE", "12V_SW")
 
-    k = Cell(c, 210, "power")                                    # 5.2 V, 10 A
+    k = Cell(c, 210, "power")                                    # 5.1 V, 10 A
     k.add(lib.TPS56A37, VIN="12V", EN="EN_5V", FB="FB_5V", AGND=G, PGND=G, SS="SS_5V", SW="SW_5V", BOOT="BST_5V", MODE="MODE_5V")
     k = Cell(c, 230, "power")
     for _ in range(3):
@@ -251,7 +253,7 @@ def supply(c, n):
     bus, addr = pins.SUPPLY[n]
     p, out, en = "S%d_" % n, "SUP%d" % n, "ENA_S%d" % n
     k.add(lib.TPS55288, VIN="12V", EN=en, DR1H=p + "HG", DR1L=p + "LG", BOOT1=p + "B1", SW1=p + "SW1", SW2=p + "SW2", BOOT2=p + "B2", VOUT=p + "VO",
-          ISP=p + "VO", ISN=out, SCL="I2C%s_SCL" % bus, SDA="I2C%s_SDA" % bus, DITH=G, FSW=p + "FS", MODE=p + "MD", ILIM=p + "IL", COMP=p + "CP",
+          ISP=p + "VO", ISN=out, SCL=p + "SCL", SDA=p + "SDA", DITH=G, FSW=p + "FS", MODE=p + "MD", ILIM=p + "IL", COMP=p + "CP",
           VCC=p + "VCC", PGND=G, AGND=G)
     k.add(lib.FET_SUP, D="12V", G=p + "HG", S=p + "SW1")
     k.add(lib.FET_SUP, D=p + "SW1", G=p + "LG", S=G)
@@ -277,6 +279,9 @@ def supply(c, n):
     output_guard(k, out, "10k")
     k.add(lib.BARREL, TIP=out, SLEEVE=G)
     k.add(lib.TERM, P=out, N=G)
+    # a converter that is off has no VCC, and its bus pins may stand only 0.3 V above VCC (SLVSF01B 6.1): these let go of the bus with it
+    for w in ("SCL", "SDA"):
+        k.add(lib.NMOS, G=p + "VCC", S=p + w, D="I2C%s_%s" % (bus, w))
     led(k, "SUP%d" % n)
 
 
@@ -313,7 +318,7 @@ def controller(c):
     k.R("100R", "DBG_RX", "DBG_RXJ"); k.R("100R", "DBG_TX", "DBG_TXJ")
     k.add(lib.SH3, P1="DBG_RXJ", GND=G, P3="DBG_TXJ", MP=G)
     for b in "AB":
-        k.R("2k2", "3V3", "I2C%s_SDA" % b); k.R("2k2", "3V3", "I2C%s_SCL" % b)
+        k.R("1k5", "3V3", "I2C%s_SDA" % b); k.R("1k5", "3V3", "I2C%s_SCL" % b)      # 200 pF of chips and track, est: 0.25 us
     # all off: the button, or the firmware pulling the same line
     k.R("10k", "3V3", "ALLOFF_N"); k.C("100n", "ALLOFF_N", G)
     k.add(lib.BUTTON, A="ALLOFF_N", B=G)
@@ -327,7 +332,7 @@ def probe(c, n):
     k = Cell(c, 300 + 50 * n, "probe%d" % n)
     t = "P%d" % n
     gpio = {g: "PRB%d_%s" % (n, s) for g, s in pins.PROBE.items()}
-    rp2354(k, t, gpio, "PRB%d" % n, "PRB%d_RUN" % n, "PRB_BOOT_N", swd=False)    # programmed over USB: the controller holds BOOT and RUN
+    rp2354(k, t, gpio, "PRB%d" % n, "PRB%d_RUN" % n, "PRB%d_BOOT" % n, swd=False)    # programmed over USB: the controller holds BOOT and RUN
     # SWDIO: driven through 100 R, read back through a buffer that takes 1.8 V levels; the UART's input the same
     p = "PRB%d_" % n
     k.R("100R", p + "SWCLK", p + "J_SWCLK"); k.R("100R", p + "SWDIO", p + "J_SWDIO")
@@ -339,6 +344,9 @@ def probe(c, n):
     k.add(lib.SH3, P1=p + "J_SWCLK", GND=G, P3=p + "J_SWDIO", MP=G)
     k.add(lib.SH3, P1=p + "J_TX", GND=G, P3=p + "J_RX", MP=G)
     k.add(lib.SRV05, IO1=p + "J_SWCLK", IO2=p + "J_SWDIO", IO3=p + "J_TX", IO4=p + "J_RX", VCC="3V3", GND=G)
+    # one line of the controller pulls both boot pins low; without the diode each probe would pull the other's whenever it reads its flash
+    k.add(lib.BAT54C, A1=p + "BOOT", A2=p + "BOOT", K="PRB_BOOT_N")
+    k.R("10k", "3V3", "PRB_BOOT_N"); k.R("10k", "3V3", p + "RUN")      # a blank controller's pull-downs would leave both at half level
 
 
 # ---- expanders, multiplexers, inputs, contacts, Qwiic --------------------------------------------------------------------

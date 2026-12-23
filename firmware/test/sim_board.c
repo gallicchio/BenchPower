@@ -187,7 +187,7 @@ static void physics(void)
         for (unsigned o = 0; o < SUP1; o++) {
             bool c = o >= 4 && o < 8, en = line(w_enable[o]) && !mon[o].alarm;
             double v;
-            run_fuse((int)o, en, o < 8 ? 5.21 : v_in, o >= 8 ? FUSE_12V : c ? FUSE_USBC : FUSE_USBA, o < 8 ? 5.69 : 99, o, dt);
+            run_fuse((int)o, en, o < 8 ? 5.10 : v_in, o >= 8 ? FUSE_12V : c ? FUSE_USBC : FUSE_USBA, o < 8 ? 5.69 : 99, o, dt);
             v = fuse[o].v;
             if (c) {
                 int s = (int)o - 4;
@@ -207,8 +207,8 @@ static void physics(void)
                 input_i += out_i[o];
             convert(o, out_v[o], out_i[o], then);
         }
-        input_i += rail_i * 5.21 / 0.92 / v_in;
-        convert(MON_5V, 5.21, rail_i, then);
+        input_i += rail_i * 5.10 / 0.92 / v_in;
+        convert(MON_5V, 5.10, rail_i, then);
         convert(MON_IN, v_in, input_i, then);
         for (unsigned l = 0; l < 24; l++)
             if (driven_low(w_cc[l / 6][l / 3 % 2][l % 3]))
@@ -427,7 +427,7 @@ unsigned hal_analog(unsigned mux, unsigned ch)
         double t = temp_c[which - 32], r = 10e3 * exp(3380 * (1 / (t + 273.15) - 1 / 298.15));
         v = t > 900 ? 3.3 : 3.3 * r / (r + 10e3);
     } else if (which == 36)
-        v = 5.21 / 2;
+        v = 5.10 / 2;
     else if (which == 37)
         v = 3.328 / 2;
     return (unsigned)fmax(0, fmin(4095, v / 3.3 * 4096));

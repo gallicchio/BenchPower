@@ -63,7 +63,25 @@ def terminal():
     s, m = re.subn(r"\(size 2\.08 3\.6\)", "(size 2.6 3.6)", s)
     assert (n, m) == (2, 2), (n, m)
     s = re.sub(r"\n\t\(model .*?\n\t\)", "", s, flags=re.S)
+
+    def on(block):                                                             # Kefa's pins stand 1.3 mm from the back of a 12.2 mm body, Phoenix's 2.0 of 12.0
+        t = block.group(0)
+        return re.sub(r"\((start|end|xy) (\S+) ([-\d.]+)\)", lambda m: "(%s %s %.3f)" % (m[1], m[2], float(m[3]) + 0.8), t) if '"F.Fab"' in t or '"F.CrtYd"' in t else t
+    s = re.sub(r"\n\t\(fp_(?:line|rect|poly).*?\n\t\)", on, s, flags=re.S)
     open(os.path.join(OUT, "Terminal_KF2EDGR_1x02_P5.08mm_Horizontal.kicad_mod"), "w").write(s)
+
+
+def xt60():
+    """XT60PW-M: KiCad's pattern with the holes of Amass's own drawing (2025V0): 2.9 mm (+0.1) for the pins, slots of 0.8 x 1.9 mm (+0.1). KiCad has
+    2.7 and 0.6 x 1.7."""
+    import re, kienv
+    old = "AMASS_XT60PW-M_1x02_P7.20mm_Horizontal"
+    s = open(os.path.join(kienv.share(), "footprints", "Connector_AMASS.pretty", old + ".kicad_mod")).read()
+    s = s.replace('(footprint "%s"' % old, '(footprint "XT60PW-M_Amass2025"')
+    s, n = re.subn(r"\(drill 2\.7\)", "(drill 2.95)", s)
+    s, m = re.subn(r"thru_hole rect(\s+\(at \S+ \S+\)\s+)\(size 0\.9 2\)(\s+)\(drill oval 0\.6 1\.7\)", r"thru_hole oval\1(size 1.5 2.6)\2(drill oval 0.85 1.95)", s)
+    assert (n, m) == (2, 2), (n, m)
+    open(os.path.join(OUT, "XT60PW-M_Amass2025.kicad_mod"), "w").write(s)
 
 
 def write(name, desc, pads, body, margin=0.25):
@@ -113,3 +131,4 @@ if __name__ == "__main__":
         write(*f())
         print("wrote", f()[0])
     terminal()
+    xt60()

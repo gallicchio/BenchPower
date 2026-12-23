@@ -43,6 +43,13 @@ SHEETS = [(n + ".pdf", TI % n, w) for n, w in [
     ("dc-005-5a.pdf", "C381116", "barrel jack"), ("kf2edgr.pdf", "C441204", "pluggable terminal"),
     ("xt60pw-m.pdf", "C98732", "input connector"), ("fuse-2410.pdf", "C49305069", "25 A fuse"),
     ("pesd24vf1bl.pdf", "C2443373", "ESD diode, 24 V"), ("srv05-4.pdf", "C7420376", "clamp array"),
+    ("smf20a.pdf", "C353298", "20 V clamp"), ("ss34.pdf", "C8678", "3 A Schottky"), ("smbj24ca.pdf", "C908853", "input clamp"), ("smbj15a.pdf", "C188412", "12 V clamp"),
+    ("usblc6-2.pdf", "C2827654", "ESD array at the PC's port"), ("bat54c.pdf", "C37704", "two Schottky diodes"), ("2n7002.pdf", "C8545", "small MOSFET"),
+    ("fnr4020.pdf", "C167828", "4.7 uH inductor, 3.3 V"), ("aota-b201610.pdf", "C42411119", "RP2354A's 3.3 uH inductor"),
+    ("abm8-272-t3.pdf", "C20625731", "12 MHz crystal"), ("x322524mmb4si.pdf", "C70583", "24 MHz crystal"),
+    ("type-c-31-m-12.pdf", "C165948", "USB-C socket"), ("sh-3.pdf", "C160403", "JST SH, 3 pins"), ("ts-1088.pdf", "C720477", "button"),
+    ("rvt-220u.pdf", "C72497", "220 uF"), ("rve-100u.pdf", "C2836437", "100 uF"), ("ncp15xh103.pdf", "C77131", "thermistor"),
+    ("rlm12-10m.pdf", "C188070", "10 mohm shunt"), ("rlp25-5m.pdf", "C393074", "5 mohm shunt"), ("hojlr2512-1m.pdf", "C2903470", "1 mohm shunt"), ("hoylr1206-20m.pdf", "C5375397", "20 mohm shunt"),
     ("adum3165.pdf", "https://www.analog.com/media/en/technical-documentation/data-sheets/adum3165-adum3166.pdf",
      "480 Mbit/s USB isolator"),
     ("usb2517.pdf", "https://ww1.microchip.com/downloads/en/DeviceDoc/2517.pdf", "7-port USB 2.0 hub: turned down"),
@@ -90,10 +97,12 @@ def fetch_urls(urls, path):
 
 def fetch_lcsc(code, path):
     import jlc_api
-    part, _ = jlc_api.by_code(code)
+    part, _ = jlc_api.by_code(code, refresh=True)
     if part is None:
         return "not found at JLCPCB"
     urls = []
+    if part.get("dataManualFileAccessIdUrl"):                                  # since December 2026: a link good for 30 minutes, so ask afresh
+        urls.append(part["dataManualFileAccessIdUrl"])
     if part.get("dataManualFileAccessId"):
         urls.append("https://jlcpcb.com/api/file/downloadByFileSystemAccessId/%s" % part["dataManualFileAccessId"])
     if part.get("dataManualUrl"):
