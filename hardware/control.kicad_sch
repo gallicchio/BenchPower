@@ -4988,7 +4988,7 @@
 		(uuid "8716e87c-34c4-b530-a176-478d2018f1fe")
 		(property "Reference" "L300" (at 204.4700 171.4500 90) (effects (font (size 1.00 1.00)) (justify bottom)))
 		(property "Value" "3u3" (at 204.4700 171.4500 90) (effects (font (size 1.00 1.00)) (justify top)))
-		(property "Footprint" "BenchPower:L_Abracon_AOTA-B201610" (at 204.4700 175.2600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Footprint" "BenchPower:L_Abracon_AOTA-B201610_RPi" (at 204.4700 175.2600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 204.4700 175.2600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 204.4700 175.2600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "LCSC" "C42411119" (at 204.4700 175.2600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))

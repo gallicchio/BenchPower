@@ -71,7 +71,7 @@ USB2514B = ic("USB2514B", """1 DN1_N usb; 2 DN1_P usb; 3 DN2_N usb; 4 DN2_P usb;
     26 RESET_N in; 27 VBUS_DET in; 32 XTALOUT ana; 33 XTALIN ana""",
     "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias", "C16251", dom="VDD33", mpn="USB2514B-AEZC-TR",
     sup=dict(VDDA33=(3.0, 3.6, 4.6), VDD33=(3.0, 3.6, 4.6)), ma=dict(VDD33=155), desc="4-port USB 2.0 hub", cite="DS00001692C")
-TS5USBC = ic("TS5USBC402", """A1 SEL1 in; B2 SEL2 in; B4 OE in; A4 FLT nc; B1 VCC pwr; B3 GND gnd
+TS5USBC = ic("TS5USBC402", """A1 SEL1 in; B2 SEL2 in; B4 OE in; A4 FLT pas; B1 VCC pwr; B3 GND gnd
     A2 D_P usb; A3 D_N usb; C3 D1_P usb; C4 D1_N usb; C1 D2_P ana; C2 D2_N ana""",
     OWN + "Texas_YFP0012_DSBGA-12_1.2x1.6mm_P0.4mm", "C2872261", dom="VCC", mpn="TS5USBC402IYFPR",
     sup=dict(VCC=(2.3, 5.5, 6.0)), ma=dict(VCC=0.1),
@@ -87,7 +87,7 @@ EFUSE = ic("TPS259474L", """5 IN ana; 6 OUT ana; 8 GND gnd; 1 EN ana; 2 OVLO ana
            OWN + "Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm", "C2864845", mpn="TPS259474LRPWR", desc="electronic fuse, latching", cite="SLVSFC9C",
            spec=dict(EN=dict(abs_v=6.5), OVLO=dict(abs_v=6.5)))
 INA = ic("INA226", "10 IN+ ana; 9 IN- ana; 8 VBUS ana; 6 VS pwr; 7 GND gnd; 2 A0 ana; 1 A1 ana; 4 SDA od; 5 SCL in; 3 ALERT od",
-         "Package_SO:VSSOP-10_3x3mm_P0.5mm", "C2653870", dom="VS", mpn="INA226AIDGST", sup=dict(VS=(2.7, 5.5, 6.0)), ma=dict(VS=0.35),
+         "Package_SO:MSOP-10_3x3mm_P0.5mm", "C2653870", dom="VS", mpn="INA226AIDGST", sup=dict(VS=(2.7, 5.5, 6.0)), ma=dict(VS=0.35),
          spec=dict(ALERT=dict(abs_v=6.0), SDA=dict(abs_v=6.0)), desc="current and voltage monitor (INA237AIDGSR fits too)", cite="SBOS547C")
 TPS55288 = ic("TPS55288", """3 VIN pwr; 4 EN ana; 1 DR1L ana; 2 DR1H ana; 22 BOOT1 ana; 23 SW1 ana; 21,25 SW2 ana; 20 BOOT2 ana
     11,26 VOUT ana; 12 ISP ana; 13 ISN ana; 14 FB_INT nc; 5 SCL in; 6 SDA od; 7 DITH ana; 8 FSW ana; 15 MODE ana; 16 CDC nc
@@ -101,7 +101,7 @@ TPS62933P = ic("TPS62933P", "3 VIN pwr; 2 EN ana; 1 RT nc; 8 FB ana; 7 PG od; 6 
 LM74800 = ic("LM74800", """2 A ana; 12 C ana; 1 DGATE ana; 10 VS pwr; 11 CAP ana; 8 HGATE ana; 9 OUT ana; 3 VSNS ana; 4 SW ana; 5 OV ana; 6 EN ana
     7 GND gnd; 13 RTN nc""", "Package_SON:WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm", "C3215600", mpn="LM74800QDRRRQ1",
     sup=dict(VS=(3, 65, 70)), ma=dict(VS=0.4), spec=dict(EN=dict(abs_v=70), OV=dict(abs_v=70)), desc="ideal diode and cut-off controller; pad 13 FLOATS", cite="SNOSD95C")
-def nfet(value, fp, lcsc, desc, d="5,6,7,8,9"):
+def nfet(value, fp, lcsc, desc, d="5"):                      # KiCad's footprints call the whole drain pad 5 (the maker: 5 to 8 and the tab)
     return ic(value, "1,2,3 S pas; 4 G ana; %s D pas" % d, fp, lcsc, prefix="Q", desc=desc)
 FET_IN = nfet("BSC014N04LS", "Package_TO_SOT_SMD:TDSON-8-1", "C2760081", "40 V, 1.4 mohm")
 FET_SUP = nfet("AON7544", "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET", "C315567", "30 V, 5 mohm")
@@ -131,7 +131,7 @@ LEVEL = ic("SN74LV1T34", "1 NC nc; 2 A ana; 3 GND gnd; 4 Y out; 5 VCC pwr", "Pac
            sup=dict(VCC=(1.6, 5.5, 7)), ma=dict(VCC=0.1), desc="buffer that reads 1.8 V logic at 3.3 V")
 AHCT = ic("SN74AHCT1G125", "1 OE ana; 2 A in; 3 GND gnd; 4 Y out; 5 VCC pwr", "Package_TO_SOT_SMD:SOT-23-5", "C7484", dom="VCC", mpn="SN74AHCT1G125DBVR",
           sup=dict(VCC=(4.5, 5.5, 7)), ma=dict(VCC=0.1), spec=dict(A=dict(vih=Level(v=2.0), vil=Level(v=0.8), above_rail=7, abs_v=7)), desc="3.3 V to 5 V for the LED chain")
-OPTO = ic("GAQY212GS", "1 A pas; 2 K pas; 3 O1 pas; 4 O2 pas", "Package_SO:SOP-4_4.4x2.6mm_P1.27mm", "C7435107", prefix="U", desc="photo-relay, 60 V, 0.8 A")
+OPTO = ic("GAQY212GS", "1 A pas; 2 K pas; 3 O1 pas; 4 O2 pas", "Package_SO:SO-4_4.4x4.3mm_P2.54mm", "C7435107", prefix="U", desc="photo-relay, 60 V, 0.8 A")
 RGB = ic("WS2812B-2020", "1 DO out; 2 GND gnd; 3 DI in; 4 VDD pwr", "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm", "C52917434", dom="VDD", prefix="D",
          sup=dict(VDD=(3.3, 5.5, 6)), ma=dict(VDD=6), desc="addressable RGB LED")
 
@@ -155,9 +155,9 @@ def conn(value, pins, fp, lcsc, desc, mpn=None, prefix="J"):
     return ic(value, pins, fp, lcsc, prefix=prefix, desc=desc, mpn=mpn)
 USBC_J = conn("USB-C", "A1,A12,B1,B12 GND gnd; A4,A9,B4,B9 VBUS ana; A5 CC1 ana; B5 CC2 ana; A6,B6 D_P usb; A7,B7 D_N usb; A8 SBU1 nc; B8 SBU2 nc; SH SHIELD pas",
               "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "C165948", "USB-C receptacle, 5 A", "TYPE-C-31-M-12")
-USBA_J = conn("USB-A", "1 VBUS ana; 2 D_N usb; 3 D_P usb; 4 GND gnd; 5 SHIELD pas", "Connector_USB:USB_A_Connfly_DS1095", "C19944603", "USB-A receptacle, 1.5 A", "DS1095-WNR0")
+USBA_J = conn("USB-A", "1 VBUS ana; 2 D_N usb; 3 D_P usb; 4 GND gnd; SH SHIELD pas", "Connector_USB:USB_A_Connfly_DS1095", "C19944603", "USB-A receptacle, 1.5 A", "DS1095-WNR0")
 BARREL = conn("5.5x2.1", "1 TIP ana; 2 SLEEVE gnd; 3 SWITCH nc", OWN + "BarrelJack_XKB_DC-005-5A-2.0_Horizontal", "C381116", "barrel jack, 5 A, centre positive", "DC-005-5A-2.0")
-TERM = conn("5.08 2P", "1 P ana; 2 N gnd", "Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal", "C441204", "pluggable terminal, 15 A", "KF2EDGR-5.08-2P")
+TERM = conn("5.08 2P", "1 P ana; 2 N gnd", "BenchPower:Terminal_KF2EDGR_1x02_P5.08mm_Horizontal", "C441204", "pluggable terminal, 15 A", "KF2EDGR-5.08-2P")
 XT60 = conn("XT60", "1 N gnd; 2 P ana", "Connector_AMASS:AMASS_XT60PW-M_1x02_P7.20mm_Horizontal", "C98732", "12 V input", "XT60PW-M")
 SH3 = conn("SH 1x3", "1 P1 pas; 2 GND gnd; 3 P3 pas; MP MP pas", "Connector_JST:JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal", "C160403", "Raspberry Pi debug connector", "SM03B-SRSS-TB(LF)(SN)")
 SH4 = conn("Qwiic", "1 GND gnd; 2 3V3 ana; 3 SDA pas; 4 SCL pas; MP MP pas", "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal", "C160404", "Qwiic socket", "SM04B-SRSS-TB(LF)(SN)")

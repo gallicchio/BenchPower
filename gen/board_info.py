@@ -4,7 +4,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "BenchPower"
 TITLE = "BenchPower"
-TAGLINE = "Isolated USB hub, switched supplies and debug probes for bringing up boards from another room"
+TAGLINE = "isolated USB hub and power unit"
 REV = "A"
 DATE = "2026-12-23"
 AUTHORS = "Jason Gallicchio and Claude"

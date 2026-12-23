@@ -24,7 +24,7 @@ A["TS5USBC402"] = dict(w=22.86, left=["C3", "C2"] + gap(2) + ["C4", "C1"] + gap(
                        right=["A2"] + gap(6) + ["A3"] + gap(3) + ["A4"], top=["B1"], bottom=["B3"])
 A["USB-C"] = dict(w=22.86, left=["A4", "A9", "B4", "B9"] + gap(3) + ["A6", "B6"] + gap(5) + ["A7", "B7"] + gap(2) + ["A8", "B8"],
                   right=["A5"] + gap(17) + ["B5"], bottom=["A1", "A12", "B1", "B12", "SH"])
-A["USB-A"] = dict(w=15.24, left=["1"] + gap(6) + ["3"] + gap(6) + ["2"], bottom=["4", "5"], bottom_x=[-2.54, 2.54])
+A["USB-A"] = dict(w=15.24, left=["1"] + gap(6) + ["3"] + gap(6) + ["2"], bottom=["4", "SH"], bottom_x=[-2.54, 2.54])
 A["5.5x2.1"] = dict(w=15.24, left=["1", N, "2", "3"])
 A["5.08 2P"] = dict(w=15.24, left=["1", N, "2"])
 A["XT60"] = dict(w=15.24, right=["2", N, "1"])

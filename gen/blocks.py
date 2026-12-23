@@ -199,10 +199,11 @@ def usb_port(c, n):
         k.add(lib.BAT54C, A1=en, A2=env, K=alert)                         # one alarm turns both sources off
     k.two(lib.SH10M if is_c else lib.SH20M, sw, vbus)
     monitor(k, "USB%d" % n, sw, vbus, vbus, alert)
-    output_guard(k, vbus, "2k2")
+    output_guard(k, vbus, "4k7")
     # data: hub D+ on D1+ and D2-, hub D- on D1- and D2+; both selects together exchange the pair
     hp, hn, dp, dn = "HD%d_DP" % n, "HD%d_DM" % n, "J%d_DP" % n, "J%d_DM" % n
-    k.add(lib.TS5USBC, VCC="3V3", GND=G, OE="DATA_OFF%d" % n, SEL1="SWAP%d" % n, SEL2="SWAP%d" % n, D_P=dp, D_N=dn, D1_P=hp, D2_N=hp, D1_N=hn, D2_P=hn)
+    # its open-drain fault pin is unused and grounded: the inner ball B3 then reaches ground through it, with no via in a pad
+    k.add(lib.TS5USBC, VCC="3V3", GND=G, FLT=G, OE="DATA_OFF%d" % n, SEL1="SWAP%d" % n, SEL2="SWAP%d" % n, D_P=dp, D_N=dn, D1_P=hp, D2_N=hp, D1_N=hn, D2_P=hn)
     c.pair("J%d" % n, dp, dn)
     k.C("100n", "3V3", G)
     k.R("100k", "3V3", "DATA_OFF%d" % n)

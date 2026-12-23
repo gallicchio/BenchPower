@@ -5,7 +5,7 @@
 	(uuid "94bdaad0-eef1-9f4f-43f2-3cd2539a0268")
 	(paper "User" 410 647)
 	(title_block
-		(title "BenchPower: Isolated USB hub, switched supplies and debug probes for bringing up boards from another room")
+		(title "BenchPower: isolated USB hub and power unit")
 		(date "2026-12-23")
 		(rev "A")
 		(company "Jason Gallicchio and Claude")

@@ -30,6 +30,22 @@ def isolation(c):
             c.say("error", "isolation", "%s (%s) joins the PC's side (%s) to the bench (%s)" % (ref, inst.value, sorted(pc), sorted(nets - pc)))
 
 
+# the case a resistor hangs in, W at 70 C (JLCPCB's descriptions of the chosen parts), and the most a net can reach, V
+WATT = {"0402": 0.0625, "0603": 0.1, "0805": 0.125, "1206": 0.25}
+REACH = {"OUT": 15.9, "VBUS": 20.0, "SUP": 20.0, "12V": 15.9, "12V_IN": 24.0, "5V": 5.4, "3V3": 3.45}
+
+
+def bleeders(c):
+    """Every resistor from a power net straight to ground: at most 70 % of its case's rating at the net's highest voltage."""
+    for ref, i in c.parts.items():
+        if i.type.prefix != "R" or "GND" not in i.net.values():
+            continue
+        net = [n for n in i.net.values() if n != "GND"]
+        v = REACH.get(net[0]) or REACH.get(net[0].rstrip("0123456789")) if net else None
+        if v and v * v / model.ohms(i.value) > 0.7 * WATT[i.type.footprint]:
+            c.say("error", "resistor's power", "%s (%s %s) on %s at %.1f V: %.0f mW" % (ref, i.value, i.type.footprint, net[0], v, 1e3 * v * v / model.ohms(i.value)))
+
+
 def addresses(c):
     seen = {}
     rows = ([("X", n, b, a) for n, (b, a, _, _) in pins.EXPANDER.items()] + [("monitor", n, b, a) for n, (b, a, _) in pins.MONITOR.items()]
@@ -44,6 +60,7 @@ def main():
     c = blocks.build(model.Circuit("BenchPower"))
     c.check(STATES)
     isolation(c)
+    bleeders(c)
     addresses(c)
     tree = c.tree({"5V": [("21 LEDs, full white", 21 * 30)], "3V3": [("two Qwiic sockets", 500), ("eight photo-relays", 40)]})
     os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)

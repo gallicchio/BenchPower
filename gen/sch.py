@@ -52,7 +52,7 @@ FOOT = {("R", "0402"): "Resistor_SMD:R_0402_1005Metric", ("R", "0603"): "Resisto
         ("TH", "0402"): "Resistor_SMD:R_0402_1005Metric",
         ("R", "2512"): "Resistor_SMD:R_2512_6332Metric", ("D", "SMB"): "Diode_SMD:D_SMB", ("D", "SOD-882"): "Diode_SMD:D_SOD-882",
         ("L", "FXL1040"): "Inductor_SMD:L_Changjiang_FXL1040", ("L", "MWSA1004S"): "Inductor_SMD:L_Sunlord_MWSA1004S",
-        ("L", "FNR4020"): "Inductor_SMD:L_Changjiang_FNR4020S", ("L", "AOTA-B201610"): NAME + ":L_Abracon_AOTA-B201610",
+        ("L", "FNR4020"): "Inductor_SMD:L_Changjiang_FNR4020S", ("L", "AOTA-B201610"): NAME + ":L_Abracon_AOTA-B201610_RPi",
         ("C", "CP8x10"): "Capacitor_SMD:CP_Elec_8x10", ("C", "CP6.3x7.7"): "Capacitor_SMD:CP_Elec_6.3x7.7", ("F", "2410"): NAME + ":Fuse_2410_6125Metric"}
 POLAR = ("D", "LED")            # two-pin parts that are not the same either way round
 
