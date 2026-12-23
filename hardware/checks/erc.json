@@ -1,0 +1,1193 @@
+{
+ "$schema": "https://schemas.kicad.org/erc.v1.json",
+ "coordinate_units": "mm",
+ "date": "",
+ "ignored_checks": [
+  {
+   "description": "Global label only appears once in the schematic",
+   "key": "single_global_label"
+  },
+  {
+   "description": "Four connection points are joined together",
+   "key": "four_way_junction"
+  },
+  {
+   "description": "SPICE model issue",
+   "key": "simulation_model_issue"
+  },
+  {
+   "description": "Assigned footprint doesn't match footprint filters",
+   "key": "footprint_filter"
+  }
+ ],
+ "included_severities": [
+  "error",
+  "warning",
+  "exclusion"
+ ],
+ "kicad_version": "10.0.7",
+ "sheets": [
+  {
+   "path": "/",
+   "uuid_path": "/94bdaad0-eef1-9f4f-43f2-3cd2539a0268",
+   "violations": [
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol L300 [L]",
+       "pos": {
+        "x": 204.47,
+        "y": 175.26
+       },
+       "uuid": "8716e87c-34c4-b530-a176-478d2018f1fe"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U300 [RP2354A]",
+       "pos": {
+        "x": 256.54,
+        "y": 143.51
+       },
+       "uuid": "41707e8d-2edd-6a30-6515-901697f32823"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol F200 [Fuse]",
+       "pos": {
+        "x": 74.93,
+        "y": 81.28
+       },
+       "uuid": "9cc6287d-862b-a06b-1d07-63013c71538c"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U210 [TPS56A37]",
+       "pos": {
+        "x": 144.78,
+        "y": 298.45
+       },
+       "uuid": "fff324d6-1511-f87d-5e1c-2698eaebc5b3"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U201 [INA226]",
+       "pos": {
+        "x": 227.33,
+        "y": 121.92
+       },
+       "uuid": "1536e35f-9618-aa02-77b1-262c1df44880"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U230 [INA226]",
+       "pos": {
+        "x": 285.75,
+        "y": 327.66
+       },
+       "uuid": "9f5bb7cd-ed8d-9cb0-166c-31a54c2749b3"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol L350 [L]",
+       "pos": {
+        "x": 191.77,
+        "y": 175.26
+       },
+       "uuid": "2e16f06f-45ed-68b8-f61f-16ea8fd8b101"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol L400 [L]",
+       "pos": {
+        "x": 191.77,
+        "y": 408.94
+       },
+       "uuid": "5b35d8fd-ac62-ad11-feff-b28d18fd8b69"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U350 [RP2354A]",
+       "pos": {
+        "x": 243.84,
+        "y": 143.51
+       },
+       "uuid": "f2d1323d-7eeb-b305-d143-e1067b2c4d9b"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U400 [RP2354A]",
+       "pos": {
+        "x": 243.84,
+        "y": 377.19
+       },
+       "uuid": "23705c97-f399-8239-6c42-a8b0ee5a63e5"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1100 [TPS259474L]",
+       "pos": {
+        "x": 119.38,
+        "y": 90.17
+       },
+       "uuid": "ee1abc8e-7ba0-c8bf-2769-19034600ff5d"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1300 [TPS259474L]",
+       "pos": {
+        "x": 119.38,
+        "y": 303.53
+       },
+       "uuid": "cdbe4066-225c-6849-23d2-dfc1af1aa184"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1102 [TS5USBC402]",
+       "pos": {
+        "x": 162.56,
+        "y": 205.74
+       },
+       "uuid": "6d130c64-cc8d-9cd3-9cba-02d1d3c5abfc"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1302 [TS5USBC402]",
+       "pos": {
+        "x": 162.56,
+        "y": 419.1
+       },
+       "uuid": "2ba69b3e-de2c-7d8e-e836-5d8b0397ef59"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U1101 [INA226]",
+       "pos": {
+        "x": 168.91,
+        "y": 106.68
+       },
+       "uuid": "bfca2ba2-2fa4-edd4-1cf7-8ba33db9e38d"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U1301 [INA226]",
+       "pos": {
+        "x": 168.91,
+        "y": 320.04
+       },
+       "uuid": "b34b9aea-ec4f-40db-70c9-0921ef040b58"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1200 [TPS259474L]",
+       "pos": {
+        "x": 513.08,
+        "y": 90.17
+       },
+       "uuid": "d649c672-6208-cb9c-6d74-c836c1d07c07"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1400 [TPS259474L]",
+       "pos": {
+        "x": 513.08,
+        "y": 303.53
+       },
+       "uuid": "404509b1-9646-a860-50bf-f3cbdbef27c1"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1202 [TS5USBC402]",
+       "pos": {
+        "x": 556.26,
+        "y": 205.74
+       },
+       "uuid": "8c7b68ba-df38-93b3-3175-3a2de1d8a845"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1402 [TS5USBC402]",
+       "pos": {
+        "x": 556.26,
+        "y": 419.1
+       },
+       "uuid": "decc8fed-9752-9dc5-ba2e-d4c36bb39dcf"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U1201 [INA226]",
+       "pos": {
+        "x": 562.61,
+        "y": 106.68
+       },
+       "uuid": "b4589dd9-e9ad-1461-2f73-95e50e2798b9"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U1401 [INA226]",
+       "pos": {
+        "x": 562.61,
+        "y": 320.04
+       },
+       "uuid": "4a0b1912-37ad-ee56-ec78-24152bde68e5"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1500 [TPS259474L]",
+       "pos": {
+        "x": 119.38,
+        "y": 90.17
+       },
+       "uuid": "47433334-03c9-75f1-12a9-4571c8690d76"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1501 [TPS259474L]",
+       "pos": {
+        "x": 119.38,
+        "y": 201.93
+       },
+       "uuid": "66cdbcc3-4e6b-3f5a-344f-e0f8d5cde983"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1700 [TPS259474L]",
+       "pos": {
+        "x": 119.38,
+        "y": 346.71
+       },
+       "uuid": "2086e42e-cd72-42f6-8956-b888f99f3945"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1701 [TPS259474L]",
+       "pos": {
+        "x": 119.38,
+        "y": 458.47
+       },
+       "uuid": "4d6d8842-98d3-e9ab-820e-7b1d4499729f"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U1502 [INA226]",
+       "pos": {
+        "x": 179.07,
+        "y": 106.68
+       },
+       "uuid": "2397b568-bd54-c564-a0a3-c99940eac034"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U1702 [INA226]",
+       "pos": {
+        "x": 179.07,
+        "y": 363.22
+       },
+       "uuid": "de92a36b-7e0c-393a-a822-69175d5f372c"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1503 [TS5USBC402]",
+       "pos": {
+        "x": 238.76,
+        "y": 210.82
+       },
+       "uuid": "8b26039e-83c7-c397-3234-b469650dd4b5"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1703 [TS5USBC402]",
+       "pos": {
+        "x": 238.76,
+        "y": 467.36
+       },
+       "uuid": "5dd32ae8-676f-42c5-b09d-bc87f1696f64"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1600 [TPS259474L]",
+       "pos": {
+        "x": 551.18,
+        "y": 90.17
+       },
+       "uuid": "e7d0588d-08bf-ca34-ca14-c126d0b704f6"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1601 [TPS259474L]",
+       "pos": {
+        "x": 551.18,
+        "y": 201.93
+       },
+       "uuid": "4c350d8a-330f-de61-e6bf-b17a9bfc00bc"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1800 [TPS259474L]",
+       "pos": {
+        "x": 551.18,
+        "y": 346.71
+       },
+       "uuid": "ab999d57-cb1e-e1b1-be5c-f773230f19b5"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1801 [TPS259474L]",
+       "pos": {
+        "x": 551.18,
+        "y": 458.47
+       },
+       "uuid": "09027709-81b1-3f3e-1343-11d3a42a0b73"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U1602 [INA226]",
+       "pos": {
+        "x": 610.87,
+        "y": 106.68
+       },
+       "uuid": "8db4ad14-3ef4-92ab-6596-afae582827b8"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U1802 [INA226]",
+       "pos": {
+        "x": 610.87,
+        "y": 363.22
+       },
+       "uuid": "4229ab21-94fb-8edf-6d18-85102d3f1d12"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1603 [TS5USBC402]",
+       "pos": {
+        "x": 670.56,
+        "y": 210.82
+       },
+       "uuid": "264b5561-da0c-e5d0-31cd-ac8c093b9b6b"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U1803 [TS5USBC402]",
+       "pos": {
+        "x": 670.56,
+        "y": 467.36
+       },
+       "uuid": "3d38659c-51a7-ffcf-a438-b32fc8354ab7"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U3100 [TPS55288]",
+       "pos": {
+        "x": 246.38,
+        "y": 129.54
+       },
+       "uuid": "78dcb688-364b-1d88-74be-d91593c296a9"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U3300 [TPS55288]",
+       "pos": {
+        "x": 246.38,
+        "y": 386.08
+       },
+       "uuid": "32b171e2-ecfd-38d7-a858-ee058800ee95"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U3101 [INA226]",
+       "pos": {
+        "x": 407.67,
+        "y": 162.56
+       },
+       "uuid": "d8150f0e-4c5d-5574-bcda-22c9d36a7d87"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U3301 [INA226]",
+       "pos": {
+        "x": 407.67,
+        "y": 419.1
+       },
+       "uuid": "9b385e75-ea37-d20a-48d1-7cab19860fdc"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J3100 [5.5x2.1]",
+       "pos": {
+        "x": 520.7,
+        "y": 100.33
+       },
+       "uuid": "cd96e1b6-e6c2-00d1-23c1-191f2f985aeb"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J3300 [5.5x2.1]",
+       "pos": {
+        "x": 520.7,
+        "y": 356.87
+       },
+       "uuid": "ede9015e-fec5-b2b5-1a8f-733e86189cb9"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U3200 [TPS55288]",
+       "pos": {
+        "x": 744.22,
+        "y": 129.54
+       },
+       "uuid": "a1427b3a-8c26-8f46-b507-d18c88a566bf"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U3400 [TPS55288]",
+       "pos": {
+        "x": 744.22,
+        "y": 386.08
+       },
+       "uuid": "1188bc6c-97c9-d0db-b745-86cb4a027639"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U3201 [INA226]",
+       "pos": {
+        "x": 905.51,
+        "y": 162.56
+       },
+       "uuid": "84a30684-e121-7869-a90f-3db4d6fca576"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U3401 [INA226]",
+       "pos": {
+        "x": 905.51,
+        "y": 419.1
+       },
+       "uuid": "2de4c15d-3dbb-b31e-3026-32546c88a3d4"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J3200 [5.5x2.1]",
+       "pos": {
+        "x": 1018.54,
+        "y": 100.33
+       },
+       "uuid": "9a32ab81-8d36-aec7-1d63-0f66a6844436"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J3400 [5.5x2.1]",
+       "pos": {
+        "x": 1018.54,
+        "y": 356.87
+       },
+       "uuid": "0960903b-1c11-a855-adbc-1c52b6de4014"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U2100 [TPS259474L]",
+       "pos": {
+        "x": 119.38,
+        "y": 90.17
+       },
+       "uuid": "1626f4b2-1439-cb38-6886-9ea5864533dd"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U2200 [TPS259474L]",
+       "pos": {
+        "x": 119.38,
+        "y": 212.09
+       },
+       "uuid": "58896bc4-f6e6-d36a-dd58-4ac6dd782a59"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U2300 [TPS259474L]",
+       "pos": {
+        "x": 119.38,
+        "y": 334.01
+       },
+       "uuid": "906c37be-87a6-f194-1345-47d22c187a84"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U2400 [TPS259474L]",
+       "pos": {
+        "x": 119.38,
+        "y": 455.93
+       },
+       "uuid": "d0a1325a-84e3-1b8b-7880-6461bbc797b1"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U2101 [INA226]",
+       "pos": {
+        "x": 168.91,
+        "y": 106.68
+       },
+       "uuid": "5843a108-7fd4-124a-db8d-3974bddf5330"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U2201 [INA226]",
+       "pos": {
+        "x": 168.91,
+        "y": 228.6
+       },
+       "uuid": "fd5a40ca-b678-8070-8463-14476ce71e26"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U2301 [INA226]",
+       "pos": {
+        "x": 168.91,
+        "y": 350.52
+       },
+       "uuid": "e1efd7b1-8914-ffbd-d198-535bb51920a4"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U2401 [INA226]",
+       "pos": {
+        "x": 168.91,
+        "y": 472.44
+       },
+       "uuid": "80554da1-ce06-59b4-c26b-fcadf819006f"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J2100 [5.5x2.1]",
+       "pos": {
+        "x": 271.78,
+        "y": 69.85
+       },
+       "uuid": "73e977c1-b9f8-2ba5-4d89-dc0071998c46"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J2200 [5.5x2.1]",
+       "pos": {
+        "x": 271.78,
+        "y": 191.77
+       },
+       "uuid": "c533b697-ac4b-f70f-0869-61dfdc0a7ebc"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J2300 [5.5x2.1]",
+       "pos": {
+        "x": 271.78,
+        "y": 313.69
+       },
+       "uuid": "bfb4b8df-91bf-5e53-029e-c7707beea6e9"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J2400 [5.5x2.1]",
+       "pos": {
+        "x": 271.78,
+        "y": 435.61
+       },
+       "uuid": "baa01196-9786-60c2-ec1d-8cc3a95fdb0d"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U2500 [TPS259474L]",
+       "pos": {
+        "x": 436.88,
+        "y": 90.17
+       },
+       "uuid": "b745c02d-e1df-4187-b0d8-c3530bf9d64a"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U2600 [TPS259474L]",
+       "pos": {
+        "x": 436.88,
+        "y": 212.09
+       },
+       "uuid": "ef551765-4931-761d-eb37-6117aed156f7"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U2700 [TPS259474L]",
+       "pos": {
+        "x": 436.88,
+        "y": 334.01
+       },
+       "uuid": "b31d613e-b670-81aa-5303-f47ed98d788d"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol U2800 [TPS259474L]",
+       "pos": {
+        "x": 436.88,
+        "y": 455.93
+       },
+       "uuid": "a1e61eea-b730-428d-8f27-5a741ea10926"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U2501 [INA226]",
+       "pos": {
+        "x": 486.41,
+        "y": 106.68
+       },
+       "uuid": "ba0a7307-40b8-cf03-630b-d38be9098255"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U2601 [INA226]",
+       "pos": {
+        "x": 486.41,
+        "y": 228.6
+       },
+       "uuid": "33a4368b-b7ee-fc51-963a-8d7b2047ac3c"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U2701 [INA226]",
+       "pos": {
+        "x": 486.41,
+        "y": 350.52
+       },
+       "uuid": "bb4c953a-360c-527e-8816-0712d8ad9e2c"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'",
+     "items": [
+      {
+       "description": "Symbol U2801 [INA226]",
+       "pos": {
+        "x": 486.41,
+        "y": 472.44
+       },
+       "uuid": "6bbbb81d-c724-5b76-4f64-90ed09c62de2"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J2500 [5.5x2.1]",
+       "pos": {
+        "x": 589.28,
+        "y": 69.85
+       },
+       "uuid": "62fc5e18-3a8e-9047-6709-805149a75b5b"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J2600 [5.5x2.1]",
+       "pos": {
+        "x": 589.28,
+        "y": 191.77
+       },
+       "uuid": "3445e388-66fe-c446-b78c-b091e5eac7f4"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J2700 [5.5x2.1]",
+       "pos": {
+        "x": 589.28,
+        "y": 313.69
+       },
+       "uuid": "34682c09-3d81-e69a-892e-1b463d810a15"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    },
+    {
+     "description": "The current configuration does not include the footprint library 'BenchPower'",
+     "items": [
+      {
+       "description": "Symbol J2800 [5.5x2.1]",
+       "pos": {
+        "x": 589.28,
+        "y": 435.61
+       },
+       "uuid": "428b200c-ed47-1d99-3d0d-be930c4c702a"
+      }
+     ],
+     "severity": "warning",
+     "type": "footprint_link_issues"
+    }
+   ]
+  },
+  {
+   "path": "/the controller, the expanders, the multiplexers/",
+   "uuid_path": "/94bdaad0-eef1-9f4f-43f2-3cd2539a0268/cdc7ce08-d379-fc85-1cda-81a06a3dd5e3",
+   "violations": []
+  },
+  {
+   "path": "/the PC's cable, the isolator, the hubs/",
+   "uuid_path": "/94bdaad0-eef1-9f4f-43f2-3cd2539a0268/5ce8fd84-74fb-7f1c-502a-a8a0b30720e6",
+   "violations": []
+  },
+  {
+   "path": "/the two debug probes/",
+   "uuid_path": "/94bdaad0-eef1-9f4f-43f2-3cd2539a0268/bc42de8f-fda2-07b4-4791-47b3d481aef3",
+   "violations": []
+  },
+  {
+   "path": "/USB ports 1 to 4/",
+   "uuid_path": "/94bdaad0-eef1-9f4f-43f2-3cd2539a0268/085ad41a-ca77-8a5a-68ac-d5b4023c25ff",
+   "violations": []
+  },
+  {
+   "path": "/USB ports 5 to 8/",
+   "uuid_path": "/94bdaad0-eef1-9f4f-43f2-3cd2539a0268/c57c3497-cd07-4abe-b024-13133b72341d",
+   "violations": []
+  },
+  {
+   "path": "/the programmable supplies/",
+   "uuid_path": "/94bdaad0-eef1-9f4f-43f2-3cd2539a0268/d1f4d507-6be3-2bb7-57bb-4bcef907a32f",
+   "violations": []
+  },
+  {
+   "path": "/the 12 V outputs/",
+   "uuid_path": "/94bdaad0-eef1-9f4f-43f2-3cd2539a0268/136e82c4-9dd3-450f-2294-a1a95eb92c8e",
+   "violations": []
+  },
+  {
+   "path": "/voltage inputs, contacts, Qwiic/",
+   "uuid_path": "/94bdaad0-eef1-9f4f-43f2-3cd2539a0268/d8471d22-b909-427f-b90b-cfe716ef2b53",
+   "violations": []
+  },
+  {
+   "path": "/the 12 V input and the rails/",
+   "uuid_path": "/94bdaad0-eef1-9f4f-43f2-3cd2539a0268/902fa34d-7426-0cd8-2dc7-a51616fe9417",
+   "violations": []
+  }
+ ],
+ "source": "BenchPower.kicad_sch"
+}

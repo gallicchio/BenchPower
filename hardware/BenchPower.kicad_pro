@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "filename": "BenchPower.kicad_pro",
+    "version": 3
+  },
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "sheets": [],
+  "text_variables": {}
+}

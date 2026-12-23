@@ -393,7 +393,10 @@ class Sch:
         self._manual_j = set()
         self.libs = set()
         self._n = 0
-        self.W, self.H = PAPER[paper]
+        if paper.startswith("User"):                       # "User W H", in millimetres
+            self.W, self.H = [float(v) for v in paper.split()[1:]]
+        else:
+            self.W, self.H = PAPER[paper]
         self.texts = []            # (x0, y0, x1, y1, what) for overlap checks
         self.pinpts = []
         self.lcsc = {}            # ref -> LCSC code, for the BOM           # (x, y, ref, pin, is_power) every placed pin, for the touch check
@@ -647,7 +650,7 @@ class Sch:
         the ground-style glyph (bar below the node); rot=180 flips either glyph
         so a negative rail can hang from above or a ground can sit on top."""
         if down is None:
-            down = net in ("GND", "AGND", "GNDA", "GND_CHASSIS") or net.startswith("GND") or net.startswith("-")
+            down = net in ("GND", "PC_GND", "AGND", "GNDA", "GND_CHASSIS") or net.startswith("GND") or net.startswith("-")
         return self._power_sym(power_lib_id(net), net, x, y, down, rot)
 
     def _power_sym(self, lib_id, net, x, y, down, rot=0):
@@ -930,7 +933,7 @@ class Sch:
         return ("(kicad_sch (version %s) (generator \"eeschema\") (generator_version \"9.0\")\n"
                 "\t(uuid %s)\n\t(paper %s)\n\t(title_block\n%s\n\t)\n%s"
                 "\t(lib_symbols\n%s\n\t)\n%s\n%s\t(embedded_fonts no)\n)\n"
-                % (SCH_VERSION, q(self.uuid), q(self.paper), "\n".join(tb), "".join(l + "\n" for l in self.pre), libtxt, "\n".join(self.body), si))
+                % (SCH_VERSION, q(self.uuid), '"User" %g %g' % (self.W, self.H) if self.paper.startswith("User") else q(self.paper), "\n".join(tb), "".join(l + "\n" for l in self.pre), libtxt, "\n".join(self.body), si))
 
     def save(self, outdir, is_root=True):
         path = os.path.join(outdir, self.filename)
