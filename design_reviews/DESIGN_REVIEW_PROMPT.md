@@ -113,7 +113,7 @@ Read in this order: `README.md`, `docs/BenchPower_schematic.pdf` (page 1 is the 
 4. Every USB port runs at 480 Mbit/s through its data switch, both ways round, at 2 A (USB-A) or 3 A (USB-C).
 5. Each limit trips as set, in hardware, in a few hundred microseconds. A board that shorts an output, or puts 20 V on VBUS, D+, D- or CC, loses nothing here.
 6. No programmable supply above 5.9 V reaches a USB-C port that was not unlocked by a command that names it.
-7. The four supplies give 0.8 to 20 V at up to 5 A and 60 W, and everything at its rating stays inside its temperature in a 25 C room, without a fan.
+7. The four supplies give 0.8 to 20 V at up to 5 A and 60 W. One of them at 60 W, or the rest of the board at its rating, stays inside its temperature in a 25 C room without a fan.
 8. Nothing on the bench's side comes within 5 mm of the PC's copper.
 9. JLCPCB can build and assemble it from the files as they are, for about $1,020.
 10. Nothing blocks the order.
@@ -143,8 +143,8 @@ sheets themselves** and put the tables in the report. "The model's check passes"
 | footprints against JLCPCB's own land pattern of the ordered part | `tools/check_lands.py`, `mfg/footprint_check.py` | a pattern that both have wrong; the body's outline (the barrel jack's was 2.35 mm off until 2026-12-23) |
 | the schematic against the model, pin by pin; ERC | `gen/draw.py` | a fault in the model itself |
 | design rules, unconnected items, parity with the schematic | `tools/drc.py --parity --strict` | a rule that is too weak: read `hardware/BenchPower.kicad_dru` and the `.kicad_pro` |
-| barrier, pairs' lengths, bypass capacitors, power nets in one piece, converters' loops, sense lines, the board's edge, the core regulators' switching copper, tracks under screw heads and under the USB-C shells | `tools/check_board.py` | impedance and crosstalk; a capacitor's path to ground |
-| voltage drop and heating of the copper that carries amperes | `sim/pi/dc.py`, `docs/COPPER.md` | the parts' own heat, and copper heated by them |
+| barrier, pairs' lengths, bypass capacitors, power nets in one piece, converters' loops, sense lines, the board's edge, the core regulators' switching copper, tracks under screw heads and under the USB-C shells; the pours in the file are what KiCad fills under the project's rules | `tools/check_board.py` | impedance and crosstalk; a capacitor's path to ground |
+| voltage drop and heating of the copper that carries amperes, every outlet and supply (67 paths) | `sim/pi/dc.py`, `docs/COPPER.md` | the parts' own heat, and copper heated by them |
 | the pair's impedance | `sim/usb_pair.py` | vias, pads and connectors |
 | the firmware on a simulated board, 90 tests, 47 of them planted faults | `firmware/build.py --test` | the RP2350's own hardware layer, and all timing |
 | the bench's own tests, rehearsed on the simulated board | `bringup/run.py --sim` | what the simulated board does not model |
@@ -165,6 +165,9 @@ silicon.
 - **The programmable supplies are switchers,** with their ripple; a quiet analog rail is not this board's job.
 - **The isolation is rated 3.75 kV as a part;** the board claims 60 V until it is tested.
 - **The USB ID is pid.codes' test ID** until they answer.
+- **More than one supply at 60 W for long wants a fan:** the README says so, the firmware trips on its thermistor, the bench measures it.
+- **The pairs to hub A and hub C run side by side for 21 mm:** 1.5 % of the signal by a field solve.
+- **A fat barrel plug and the screw terminal's plug of the same supply touch** by 0.4 mm: they are two ways to one output.
 
 You may still challenge any of these, with a number that shows that its cost is higher than the project thinks, or with a cheap fix.
 

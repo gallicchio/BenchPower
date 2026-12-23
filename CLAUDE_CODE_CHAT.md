@@ -208,3 +208,7 @@ Your part (details in `QUESTIONS.md`):
 On another board: in CostasLink-FMC, connector J350's body touches the outline of fan header J1400. I changed nothing there.
 
 I'd have one other model review the board before you spend the $1,020. On CostasLink-FMC, one Astra run cost about $46 in Copilot credits. Should I start one Astra review of BenchPower with this brief?
+
+## Prompt 9 (2026-12-23, 10:43)
+
+> You launch the design reviews yourself through github copilot as you did for CostasLink-FMC. I've increased the budget to $400. BenchRF agent is doing this already. Follow whatever it's learning.
