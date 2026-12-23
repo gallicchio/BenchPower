@@ -26,13 +26,17 @@ SHEETS = [(n + ".pdf", TI % n, w) for n, w in [
     ("ina226", "current and voltage monitor, 36 V"), ("ina237", "current and voltage monitor, 85 V"),
     ("tca9539", "16-bit I2C expander with reset"), ("tca6416a", "16-bit I2C expander, two supplies, reset"),
     ("tca9535", "16-bit I2C expander"),
-    ("ts5usbc402", "USB 2.0 2:1 switch, over-voltage protected"),
+    ("ts5usbc402", "USB 2.0 cross switch, 20 V on the connector's side"),
+    ("ts5usbc400", "USB 2.0 cross switch, 18 V on the connector's side"),
+    ("tpd2s701-q1", "USB data-line protector, 7 V: turned down"),
+    ("tpd2s703-q1", "USB data-line protector, 18 V: not enough stock"),
     ("ts3usb221", "USB 2.0 2:1 switch"), ("ts3usb221a", "USB 2.0 2:1 switch"),
     ("tpd4s480", "USB-C port protector, 48 V"), ("tpd6s300a", "USB-C port protector, 20 V"),
     ("ads131m08", "8-channel simultaneous 24-bit ADC"),
 ]] + [
-    ("adum3165.pdf", "C7457605", "480 Mbit/s USB isolator"),
-    ("usb2517.pdf", "C1521556", "7-port USB 2.0 hub"),
+    ("adum3165.pdf", "https://www.analog.com/media/en/technical-documentation/data-sheets/adum3165-adum3166.pdf",
+     "480 Mbit/s USB isolator"),
+    ("usb2517.pdf", "https://ww1.microchip.com/downloads/en/DeviceDoc/2517.pdf", "7-port USB 2.0 hub: turned down"),
     ("usb2514b.pdf", "https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/00001692C.pdf",
      "4-port USB 2.0 hub"),
     ("rp2350-datasheet.pdf", "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf", "RP2354A"),
@@ -43,9 +47,25 @@ SHEETS = [(n + ".pdf", TI % n, w) for n, w in [
 ]
 
 
+def fetch_wget(url, path):
+    """Analog Devices' server drops urllib's and curl's connections and answers plain wget (2026-12-23)."""
+    r = subprocess.run(["wget", "-q", "-T", "90", "-t", "2", "-O", path + ".part", url], capture_output=True)
+    ok = r.returncode == 0 and open(path + ".part", "rb").read(4) == b"%PDF"
+    if ok:
+        os.replace(path + ".part", path)
+    elif os.path.exists(path + ".part"):
+        os.remove(path + ".part")
+    return None if ok else "wget gave no PDF: %s" % url[:70]
+
+
 def fetch_urls(urls, path):
     err = "no URL"
     for u in urls:
+        if "analog.com/" in u:
+            err = fetch_wget(u, path)
+            if err is None:
+                return None
+            continue
         try:
             req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "*/*"})
             with urllib.request.urlopen(req, timeout=90) as r:
