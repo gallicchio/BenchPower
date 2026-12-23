@@ -224,8 +224,8 @@ def button(b, bench, r):
 
 # ---- what the simulator has nothing to say about: a person, the PC and other instruments
 BY_HAND = [
-    ("Every USB port at 480 Mbit/s", "A USB 2.0 flash drive, moved from port to port, each USB-C port both ways round. `bringup/usb_walk.py` watches Linux and says which port it saw.",
-     "The drive appears at the hub port it is in, at 480 Mbit/s, and 64 MB read back without an error. With `:PORT:SWAP` on it must not appear.",
+    ("Every USB port at 480 Mbit/s", "A USB 2.0 flash drive, moved from port to port, each USB-C port both ways round. `bringup/usb_walk.py` watches Linux and says which port it saw. Then two drives at once, one in USB 1 and one in USB 5, each read whole while the other is.",
+     "The drive appears at the hub port it is in, at 480 Mbit/s, and 64 MB read back without an error, alone and beside the other. With `:PORT:SWAP` on it must not appear.",
      "The isolator, two hubs, the data switch and up to 129 mm of pair. A port that only comes up at 12 Mbit/s is a fault of the pair."),
     ("The probes", "`:PROBe:BOOT 1`, load `firmware/build-probe/debugprobe.uf2` (`python3 firmware/build.py --probe`; not the file Raspberry Pi offers, which is for an RP2040), then a Pico on the SWD and UART sockets.", "openocd reads the Pico's ID; text goes both ways.", "Raspberry Pi's own firmware and pinout."),
     ("The 5 V rail under a step", "2.5 ohm (10 W) on USB1, a scope on the 5 V of USB2, AC coupled. `:PORT:LIMit 1,2`, then `:PORT 1 ON` and `:PORT 1 OFF` ten times.", "Less than 0.1 V down and up, and at most one ring after it.",

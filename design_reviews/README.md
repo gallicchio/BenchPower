@@ -32,10 +32,21 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 |---|---|---|---|
 | 2026-12-23 | an agent of the author's model, given the netlist and the data sheets and not the author's conclusions: [report](2026-12-23_Claude-Opus-5.6_electrical/REPORT.md) | the circuit, before routing | 13 findings, one that could damage the board; answered below |
 | 2026-12-23 | an agent of the author's model, given the routed board: [report](2026-12-23_Claude-Opus-5.6_layout/REPORT.md) | the layout | 15 findings, two that could keep the controller from starting; answered below |
+| 2026-12-23 | the author itself, by the brief that other models get: [report](2026-12-23_Claude-Opus-5.6/REPORT.md) | the whole board | ready to order; 17 findings fixed on the way, six of them major; two minor ones left for the bench |
 
 No person and no other model has reviewed it yet.
 
 ## What was found, and what was done
+
+### The whole board (2026-12-23)
+
+The [report](2026-12-23_Claude-Opus-5.6/REPORT.md) has the 17 findings that were fixed before the reviewed commit, each with what was done. Of those on the commit:
+
+| # | Finding | Done |
+|---|---|---|
+| N1 | The pairs to hub A and hub C run side by side for 21 mm | Left: about 1 % of the signal (estimate). The bench now reads two drives at once, one behind each hub |
+| N2 | More than one supply at 60 W for long wants a fan | Said in the README and in `docs/COMMANDS.md`; the bench step "The supplies' heat" measures it |
+| N3 | USB at 480 Mbit/s through the whole chain is computed only | The first board |
 
 ### The circuit (2026-12-23)
 

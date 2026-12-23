@@ -4,23 +4,54 @@ Claude Opus 5.6, 2026-12-23, for the brief [`../DESIGN_REVIEW_PROMPT.md`](../DES
 
 ## 1. Verdict
 
-VERDICT
+**Ready to order rev A.** Nothing I found on the reviewed commit would keep it from working or let it do harm.
+
+But 17 things were wrong when I began, six of them major, in a design that its author, who is me, had called ready but for the layout review. Five were about what happens when something fails: a chip that does not
+answer, a monitor that forgets, a live board on a dead unit. Two were checks that looked at one example of eight, or at other copper than the file's. **So I would give the brief to at least one other model
+before spending $1,020,** and look first at those two kinds.
+
+What stays open until a board exists is USB at 480 Mbit/s through isolator, two hubs and switch, and the heat of the supplies.
 
 ## 2. Findings
 
 ### Found on the way and already fixed in the reviewed commit
 
-FIXEDTABLE
+The evidence for each is in [`work/findings_before_commit.md`](work/findings_before_commit.md).
+
+| id | severity | question | finding | what was done |
+|---|---|---|---|---|
+| P1 | major | A5, F2 | "Off" was not off when an expander did not answer | a failed "off" pulls ALLOFF_N, the wire that needs no bus, before the command answers. `test_off_means_off` |
+| P2 | major | B1, F2 | A monitor that loses its registers stops nothing, and nobody notices | the firmware looks round all 22 monitors; an outlet whose limit is gone goes off, a shared one is set again and said, and nothing goes on while a shared one is silent. Two tests, four planted faults |
+| P3 | major | F1 | After a failed transfer the I2C block was not started again | `i2c_init()` before the wires are freed. Only the bench can prove it |
+| P4 | major | B6, rule 6 | A powered board on a debug socket feeds a BenchPower that is off | pin 5 open; the array's own 6 V diode still clamps. A check of every socket in `gen/build_model.py` |
+| P5 | minor | B1, G2 | A USB-C port fed by a supply could be told 5 A | 3.3 A whatever feeds it |
+| P6 | minor | C3 | The 5 V bounds left out the resistors' 1 % | recomputed: 4.77 V at worst at a port, 5.27 V at most |
+| P7 | minor | C4 | 2.2 k 0805 in each CC wire is over its rating with 20 V on it | a 250 mW part in the same land |
+| P8 | note | G2 | Numbers in the drawing's notes that the design has left | corrected |
+| P9 | note | E3 | A barrel plug with an 11 mm moulding and the screw terminal's plug of the same supply touch by 0.4 mm | none: they are two ways to one output |
+| P10 | minor | B6 | The probes drive 3.3 V | "3.3V" beside both sockets' names, and in the drawing and the README |
+| P11 | minor | F2 | A port whose data line failed after its power was on answered with an error and stayed powered | an error leaves nothing half on. `test_a_failed_on_leaves_nothing_on` |
+| P12 | major | D2, G3 | The copper of only one USB-C port, one USB-A port and one 12 V output was solved, as examples | all 36 are solved at every build; the places are barred to the router, and the nets routed again |
+| P13 | note | G2 | `docs/COPPER.md` was not made again by the build | called without |
+| P14 | note | G2 | The inputs' range was 30 V in the README and the plan, 35 V on the board, in the drawing and in the firmware | 35 V everywhere |
+| P15 | major | D2, G3 | The file's pours were not what KiCad makes of them | the rule leaves pours out; the generator has the project's clearances; `check_board.py` "fills": all 137 are the same when filled again |
+| P16 | minor | B, D2 | The router began a track of supply 1's output at the current monitor's sense pin | to the router the sense pins and lines are nets of their own |
+| P17 | minor | D2 | The 5 V converter's ground met C231's on the front only round the whole converter | a notch in the 12 V pour; C230's ground goes down through its two vias, which the check now says |
 
 ### On the reviewed commit
 
-FINDINGS
+| id | severity | question | finding | what to do |
+|---|---|---|---|---|
+| N1 | minor | D3 | HA_UP and HC_UP run 0.15 to 0.3 mm apart for 21 mm | nothing before the order; the bench now also reads a drive on hub A and one on hub C at the same time |
+| N2 | minor | D5 | More than one supply at 60 W for long gets too hot without a fan, and nothing told the user | said in the README and the command page; measure on the first board |
+| N3 | note | B3 | The whole USB chain is computed, not measured | the first board; if a port fails, the controller (hub 0) and the probes (hub S) say which part of the chain is at fault |
 
 ## 3. The findings in full
 
 **N1. Two hubs' upstream pairs side by side.** HA_UP and HC_UP leave the first hub together and stay 0.15 to 0.3 mm apart for 21 mm. Both carry 480 Mbit/s the same way. With 0.21 mm to the plane, what one leg gives its
 neighbour is some percent (estimate), and most of it cancels between the legs of a pair: about 1 % of the signal, 6 mV of 400 where a receiver wants 150. Moving one pair means routing everything round it again, which risks
-more than it gains. The bench test that copies files through all eight ports at once is the proof. *Confidence: the distance is measured, the effect estimated.*
+more than it gains. The bench step on USB speed tried one port at a time and could not have shown it: it now also reads two drives at once, one behind each of
+the two hubs. *Confidence: the distance is measured, the effect estimated.*
 
 **N2. More than one supply at 60 W wants a fan.** The board's own limits do not say so: the sensor stands apart from the chips, so the firmware's limit for it is set low until the first board has been measured.
 The bench step "The supplies' heat" measures both. A fan can run from OUT 8, and nothing said so to the user: the README and the command page do now. *Confidence: high that it gets hot, low on the figure.*
@@ -84,7 +115,13 @@ The bench step "The supplies' heat" measures both. A fan can run from OUT 8, and
 
 **E. Building and using it**
 
-EPART
+- **E1, the order package: no fault found.** The holes of the drill files are the board's, size by size: 3,867 plated, 15 not. 107 codes, 1,056 placements. The parts whose land in JLCPCB's drawing does not pair with ours by
+  number were laid over ours by hand: the input's MOSFETs fall pin on pin within 0.1 mm; hub and controller differ only in the paddle's vias. The check's report said "moved there" of the MOSFETs, which was
+  not so (corrected). The stack-up, the filled vias and ENIG are named in the notes with what the form offers otherwise.
+- **E2, assembly:** everything is on the top; the through-hole parts are plugs along three edges and three headers. JLCPCB adds rails and fiducials. The barrel jacks overhang the top edge by 7.8 mm, which the
+  remark to them says.
+- **E3, the plugs: P9.** Everything else goes in beside its neighbour with 2 mm or more ([`work/plugs_table.md`](work/plugs_table.md)).
+- **E4, the silkscreen: no fault left.** Every socket has its name and rating, every pin of a socket for bare wires its own label, and the back has the tables. The XT60's + is marked. P10 added "3.3V" to the probes.
 
 **F. The firmware and the bench tests**
 
@@ -99,17 +136,17 @@ EPART
 - **G1, is it the right board?** Yes, for a bench without a person. What it cannot do is look at a wave: a slow rise, a ripple or a glitch on a rail stays unseen, and an agent will miss that first. That is a
   scope's work, not this board's. What the owner may wish for after a week: somewhere to plug a fan (two supplies at 60 W are 9 W in a hand's breadth, an estimate that the bench step "The supplies' heat" will settle);
   a fan can run from OUT8.
-- **G2, the documents:** P5, P8, P13 and P14 were here, with three stale numbers in the plan (418 W, 81 W, 5.23 V). LASTDOC
+- **G2, the documents:** P5, P8, P13 and P14 were here, with three stale numbers in the plan (418 W, 81 W, 5.23 V). The plan, the hand-off, the README and the command page were read once more against the finished board: costs, times and tests brought up to date.
 - **G3, blind checks:** four faults planted in copies of the circuit: OUT1's and OUT2's enables exchanged, a clamp diode turned on OUT3, a 10 mohm shunt in OUT4, the wrong limit resistor on OUT5. The first three stop
   `gen/draw.py`, because the drawing is written apart from the model and has to give the same netlist; the last stops the firmware's tests. So a fault has to be made twice, alike, to pass. **The gap was in the
   copper** (P12): one outlet of each kind stood for all. And the pairs' planted fault depended on one long track that this routing no longer has: it now takes the longest there is.
 
 ## 5. The four tables
 
-1. Power pins: [`work/power_table.md`](work/power_table.md), TABLE1.
-2. Pairs and ordered sets: [`work/trace.txt`](work/trace.txt), TABLE2.
+1. Power pins: [`work/power_table.md`](work/power_table.md), 188 supply pins of 18 types and 130 ground pins, none outside its range.
+2. Pairs and ordered sets: [`work/trace.txt`](work/trace.txt), nothing crossed.
 3. Pad 1 and polarity: in words below.
-4. States: [`work/rest_table.md`](work/rest_table.md), TABLE4.
+4. States: [`work/rest_table.md`](work/rest_table.md), every line that switches something rests within 0.11 V of ground.
 
 **Pad 1, from the placed pads and the makers' drawings:** XT60PW-M: + is the square end of the cavity, at the left for someone looking into it from outside the board, pin 2 at
 (132.1, 8.5), on 12V_XT. Barrel jack: pin 1 is the centre pin, +. Screw terminal: pin 1 +. MOSFETs: source 1 to 3, gate 4. BAT54C, the Zener diode, SMF20A, SS34 and the
@@ -118,7 +155,14 @@ land pattern of the ordered part, which agree; the drawing's viewpoint is not st
 
 ## 6. Checked and found right
 
-RIGHT
+- All 22 monitors: address, shunt, alarm line and the firmware's table agree. All 31 I2C addresses, on two buses.
+- The four hubs' straps, the isolator's supplies on each side, the 5.05 mm of gap through all layers.
+- The 12 V input: turn-on, cut-off, reverse, inrush. The 5 V and 3.3 V rails at their corners.
+- The interlock between a programmable supply and a USB-C port, in both orders.
+- 27 USB pairs: equal within 2.4 mm at 480 Mbit/s (4.2 mm at a probe's 12 Mbit/s), ground under all but 1.0 mm at a time.
+- 67 current paths, 55 power nets in one piece without the router's tracks, 52 sense pins at their shunts.
+- KiCad's design rules, with nothing left but the QR code's own neighbours; no net open; the board equal to the schematic; every pour as KiCad fills it.
+- The order files: holes, codes, placements, the input MOSFETs laid over JLCPCB's drawing.
 
 ## 7. Not checked
 
@@ -128,7 +172,7 @@ RIGHT
 
 ## 8. Publishing
 
-PUBLISH
+No data sheet text, page image or crop is in this directory. No path on one machine and no address of a person: searched for. Nothing over 300 kB.
 
 ## 9. To repeat it
 

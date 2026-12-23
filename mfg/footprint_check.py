@@ -668,8 +668,8 @@ def check(code, insts, board_drills, refresh=False, verbose=False):
     # ---- datum: the two libraries measure from different zeroes ----------
     if math.hypot(dx, dy) > DATUM_OK:
         out.append(("datum", "their origin sits at (%+.3f, %+.3f) mm in our "
-                             "footprint; the JLCPCB CPL is moved there"
-                             % (dx, dy)))
+                             "footprint; the JLCPCB CPL is %s"
+                             % (dx, dy, "moved there" if fit["worst"] <= LAND_OK else "NOT moved: the pads do not pair by number")))
     if verbose:
         print("    %-34s origin (%g, %g), fetched %s"
               % (lp["package"], lp["origin"][0], lp["origin"][1], ts))

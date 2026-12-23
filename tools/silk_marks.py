@@ -6,7 +6,7 @@
     python3 tools/silk_marks.py --add [board]     a dot at pin 1 (the cathode) where there is no mark, saved in place
     python3 tools/silk_marks.py --dump f.json ... the shapes round each part, for a picture
 
-The default board is hardware/BenchPower.kicad_pcb. Writes <board's directory>/checks/silk_marks.json when the
+The default board is hardware/BenchPower.kicad_pcb. Writes build/silk_marks.json when the
 board is the shipped one.
 """
 import json
@@ -97,7 +97,7 @@ def main():
                                      mark_mm2=round(r.get("mark", 0.0), 3), seen_mm2=round(r.get("seen", 0.0), 3))
                       for r in rows.values()})
     if os.path.abspath(path) == os.path.abspath(BI.PCB):
-        json.dump(out, open(os.path.join(BI.CHECKS, "silk_marks.json"), "w"), indent=1, sort_keys=True)
+        json.dump(out, open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", "silk_marks.json"), "w"), indent=1, sort_keys=True)
     if dump:
         shapes = {}
         for ref, r in rows.items():

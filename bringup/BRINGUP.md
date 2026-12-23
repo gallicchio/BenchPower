@@ -2,7 +2,7 @@
 
 Written by `bringup/run.py --write` from [`steps.py`](steps.py); do not edit. **No board exists yet** (2026-12-23): the steps have run on the simulated board, where planted faults show that they can fail (`test_bringup.py`).
 
-**To have ready:** the bench supply (12 V, 3 A) and, for the last steps, the 12 V, 20 A supply that the unit is for, a meter, a 10 ohm 50 W resistor on a 5.5 x 2.1 mm barrel plug, a 10 ohm 10 W resistor on a USB-A plug and on a USB-C plug, one plug of each kind with its wires joined, a USB 2.0 flash drive, a Pico.
+**To have ready:** the bench supply (12 V, 3 A) and, for the last steps, the 12 V, 20 A supply that the unit is for, a meter, a 10 ohm 50 W resistor on a 5.5 x 2.1 mm barrel plug, a 10 ohm 10 W resistor on a USB-A plug and on a USB-C plug, one plug of each kind with its wires joined, two USB 2.0 flash drives, a Pico.
 
 **Start:** `python3 bringup/run.py /dev/serial/by-id/usb-Gallicchio_BenchPower*`. It says one thing to do at a time, and writes what it measured. The first two steps need no USB cable: `python3 bringup/run.py --cold`.
 
@@ -46,7 +46,7 @@ Written by `bringup/run.py --write` from [`steps.py`](steps.py); do not edit. **
 
 | Step | Connect | Must be | Rests on |
 |---|---|---|---|
-| **Every USB port at 480 Mbit/s** | A USB 2.0 flash drive, moved from port to port, each USB-C port both ways round. `bringup/usb_walk.py` watches Linux and says which port it saw. | The drive appears at the hub port it is in, at 480 Mbit/s, and 64 MB read back without an error. With `:PORT:SWAP` on it must not appear. | The isolator, two hubs, the data switch and up to 129 mm of pair. A port that only comes up at 12 Mbit/s is a fault of the pair. |
+| **Every USB port at 480 Mbit/s** | A USB 2.0 flash drive, moved from port to port, each USB-C port both ways round. `bringup/usb_walk.py` watches Linux and says which port it saw. Then two drives at once, one in USB 1 and one in USB 5, each read whole while the other is. | The drive appears at the hub port it is in, at 480 Mbit/s, and 64 MB read back without an error, alone and beside the other. With `:PORT:SWAP` on it must not appear. | The isolator, two hubs, the data switch and up to 129 mm of pair. A port that only comes up at 12 Mbit/s is a fault of the pair. |
 | **The probes** | `:PROBe:BOOT 1`, load `firmware/build-probe/debugprobe.uf2` (`python3 firmware/build.py --probe`; not the file Raspberry Pi offers, which is for an RP2040), then a Pico on the SWD and UART sockets. | openocd reads the Pico's ID; text goes both ways. | Raspberry Pi's own firmware and pinout. |
 | **The 5 V rail under a step** | 2.5 ohm (10 W) on USB1, a scope on the 5 V of USB2, AC coupled. `:PORT:LIMit 1,2`, then `:PORT 1 ON` and `:PORT 1 OFF` ten times. | Less than 0.1 V down and up, and at most one ring after it. | The converter has 550 uF behind its shunt and its data sheet's table ends at 220. If it rings on, take C243 or C244 out. |
 | **20 V on every pin a board could put it on** | SUP2 at 20 V, 50 mA, through a lead, onto USB1's 5 V, D+ and D-, USB5's CC wires and OUT1, one after another. Then steps `itself` and `each_alone` again. | Nothing changes, and the PC's port never drops. | PLAN.md section 4, line by line. The last step: it may cost the board. |
