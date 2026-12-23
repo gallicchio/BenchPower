@@ -70,7 +70,7 @@ class Silk:
                     fp.Remove(it); continue
                 if not it.IsSolidFill() and pcbnew.ToMM(it.GetWidth()) < STROKE:
                     it.SetWidth(mm(STROKE))
-                self.take(it.GetLayer(), self.box(it.GetBoundingBox(), GAP), ref + " outline")
+                self.take(it.GetLayer(), self.box(it.GetBoundingBox(), 0.3 if ref[0] in "DU" else GAP), ref + " outline")       # a cathode's bar, a pin 1
 
     # ---- texts
     def make(self, text, x, y, h, bottom=False, angle=0, justify="center", stroke=None):

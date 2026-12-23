@@ -123,7 +123,7 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 | Placement, planned copper, silkscreen | done; drop and heating checked (`sim/pi/dc.py`) |
 | Routing | under way |
 | Release files (`mfg/make_release.py`) | written, tried on the unrouted board |
-| Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 11 steps with a runner, 5 for a person; rehearsed on the simulated board, 10 planted faults found |
+| Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 11 steps with a runner, 6 for a person; rehearsed on the simulated board, 10 planted faults found |
 | Reviews ([`docs/reviews/`](docs/reviews/README.md)) | the circuit: 13 findings, 9 fixed; the layout: after routing |
 | **Stop for Jason before the order** | |
 

@@ -13,8 +13,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && python3 bu
 
 ## What this board needed (2026-12-23)
 
-- **Order:** the USB pairs first, then the supply rails' stragglers, then everything else. With the rails last, 20 mm ways to a 3.3 V pin
-  that stands over another supply's plane were already closed.
+- **Order, in stages** (`STAGES` in `route.py`): the USB pairs; every net whose pads lie within 8 mm (a crystal, a strap, a regulator's coil: they have
+  no room for a detour); the I2C buses; the supply rails' stragglers; everything else. Each reversal was tried and cost something: rails last, and
+  20 mm ways to a 3.3 V pin over another supply's plane were closed; rails before the buses, and they wrapped round a monitor's two bus pins.
+- **It never moves a net that owns a zone,** so a rail once laid stays. Signals it does move, with `--rip-existing-nets "*"`, if they are not locked:
+  `route.py` hands it the earlier signal stages unlocked, and the stage's answer then holds their copper too (`"replaces"` in `routes.json`).
+- **It takes a pour for ground it may cross,** since the fill flows round a track. It cut four switching nodes from their coils and a 5 A lane in two.
+  `guards()` in `gen/copper.py` gives it one-layer keep-outs (no tracks, vias allowed) over necks, loops and lanes; `check_board.py` looks afterwards.
+- **`--escalation board`.** By default it goes below the size asked for, down to the fab's limit (0.089 mm tracks), and past the board's own rules.
 - **`--max-iterations 3000000`.** At the default of 200,000 it gives up on a 20 mm way on a 0.05 mm grid: 21 rail connections failed that
   all succeed with the larger limit, in 85 s for the stage.
 - **`KICAD_PYTHON`** must name a Python that has `pcbnew`: the router then refills the zones exactly and does not cut a pour in two.
