@@ -17,7 +17,8 @@ static const struct { short code; const char *text; } texts[] = {
     {E_STORAGE, "Mass storage error"}, {E_FULL, "Media full"}, {E_NO_FILE, "File name not found"},
     {E_FILE_NAME, "File name error"}, {E_PROTECTED, "Media protected"}, {E_SELFTEST, "Self-test failed"},
     {E_QUEUE, "Queue overflow"}, {E_OVERRUN, "Input buffer overrun"}, {E_TRIPPED, "Tripped"},
-    {E_ALL_OFF, "All off"}, {E_BUDGET, "Over the budget"}, {E_LOCKED, "Locked"}};
+    {E_ALL_OFF, "All off"}, {E_BUDGET, "Over the budget"}, {E_LOCKED, "Locked"},
+    {E_RESTARTED, "Restarted"}};
 
 void err_add(int code, const char *detail, ...)
 {

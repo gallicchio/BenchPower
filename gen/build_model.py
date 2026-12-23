@@ -58,6 +58,7 @@ def released(c):
 
 
 CLAMPS = {"SRV05-4": "VCC", "USBLC6-2SC6": "VBUS"}
+DIODES = {"RP2354A": ("GPIO26", "GPIO27", "GPIO28", "GPIO29")}      # its pins that are not fault tolerant (RP2350 data sheet, 14.8.2.1 and 14.9.1: IOVDD + 0.5 V): a diode to IOVDD. It gives no current for it; 1 mA is ours
 SOCKETS = {"SH 1x3": 5.0, "Qwiic": 5.0, "2x8": 50.0, "USB-A": 20.0, "USB-C": 20.0}      # the most a board may put on a signal pin of each, V
 
 
@@ -86,6 +87,8 @@ def visitors(c):
                         if amps > 0.010:
                             c.say("error", "a live board on a dead unit", "%s pin %s (%s) reaches %s through %s and %.0f ohm"
                                   % (ref, p.num, start, q.net[q.type.by_name[CLAMPS[q.value]][0].num], r, far[n]))
+                    elif q.value in DIODES and c.pin(r, num).name in DIODES[q.value] and SOCKETS[i.value] - 0.7 > 0.001 * far[n]:
+                        c.say("error", "a live board on a dead unit", "%s pin %s (%s) reaches %s %s through %.0f ohm" % (ref, p.num, start, r, c.pin(r, num).name, far[n]))
 
 
 def coils(c):
@@ -107,7 +110,7 @@ def addresses(c):
 
 
 def planted():
-    """What the two checks above say to one coil turned, and to one socket's clamp tied to 3.3 V again."""
+    """What the two checks above say to one coil turned, to one socket's clamp tied to 3.3 V again, and to 100 ohm before a pin with a diode."""
     c = blocks.build(model.Circuit("planted")); c.findings = []
     i = next(i for i in c.parts.values() if i.type is lib.L_RP)
     i.net["1"], i.net["2"] = i.net["2"], i.net["1"]
@@ -115,12 +118,16 @@ def planted():
     turned, c.findings = len(c.findings) == 1, []
     next(i for i in c.parts.values() if i.value == "SRV05-4" and not i.net["5"]).net["5"] = "3V3"
     visitors(c)
-    return turned and len(c.findings) == 4
+    clamp, c.findings = len(c.findings) == 4, []
+    c = blocks.build(model.Circuit("planted")); c.findings = []
+    next(i for i in c.parts.values() if i.type.prefix == "R" and {"DBG_RX", "DBG_RXJ"} <= set(i.net.values())).value = "100R"
+    visitors(c)
+    return turned and clamp and len(c.findings) == 1
 
 
 def main():
     if not planted():
-        raise SystemExit("a planted fault was not found: a turned coil, or a socket's clamp on 3V3")
+        raise SystemExit("a planted fault was not found: a turned coil, a socket's clamp on 3V3, or 5 V on a pin that has a diode")
     c = blocks.build(model.Circuit("BenchPower"))
     c.check(STATES)
     isolation(c)

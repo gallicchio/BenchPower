@@ -142,7 +142,7 @@ static void limit(unsigned base, int most, const char *what, args *a)
 {
     int n;
     float v;
-    if (get_index(a->v[0], most, what, &n) && get_value(a->v[1], "A", 0.02, (double)outlet_limit_most(base + (unsigned)n), &v))
+    if (get_index(a->v[0], most, what, &n) && get_value(a->v[1], "A", base == SUP1 ? 0.05 : 0.02, (double)outlet_limit_most(base + (unsigned)n), &v))
         outlet_limit(base + (unsigned)n, v);
 }
 
@@ -273,7 +273,8 @@ static void levels_q(args *a)
     }
 }
 
-/* A device's 5.1 k on a CC wire pulls our own pull-up down: which wire, so which way round the plug is. */
+/* A device's 5.1 k on a CC wire pulls our own pull-up down: which wire, so which way round the plug is. A cable's marker, 1 k on the other wire,
+ * pulls lower than any device may, and is none. */
 static void attached_q(args *a)
 {
     int p;
@@ -287,8 +288,10 @@ static void attached_q(args *a)
         err(E_CONFLICT, "USB%d: only while it is on and offers current on both CC wires", p + 1);
         return;
     }
-    float most = ports[p].cc < 1 ? 1.6f : ports[p].cc < 2 ? 1.6f : 2.6f;        /* USB Type-C: above it, nothing is attached */
-    bool one = analog_volts(level_at[p][2]) < most, two = analog_volts(level_at[p][3]) < most;
+    float most = ports[p].cc < 2 ? 1.6f : 2.6f;                                 /* USB Type-C: above it, nothing is attached */
+    float least = ports[p].cc < 1 ? 0.2f : ports[p].cc < 2 ? 0.4f : 0.8f;       /* and below it, a marker or a short circuit */
+    float va = analog_volts(level_at[p][2]), vb = analog_volts(level_at[p][3]);
+    bool one = va > least && va < most, two = vb > least && vb < most;
     put(one && two ? "BOTH" : one ? "A" : two ? "B" : "NONE");
 }
 
@@ -602,7 +605,7 @@ static const command commands[] = {
     {":PORT:UNLock", unlock_c, 2, 2}, {":PORT:UNLock?", unlock_q, 1, 1},
     {":PORT:CC", cc_c, 2, 3}, {":PORT:CC?", cc_q, 1, 1},
     {":PORT:LEVels?", levels_q, 1, 1}, {":PORT:ATTached?", attached_q, 1, 1},
-    {":OUTPuts?", outs_q, 0, 0},
+    {":OUTPUTS?", outs_q, 0, 0},
     {":OUTPut", out_c, 2, 2}, {":OUTPut?", out_q, 0, 1},
     {":OUTPut:LIMit", out_limit_c, 2, 2}, {":OUTPut:LIMit?", out_limit_q, 1, 1},
     {":OUTPut:CYCLe", out_cycle_c, 1, 2},
@@ -726,6 +729,7 @@ static bool run_one(char *s)
 void commands_run(char *line)
 {
     began = false;
+    outlets_new_line();
     while (line) {
         line += strspn(line, " \t;");
         if (!*line)

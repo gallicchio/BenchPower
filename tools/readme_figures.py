@@ -3,10 +3,11 @@
 
     python3 tools/readme_figures.py             all of them
     python3 tools/readme_figures.py sch         the schematic's alone: its PDF, and USB port 5 as a picture
+    python3 tools/readme_figures.py pdf         the schematic's PDF alone, with nothing but KiCad: a step of build.py
     python3 tools/readme_figures.py render      the board's alone: KiCad's 3D view from a corner, the top, the bottom
 
 Needs poppler's pdftoppm, and Pillow ($BENCHPOWER_EM's Python, or the environment "em"). Writes docs/BenchPower_schematic.pdf and
-docs/images/*.png. Not a step of build.py: run it when the board's look has changed. After BenchRF's.
+docs/images/*.png. The pictures are no step of build.py: run it when the board's look has changed. After BenchRF's.
 """
 import os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -42,11 +43,17 @@ def shrink(name, width, crop=False):
     subprocess.check_call([EM, "-c", SHRINK, os.path.join(WORK, name + ".png"), os.path.join(OUT, name + ".png"), str(width), "1" if crop else "0"])
 
 
-def schematic():
+def pdf():
+    """The PDF was made by hand with the pictures until 2026-12-23, and then showed the values of the day before."""
     root = os.path.join(BI.HW, BI.NAME + ".kicad_sch")
     kienv.run_cli(["sch", "export", "pdf", "-o", PDF, root])
     raw, stamp = open(PDF, "rb").read(), BI.DATE.replace("-", "").encode()                                 # the revision's day for the hour of plotting: the same sheets give the same file
-    open(PDF, "wb").write(re.sub(rb"(/(?:Creation|Mod)Date ?\(D:)(\d{14})", lambda m: m.group(1) + stamp + b"000000", raw))
+    open(PDF, "wb").write(re.sub(rb"(/(?:Creation|Mod)Date ?\(D:)[\d:]+", lambda m: m.group(1) + stamp + b"000000", raw))
+    return root
+
+
+def schematic():
+    root = pdf()
     pages = dict(re.findall(r'"Sheetfile" "(\w+)\.kicad_sch".*?\(page "(\d+)"\)', open(root).read(), re.S))
     (sheet, box), k = WINDOW, 450 / 25.4
     subprocess.check_call(["pdftoppm", "-r", "450", "-f", pages[sheet], "-l", pages[sheet], "-png", "-singlefile", "-x", str(int(box[0] * k)), "-y", str(int(box[1] * k)),
@@ -64,6 +71,8 @@ def render(name):
 
 def main(what):
     os.makedirs(WORK, exist_ok=True); os.makedirs(OUT, exist_ok=True)
+    if what == ["pdf"]:
+        return pdf()
     what = what or ["sch", "render"]
     with ThreadPoolExecutor(4) as pool:
         jobs = ([pool.submit(schematic)] if "sch" in what else []) + ([pool.submit(render, n) for n in RENDERS] if "render" in what else [])

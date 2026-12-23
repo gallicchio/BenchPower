@@ -75,7 +75,7 @@ bell has 32 cores and 122 GB, shared with other people's long jobs. Its disk is 
 | `python3 build.py --only model` (after `values` and `library`) | `build/model.json`, `docs/MODEL_CHECKS.md`, `docs/LAND_CHECKS.md` | 10 s |
 | `python3 build.py --only schematic` | `hardware/*.kicad_sch`, `hardware/checks/{erc.json,netlist.net}`, the firmware's tables | 20 s |
 | `python3 build.py --only board` | `hardware/BenchPower.kicad_pcb` from `gen/routes.json`; every check of the board, and each check's planted fault; `docs/COPPER.md` | 3 min |
-| `python3 build.py --only firmware` | `firmware/build*/`, 90 tests; the bench's tests on the simulated board | 1 min |
+| `python3 build.py --only firmware` | `firmware/build*/`, 141 tests; the bench's tests on the simulated board | 1 min |
 | `python3 build.py --only release` | `mfg/release/`: gerbers, parts list, placements, the checks, the cost. Not in git: make it to review it | 2 min |
 | `python3 tools/readme_figures.py` | `docs/images/`, the schematic's PDF | 40 s |
 | `python3 tools/plot_board.py ...`, `python3 tools/silk_marks.py` | pictures of the copper by layer; which parts have no mark for pin 1 | 1 min |
@@ -113,9 +113,9 @@ Read in this order: `README.md`, `docs/BenchPower_schematic.pdf` (page 1 is the 
 2. Every supply pin is inside its data sheet's range in every state, and every pair arrives the right way round.
 3. **Every output is off** with a blank controller, in reset, in its boot loader and with a hung program (then: as it was), and the "all off" button works in each.
 4. Every USB port runs at 480 Mbit/s through its data switch, both ways round, at 2 A (USB-A) or 3 A (USB-C).
-5. Each limit trips as set, in hardware, in a few hundred microseconds. A board that shorts an output, or puts 20 V on VBUS, D+, D- or CC, loses nothing here.
+5. Each limit trips as set, in hardware, in a few hundred microseconds. A board that shorts an output, puts 20 V on VBUS or CC, or shorts its 5 V to D+ or D-, loses nothing here (what more it can do: `PLAN.md` section 4).
 6. No programmable supply above 5.9 V reaches a USB-C port that was not unlocked by a command that names it.
-7. The four supplies give 0.8 to 20 V at up to 5 A and 60 W. One of them at 60 W, or the rest of the board at its rating, stays inside its temperature in a 25 C room without a fan.
+7. The four supplies give 1.0 to 20 V at up to 5 A and 60 W, and down to 0.8 V with a little less. One of them at 60 W, or the rest of the board at its rating, stays inside its temperature in a 25 C room without a fan.
 8. Nothing on the bench's side comes within 5 mm of the PC's copper.
 9. JLCPCB can build and assemble it from the files as they are, for about $1,020.
 10. Nothing blocks the order.
@@ -148,12 +148,12 @@ sheets themselves** and put the tables in the report. "The model's check passes"
 | barrier, pairs' lengths, bypass capacitors, power nets in one piece, converters' loops, sense lines, the board's edge, the core regulators' switching copper, tracks under screw heads and under the USB-C shells; the pours in the file are what KiCad fills under the project's rules | `tools/check_board.py` | impedance and crosstalk; a capacitor's path to ground |
 | voltage drop and heating of the copper that carries amperes, every outlet and supply (67 paths) | `sim/pi/dc.py`, `docs/COPPER.md` | the parts' own heat, and copper heated by them |
 | the pair's impedance | `sim/usb_pair.py` | vias, pads and connectors |
-| the firmware on a simulated board, 90 tests, 47 of them planted faults | `firmware/build.py --test` | the RP2350's own hardware layer, and all timing |
+| the firmware on a simulated board, 141 tests, 73 of them planted faults | `firmware/build.py --test` | the RP2350's own hardware layer, and all timing |
 | the bench's own tests, rehearsed on the simulated board | `bringup/run.py --sim` | what the simulated board does not model |
 | codes, stock, values, packages, rotations | `mfg/make_release.py` | a rotation that JLCPCB's drawing itself has wrong |
 
 **Only read, estimated or not checked at all:** any temperature of a part; loop stability of the converters beyond the data sheets' tables; the signal quality of a USB pair
-from end to end (the longest is 129 mm, with an isolator, two hubs and a switch in the path); EMI; ESD beyond the parts' ratings; how the firmware behaves on real
+from end to end (the longest pair is 132 mm, `tools/check_board.py pairs`, with an isolator, two hubs and a switch in the path); EMI; ESD beyond the parts' ratings; how the firmware behaves on real
 silicon.
 
 ## 6. Known or decided: do not spend time finding these again
@@ -170,6 +170,10 @@ silicon.
 - **More than one supply at 60 W for long wants a fan:** the README says so, the firmware trips on its thermistor, the bench measures it.
 - **The pairs to hub A and hub C run side by side for 21 mm:** 1.5 % of the signal by a field solve.
 - **A fat barrel plug and the screw terminal's plug of the same supply touch** by 0.4 mm: they are two ways to one output.
+- **20 V on D+ or D- may cost the data switch,** and more than 22 V on an output is not survived: `PLAN.md` section 4.
+- **A USB-C port gives 5 V with nothing attached:** it is a bench. What it offers on CC and its limit are two settings.
+- **5 A only from 1.0 V up,** and the jack is 50 mV under the set voltage at 5 A.
+- **`*TST?` cannot measure the 3.3 V rail,** which is the ADC's own reference.
 
 You may still challenge any of these, with a number that shows that its cost is higher than the project thinks, or with a cheap fix.
 
@@ -194,7 +198,7 @@ reading or a limit wrong without anyone noticing. If you can run sub-agents, the
   on a board's inrush? Does each of the twenty have the right shunt, address and limit?
 - **B2. A programmable supply** at 0.8 V and 5 A, 20 V and 3 A, 12 V in and out: inductor current, limits, compensation, discharge, the step when the PC sets a new voltage, two
   supplies in parallel or in series by mistake, a battery on the output.
-- **B3. USB data.** The pair's impedance; the switch's bandwidth, its on-resistance and the ESD parts' capacitance; stubs at 100 k taps; the 129 mm pair. How much of the eye is left?
+- **B3. USB data.** The pair's impedance; the switch's bandwidth, its on-resistance and the ESD parts' capacitance; stubs at 100 k taps; the longest pair. How much of the eye is left?
 - **B4. What a USB-C board sees:** CC pull-ups, VBUS present before CC, a board that is a host or a source, a cable with an e-marker, VBUS discharge between unplug and plug.
 - **B5. Voltage inputs and contacts:** range, error, a common mode, an open input, 100 V, the relays' current and leakage.
 - **B6. Probes and Qwiic:** levels, back-powering a board that is off, pull-ups of 3.3 V into a 1.8 V board.

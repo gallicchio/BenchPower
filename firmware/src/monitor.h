@@ -15,4 +15,5 @@ float monitor_limit_now(unsigned m);        /* as the chip holds it, 0 if none i
 float monitor_limit_most(unsigned m);
 bool monitor_read(unsigned m);
 bool monitor_alarm(unsigned m);             /* was it this one? Lets go of the enable: see above */
+bool monitor_armed(unsigned m);             /* would it raise its alarm? Clears one as well, so the same holds: only when the outlet's line is off */
 bool monitor_answers(unsigned m);

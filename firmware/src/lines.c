@@ -37,11 +37,25 @@ bool lines_start(void)
     return driven;
 }
 
+/* A chip that was reset meanwhile (the button, for less time than one round of the loop) must not get its old outputs back with the next change. */
+static bool as_left(unsigned x)
+{
+    uint16_t i, o;
+    for (int k = 0; k < 2; k++)                         /* a wrong bit on the bus is not a reset: "no" switches everything off */
+        if (get16(x, R_CONFIG, &i) && get16(x, R_OUT, &o) && i == in[x] && o == out[x])
+            return true;
+    return false;
+}
+
 /* The level goes out before the line is an output, so that a line never shows a level nobody asked for. */
 bool line_drive(unsigned line, bool level)
 {
     unsigned x = line / 16;
     uint16_t bit = (uint16_t)(1u << line % 16), o = level ? out[x] | bit : out[x] & (uint16_t)~bit;
+    if (o == out[x] && !(in[x] & bit))
+        return true;
+    if (!as_left(x))
+        return false;
     if (o != out[x]) {
         if (!put16(x, R_OUT, o))
             return false;
@@ -61,7 +75,7 @@ bool line_float(unsigned line)
     uint16_t bit = (uint16_t)(1u << line % 16);
     if (in[x] & bit)
         return true;
-    if (!put16(x, R_CONFIG, in[x] | bit))
+    if (!as_left(x) || !put16(x, R_CONFIG, in[x] | bit))
         return false;
     in[x] |= bit;
     return true;
@@ -73,10 +87,20 @@ int line_state(unsigned line)
     return in[x] & bit ? -1 : (out[x] & bit) != 0;
 }
 
-void lines_forget(void)
+unsigned lines_let_go(void)
 {
-    for (unsigned x = 0; x < N_EXPANDER; x++)
+    unsigned bad = 0;
+    for (unsigned x = 0; x < N_EXPANDER; x++) {
+        uint16_t i, o;
+        bool ok = get16(x, R_CONFIG, &i);
+        if (ok && i != 0xffff)                          /* the wire did not reach it: inputs first, and only then the outputs' levels */
+            ok = put16(x, R_CONFIG, 0xffff) && get16(x, R_CONFIG, &i) && i == 0xffff;
+        if (ok && get16(x, R_OUT, &o) && o != 0xffff)
+            put16(x, R_OUT, 0xffff);
+        bad |= (unsigned)!ok << x;
         out[x] = in[x] = 0xffff;
+    }
+    return bad;
 }
 
 int lines_check(unsigned x)
@@ -91,6 +115,7 @@ int lines_check(unsigned x)
     return is;
 }
 
+/* does it answer? */
 bool lines_answer(unsigned chip)
 {
     uint16_t v;

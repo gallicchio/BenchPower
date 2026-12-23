@@ -138,6 +138,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **After a turned or moved part in one block, `gen/place/solve.py --keep TILE`** puts only the parts fixed by hand in their new places. A full solve moves every tile, and then everything is routed again.
 - **A clamp's supply pin on a socket stays open** (`gen/build_model.py`, `visitors`): a live board on a unit that is off must find no way into its 3.3 V.
 - **"Off" must mean off:** an "off" that an expander does not take pulls the all-off wire. And the firmware looks round every monitor for its limit, because one that has lost it reads on and stops nothing.
+- **After a restart, what cannot be read back goes off.** Never put a default in place of a limit, a ceiling or a state that is unknown: `adopt()` in `firmware/src/outlet.c`. And an expander is read before each write, because the button may have reset it unseen.
+- **A supply is emptied with its enable still high,** output off: with the enable low only a 4.7 k resistor does it.
 - **The simulator's wiring comes from the schematic's netlist, the firmware's tables from `gen/pins.py`.** They were one source at first, and three planted faults went unseen.
 
 ### Outside this repository

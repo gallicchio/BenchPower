@@ -212,3 +212,29 @@ I'd have one other model review the board before you spend the $1,020. On Costas
 ## Prompt 9 (2026-12-23, 10:43)
 
 > You launch the design reviews yourself through github copilot as you did for CostasLink-FMC. I've increased the budget to $400. BenchRF agent is doing this already. Follow whatever it's learning.
+
+## Response 9 2026-12-23 10:43 - 11:39 Claude Opus 5.6
+
+**The outside review isn't finished: Copilot's spending limit stopped it after 11 minutes. It had already found 25 problems, nearly all of them real, and its verdict was "do not order".** I've fixed 21 of them, a few only in part, and written the other four down as limits of the design.
+
+**What I need from you: the Copilot limit.** At 11:10 all three boards' reviews (BenchPower, BenchRF, panthalassa) stopped with "You've reached your additional usage limit for your plan". Together they had used 2,074 credits, about $21, so the $400 doesn't seem to be in effect. Please check github.com/settings/copilot and tell me when it's raised.
+
+**Don't order yet.** The missing part is the reviewer's own check of every power pin, USB pair and connector against the data sheets, which is what catches a dead board. When the limit is raised I'll resume GPT-6.3 Astra where it stopped, then run Grok 4.7, taking turns with the other two boards.
+
+What it found:
+
+- **Restarts and failed chips (most of the serious ones).** If the controller restarted with outputs on, it could take a supply at 20 V for off, replace a lost 0.1 A limit with 1 A, or leave a USB-C port unlocked. What can't be read back now goes off.
+- **"Off" left a supply charged for seconds.** It now empties in about 50 ms, 125 ms at most, before the command answers.
+- **A waiting "off, then on again" ignored the red button** and switched back on afterwards. It no longer does.
+- **Four hardware mistakes,** all fixed with new resistor or capacitor values on the same pads, so nothing moved on the board. The worst: holding two USB hubs in reset could have upset the other two.
+
+The four limits:
+
+- 20 V on a USB data pin may destroy that port's data switch.
+- More than about 22 V forced onto an output isn't survived.
+- The supplies give their full 5 A only from 1.0 V up.
+- The USB-C ports' over-voltage lock is outside its chip's recommended range when a supply is at 20 V, so the bench now tests it.
+
+While fixing these I found two more: one wrong bit on an internal bus could switch a supply off, and the schematic PDF was out of date. Both are fixed, and the build now makes the PDF.
+
+**Checks:** the whole build passes, with 141 firmware tests on the simulated board, 73 of them deliberate faults that must be caught. Nothing has run on real hardware. The estimate is now $1,025 for 5 boards, 2 assembled. Everything is committed here, nothing is pushed, and what was done about each finding is in `design_reviews/README.md`.

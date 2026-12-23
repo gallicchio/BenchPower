@@ -54,14 +54,15 @@ def main():
     need = collections.Counter((i.type.prefix, i.type.value, i.type.footprint) for i in c.parts.values() if len(i.type.pins) == 2 and not i.type.lcsc)
     out = {}
     for (kind, v, pkg), n in sorted(need.items()):
+        case = pkg.split()[0]                                               # "0402 wide" is a land of ours for a 0402
         if kind == "FB":
             rows, _ = find_part.best("600Ω ferrite bead 0603", n=20, must="600Ω 0603")
         else:
-            volt = VOLT.get((v, pkg), 25 if kind == "C" else 0)
+            volt = VOLT.get((v, case), 25 if kind == "C" else 0)
             rows = []
-            for q in ("%s %s" % (words(kind, v), pkg), "%s %s ±1%%" % (words(kind, v), pkg) if kind == "R" else "%s %s %gV" % (words(kind, v), pkg, volt)):
+            for q in ("%s %s" % (words(kind, v), case), "%s %s ±1%%" % (words(kind, v), case) if kind == "R" else "%s %s %gV" % (words(kind, v), case, volt)):
                 got, _ = find_part.best(q, n=400, must="")
-                rows += [r for r in got if (r.get("componentSpecificationEn") or "").strip() == pkg and fits(kind, v, pkg, r.get("describe") or "", volt)]
+                rows += [r for r in got if (r.get("componentSpecificationEn") or "").strip() == case and fits(kind, v, case, r.get("describe") or "", volt)]
             rows.sort(key=lambda r: (jlc_api.library_type(r) == "Extended", -(r.get("stockCount") or 0)))
         if not rows:
             print("NONE  %s %s %s" % (kind, v, pkg))

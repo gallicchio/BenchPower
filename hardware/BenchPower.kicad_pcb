@@ -3474,7 +3474,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10k 0.1%"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "aa85efd7-1b73-4be5-a3e7-fc72861c31ec")
@@ -3516,6 +3516,17 @@
 				(font
 					(size 1 1)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C190095"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2e0c1d3c-d984-4b8d-88ff-622ac5fc7c3e")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -24930,7 +24941,7 @@
 				)
 			)
 		)
-		(property "Value" "4u7"
+		(property "Value" "10u"
 			(at 0 1.43 90)
 			(layer "F.Fab")
 			(uuid "4016307f-89f9-4ca3-a0f2-923001467268")
@@ -35327,7 +35338,7 @@
 				)
 			)
 		)
-		(property "Value" "100R"
+		(property "Value" "4k7"
 			(at 0 1.17 180)
 			(layer "F.Fab")
 			(uuid "ea5d346f-601d-4599-8048-40b93432ee25")
@@ -83182,7 +83193,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "47k"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "240632d9-5026-4317-905a-c748a1e991ca")
@@ -85382,7 +85393,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "4k7"
 			(at 0 1.65 270)
 			(layer "F.Fab")
 			(uuid "e128b150-358e-4aae-9439-ef08ed825602")
@@ -103253,7 +103264,7 @@
 				)
 			)
 		)
-		(property "Value" "4u7"
+		(property "Value" "10u"
 			(at 0 1.43 90)
 			(layer "F.Fab")
 			(uuid "0839675d-7b85-4e29-a6ba-f08b7c4032f9")
@@ -132516,7 +132527,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "4k7"
 			(at 0 1.65 270)
 			(layer "F.Fab")
 			(uuid "05ae7a63-fed6-4e5e-9801-252cfc418055")
@@ -149098,7 +149109,7 @@
 				)
 			)
 		)
-		(property "Value" "4u7"
+		(property "Value" "10u"
 			(at 0 1.43 90)
 			(layer "F.Fab")
 			(uuid "70f6094a-f26e-4496-b467-401f4b2ded0e")
@@ -166321,7 +166332,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "47k"
 			(at 0 1.17 270)
 			(layer "F.Fab")
 			(uuid "18ad05d6-7619-40bf-a194-97d5a1fa9f81")
@@ -169550,7 +169561,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "4k7"
 			(at 0 1.65 270)
 			(layer "F.Fab")
 			(uuid "9c2424a0-6c3e-4e62-a844-39e479e0dba2")
@@ -172934,7 +172945,7 @@
 				)
 			)
 		)
-		(property "Value" "100R"
+		(property "Value" "4k7"
 			(at 0 1.17 270)
 			(layer "F.Fab")
 			(uuid "946563c8-ec70-46ab-9b9c-2ee33949cdc2")
@@ -186289,7 +186300,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "4k7"
 			(at 0 1.65 270)
 			(layer "F.Fab")
 			(uuid "6138fd64-7fcf-46c9-a468-3ca065e05198")
@@ -186544,7 +186555,7 @@
 				)
 			)
 		)
-		(property "Value" "75k"
+		(property "Value" "75k 0.1%"
 			(at 0 1.17 270)
 			(layer "F.Fab")
 			(uuid "01b458cc-c4f6-4ba6-9ba6-eb65ddcdb478")
@@ -186586,6 +186597,17 @@
 				(font
 					(size 1 1)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C728563"
+			(at 0 0 270)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c519f322-d14f-41e4-91a0-daed2f57cd78")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -186927,7 +186949,7 @@
 				)
 			)
 		)
-		(property "Value" "4u7"
+		(property "Value" "10u"
 			(at 0 1.43 90)
 			(layer "F.Fab")
 			(uuid "269c1922-c6f0-42ce-b7ee-9b0a91187e79")

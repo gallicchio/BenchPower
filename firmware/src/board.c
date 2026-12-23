@@ -16,18 +16,21 @@
 
 #define HOST_GONE_US 5000000        /* a PC that restarts its USB is back within this */
 
+static uint64_t seen;               /* when the PC was last there */
+static bool ever, dropped;          /* it has been, or outputs were on already: so it was before a restart */
+
 void board_start(void)
 {
     settings_load();
-    outlets_start();
+    ever = outlets_start();
+    dropped = false;
+    seen = hal_us();
     inputs_start();
 }
 
 /* The PC is there while its 5 V reaches the isolator. A PC asleep may keep that up: then the outputs hold, whatever is chosen. */
 static void host_watch(void)
 {
-    static uint64_t seen;
-    static bool ever, dropped;
     if (hal_get(PIN_HOST_PRESENT)) {
         seen = hal_us();
         ever = true;

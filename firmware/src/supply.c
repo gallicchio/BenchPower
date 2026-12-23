@@ -33,6 +33,7 @@ static int step(float range)
 }
 
 float supply_range(float volts) { return top[step(volts)]; }
+float supply_fine(float range) { return REF_LSB / ratio[step(range)]; }
 
 bool supply_volts(int s, float range, float volts)
 {
@@ -64,17 +65,19 @@ bool supply_lost(int s)
 {
     uint8_t mode;
     for (int k = 0; k < 3; k++)
-        if (get(s, R_MODE, &mode, 1))
-            return mode != (MODE_BASE | OE);
+        if (get(s, R_MODE, &mode, 1) && mode == (MODE_BASE | OE))
+            return false;
     return true;
 }
 
-bool supply_status(int s, bool *limiting)
+/* Table 7-11: short circuit, over-current, over-voltage, each kept until it is read here, and set again while it lasts. */
+bool supply_status(int s, bool *limiting, bool *over)
 {
     uint8_t v;
     if (!get(s, R_STATUS, &v, 1))
         return false;
     *limiting = v & 0xc0;
+    *over = v & 0x20;
     return true;
 }
 

@@ -67,12 +67,13 @@ isc = ilm("R_ILM_SUP", 5.5, "a USB-C port from its programmable supply")
 OV_T, OV_LO, OV_HI = 1.20, 1.183, 1.223        # VOV(R), the table's minimum, typical and maximum
 r2 = 10e3
 r1 = near((5.70 / OV_T - 1) * r2)
+OV_LOW, OV_HIGH = OV_LO * (1 + r1 * .99 / r2 / 1.01) - .1e-6 * r1, OV_HI * (1 + r1 * 1.01 / r2 / .99) + .1e-6 * r1
 put(G, "R_OV_TOP", r1, "over-voltage lock-out divider %s over 10k: trips at %.2f V (%.2f to %.2f V)" % (
-    fmt_r(r1), OV_T * (1 + r1 / r2), OV_LO * (1 + r1 * .99 / r2 / 1.01), OV_HI * (1 + r1 * 1.01 / r2 / .99)), "OVLO rising 1.20 V")
+    fmt_r(r1), OV_T * (1 + r1 / r2), OV_LOW, OV_HIGH), "OVLO rising 1.20 V, 0.1 uA into the pin")
 put(G, "R_OV_BOT", r2, "")
-need("a locked port never passes 5.9 V", OV_HI * (1 + r1 * 1.01 / r2 / .99) < 5.9, "%.2f V at worst" % (OV_HI * (1 + r1 * 1.01 / r2 / .99)))
-need("a port at 5.5 V is not cut off", OV_LO * (1 + r1 * .99 / r2 / 1.01) > 5.45, "lowest trip %.2f V" % (OV_LO * (1 + r1 * .99 / r2 / 1.01)))
-need("the OVLO pin with 22 V on a locked supply", 22 / (1 + r1 / r2) < 5.5, "%.2f V, pin good to 5.5 V" % (22 / (1 + r1 / r2)))
+need("a locked port never passes 5.9 V", OV_HIGH < 5.9, "%.3f V at worst" % OV_HIGH)
+need("a port at 5.5 V is not cut off", OV_LOW > 5.45, "lowest trip %.2f V" % OV_LOW)
+need("the OVLO pin with 22 V on a locked supply", 22 / (1 + r1 / r2) < 6.5 * .8, "%.2f V; 6.5 V is the pin's absolute maximum, and the 1.5 V recommended is for setting the threshold: the bench tries it at 20 V" % (22 / (1 + r1 / r2)))
 put(G, "C_DVDT", 4.7e-9, "slew 4.7 nF: %.2f V/ms, so 12 V in %.0f ms and %.2f A into 1000 uF" % (2000 / 4700., 12 / (2000 / 4700.), 2000 / 4700.), "2000 / C(pF)")
 need("limit under the monitor's full scale", i12 * .02 < 0.08192 and iua * .02 < .08192 and isc * .01 < .08192,
      "%.1f, %.1f and %.1f mV of 81.92 mV" % (i12 * 20, iua * 20, isc * 10))
@@ -87,16 +88,18 @@ rip = v5 * (IN_V - v5) / (IN_V * L * f)
 put(G, "L_5V", L, "3.3 uH: ripple %.2f A, peak %.1f A at %.0f A" % (rip, RAIL5_A + rip / 2, RAIL5_A), "equations 8, 9")
 need("5 V inductor saturation", RAIL5_A + rip / 2 < 16, "%.1f A peak, MWSA1004S-3R3MT 16 A" % (RAIL5_A + rip / 2))
 need("5 V inductor heating", RAIL5_A <= 11, "10 A, rated 11 A")
-drop = USBC_A * (0.045 + 0.010)
-v5_least, v5_most = (ref * (1 + r5 / 10e3 * k) for ref, k in ((0.591, 0.99 / 1.01), (0.609, 1.01 / 0.99)))          # FB over the whole temperature range (page 5), resistors of 1 %
-need("5 V at a USB-C port at 3 A", v5_least - drop > 4.75, "%.2f V at worst (USB-C asks 4.75 V)" % (v5_least - drop))
+RAIL5_CONT = 8.0
+SH5, CU5 = 5e-3, 5.9e-3          # the rail's own shunt, behind the feedback's point, and the copper from there to the farthest USB-C port and back (a reviewer's field solution, 2026-12-23: 47 mV at 8 A)
+drop = USBC_A * (0.045 + 0.010) + RAIL5_CONT * (SH5 + CU5)
+v5_least, v5_most = (ref * (1 + r5 / 10e3 * k) for ref, k in ((0.591, 0.999 / 1.001), (0.609, 1.001 / 0.999)))      # FB over the whole temperature range (page 5), resistors of 0.1 %
+need("5 V at a USB-C port at 3 A, the rail at 8 A", v5_least - drop > 4.75, "%.3f V at worst (USB-C asks 4.75 V): %.3f V at the converter, less %.0f mV in the fuse and the port's shunt, %.0f in the rail's, %.0f in copper" % (
+    v5_least - drop, v5_least, USBC_A * 55, RAIL5_CONT * SH5 * 1e3, RAIL5_CONT * CU5 * 1e3))
 need("the LEDs stand the 5 V rail", v5_most < 5.3, "%.2f V at most; WS2812B-2020-V6 5.3 V" % v5_most)
 def loss5(a, hot=1.4):
     d5 = v5 / IN_V
     return a * a * (19.4e-3 * d5 + 8.5e-3 * (1 - d5)) * hot + 0.5 * IN_V * a * 20e-9 * f + 0.1       # 20 ns of edges, est
 put(G, "P_5V", loss5(10), "loss in the chip %.1f W at 10 A (%.0f C rise at 30 C/W), %.1f W at 8 A (%.0f C)" % (
     loss5(10), 30 * loss5(10), loss5(8), 30 * loss5(8)), "19.4 and 8.5 mohm x1.4 hot; 20 ns of edges, est; 30 C/W on TI's board")
-RAIL5_CONT = 8.0
 put(G, "RAIL5_CONT", RAIL5_CONT, "the firmware shares out 8 A continuously; 10 A for minutes, watched by a thermistor beside the chip")
 need("5 V converter at 8 A in a 40 C room", 40 + 30 * loss5(8) < 110, "junction about %.0f C" % (40 + 30 * loss5(8)))
 
@@ -112,12 +115,27 @@ LOAD33 = [("four USB2514B, 80 + 3 x 25 mA each with every port at high speed", 6
 i33 = sum(m for _, m in LOAD33) / 1000.
 rip33 = 3.3 * (12 - 3.3) / (12 * 4.7e-6 * 500e3)
 put(G, "I_3V3", i33, "load %.2f A at most, of 3 A" % i33, "; ".join("%s %d mA" % x for x in LOAD33))
+rpg = put(G, "R_PG", 10e3, "PG's pull-up 10k: %.2f mA for an output good to 0.5" % (v33 / 10), "TPS62933P 6.3")
+rh = put(G, "R_HUBRST", 47e3, "each of hubs A's and C's resets hangs on PG_3V3 by 47k; the expander pulls it down")
+v_pg = lambda r, lo=v33 * .97: (lo / rpg - 20e-6) / (1 / rpg + 2 / r)         # both pulled to 0 V, 10 uA into each of the other two hubs' pins
+need("the other two hubs run while hubs A and C are held in reset", v_pg(rh * .99) > 2.0, "PG_3V3 falls to %.2f V, a USB2514B wants 2.0 V (with 10k it was %.2f V)" % (v_pg(rh * .99), v_pg(10e3)))
+need("a hub's reset goes high through it", v33 * .97 - 40e-6 * rpg - 10e-6 * rh > 2.0, "%.2f V with 10 uA into each of four pins" % (v33 * .97 - 40e-6 * rpg - 10e-6 * rh))
 need("3.3 V inductor", i33 + rip33 / 2 < 2.0, "%.2f A peak, FNR4020S4R7MT 2 A" % (i33 + rip33 / 2))
 
 # ---- the programmable supplies, TPS55288 (SLVSF01B) -------------------------------------------------------------------
 G = "programmable supplies"
 rl = near(330000 / 10.5)
 put(G, "R_ILIM_SUP", rl, "inductor limit R(ILIM) %s: %.1f A average" % (fmt_r(rl), 330000 / rl), "330000 / R above 1.67 V")
+def most_amps(v, r=1.0):
+    """The average inductor limit falls below 1.67 V of output (SLVSF01B 7.3.9, equation 5); in buck the inductor's current is the output's. r: the limit's spread, est."""
+    return min(1, 0.6 * v) * 330000 / rl * r
+put(G, "I_SUP_LOW", most_amps(.8), "at 0.8 V the inductor limit allows %.1f A (%.1f A at least, est), at 1.0 V %.1f A: the full 5 A are there from 1.0 V up" % (most_amps(.8), most_amps(.8, .85), most_amps(1.0)), "330000 x 0.6 V(OUT) / R below 1.67 V")
+need("5 A from 1.0 V up", most_amps(1.0, .85) > SUP_A, "%.2f A at least" % most_amps(1.0, .85))
+put(G, "V_SUP_SHUNT", SUP_A * 10e-3, "the converter regulates before its 10 mohm shunt: the jack is %.0f mV lower at 5 A" % (SUP_A * 10), "the shunt between VOUT and the jack")
+SUP_C = 6 * 22e-6 + 100e-6 + 22e-6
+rbl = put(G, "R_BLEED", 4.7e3, "bleeder 4k7 and the port's 47k4: %.0f uF fall from 20 to 0.8 V in %.1f s when the enable is simply gone" % (SUP_C * 1e6, par(4.7e3, 47.4e3) * SUP_C * math.log(25)), "the capacitors as printed; at 20 V they have less")
+put(G, "T_EMPTY", SUP_C * 19.2 / 40e-3, "the converter's own sink does it in %.0f ms (%.0f at most), but only with its enable high and its output off" % (SUP_C * 19.2 / .1 * 1e3, SUP_C * 19.2 / .04 * 1e3), "I(DISCHG) 40, 100, 170 mA")
+need("the firmware waits long enough for it", SUP_C * 19.2 / .04 < .2, "%.0f ms of 200 (EMPTY_US in outlet.c)" % (SUP_C * 19.2 / .04 * 1e3))
 eff = 0.93
 il = SUP_W / eff / 11.4
 d = 1 - 11.4 / SUP_VMAX

@@ -30,6 +30,7 @@ enum {
     E_ALL_OFF = 102,          /* everything was switched off: the button, the input's limit or the 5 V rail's */
     E_BUDGET = 103,           /* the input or a rail cannot promise that much more */
     E_LOCKED = 104,           /* the over-voltage interlock of a USB-C port */
+    E_RESTARTED = 105,        /* the controller started again under outputs that were on */
 };
 
 /* Queue an error; detail (printf-style) follows the standard text after a semicolon. Returns false, so that a command can

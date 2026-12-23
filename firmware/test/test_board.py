@@ -233,8 +233,8 @@ def test_budget(b):
 # ---- everything off
 
 def everything_is_off(b):
-    s = b.state()
-    return all(v == 0 for v, _ in s["outlets"].values()) and s["data"] == [0] * 8
+    s = b.state()                                   # a supply's capacitors may still be full: test_off_empties_a_supply
+    return all(v == 0 for n, (v, _) in s["outlets"].items() if n[:3] != "SUP") and s["converting"] == [0] * 4 and s["data"] == [0] * 8
 
 
 def some_on(b):
@@ -332,13 +332,14 @@ def test_restart_changes_nothing(b):
     before = b.state()
     b.side("restart")
     b.side("skip 100")
+    assert [c for c, _ in b.errors()] == [105]
     after = b.state()
     assert before["outlets"] == after["outlets"] and before["data"] == after["data"]
     assert b.ask(":PORT? 1") == "ON" and b.ask(":OUTPut? 3") == "ON" and b.ask(":SUPPly? 1") == "ON"
     assert b.ask(":PORT:LIMit? 1") == "0.800" and b.ask(":PORT:DATA? 5") == "OFF" and b.ask(":PORT:SWAP? 1") == "ON"
     assert abs(float(b.ask(":SUPPly:VOLTage? 1")) - 9) < 0.01 and b.ask(":SUPPly:CURRent? 1") == "0.700"
     b.do(":SUPPly:VOLTage 1,8")
-    b.side("skip 20")
+    b.side("skip 400")                              # nothing but its resistor empties it
     assert abs(b.volts("SUP1") - 8) < 0.02
 
 
@@ -426,14 +427,17 @@ def test_a_monitor_forgets_its_limit(b):
 
 
 def test_the_shared_monitors_must_answer(b):
-    b.do(":PORT 1 ON")
+    b.do(":PORT 1 ON"), b.do(":OUTPut 1 ON")
     b.side("dead A 0x4a")                           # the 5 V rail's
     b.side("skip 1000")
-    assert [c for c, _ in b.errors()] == [-240]     # said, once
+    assert [c for c, _ in b.errors()] == [-240, 101]    # said, once
+    assert b.volts("USB1") == 0 and b.ask(":PORT? 1") == "TRIPPED,LOST"
     assert b.fails(":PORT 2 ON") == -240 and b.volts("USB2") == 0
-    b.do(":OUTPut 1 ON")                            # does not hang on that rail
+    b.do(":OUTPut 3 ON")                            # does not hang on that rail
     b.side("dead B 0x4a")                           # the input's
     assert b.fails(":OUTPut 2 ON") == -240 and b.volts("OUT2") == 0
+    b.side("skip 1000")
+    assert everything_is_off(b) and b.ask(":OUTPut? 1") == "TRIPPED,LOST"
     b.side("dead ok")
     b.side("skip 500")
     b.errors()
@@ -448,6 +452,257 @@ def test_supply_that_does_not_answer(b):
     b.side("dead ok")
 
 
+# ---- what an outside reviewer (GPT-6.3 Astra, 2026-12-23) got past the tests above
+
+def high(b, n=1, volts=20, amps=3):
+    set_supply(b, n, volts, amps, 20)
+    b.do(":SUPPly %d ON" % n)
+    b.side("skip 100")
+
+
+def test_a_supply_on_its_way_down_counts_as_high(b):
+    high(b)
+    b.do(":SUPPly:RAMP 1,0.1"), b.do(":SUPPly:VOLTage 1,5")
+    assert b.fails(":SUPPly:CURRent 1,5") == 103    # 5 V are asked for, and 20 V stand there: 100 W
+    assert num(b.ask(":BUDGet?"))[0] > 60
+    b.do(":SUPPly:RAMP 1,0")                        # the rest at once, and not never
+    b.side("skip 1500")
+    assert abs(b.volts("SUP1") - 5) < 0.03 and b.ask(":SUPPly:MODE? 1") == "VOLTAGE"
+    b.do(":SUPPly:CURRent 1,5")
+
+
+def test_an_unlocked_port_that_was_off_is_locked_after_a_restart(b):
+    high(b)
+    b.do(":PORT:UNLock 5,ON")
+    assert b.state()["unlocked"] == [1, 0, 0, 0]
+    b.side("restart")
+    assert b.state()["unlocked"] == [0] * 4 and b.ask(":PORT:UNLock? 5") == "OFF"
+    b.errors()
+    b.do(":SUPPly:RAMP 1,0.1"), b.do(":SUPPly:VOLTage 1,5"), b.do(":PORT:SOURce 5,SUPPly")
+    assert b.fails(":PORT 5 ON") == 104 and b.volts("USB5") == 0
+
+
+def test_a_port_waits_for_its_supply_to_come_down(b):
+    high(b, volts=9)
+    b.do(":PORT:SOURce 5,SUPPly"), b.do(":SUPPly:VOLTage 1,5"), b.do(":PORT 5 ON")
+    b.side("skip 200")
+    assert abs(b.volts("USB5") - 5) < 0.6 and b.ask(":PORT? 5") == "ON"
+
+
+def test_a_converter_that_is_silent_after_a_restart_is_switched_off(b):
+    high(b)
+    b.side("dead B 0x74")
+    b.side("restart")
+    b.side("skip 200")
+    assert b.state()["converting"] == [0] * 4
+    assert b.ask(":SUPPly? 1") == "TRIPPED,LOST" and sorted(c for c, _ in b.errors()) == [101, 105]
+    b.side("skip 6000")
+    assert b.volts("SUP1") < 0.1
+
+
+def test_the_ceiling_after_a_restart_is_what_was_there(b):
+    b.do(":SUPPly:CEILing 1,3.3"), b.do(":SUPPly:VOLTage 1,3.3"), b.do(":SUPPly 1 ON")
+    b.side("restart")
+    b.errors()
+    assert b.fails(":SUPPly:VOLTage 1,5") == -222
+    b.do(":SUPPly:VOLTage 1,3.3")
+    assert abs(b.volts("SUP1") - 3.3) < 0.01
+
+
+@pytest.mark.parametrize("name,where", [("OUT1", "B 0x40"), ("SUP1", None)])
+def test_a_limit_lost_before_a_restart_is_no_new_one(b, name, where):
+    kind = {"OUT": ":OUTPut", "SUP": ":SUPPly"}[name[:3]]
+    if where:
+        b.do(":OUTPut:LIMit 1,0.1")
+    else:
+        b.do(":SUPPly:VOLTage 1,3")
+    b.do("%s 1 ON" % kind)
+    b.side("forget " + (where or monitor_of(b, "SUP1")))
+    b.side("restart")
+    b.side("skip 300")
+    assert b.ask("%s? 1" % kind) == "TRIPPED,LOST" and 101 in [c for c, _ in b.errors()]
+    assert b.volts(name) < 1
+
+
+def monitor_of(b, name):
+    """Its bus and address, from the generator's table."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "gen"))
+    import pins
+    return "%s 0x%02x" % pins.MONITOR[name][:2]
+
+
+@pytest.mark.parametrize("stop", ["button", "host"])
+def test_what_waits_does_not_switch_on_after_a_stop(b, stop):
+    b.do(":HOST:LOST DROP"), b.do(":OUTPut 1 ON")
+    if stop == "button":
+        b.side("press 300")
+    else:
+        b.side("host off")
+        b.side("skip 4600")
+    b.send(":OUTPut:CYCLe 1,900")                   # it waits, and meanwhile everything goes off
+    b.side("skip 1000")
+    b.side("host on")
+    assert [c for c, _ in b.errors()] == [102, 102] and everything_is_off(b)
+    b.do(":OUTPut 1 ON")                            # a new line is a new decision
+    b.side("press 300")
+    b.send(":CONTact:PULSe 1,900; :OUTPut 2 ON")    # what stands behind it in the line is not done at all
+    b.side("skip 1000")
+    assert [c for c, _ in b.errors()] == [102] and everything_is_off(b)
+    b.do(":HOST:LOST HOLD")
+
+
+@pytest.mark.parametrize("cmd", [":OUTPut 3 ON", ":CONTact 1 CLOSE"])
+def test_a_press_too_short_to_see(b, cmd):
+    """The chips were reset, the firmware does not know: the next command must not bring the old outputs back. A contact is on the outputs' chip."""
+    b.do(":OUTPut 1 ON"), b.do(":OUTPut 2 ON")
+    b.side("press")
+    assert everything_is_off(b)
+    b.send(cmd)
+    assert -240 in [c for c, _ in b.errors()]
+    assert b.volts("OUT1") == 0 and b.volts("OUT2") == 0
+
+
+@pytest.mark.parametrize("kind", ["glitch 2", "misread 7"])
+def test_a_glitch_on_a_bus_switches_nothing_off(b, kind):
+    """Two transfers refused, or every seventh read with a wrong bit: at any moment, and in the middle of a command."""
+    some_on(b)
+    before = {n: v > 0.5 for n, (v, _) in b.state()["outlets"].items()}
+    for k in range(60):
+        b.side(kind)
+        b.side("skip %d" % (1 + k % 7))
+        b.side(kind)
+        b.do(":CONTact 1 %s" % ("CLOSE", "OPEN")[k % 2])
+    b.side("misread 0")
+    assert not b.errors() and {n: v > 0.5 for n, (v, _) in b.state()["outlets"].items()} == before
+
+
+def test_an_expander_that_the_wire_does_not_reach(b):
+    """Its reset is broken: "all off" has to do it over the bus, and never writes a high level where a line may still be driven."""
+    some_on(b)
+    b.do(":PORT 5 OFF")                             # so that lines of its chip are driven low
+    for x in range(1, 6):
+        b.side("noreset %d" % x)
+    b.do(":OFF")
+    assert everything_is_off(b) and b.state()["unlocked"] == [0] * 4
+    b.side("noreset ok")
+
+
+@pytest.mark.parametrize("n,cmd,other", [(2, ":SUPPly 1", ":OUTPut 3"), (1, ":PORT 1", ":SUPPly 1"), (3, ":OUTPut 3", None)])
+def test_a_broken_thermistor_protects_nothing(b, n, cmd, other):
+    b.do(":SUPPly:VOLTage 1,3"), b.do(cmd + " ON")
+    b.side("temp %d 999" % n)
+    b.side("skip 3500")
+    assert everything_is_off(b) and b.ask(cmd.replace(" ", "? ")) == "TRIPPED,HOT"
+    b.errors()
+    assert b.fails(cmd + " ON") == -240
+    if other:                                       # what it does not watch goes on
+        b.do(other + " ON")
+    b.side("temp %d 35" % n)
+    b.side("skip 1500")
+    b.do(cmd + " ON")
+
+
+def test_hot_stays_off_until_it_has_cooled(b):
+    b.do(":SUPPly:VOLTage 1,3"), b.do(":SUPPly 1 ON")
+    b.side("temp 2 67")
+    b.side("skip 1500")
+    b.errors()
+    b.side("temp 2 60")
+    b.side("skip 1500")
+    assert b.fails(":SUPPly 1 ON") == -240
+    b.side("temp 2 50")
+    b.side("skip 1500")
+    b.do(":SUPPly 1 ON")
+
+
+def test_the_pc_gone_before_a_restart(b):
+    b.do(":HOST:LOST DROP"), b.do(":OUTPut 1 ON")
+    b.side("host off")
+    b.side("skip 2000")
+    b.side("restart")
+    b.side("skip 3000")
+    assert b.volts("OUT1") == 12
+    b.side("skip 3000")
+    assert everything_is_off(b)
+    b.side("host on")
+    assert sorted(c for c, _ in b.errors()) == [102, 105]
+    b.do(":HOST:LOST HOLD")
+
+
+def test_a_supplys_current_goes_in_its_own_steps(b):
+    assert b.fails(":SUPPly:CURRent 1,0.02") == -222
+    b.do(":SUPPly:CURRent 1,0.14")
+    assert b.ask(":SUPPly:CURRent? 1") == "0.100"   # never more than was asked for
+    b.do(":SUPPly:CURRent 1,0.15")
+    assert b.ask(":SUPPly:CURRent? 1") == "0.150"
+
+
+def test_off_empties_a_supply(b):
+    high(b)
+    b.do(":SUPPly 1 OFF")
+    assert b.volts("SUP1") < 0.9                    # before the command has answered
+    high(b)
+    b.side("button down")
+    b.side("skip 300")
+    assert b.volts("SUP1") > 5                      # with the wire low only a resistor does it
+    b.side("button up")
+    b.side("skip 300")
+    assert b.volts("SUP1") < 0.9 and b.state()["converting"] == [0] * 4
+    b.errors()
+    high(b)
+    b.side("restart")
+    b.do("*CLS; *RST")
+    assert b.volts("SUP1") < 0.9
+
+
+def test_not_onto_a_live_wire(b):
+    b.do(":SUPPly:VOLTage 1,3.3")
+    b.side("back SUP1 12")
+    assert b.fails(":SUPPly 1 ON") == -221
+    assert b.state()["converting"] == [0] * 4
+    b.side("back SUP1 0")
+    b.do(":SUPPly 1 ON")
+    b.side("back SUP1 24")
+    b.side("skip 300")
+    assert [c for c, _ in b.errors()] == [-240]     # said, once
+    b.side("back SUP1 0")
+
+
+def test_a_markers_resistor_is_no_board(b):
+    b.do(":PORT 5 ON")
+    for amps in ("0.5", "1.5", "3"):
+        b.do(":PORT:CC 5,%s" % amps)
+        b.side("cc 5 A 5100"), b.side("cc 5 B 1000")
+        assert b.ask(":PORT:ATTached? 5") == "A"
+        b.side("cc 5 A 0")
+        assert b.ask(":PORT:ATTached? 5") == "NONE"
+        b.side("cc 5 A 5100"), b.side("cc 5 B 5100")
+        assert b.ask(":PORT:ATTached? 5") == "BOTH"
+
+
+def test_an_adc_that_dies_or_forgets_says_so(b):
+    b.side("vin 9 12")
+    assert abs(float(b.ask(":MEASure:INput? 9")) - 12) < 0.3
+    b.side("dead ADC 2")
+    assert b.fails(":MEASure:INput? 9") == -240     # and not 0.0000
+    assert b.fails(":CALibrate:INput 9,0") == -221
+    b.side("dead ok")
+    assert abs(float(b.ask(":MEASure:INput? 9")) - 12) < 0.3
+    b.side("adcreset 2")                            # it runs four times as fast now, and says so: set up again, and read again
+    assert abs(float(b.ask(":MEASure:INput? 9")) - 12) < 0.3 and b.state()["adc"] == [0xff96, 0xff96]
+    b.side("torn 1")
+    assert abs(float(b.ask(":MEASure:INput? 9")) - 12) < 0.3
+    b.side("torn 40")
+    assert b.fails(":MEASure:INput? 9") == -240
+
+
+def test_every_short_form_is_one_command(b):
+    names = b.ask(":LST?").split(",")
+    short = [re.sub("[a-z]", "", n) for n in names]
+    assert len(set(short)) == len(short), sorted(n for n in names if short.count(re.sub("[a-z]", "", n)) > 1)
+    assert b.ask(":OUTP? 1") == "OFF" and b.ask(":OUTPUTS?") == "8"
+
+
 # ---- inputs and the rest
 
 def test_inputs(b):
@@ -457,9 +712,6 @@ def test_inputs(b):
     assert len(v) == 16 and all(abs(x - (n - 8.5)) < 0.25 for n, x in enumerate(v, 1)), v
     b.side("vin 4 40")
     assert b.fails(":MEASure:INput? 4") == -222
-    b.side("dead ADC 2")
-    b.do(":CALibrate:CLEar")
-    b.side("dead ok")
 
 
 def test_calibration(b):

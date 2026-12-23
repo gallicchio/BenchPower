@@ -8,7 +8,7 @@ the 12 V outputs, 31xx to 34xx the programmable supplies, so a tile laid once is
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import design, lib, pins                                                                                   # noqa: E402
+import design, lib, model, pins                                                                                   # noqa: E402
 R, C = lib.R, lib.C
 RV = lambda name: R(design.fmt_r(design.V[name]))
 G, PCG = "GND", "PC_GND"
@@ -97,8 +97,9 @@ def upstream(c):
     hub(c, 160, "HA", "HA_UP", ["HD1", "HD2", "HD3", "HD4"], "HUBA_RST_N", "3V3")
     hub(c, 180, "HC", "HC_UP", ["HD5", "HD6", "HD7", "HD8"], "HUBC_RST_N", "3V3")
     c.block = "upstream"
-    c.two("R198", R("10k"), "PG_3V3", "HUBA_RST_N")            # held low until 3.3 V is good; the expander can pull it down
-    c.two("R199", R("10k"), "PG_3V3", "HUBC_RST_N")
+    # held low until 3.3 V is good; the expander can pull it down, and PG_3V3 must stay high for the other two hubs meanwhile (design.py)
+    c.two("R198", R(design.fmt_r(design.V["R_HUBRST"])), "PG_3V3", "HUBA_RST_N")
+    c.two("R199", R(design.fmt_r(design.V["R_HUBRST"])), "PG_3V3", "HUBC_RST_N")
 
 
 def hub(c, base, h, up, down, reset, vbus_det):
@@ -162,7 +163,8 @@ def power(c):
     k.two(lib.L_5V, "SW_5V", "5V_L")
     for _ in range(5):
         k.two(lib.C22, "5V_L", G)
-    k.two(RV("R_FB_5V"), "5V_L", "FB_5V"); k.R("10k", "FB_5V", G); k.C("150p", "5V_L", "FB_5V")
+    assert design.V["R_FB_5V"] == model.ohms(lib.R75K_01.value)
+    k.two(lib.R75K_01, "5V_L", "FB_5V"); k.two(lib.R10K_01, "FB_5V", G); k.C("150p", "5V_L", "FB_5V")
     k.two(lib.SH5M, "5V_L", "5V")
     c.filtered("5V_L", "5V", 0.0)
     monitor(k, "5V", "5V_L", "5V", "5V", "ALLOFF_N")
@@ -177,7 +179,7 @@ def power(c):
     k.two(lib.L_3V3, "SW_3V3", "3V3")
     k.two(lib.C22, "3V3", G); k.two(lib.C22, "3V3", G); k.two(lib.C22, "3V3", G)
     k.two(RV("R_FB_3V3"), "3V3", "FB_3V3"); k.R("10k", "FB_3V3", G)
-    k.R("10k", "3V3", "PG_3V3")
+    k.R(design.fmt_r(design.V["R_PG"]), "3V3", "PG_3V3")
 
 
 # ---- a USB port --------------------------------------------------------------------------------------------------------
@@ -266,7 +268,7 @@ def supply(c, n):
     for _ in range(6):
         k.two(lib.C22, p + "VO", G)
     k.C("100n", p + "VO", G)
-    k.C("4u7", p + "VCC", G, "0603")
+    k.C("10u", p + "VCC", G, "0603")                                      # "more than 4.7 uF" (pin table), and half of it is gone at 5 V
     k.R("49k9", p + "FS", G)
     k.R("6k19" if addr == 0x74 else "24k9", p + "MD", G)
     k.two(RV("R_ILIM_SUP"), p + "IL", G)
@@ -276,7 +278,7 @@ def supply(c, n):
     k.two(lib.SH10M, p + "VO", out)                                       # the converter's sense resistor and the monitor's
     k.two(lib.E100, out, G)
     monitor(k, "SUP%d" % n, p + "VO", out, out, en)
-    output_guard(k, out, "10k")
+    output_guard(k, out, design.fmt_r(design.V["R_BLEED"]))
     k.add(lib.BARREL, TIP=out, SLEEVE=G)
     k.add(lib.TERM, P=out, N=G)
     # a converter that is off has no VCC, and its bus pins may stand only 0.3 V above VCC (SLVSF01B 6.1): these let go of the bus with it
@@ -315,7 +317,7 @@ def controller(c):
     k.add(lib.BUTTON, A="RUN_M", B=G)
     k.R("100R", "SWCLK_M", "DBG_SWCLK"); k.R("100R", "SWDIO_M", "DBG_SWDIO")
     k.add(lib.SH3, P1="DBG_SWCLK", GND=G, P3="DBG_SWDIO", MP=G)
-    k.R("100R", "DBG_RX", "DBG_RXJ"); k.R("100R", "DBG_TX", "DBG_TXJ")
+    k.R("4k7", "DBG_RX", "DBG_RXJ"); k.R("4k7", "DBG_TX", "DBG_TXJ")        # GPIO28 and 29 have a diode to IOVDD, unlike the others: 5 V there is 0.9 mA at most
     k.add(lib.SH3, P1="DBG_RXJ", GND=G, P3="DBG_TXJ", MP=G)
     for b in "AB":
         k.R("1k5", "3V3", "I2C%s_SDA" % b); k.R("1k5", "3V3", "I2C%s_SCL" % b)      # 200 pF of chips and track, est: 0.25 us

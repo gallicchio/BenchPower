@@ -88,6 +88,12 @@ bool monitor_read(unsigned m)
     return true;
 }
 
+bool monitor_armed(unsigned m)
+{
+    uint16_t v;
+    return get(m, R_MASK, &v) && (v & 0xfc03) == MASK;
+}
+
 bool monitor_alarm(unsigned m)
 {
     uint16_t v;

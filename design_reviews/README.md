@@ -37,10 +37,46 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 | 2026-12-23 | an agent of the author's model, given the netlist and the data sheets and not the author's conclusions: [report](2026-12-23_Claude-Opus-5.6_electrical/REPORT.md) | the circuit, before routing | 13 findings, one that could damage the board; answered below |
 | 2026-12-23 | an agent of the author's model, given the routed board: [report](2026-12-23_Claude-Opus-5.6_layout/REPORT.md) | the layout | 15 findings, two that could keep the controller from starting; answered below |
 | 2026-12-23 | the author itself, by the brief that other models get: [report](2026-12-23_Claude-Opus-5.6/REPORT.md) | the whole board | ready to order; 17 findings fixed on the way, six of them major; two minor ones left for the bench |
+| 2026-12-23 | GPT-6.3 Astra, started through GitHub's Copilot CLI: [report](2026-12-23_GPT-6.3-Astra/REPORT.md). **Cut off after 11 minutes by the account's limit:** its verdict and findings are there, its sections 4 to 9 (the cross-check tables) are not | commit bb62cd9, the whole board | do not order; 25 findings, ten of them blockers; answered below |
 
-No person and no other model has reviewed it yet.
+No person has reviewed it yet.
 
 ## What was found, and what was done
+
+### The whole board, by GPT-6.3 Astra (2026-12-23)
+
+**Nearly all of it held up** when read against the code and the data sheets. Most blockers were in what the firmware does after something has already gone
+wrong: a restart with outputs on, a chip that is silent, a reset that did not arrive. The tests until then had one fault at a time and no restart in the
+middle. Every fix in the firmware has a test made from the reviewer's scenario and a planted fault; the hardware's are new values on the same pads, so no
+copper moved.
+
+| # | Its severity | Finding | Done |
+|---|---|---|---|
+| I2 | blocker | An unlocked USB-C port that was off is still unlocked after a restart, unseen | Fixed: locked again at the restart. The interlock also asks where the supply is now, not only where it is going, and waits for it to come down |
+| F9 | blocker | A converter that is silent at a restart is taken for off, and stays on | Fixed: what cannot be read back goes off (`LOST`) |
+| F12 | blocker | A monitor that lost its limit gets the default 1 A at a restart | Fixed: that outlet goes off. A shared monitor that falls silent also takes off what hangs on it |
+| M1 | blocker | A disconnected ADC reads a good 0.0000 V | Fixed: every frame's CRC and status word are checked, one retry, then -240 |
+| F8 | blocker | The power budget counts a supply at its new voltage while it is still at the old; `RAMP 0` stops a ramp for good | Fixed: the higher of the two counts; `RAMP 0` finishes at once |
+| F10 | blocker | A restart raises a ceiling of 3.3 V to 5.3 V | Fixed: the ceiling is then the voltage it has |
+| U1 | blocker | 20 V on D+ or D- is the data switch's absolute maximum, and the hub may see 9.6 V for an instant | True, and claimed too much: `PLAN.md` section 4 promises the switch's 18 V only as its maker does, for a VBUS that touches D+; the bench no longer tries 20 V there |
+| P3 | blocker | `OFF` drops the converter's enable before it has emptied its output: 254 uF then stay for seconds | Fixed: output off first, under 0.8 V in at most 125 ms, then the enable; the same after the button. The bleeder went from 10 k to 4.7 k: 3.5 s when nothing else works |
+| F7 | blocker | A `CYCLe` that waits switches on again after the button or a lost PC | Fixed: nothing in that line switches on, error 102 |
+| F1 | blocker | After a failed reset of an expander the firmware believes it, and may write old levels back | Fixed: each chip is read back; lines are made inputs before any level is written; no line is written to a chip that is not as it was left. A chip that neither resets nor answers still needs a hand on the plug |
+| F4 | major | A broken thermistor is never hot | Fixed: it counts as hot for what it watches; heat latches until 10 C cooler |
+| H1 | major | Holding hub A and hub C in reset pulls the other two hubs' reset to 1.66 V | Fixed: R198 and R199 are 47 k, 2.2 V at worst against the 2.0 V they need; checked by `gen/design.py` |
+| D1 | major | The controller's debug UART is on two pins that are not fault tolerant | Fixed: 4.7 k in series, 0.9 mA at most from 5 V. `gen/build_model.py` now knows which pins have a diode |
+| U2 | major | The TVS diodes let 32 V through, more than the fuse and the converter stand | True: they are for a plug's spark. Said in `PLAN.md` section 4; no small part clamps between 20 and 25 V |
+| F5 | major | `DROP` is forgotten if the controller restarts while the PC is away | Fixed |
+| F6 | major | A supply's 0.02 A fails at `ON`, 0.026 A becomes 0.05 | Fixed: 0.05 A at least, rounded down, and the query gives what is applied |
+| C1 | major | A cable's marker is taken for a board; a port gives 5 V with nothing attached | The first fixed, by USB Type-C's thresholds. The second is what this unit is for, and is now said in `docs/COMMANDS.md`; what a port offers and its limit stay two settings |
+| V1 | major | 5 V at a USB-C port is 4.73 V at worst: the rail's own shunt and the copper were not counted | Fixed: 0.1 % resistors in the feedback, 4.76 V with both counted |
+| P2 | major | 5 A at 0.8 V is not certain, and 50 mV are lost after the point it regulates | True: 5 A from 1.0 V up, and the 50 mV, are in the README and `docs/COMMANDS.md` |
+| F2 | major | A monitor whose alarm is masked still reads well | Fixed at every switch-on, when it may be read. While an outlet is on, reading that register would clear a real alarm |
+| P1 | major | The converters' VCC wants more than 4.7 uF | Fixed: 10 uF, same land. About half is left at 5 V (estimate) |
+| I1 | major | The lock's comparator sees 4.2 V from a supply at 20 V, over its recommended 1.5 V; its leakage was not counted | The leakage is (4 mV). 6.5 V is the pin's absolute maximum. The bench now tries the lock itself up to 20 V: the firmware refuses first, so nothing had |
+| F3 | minor | Over-voltage at a supply is not reported | Fixed: an error. Short circuit and over-current both stay `CURRENT` |
+| F11 | minor | `:OUTP? 1` is taken for `:OUTPuts?` | Fixed: `:OUTPUTS?`, and a test that no two commands share a short form |
+| T1 | minor | `*TST?` measures 3.3 V against itself; the longest pair is 132 mm, not 129 | True: the bench now measures that rail with a voltage input, which has its own reference; the length is said by `tools/check_board.py` and no longer typed into the bench's steps |
 
 ### The whole board (2026-12-23)
 

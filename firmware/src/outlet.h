@@ -21,10 +21,11 @@ extern const char *const why_words[];
 
 typedef struct { bool data, swap, unlocked; source from; float cc; int cc_side; } usb_port;    /* cc: 0, 0.5, 1.5 or 3 A; side: 0 both, 1 A, 2 B */
 extern usb_port ports[8];
-typedef struct { float volts, ceiling, range, ramp, at; bool limiting; } supply_state;    /* ramp: V/s, 0 none; at: where the ramp is; volts: 0 until it is set */
+typedef struct { float volts, ceiling, range, ramp, at; bool limiting, over; } supply_state;    /* ramp: V/s, 0 none; at: where the ramp is; volts: 0 until it is set */
 extern supply_state sup[4];
 
-void outlets_start(void);                       /* takes over what is on, if the board kept its outputs while the controller restarted */
+bool outlets_start(void);                       /* takes over what is on, if the board kept its outputs while the controller restarted: true then */
+void outlets_new_line(void);                    /* a new line of commands: from here on, "everything went off" stops the rest of it from switching on */
 void outlets_reset(void);                       /* everything off, every setting to its default */
 void outlets_task(void);                        /* one monitor a call; ramps; trips */
 bool outlet_on(unsigned o);

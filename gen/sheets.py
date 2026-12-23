@@ -245,7 +245,7 @@ def draw_usba(c):
         r, col = divmod(n - 1, 2)
         hs[n] = usba_cell(n, 88.9 + col * 393.7, 66.04 + r * 213.36)
     u, m, d, j = hs[1]
-    about(d, "TS5USBC402, a USB 2.0 cross switch whose connector side stands 20 V.\n- OE high (100k): the data lines are open "
+    about(d, "TS5USBC402, a USB 2.0 cross switch whose connector side takes a VBUS of up to 18 V (20 V is its absolute maximum).\n- OE high (100k): the data lines are open "
              "with no firmware.\n- SEL1 and SEL2 together exchange D+ and D-, for a board whose pair is wired reversed.", cols=52, dy=8 * G)
     about(u, "OVLO: the fuse opens if the 5 V rail itself passes %.2f V." % 5.69, cols=44, dx=60.0, dy=12 * G)
 

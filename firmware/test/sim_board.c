@@ -51,6 +51,7 @@ static bool button, host = true, dead[128 * 2], qwiic_there = true;
 static char breaches[2000];
 static unsigned n_breach;
 static unsigned long resets;
+static uint64_t press_at;           /* a finger that comes while a command waits */
 
 static void breach(const char *what)
 {
@@ -61,6 +62,7 @@ static void breach(const char *what)
 
 /* ---- the chips' registers */
 static struct { uint16_t out, config, pol; } x[N_EXPANDER];
+static bool no_reset[N_EXPANDER];
 static struct { uint16_t config, mask, limit; bool alarm; double v, i; uint64_t next; } mon[N_MONITOR];
 static struct { uint8_t r[8]; bool alive; double v; } conv[4];
 static struct { bool open; double v; uint64_t over; } fuse[24];         /* 0 to 15 as the outlets; 20 to 23: a port's second fuse */
@@ -83,6 +85,8 @@ static void converter_reset(int s)
     static const uint8_t def[8] = {0xd2, 0, 0xe4, 0x01, 0x03, 0xe0, 0x20, 0x03};
     memcpy(conv[s].r, def, 8);
 }
+#define SUPPLY_FARAD 254e-6         /* 6 x 22 uF, 100 uF and 22 uF at a supply's output, */
+#define SUPPLY_BLEED 4.28e3         /* and 4.7 k beside a port's 47.4 k divider (gen/design.py) */
 static double converter_set(int s)
 {
     static const double ratio[4] = {0.2256, 0.1128, 0.0752, 0.0564};
@@ -151,10 +155,15 @@ static void physics(void)
         then = now - 20000;                             /* 20 ms at the most are followed step by step */
     do {
         then = then ? then + (uint64_t)(dt * 1e6) : now;
+        if (press_at && then >= press_at) {
+            button = then < press_at + 5000;
+            press_at = button ? press_at : 0;
+        }
         bool low = alloff_low();
         if (low)
             for (int c = 0; c < N_EXPANDER; c++)
-                x[c].out = x[c].config = 0xffff, x[c].pol = 0, dropped = false;
+                if (!no_reset[c])
+                    x[c].out = x[c].config = 0xffff, x[c].pol = 0, dropped = false;
         if (low && !was_low)
             resets++;
         was_low = low;
@@ -163,10 +172,8 @@ static void physics(void)
         for (int s = 0; s < 4; s++) {
             unsigned o = SUP1 + (unsigned)s;
             bool en = line(w_enable[o]) && !mon[o].alarm;
-            if (!en) {
+            if (!en)
                 converter_reset(s);
-                conv[s].v = 0;
-            }
             conv[s].alive = en;
             double want = en && conv[s].r[6] & 0x80 ? converter_set(s) : 0, most = conv[s].r[2] & 0x80 ? (conv[s].r[2] & 0x7f) * 0.05 : 99;
             double to = want;
@@ -176,11 +183,15 @@ static void physics(void)
                 to = i > 0 ? to * most / i : 0;
                 conv[s].r[7] |= 0x40;
             }
-            conv[s].v = to > conv[s].v ? fmin(to, conv[s].v + 5000 * dt) : fmax(to, conv[s].v - 5000 * dt);
+            /* up, it charges its capacitors; down, only the load, its bleeder and, told to, its own sink empty them */
+            double sink = conv[s].v / SUPPLY_BLEED + (en && !(conv[s].r[6] & 0x80) && conv[s].r[6] & 0x10 && conv[s].v > 0.5 ? 0.1 : 0) + drawn(o, conv[s].v);
+            conv[s].v = to > conv[s].v ? fmin(to, conv[s].v + 5000 * dt) : fmax(to, conv[s].v - (i > most ? 5000 : sink / SUPPLY_FARAD) * dt);
             out_v[o] = fmax(conv[s].v, load[o].back);
             out_i[o] = drawn(o, conv[s].v) + (fuse[20 + s].v > 0 ? drawn(4 + (unsigned)s, fuse[20 + s].v) : 0);
             if (out_i[o] > most * 1.02 && conv[s].v > 0)
                 out_i[o] = most;
+            if (load[o].back > 23.5 && en)
+                conv[s].r[7] |= 0x20;
             input_i += out_v[o] * out_i[o] / 0.93 / v_in;
             convert(o, out_v[o], out_i[o], then);
         }
@@ -227,7 +238,7 @@ static void physics(void)
 static bool expander_io(int c, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
 {
     static uint8_t at[N_EXPANDER];
-    if (alloff_low())
+    if (alloff_low() && !no_reset[c])
         return !nr && !nw;                              /* held in reset: no answer */
     if (nw)
         at[c] = w[0];
@@ -334,10 +345,22 @@ static bool converter_io(int s, const uint8_t *w, size_t nw, uint8_t *r, size_t 
     return true;
 }
 
+static bool i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr);
+static unsigned glitches, misreads, reads_done;
 bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
 {
     skipped += 25 * (nw + nr + 2);                      /* 400 kHz */
     physics();
+    if (glitches && glitches--)
+        return false;
+    bool ok = i2c(bus, addr, w, nw, r, nr);
+    if (ok && nr && misreads && ++reads_done % misreads == 0)
+        r[nr - 1] ^= 0x04;
+    return ok;
+}
+
+static bool i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
+{
     if (bus >= BUS_QW1) {                               /* a sensor on Qwiic 1 that answers with what was last written to it */
         static uint8_t mem = 0x5a;
         if (!line(w_qwiic[bus - BUS_QW1]) || !qwiic_there || bus != BUS_QW1 || addr != 0x44)
@@ -366,7 +389,8 @@ bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r
 /* ---- the ADCs */
 static struct { uint16_t reg[0x40], answer; } adc[2];
 static uint64_t adc_ready;
-static void adc_reset(int c) { memset(&adc[c], 0, sizeof adc[c]); adc[c].reg[0] = 0x2800; adc[c].reg[2] = 0x0510; adc[c].reg[3] = 0xff0e; }
+static void adc_reset(int c) { memset(&adc[c], 0, sizeof adc[c]); adc[c].reg[0] = 0x2800; adc[c].reg[1] = adc[c].answer = 0x05ff; adc[c].reg[2] = 0x0510; adc[c].reg[3] = 0xff0e; }
+static unsigned adc_torn;                               /* frames still to come with one bit wrong */
 
 void hal_adc_sync(uint32_t low_us)
 {
@@ -401,6 +425,16 @@ void hal_adc_spi(unsigned c, const uint8_t *out, uint8_t *in, size_t n)
         adc[c].reg[a] = (uint16_t)(out[3] << 8 | out[4]);
         adc[c].answer = (uint16_t)(0x4000 | (cmd & 0x1fff));
     }
+    adc[c].reg[1] = (uint16_t)((adc[c].reg[1] & ~0x0700) | (adc[c].reg[2] & 0x0700));
+    uint32_t sum = 0xffff;                              /* the CRC as long division, a bit at a time: written apart from the firmware's */
+    for (int b = 0; b < 27 * 8; b++) {
+        unsigned bit = r[b / 8] >> (7 - b % 8) & 1, top = sum >> 15 & 1;
+        sum = (sum << 1 & 0xffff) ^ (bit != top ? 0x1021 : 0);
+    }
+    if (!dead[c])
+        r[27] = (uint8_t)(sum >> 8), r[28] = (uint8_t)sum;
+    if (adc_torn)
+        adc_torn--, r[4] ^= 0x20;
     memcpy(in, r, n);
     adc_ready += 1024;
 }
@@ -487,9 +521,13 @@ static const char help[] =
     "data N DP DM            levels on a port's data wires\n"
     "temp N CELSIUS          thermistor 1 to 4; 999: broken off\n"
     "supply VOLTS            the 12 V input\n"
-    "button down|up; host on|off; qwiic on|off; flash broken|good\n"
+    "button down|up; press   the all-off button; press: too short for the firmware to see; press MS: later, for 5 ms\n"
+    "host on|off; qwiic on|off; flash broken|good\n"
     "dead A|B ADDR|ok        a chip on a bus that stops answering; dead ADC 1|2\n"
     "drop N                  expander N loses its registers\n"
+    "glitch N; misread N     the next N transfers on a bus are refused; every Nth read has a wrong bit, 0: none\n"
+    "noreset N|ok            the all-off wire does not reach expander N\n"
+    "torn N; adcreset N      the next N frames of the ADCs have a wrong bit; ADC N starts again by itself\n"
     "forget A|B ADDR         a monitor loses its registers\n"
     "skip MS; restart        time passes; the controller starts again and the board does not\n"
     "state\n";
@@ -546,7 +584,25 @@ static bool side(char *s)
                 mon[m].config = 0x4127, mon[m].mask = mon[m].limit = 0, mon[m].alarm = false;
     } else if (!strcmp(c, "drop") && sscanf(s, "%*s %d", &n) == 1 && n >= 1 && n <= N_EXPANDER)
         x[n - 1].out = x[n - 1].config = 0xffff, dropped = true;
-    else if (!strcmp(c, "skip") && sscanf(s, "%*s %lf", &v) == 1)
+    else if (!strcmp(s, "noreset ok"))
+        memset(no_reset, 0, sizeof no_reset);
+    else if (!strcmp(c, "noreset") && sscanf(s, "%*s %d", &n) == 1 && n >= 1 && n <= N_EXPANDER)
+        no_reset[n - 1] = true;
+    else if (!strcmp(c, "glitch") && sscanf(s, "%*s %d", &n) == 1 && n >= 0)
+        glitches = (unsigned)n;
+    else if (!strcmp(c, "misread") && sscanf(s, "%*s %d", &n) == 1 && n >= 0)
+        misreads = (unsigned)n;
+    else if (!strcmp(c, "torn") && sscanf(s, "%*s %d", &n) == 1 && n >= 0)
+        adc_torn = (unsigned)n;
+    else if (!strcmp(c, "adcreset") && sscanf(s, "%*s %d", &n) == 1 && n >= 1 && n <= 2)
+        adc_reset(n - 1);
+    else if (!strcmp(c, "press") && sscanf(s, "%*s %lf", &v) == 1)
+        press_at = hal_us() + (uint64_t)(v * 1000);
+    else if (!strcmp(c, "press")) {                     /* down and up again before the firmware has looked */
+        button = true;
+        hal_delay_us(300);
+        button = false;
+    } else if (!strcmp(c, "skip") && sscanf(s, "%*s %lf", &v) == 1)
         for (uint64_t end = hal_us() + (uint64_t)(v * 1000); hal_us() < end; board_task())
             hal_delay_us(200);
     else if (!strcmp(c, "restart"))
@@ -559,7 +615,12 @@ static bool side(char *s)
             outlet_name(o, name);
             printf("%s\"%s\": [%.3f, %.4f]", o ? ", " : "", name, out_v[o], out_i[o]);
         }
-        printf("}, \"data\": [");
+        printf("}, \"converting\": [");
+        for (n = 0; n < 4; n++)
+            printf("%s%d", n ? ", " : "", conv[n].alive && conv[n].r[6] & 0x80 ? 1 : 0);
+        printf("], \"unlocked\": [%d, %d, %d, %d]", line(w_unlock[0]), line(w_unlock[1]), line(w_unlock[2]), line(w_unlock[3]));
+        printf(", \"adc\": [%u, %u]", adc[0].reg[3], adc[1].reg[3]);
+        printf(", \"data\": [");
         for (n = 0; n < 8; n++)
             printf("%s%d", n ? ", " : "", line(w_data[n]) ? 0 : line(w_swap[n]) ? 2 : 1);
         printf("], \"contacts\": [%d, %d, %d, %d, %d, %d, %d, %d]", line(W_CONT1), line(W_CONT2), line(W_CONT3), line(W_CONT4), line(W_CONT5), line(W_CONT6), line(W_CONT7), line(W_CONT8));

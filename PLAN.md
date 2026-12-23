@@ -44,7 +44,7 @@ Not in rev A: USB 3, USB Power Delivery, flipping a USB-C plug, quiet analog rai
 2. **Everything is off without firmware.** Every enable has a pull-down. The enables come from I2C expanders whose lines are inputs after power-up and after RESET. **The "all off" button is that RESET line.** (The 3.3 V converter's power-good holds the first two hubs in reset until 3.3 V is up.) The expanders keep their outputs while the controller restarts, so a firmware update does not power-cycle a board.
 3. **USB-C VBUS has two sources:** the 5 V rail, and one programmable supply through a second fuse whose over-voltage lock-out opens at 5.7 V. **That lock-out is the interlock.** One line per port, off by default, disables it. Both fuses block reverse current.
 4. **A programmable supply goes straight to its jack,** not through a fuse, because the fuse cannot pass less than 2.7 V. The TPS55288 has its own limit (50 mA steps), its own discharge, and an output-enable bit that is 0 at power-up.
-5. **USB data: one chip a port,** the TS5USBC402 (20 V) or 400 (18 V). It disconnects D+ and D-, exchanges them, and shuts by itself when a board drives them above 4.8 V.
+5. **USB data: one chip a port,** the TS5USBC402. It disconnects D+ and D-, exchanges them, and shuts by itself when a board drives them above 4.8 V. It is made for a VBUS of 5 V, or up to 18 V, that touches D+; 20 V is where it may die.
 6. **Levels:** D+ and D- of all eight ports and both CC wires of the four USB-C ports go through 100 k to two multiplexers and the controller's ADC. Each CC wire has its own three pull-up lines (0.5, 1.5, 3 A): shared lines would couple one wire to the other and make 0.5 A read as 1.5 A.
 7. **Three RP2354A blocks,** the same tile, copied from GPiBridge.
 8. **Four USB2514B hubs,** the same tile, configured by straps, so a blank controller can be programmed over the one cable.
@@ -76,7 +76,9 @@ Ratings from the data sheets; nothing is measured. The first column is the last 
 |---|---|---|
 | Shorts VBUS | the cell's fuse: fast trip at twice the limit in 0.5 us, then latched | 23 V, 5.5 A |
 | Puts 20 V on VBUS | both fuses block (output to 28 V, 21 V above the input at most); the monitor stands 40 V | OUT - IN is 15 V on the 5 V path. With the unit off 21 V is the fuse's limit: 20 V, not more |
-| Puts 20 V on D+ or D- | the data switch opens at 4.8 V and stands it | 20 V (402), 18 V (400) |
+| Puts more than 20 V on VBUS or a supply | a TVS diode, but only from 22 V, and at its rated surge it lets 32 V through | **more than the fuse's 28 V and the converter's 25 V stand:** it takes sparks of a plug, not a supply of 24 V |
+| Shorts its 5 V to D+ or D- | the data switch opens at 4.8 V | 18 V recommended |
+| Puts 20 V on D+ or D- | the same, **at its absolute maximum:** the switch may die, and until it has opened the hub sees up to 9.6 V where 5.5 is its limit | 20 V absolute (402), 18 V (400): not promised, and not tried on the bench |
 | Puts 20 V on CC | 2.2 k, then a clamp to 3.3 V: 7.3 mA, 116 mW | 0805, a 250 mW part. With the unit off: 169 mW |
 | Feeds current back | the fuse blocks it | true reverse blocking |
 | Anything worse | parts on this unit die; **the PC's side shares no copper with them** | 3.75 kV rms isolator, 5.05 mm of gap; we claim 60 V until tested |
@@ -118,13 +120,13 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 | Design arithmetic (`gen/design.py`) | 29 checks pass |
 | Circuit model and its checks (`gen/build_model.py`) | 0 errors in five power states |
 | Schematic drawn from the model and read back (`gen/draw.py`) | 9 sheets; KiCad's netlist equals the model's; ERC clean |
-| Firmware and simulated board | 0.1.0; 90 tests pass, 47 of them planted faults that must be found |
+| Firmware and simulated board | 0.1.0; 141 tests pass, 73 of them planted faults that must be found |
 | Driver for the bench PC | written, in `lab-instrument-control/bench/`; tested on the simulator |
 | Placement, planned copper, silkscreen | done; drop and heating checked (`sim/pi/dc.py`) |
 | Routing | done, 2026-12-23: 625 nets, none open; KiCad's DRC clean and the board equal to the schematic; barrier, pairs, bypass capacitors, power nets, input loops, sense lines and edge pass (`tools/check_board.py`), each with a planted fault that it finds |
 | Release files (`mfg/make_release.py`) | made by `build.py`: gerbers, parts list, placement, notes for the form, cost, what to look at in the preview |
 | Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 11 steps with a runner, 8 for a person; rehearsed on the simulated board, 10 planted faults found |
-| Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; each answered there. Then the whole board against the brief that other models will get |
+| Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; the whole board by the author: 17. By another model, GPT-6.3 Astra: 25 findings, fixed or answered there, but it was cut off before its cross-check tables. No person yet |
 | **Stop for Jason before the order** | |
 
 ## 8. Risks, largest first

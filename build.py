@@ -27,6 +27,7 @@ STEPS = [
     ("model", "tools/fp_dump.py", ["gen/build_model.py"]),
     ("model", "tools/check_lands.py", ["tools/fp_dump.py"]),
     ("schematic", "gen/draw.py", ["model"]),
+    ("schematic", "tools/readme_figures.py pdf", ["gen/draw.py"]),
     ("schematic", "gen/firmware_tables.py", ["model"]),
     ("board", "gen/board.py", ["schematic"]),
     ("board", "tools/check_board.py", ["gen/board.py"]),
