@@ -9,7 +9,7 @@ W, H = FP.W, FP.H
 PC_AREA = [(0.5, 42.6), (18.9, 42.6), (18.9, 53.4), (0.5, 53.4)]
 PC_HOLE = [(0.0, 37.45), (24.0, 37.45), (24.0, 58.55), (0.0, 58.55)]         # no plane of the bench's side in here
 AREA_5V = [(13.5, 107.2), (181.5, 107.2), (181.5, H - E), (13.5, H - E)]
-AREA_3V3 = [(E, 38.0), (119.0, 38.0), (119.0, 78.0), (139.2, 78.0), (139.2, 106.7), (E, 106.7)]
+AREA_3V3 = [(E, 38.0), (119.0, 38.0), (119.0, 78.0), (139.2, 78.0), (139.2, 106.7), (13.0, 106.7), (13.0, H - E), (E, H - E)]     # with the strip of sockets at the left
 # net -> its region on In3; the first to hold a point owns it
 REGIONS = [("5V", AREA_5V), ("3V3", AREA_3V3), ("12V", [(E, E), (W - E, E), (W - E, H - E), (181.7, H - E), (181.7, 106.95), (119.2, 106.95), (119.2, 37.4), (E, 37.4)])]
 
@@ -57,6 +57,12 @@ def area(p):
     return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(p, p[1:] + p[:1]))) / 2
 
 
+def to_line(x, y, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0, min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)
+
+
 # ---- vias in pads -------------------------------------------------------------------------------------------------------
 class Vias:
     """Places vias and refuses one that would come too near another net's pad or another hole."""
@@ -76,6 +82,8 @@ class Vias:
                 return False
             if q[7] and math.hypot(x - q[3], y - q[4]) < (size[1] + q[7]) / 2 + 0.27:
                 return False
+        if any(n != net and to_line(x, y, a, b) < r + w / 2 + gap for n, a, b, w in self.cu.laid.get((int(x // 2), int(y // 2)), ())):
+            return False
         return all(math.hypot(x - a, y - b) >= max((size[1] + d) / 2 + 0.27, (r + s / 2 + gap) if n != net else 0) for n, a, b, s, d in self.at if abs(a - x) < 2 and abs(b - y) < 2)
 
     def put(self, net, x, y, size, gap=0.13):
@@ -99,6 +107,10 @@ def pad_vias(v, pads):
         nx, ny = max(1, int((w - 0.25) // pitch)), max(1, int((h - 0.25) // pitch))
         nx, ny = min(nx, 4), min(ny, 4)
         ok = 0
+        if min(w, h) < 0.45 and max(w, h) > 2.0 and net in ("5V", "12V"):     # a fuse's input bar carries 3 A: three fine ones in a row
+            ok = sum(v.put(net, x + (t if w > h else 0), y + (0 if w > h else t), stack.VIA_FINE) for t in (-0.8, 0, 0.8))
+            if ok:
+                continue
         for i in range(nx):
             for j in range(ny):
                 ok += v.put(net, x + (i - (nx - 1) / 2) * pitch, y + (j - (ny - 1) / 2) * pitch, size)
@@ -116,6 +128,8 @@ OUTER = ["F.Cu"]
 THICK = ["F.Cu", "In2.Cu", "B.Cu"]
 POURS = [("VBSW#", OUTER), ("VBUS#", OUTER), ("P#_SW", OUTER), ("OUT#", OUTER), ("S#_SW1", OUTER), ("S#_SW2", OUTER), ("S#_VO", OUTER), ("SW_5V", OUTER), ("5V_L", OUTER), ("SW_3V3", OUTER),
          ("12V_XT", THICK), ("12V_IN", THICK), ("12V_MID", THICK), ("12V_SW", THICK)]
+# how far a pour reaches past its pads, where the current asks for more than 0.25 mm
+WIDER = {"SW_#V": 0.8, "VBUS#": 0.5, "S#_VO": 0.5, "#V_L": 0.6}
 # pins that only sense or drive: left out of the hull, joined by a track
 THIN = {("U200", None), ("R202", None), ("C202", None), ("C201", None), ("C200", None), ("U201", None), ("U230", None), ("R233", None), ("C241", None)}
 
@@ -135,11 +149,40 @@ def power_pours(cu, pads):
         todo.append(("SUP%d" % n, OUTER, ps))
     out = []
     for net, layers, ps in todo:
-        m = 0.25
+        m = WIDER.get(re.sub(r"\d", "#", net, count=1), 0.25)
         h = hull([(round(p[3] + sx * (p[5] / 2 + m), 3), round(p[4] + sy * (p[6] / 2 + m), 3)) for p in ps for sx in (-1, 1) for sy in (-1, 1)])
         out.append((area(h), net, layers, h))
     for k, (a, net, layers, h) in enumerate(sorted(out, reverse=True)):
         cu.zone(net, layers, h, 20 + k, clearance=0.15, width=0.25, name=net + " pour")
+
+
+# ---- where all of the current passes ------------------------------------------------------------------------------------------
+# net, layers, its polygons, and the box and pitch of the field of vias that joins the layers (board millimetres)
+FIELDS = [("12V_XT", THICK, [(129.2, 5.8), (138.2, 5.8), (138.2, 15.0), (129.2, 15.0)], (129.7, 10.8, 137.8, 14.6), 0.9),
+          ("12V_IN", THICK, [(127.7, 15.8), (138.2, 15.8), (138.2, 23.5), (127.7, 23.5)], (128.0, 16.2, 137.8, 22.0), 0.9),
+          ("12V_MID", THICK, [(129.4, 24.0), (138.2, 24.0), (138.2, 36.1), (129.4, 36.1)], (129.8, 24.5, 137.8, 35.7), 0.9),
+          ("12V_SW", ["F.Cu", "In2.Cu"], [(129.0, 36.8), (138.2, 36.8), (138.2, 41.4), (129.0, 41.4)], (129.4, 38.2, 137.8, 41.0), 0.8),
+          ("12V", ["F.Cu", "In2.Cu"], [(126.8, 45.3), (138.4, 45.3), (138.4, 57.0), (126.8, 57.0)], (127.2, 45.7, 138.0, 56.6), 1.0),
+          ("5V", ["F.Cu", "In2.Cu"], [(167.0, 127.7), (180.0, 127.7), (180.0, 137.0), (167.0, 137.0)], (167.4, 128.1, 179.6, 136.6), 1.0)]
+
+
+# and by each USB-C port, whose data pair cuts its VBUS pour in two: the same on the back, with vias at both ends
+for _n in range(5, 9):
+    _x = 88.0 + 18.5 * (_n - 5)
+    FIELDS += [("VBUS%d" % _n, ["B.Cu"], [(_x + 5.2, 122.3), (_x + 13.7, 122.3), (_x + 13.7, 141.6), (_x + 5.2, 141.6)], (_x + 7.3, 122.8, _x + 8.6, 128.4), 0.9)]
+    FIELDS += [("VBUS%d" % _n, [], None, b, 0.9) for b in ((_x + 5.7, 136.6, _x + 8.5, 141.4), (_x + 10.1, 136.6, _x + 13.3, 141.4))]
+FIELDS.append(("12V", ["F.Cu", "B.Cu"], [(181.6, 121.4), (186.0, 121.4), (186.0, 127.4), (181.6, 127.4)], (182.0, 121.8, 185.7, 127.0), 0.9))      # the 5 V converter's input
+
+
+def fields(cu, v):
+    for k, (net, layers, poly, (x0, y0, x1, y1), pitch) in enumerate(FIELDS):
+        if poly:
+            cu.zone(net, layers, poly, 60 + k, clearance=0.2, width=0.25, name=net + " field")
+        n = 0
+        for j in range(int((y1 - y0) / pitch) + 1):
+            for i in range(int((x1 - x0) / pitch) + 1):
+                n += v.put(net, x0 + i * pitch, y0 + j * pitch, stack.VIA)
+        print("   %s: %d vias in its field" % (net, n))
 
 
 # ---- the RP2354As' regulators, Raspberry Pi's copper -----------------------------------------------------------------------
@@ -318,6 +361,7 @@ def planned(cu, pads, where, fills=True):
     lanes(cu, v, where)
     power_pours(cu, pads)
     missed = pad_vias(v, pads)
+    fields(cu, v)
     print("   plane pads without a via of their own: %d%s" % (len(missed), (" (" + " ".join(missed[:60]) + ")") if missed else ""))
 
 

@@ -108,7 +108,7 @@ def place(board, comps, nets, where):
     for k, (x, y) in enumerate(FP.HOLES):
         seed("hole%d" % k)
         fp = load("MountingHole:MountingHole_3.2mm_M3")
-        fp.SetReference("H%d" % (k + 1)); fp.SetValue("M3"); fp.SetPosition(P(x, y)); fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_BOARD_ONLY)
+        fp.SetReference("H%d" % (k + 1)); fp.Reference().SetLayer(pcbnew.F_Fab); fp.SetValue("M3"); fp.SetPosition(P(x, y)); fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_BOARD_ONLY)
         board.Add(fp)
     return fps, info
 
@@ -118,10 +118,14 @@ class Copper:
     def __init__(self, board, info):
         self.b, self.info, self.n, self.lock = board, info, {"track": 0, "via": 0, "zone": 0}, False
         self.layer = {n: board.GetLayerID(n) for n in stack.COPPER}
+        self.laid = {}                                                         # 2 mm cells of the tracks laid, for whoever places a via after them
 
     def track(self, net, layer, a, b, w):
         if math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-4:
             return
+        for i in range(int(min(a[0], b[0]) // 2) - 1, int(max(a[0], b[0]) // 2) + 2):
+            for j in range(int(min(a[1], b[1]) // 2) - 1, int(max(a[1], b[1]) // 2) + 2):
+                self.laid.setdefault((i, j), []).append((net, a, b, w))
         t = pcbnew.PCB_TRACK(self.b); t.SetLayer(self.layer[layer]); t.SetStart(P(*a)); t.SetEnd(P(*b)); t.SetWidth(mm(w)); t.SetNet(self.info[net]); t.SetLocked(self.lock); self.b.Add(t); self.n["track"] += 1
 
     def via(self, net, x, y, size=stack.VIA):
@@ -193,6 +197,11 @@ def main():
                 keepout(board, "bench side %d" % k, *r)
         else:
             keepout(board, "PC side", copper.PC_HOLE[0][0], copper.PC_HOLE[0][1], copper.PC_HOLE[2][0], copper.PC_HOLE[2][1])
+    if not router:
+        import datetime, silk
+        seed("silkscreen")
+        s, shown = silk.draw(board, P, B, fps, where, datetime.date.today().isoformat())
+        print("   silkscreen: %d labels, %d of %d references beside their parts" % (s.n, shown, len(fps)) + "".join("\n   SILK: " + p for p in s.problems))
     board.BuildConnectivity()
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     path = os.path.join(ROOT, "build", "route", "in.kicad_pcb" if router else "planned.kicad_pcb") if planned or router else BI.PCB

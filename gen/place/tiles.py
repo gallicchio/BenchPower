@@ -22,6 +22,11 @@ def refs(c, lo, hi, skip=()):
     return [r for r in c.parts if lo <= int(re.sub(r"\D", "", r)) < hi and r not in skip]
 
 
+def neck(ux, uy):
+    """Where the pour of a fuse's input narrows to its pin: a part here cuts it (sim/pi/dc.py found one that did)."""
+    return (ux - 0.7, uy - 2.6, ux + 0.2, uy - 1.2)
+
+
 def fuse_springs(u, c1, ilm, dvdt, itim, en, w=1.0):
     return [(c1, "1", u, "5", 4 * w), (ilm, "1", u, "9", 2 * w), (dvdt, "1", u, "7", 2 * w), (itim, "1", u, "10", 2 * w), (en, "1", u, "1", 1 * w)]
 
@@ -54,7 +59,7 @@ def usba(c):
     x, y = SWITCH_A
     return tile(c, (W, H), refs(c, b, b + 100), fixed, s, planes=("3V3", "5V"), weights={"VBSW*": 2, "VBUS*": 1, "LED_*": 0.4},
                 targets=[("R1102", "1", 1.0, 1.0, 0.1), ("D1104", "3", 18.5, 26.0, 0.3), ("D1104", "1", 0.0, 26.0, 0.3)],
-                keepouts=[(6.2, 0.2, 9.0, 3.6), (6.4, 8.3, 8.9, 11.2), (x - 1.0, 0, x + 1.0, y), (x - 1.4, y - 1.6, x + 1.4, y + 1.2), (x - 1.0, y, x + 1.0, y + 2), (xc - 0.7, 20.0, xc + 0.7, 28.0)] + diagonal((x, y + 1.4), xc))
+                keepouts=[(6.2, 0.2, 9.0, 3.6), neck(7.6, 6.2), (6.4, 8.3, 8.9, 11.2), (x - 1.0, 0, x + 1.0, y), (x - 1.4, y - 1.6, x + 1.4, y + 1.2), (x - 1.0, y, x + 1.0, y + 2), (xc - 0.7, 20.0, xc + 0.7, 28.0)] + diagonal((x, y + 1.4), xc))
 
 
 def diagonal(p, xc, step=0.8):
@@ -78,7 +83,7 @@ def usbc(c):
     x, y = SWITCH_C
     return tile(c, (W, H), refs(c, b, b + 100), fixed, s, planes=("3V3", "5V"), weights={"VBSW*": 2, "VBUS*": 1, "SUP1": 0.3, "LED_*": 0.4},
                 targets=[("D1505", "3", 18.5, 30.0, 0.3), ("D1505", "1", 0.0, 30.0, 0.3)],
-                keepouts=[(9.2, 0.2, 12.0, 3.0), (3.2, 0.2, 6.0, 3.0), (4.8, 7.6, 11.0, 11.8), (x - 1.0, 0, x + 1.0, y), (x - 1.4, y - 1.6, x + 1.4, y + 1.2), (x - 1.0, y, x + 1.0, y + 2), (xc - 0.7, 26.0, xc + 0.7, 32.6), (xc - 1.0, 32.6, xc + 1.0, 33.6)] + diagonal((x, y + 1.4), xc))
+                keepouts=[(9.2, 0.2, 12.0, 3.0), (3.2, 0.2, 6.0, 3.0), neck(10.6, 5.6), neck(4.6, 5.6), (4.8, 7.6, 11.0, 11.8), (x - 1.0, 0, x + 1.0, y), (x - 1.4, y - 1.6, x + 1.4, y + 1.2), (x - 1.0, y, x + 1.0, y + 2), (xc - 0.7, 26.0, xc + 0.7, 32.6), (xc - 1.0, 32.6, xc + 1.0, 33.6)] + diagonal((x, y + 1.4), xc))
 
 
 def out12(c):
@@ -90,7 +95,7 @@ def out12(c):
     s += [("C2103", "1", "U2101", "6", 4), ("D2100", "1", "J2100", "1", 1.5), ("D2101", "1", "J2100", "1", 1.0), ("C2104", "1", "R2103", "2", 0.5), ("C2105", "1", "D2102", "4", 4), ("R2104", "1", "J2100", "1", 0.3)]
     return tile(c, (W, H), refs(c, b, b + 100), fixed, s, planes=("3V3", "5V", "12V"), weights={"P1_SW": 2, "OUT1": 1},
                 targets=[("D2102", "3", 13.5, 18.0, 0.3), ("D2102", "1", 0.0, 18.0, 0.3)],
-                keepouts=[(7.4, 0.2, 9.9, 2.2), (7.6, 6.7, 10.0, 9.3)])
+                keepouts=[(7.4, 0.2, 9.9, 2.2), neck(8.6, 4.6), (7.6, 6.7, 10.0, 9.3)])
 
 
 def supply(c):
@@ -140,6 +145,11 @@ def rp2354(c, b, size, at, extra_fixed=(), extra_springs=(), parts=(), planes=("
     return tile(c, size, parts, fixed, s + list(extra_springs), planes=planes, keepouts=list(keepouts) + room)
 
 
+def pin_names(x, y, half):
+    """The strip above a small socket's pads that its pins' names stand in."""
+    return (x - half, y - 5.4, x + half, y - 3.34)
+
+
 DEBUG = ("J300", "J301", "R305", "R306", "R307", "R308")           # the controller's own debug sockets stand in the strip on the left edge
 
 
@@ -152,7 +162,7 @@ def probe(c):
     W, H = 22.5, 34.0
     fixed = {"J350": (6.4, H - SH_EDGE, 0), "J351": (16.1, H - SH_EDGE, 0)}
     s = [("C367", "1", "U351", "5", 4), ("C368", "1", "U352", "5", 4), ("R355", "2", "J350", "1", 1), ("R356", "2", "J350", "3", 1), ("U351", "2", "J350", "3", 1), ("U352", "2", "J351", "3", 1), ("D350", "2", "J350", "3", 0.6)]
-    return rp2354(c, 350, (W, H), (11.2, 12.6), fixed, s, refs(c, 350, 400))
+    return rp2354(c, 350, (W, H), (11.2, 12.6), fixed, s, refs(c, 350, 400), keepouts=[pin_names(x, H - SH_EDGE, 1.6) for x in (6.4, 16.1)])
 
 
 def pc(c):
@@ -199,7 +209,8 @@ def strip(c):
     y = H - SH_EDGE
     fixed = {"J720": (4.3, y, 0), "J721": (12.4, y, 0), "J300": (20.2, y, 0), "J301": (27.3, y, 0)}
     s = [("U720", "6", "J720", "2", 1), ("U721", "6", "J721", "2", 1), ("C720", "1", "U720", "1", 4), ("C722", "1", "U721", "1", 4), ("C721", "1", "U720", "6", 2), ("C723", "1", "U721", "6", 2)]
-    return tile(c, (W, H), refs(c, 720, 740) + list(DEBUG) + ["TH503"], fixed, s, planes=("3V3",), weights={"TEMP_AIR": 0.05}, targets=[("TH503", "1", 0.0, 0.0, 0.3)])
+    return tile(c, (W, H), refs(c, 720, 740) + list(DEBUG) + ["TH503"], fixed, s, planes=("3V3",), weights={"TEMP_AIR": 0.05}, targets=[("TH503", "1", 0.0, 0.0, 0.3)],
+                keepouts=[pin_names(4.3, y, 2.1), pin_names(12.4, y, 2.1), pin_names(20.2, y, 1.6), pin_names(27.3, y, 1.6)])
 
 
 def analog(c):
@@ -212,12 +223,14 @@ def analog(c):
     for i in range(16):                                      # the filter capacitor and the lower resistor at the converter's pin, the 1 M nearer the header
         u, pin = "U60%d" % (i // 8), ("29", "32", "1", "4", "5", "8", "9", "12")[i % 8]
         s += [("C%d" % (620 + i), "1", u, pin, 1.0)]
-    return tile(c, (W, H), refs(c, 600, 700), fixed, s, planes=("3V3",), weights={"VIN*": 0.4, "AIN*": 1}, margin={"U600": 0.2, "U601": 0.2})
+    return tile(c, (W, H), refs(c, 600, 700), fixed, s, planes=("3V3",), weights={"VIN*": 0.4, "AIN*": 1}, margin={"U600": 0.2, "U601": 0.2},
+                keepouts=[(6.5, 3.8, 7.2, 23.0), (30.2, 3.8, 31.4, 23.0)])                 # the pins' names
 
 
 def contacts(c):
-    W, H = 28.0, 21.5
-    return tile(c, (W, H), refs(c, 700, 720), {"J700": (W / 2 - 1.27, 1.9, 0)}, [], weights={"CONT?": 0.2})
+    W, H = 29.4, 21.5
+    x = W / 2 - 1.27
+    return tile(c, (W, H), refs(c, 700, 720), {"J700": (x, 1.9, 0)}, [], weights={"CONT?": 0.2}, keepouts=[(x - 2.5, 1.2, x - 1.8, 20.5), (x + 4.34, 1.2, x + 5.04, 20.5)])      # the pins' names
 
 
 def expander12(c):

@@ -17,6 +17,10 @@ def main():
     a = sys.argv[1:]
     d = drc(a[0], "--parity" in a)
     n = int(a[a.index("--max") + 1]) if "--max" in a else 12
+    codes = [v for v in d["violations"] if "barcode visual separation" in v["description"]]          # a tented via under the QR code: it still reads
+    d["violations"] = [v for v in d["violations"] if v not in codes]
+    if codes:
+        print("under or beside the QR code: %d" % len(codes))
     c = collections.Counter((v["severity"], v["type"]) for v in d["violations"])
     print("violations: %s" % ", ".join("%s %d%s" % (t, k, "" if s == "error" else " (%s)" % s) for (s, t), k in c.most_common()))
     print("unconnected: %d; parity: %d" % (len(d.get("unconnected_items", [])), len(d.get("schematic_parity", []))))
