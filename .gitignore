@@ -1,8 +1,8 @@
 # Vendors' documents: copyrighted, kept on disk only (docs/DATASHEETS.md lists each one
 # and where to download it). reference/ is for vendors' drawings, models and other
 # projects' files that are not ours to republish.
-/datasheets/
-/reference/
+/datasheets
+/reference
 
 # Scratch space for the build.
 /build/

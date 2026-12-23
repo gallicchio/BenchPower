@@ -44,7 +44,7 @@ The [report](2026-12-23_Claude-Opus-5.6/REPORT.md) has the 17 findings that were
 
 | # | Finding | Done |
 |---|---|---|
-| N1 | The pairs to hub A and hub C run side by side for 21 mm | Left: about 1 % of the signal (estimate). The bench now reads two drives at once, one behind each hub |
+| N1 | The pairs to hub A and hub C run side by side for 21 mm | Left: 1.5 % of the signal at most, by a field solve. The bench now reads two drives at once, one behind each hub |
 | N2 | More than one supply at 60 W for long wants a fan | Said in the README and in `docs/COMMANDS.md`; the bench step "The supplies' heat" measures it |
 | N3 | USB at 480 Mbit/s through the whole chain is computed only | The first board |
 

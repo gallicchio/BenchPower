@@ -48,10 +48,10 @@ The evidence for each is in [`work/findings_before_commit.md`](work/findings_bef
 
 ## 3. The findings in full
 
-**N1. Two hubs' upstream pairs side by side.** HA_UP and HC_UP leave the first hub together and stay 0.15 to 0.3 mm apart for 21 mm. Both carry 480 Mbit/s the same way. With 0.21 mm to the plane, what one leg gives its
-neighbour is some percent (estimate), and most of it cancels between the legs of a pair: about 1 % of the signal, 6 mV of 400 where a receiver wants 150. Moving one pair means routing everything round it again, which risks
+**N1. Two hubs' upstream pairs side by side.** HA_UP and HC_UP leave the first hub together and stay 0.15 to 0.3 mm apart for 21 mm. Both carry 480 Mbit/s the same way. A field solve of the two pairs
+([`work/crosstalk.py`](work/crosstalk.py)) gives the neighbour 1.5 % at the near end and 0.2 % at the far end at a gap of 0.15 mm all the way: 6 mV of 400, where a receiver wants 150. Moving one pair means routing everything round it again, which risks
 more than it gains. The bench step on USB speed tried one port at a time and could not have shown it: it now also reads two drives at once, one behind each of
-the two hubs. *Confidence: the distance is measured, the effect estimated.*
+the two hubs. *Confidence: high; the solve leaves out the solder mask, which changes it by little.*
 
 **N2. More than one supply at 60 W wants a fan.** The board's own limits do not say so: the sensor stands apart from the chips, so the firmware's limit for it is set low until the first board has been measured.
 The bench step "The supplies' heat" measures both. A fan can run from OUT 8, and nothing said so to the user: the README and the command page do now. *Confidence: high that it gets hot, low on the figure.*
@@ -178,6 +178,7 @@ No data sheet text, page image or crop is in this directory. No path on one mach
 
     python3 work/power.py NETLIST; python3 work/trace.py NETLIST firmware/src; python3 work/rest.py NETLIST
     python3 work/caps.py NETLIST PROJECT; python3 work/stress.py NETLIST PROJECT
+    python3 work/crosstalk.py; <KiCad's python> work/ground.py BOARD
     <KiCad's python> work/plugs.py BOARD; <KiCad's python> work/xtal.py BOARD
 
 NETLIST is `hardware/checks/netlist.net`, BOARD `hardware/BenchPower.kicad_pcb`.

@@ -150,3 +150,61 @@ Each was put with a recommendation; the choice is his.
 | When the PC goes away, what do the outputs do? | Hold (recommended); drop; hold, then drop after a time | **Hold their state** |
 | How many debug probes? | Two (recommended); one; four | **Two** |
 | Which USB IDs, for this board and BenchRF? | pid.codes, one each (recommended); Raspberry Pi's scheme; keep the test ID | **pid.codes, one each; the test ID until then. The request is drafted for Jason's approval and not sent without it** |
+
+## Response 7 2026-12-23 00:57 - 08:31 Claude Opus 5.6
+
+(The report given while a second agent was still reviewing the layout. What it found is in Response 8.)
+
+**BenchPower rev A is fully routed, and its order files are made. Please don't order yet: a second agent is still reviewing the layout.** When it reports, I'll fix what it finds, rebuild the files and finish the log.
+
+- **Board:** 200 x 150 mm, six layers, 1,056 parts. All 625 nets are connected, KiCad's strict check has no errors, and the board matches the schematic.
+- **Checks:** the isolation gap, USB pairs, power copper and current-sensing lines all pass my own checks. `python3 build.py` remakes and checks everything in under 8 minutes.
+- **Firmware:** its 76 tests pass, and so do the 241 bench checks, all on a simulated board. No real hardware exists yet, so nothing has been measured.
+- **Cost (estimate):** about $1,013 delivered for five boards with two assembled, or $831 with one assembled.
+
+Your part, none of it urgent (details in `QUESTIONS.md`):
+
+1. **How many boards?** I recommend five, two of them assembled, because several of the main chips are new to your bench.
+2. **First push:** GitHub refuses this computer's SSH key, so I can't push. The project there is already public and empty, and the repository is clean of vendor files and local paths. If you're happy for it to be public, run `git push -u origin main`.
+3. **USB ID request:** the draft covering this board and BenchRF is in `~/pcbs/BenchRF/docs/usb/`. It has to go from your GitHub account, after both projects are public.
+4. **Driver:** `bench/benchpower.py` in `lab-instrument-control` is written but not committed. Its 11 tests pass on the simulated board.
+5. **12 V supply:** full load needs a 20 A supply with an XT60 plug. A bench supply limited to 1.5 A is enough for the first day.
+
+## Prompt 8 (2026-12-23, after the interim report of Response 7)
+
+> When you're all done and think you're ready to order, write a prompt for other LLMs to do a design review, as the ai-pcb-design suggests. This should all go into a single directory to keep the number of files in the top-level small so that people who visit in github don't need to scroll down past things like design review documents to see the rendering. Once you've written the top-to-bottom design review, do the review yourself, as if you're seeing this board for he first time.
+
+## Response 8 2026-12-23 08:31 - 10:18 Claude Opus 5.6
+
+**BenchPower rev A is ready for you to order.** My own review found 17 more problems, six of them serious. All are fixed, and the board is routed again and passes every check. No person or other model has reviewed it yet. Nothing has been ordered or pushed, and I haven't touched the bench.
+
+What you asked for:
+
+- **The brief for other models** is `design_reviews/DESIGN_REVIEW_PROMPT.md`. Everything about reviews is now in that one directory. I followed its setup steps in a fresh clone, and the build there passed and reproduced the committed files exactly.
+- **My review** is `design_reviews/2026-12-23_Claude-Opus-5.6/REPORT.md`. I designed the board, so give its "found right" less weight than an outsider's.
+- **The README** now opens with the render.
+
+The six serious problems, all fixed:
+
+1. **"Off" could leave an output on** if the chip that switches it stopped answering. The firmware now pulls the all-off wire, which needs no bus.
+2. **A current monitor could lose its limit unnoticed.** The firmware now keeps checking all 22.
+3. **The controller's I2C hardware wasn't restarted after a failed transfer.** Only the real board can prove this fix.
+4. **A live board on a debug or Qwiic socket could feed power into a BenchPower that was off.**
+5. **My copper check covered only one outlet of each kind.** On OUT 8, 3 A ran through a single via, at 167% of its rating. Every outlet is now checked.
+6. **The board file's copper wasn't what KiCad would fill.** Pressing "fill" would have changed the board.
+
+The layout review I was waiting for this morning found 15 more. Two of those could have kept the controller from starting. The board changes are made, and the few points left as they are have their reasons in `design_reviews/README.md`.
+
+Two things stay open until a board exists: USB at 480 Mbit/s through the whole chain, and heat. More than one supply at 60 W for long needs a fan.
+
+Your part (details in `QUESTIONS.md`):
+
+1. **How many boards?** I recommend five with two assembled, about $1,020 delivered (estimate).
+2. **First push:** GitHub refuses this computer's SSH key. If you're happy for the repository to be public, run `git push -u origin main`.
+3. **USB ID request:** it goes out from your GitHub account, once this repository and BenchRF are public.
+4. **Bench driver:** it is in `lab-instrument-control`, uncommitted, for you to look at. Its 11 tests pass on the simulated board.
+5. **12 V supply:** full load needs 20 A and an XT60 plug.
+
+On another board: in CostasLink-FMC, connector J350's body touches the outline of fan header J1400. I changed nothing there.
+
+I'd have one other model review the board before you spend the $1,020. On CostasLink-FMC, one Astra run cost about $46 in Copilot credits. Should I start one Astra review of BenchPower with this brief?
