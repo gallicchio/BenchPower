@@ -1,0 +1,111 @@
+# Hand-off: start here
+
+For the agent that picks BenchPower up. Section 1 was written on 2026-12-22 by the agent that planned the bench (Claude Fable 5.2, in a session that ran in `~/pcbs`). Add a numbered section of your own below it and keep it current as you go, not at the end (the guide's agent-ops topic).
+
+All paths are relative to `$HOME`, or to this repository when they have no `~`. Jason keeps his home directory in step between computers with unison, so the same paths work on each.
+
+---
+
+## 1. From the planning agent, 2026-12-22
+
+### Where things stand
+
+- **Nothing is designed.** This repository holds a brief ([`PLAN.md`](PLAN.md)), its sources ([`docs/EVIDENCE.md`](docs/EVIDENCE.md)), the chat log, licences and this file. There is no generator, no schematic and no firmware.
+- **Jason has given the word to design.** Prompt 1 of [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md): "Start the two projects in ~/pcbs/ with instructions for two different agents that will pick up there and start the actual design work."
+- **There is no git remote yet.** Jason: "Once those directories are in place, I'll create github projects and tell the other agents to make those the remote." Commit locally until he does.
+- **You run on `bell`,** the bench PC (Jason, Prompt 4). The planning session ran on another computer that cannot reach the lab's network. So nothing below was tried on the bench, and no instrument was touched.
+- **A second agent is starting BenchRF at the same time,** in `~/pcbs/BenchRF`. What the two share is in "Shared with BenchRF" below.
+
+### Read first, in this order
+
+1. [`AGENTS.md`](AGENTS.md) here.
+2. [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md): the two prologues and Prompts 1 to 5. They are Jason's own words about this board.
+3. [`PLAN.md`](PLAN.md), then [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
+4. `~/pcbs/ai-pcb-design/AGENTS.md`, and what its table lists for "First session on a board". Then `power`, `fast-digital` (for USB) and `standards` before the schematic.
+5. `~/mudd/lab-instrument-control/AGENTS.md`: the bench's rules, and what is on `bell`'s bench.
+
+### The whole bench plan (background, outside this repository)
+
+| File | What it holds |
+|---|---|
+| `~/mudd/other/big-plans/self-driving-bench/PLAN.md` | The plan for the whole bench: both boards, the software layer, cameras, the order of work. Sections 3 (rules common to the units), 4B (this board) and 4G (the software) matter here. **Where it differs from this repository's `PLAN.md`, this repository is newer** |
+| `~/mudd/other/big-plans/self-driving-bench/EVIDENCE_2026-12-22.md` | Every source behind that plan: counts, stock tables, prices, what was not verified |
+| `~/mudd/other/big-plans/CLAUDE_CHAT.md` | The planning conversation: Prompts 38 to 44 and their responses |
+| `~/mudd/other/big-plans/PROJECTS.md` | Jason's list of projects; this bench is its item 33. Private: do not copy from it into this repository |
+
+That directory is not public and is not yours to edit, except to correct the bench plan when this board proves it wrong (say so in `PROJECTS.md`'s change log).
+
+### Where to copy from
+
+Every board repository in `~/pcbs` is read-only to you except this one and, for lessons, `~/pcbs/ai-pcb-design`. Copy files in; never edit them there.
+
+| Need | Look at |
+|---|---|
+| The generator skeleton (`build.py`, `gen/`, `tools/`, `mfg/`) | `~/pcbs/gps-gh-adapters` (the smallest), `~/pcbs/GPiBridge` (the most complete) |
+| The RP2354A with USB-C, its regulator and crystal | `~/pcbs/GPiBridge/gen/` (`parts.py`, `pins.py`, `schematic.py`, `rpi_minimal/`), and what its bring-up changed: `~/pcbs/GPiBridge/bringup/REVB.md` |
+| Firmware layout, a simulated board on a pseudo-terminal, tests that play the host | `~/pcbs/GPiBridge/firmware/` and `firmware/test/` |
+| Raspberry Pi debug connectors on a board (SWD and UART) | `~/pcbs/GPiBridge` J3 and J4, and "The SWD and UART connectors" in its `BRINGUP.md` |
+| udev rules for a board with its own USB IDs | `~/pcbs/GPiBridge/tools/60-gpibridge.rules` |
+| Data sheets read into checked part definitions | `~/pcbs/CostasLink-FMC/tools/compare_parts.py`, `~/pcbs/CostasLink-FMC/docs/DATASHEETS.md`, and `~/pcbs/ai-pcb-design/tools/pin_audit/` |
+| JLCPCB stock and price queries | `~/pcbs/DroneChirp-TXR/tools/jlc_api.py`, `~/pcbs/CostasLink-FMC/tools/parts_survey.py` |
+| A release with its gates; rotations checked against JLCPCB's drawings | `~/pcbs/GPiBridge/mfg/make_release.py`, `mfg/footprint_check.py`, `mfg/jlc_rotation.py` |
+| A bring-up run step by step against a simulated bench | `~/pcbs/GPiBridge/bringup/`, `~/pcbs/OWLternatingCurrent/bringup/` |
+| An index of all such scripts with the best copy of each | `~/pcbs/ai-pcb-design/tools/README.md` |
+| The boards this unit will power, and what their bring-ups asked for | `~/pcbs/ECP5-2ADC-2DAC/bringup/REVB.md`, `~/pcbs/CostasLink-PYNQ-Z2/bringup/REVB.md`, `~/pcbs/AMOD-and-RFMOD/bringup/REVB.md` |
+
+### Order of work
+
+1. **Set up the repository** in the lineage above. One command rebuilds everything; all paths relative.
+2. **Read every candidate's data sheet** into `datasheets/` (git ignores it) and list each in [`docs/DATASHEETS.md`](docs/DATASHEETS.md). `PLAN.md` section 7 ends with the questions each one must answer. Expect the choices to change.
+3. **Make the power budget** (`PLAN.md` section 6) and re-run the stock survey as a script.
+4. **Rewrite `PLAN.md` as your plan,** with a costed parts list in place of the estimates. **Then stop for Jason:** put the questions of `PLAN.md` section 12 to him in the chat and in `QUESTIONS.md`, each with your recommendation. Carry on with whatever does not hang on his answers.
+5. **Schematic, firmware and the simulated board together.** Write the bench's table of tests before the layout.
+6. **Layout, gates, reviews, release.**
+7. **Stop for Jason before the order.** He uploads it to JLCPCB himself and wants to do little else: give him the files, the cart, the price, and what to check in the preview.
+
+Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `MAINTAINING.md`).
+
+### Shared with BenchRF
+
+- **The controller block.** Both take it from `~/pcbs/GPiBridge`. This board will probably be drawn first, so write down in section 2 below what you changed from GPiBridge's block and why. BenchRF's agent reads that before drawing its own.
+- **The command style.** Text commands over a USB serial port, `*IDN?` answering `<maker>,<model>,<serial>,<firmware>`, LibreCAL's shapes (`:PORT 3 ON`, `:PORT? 3`). Agree the maker string and the error replies with BenchRF's agent through each other's `HANDOFF.md`: a decision made only in a message gets lost.
+- **USB identity.** Neither board has IDs yet. Ask Jason once, for both (`PLAN.md` section 12).
+- **BenchRF can be one of this board's loads.** It runs from 5 V USB. Plugged into a BenchPower port, it is isolated from the PC as well.
+- **Do not wait for each other.** If you need something from BenchRF's agent, write it in your `HANDOFF.md` and tell Jason.
+
+### The driver in lab-instrument-control
+
+- **Where:** `~/mudd/lab-instrument-control/bench/`, a new folder for the bench's own units, laid out as that repository's `AGENTS.md` says for a vendor folder: the driver, its tests, a page of notes.
+- **It stands alone.** That repository is public and must never need this one: no path into `~/pcbs`. The driver's tests run against a stand-in of their own, and against this board's simulated board when it is given a pseudo-terminal.
+- **Git there:** "don't commit or push unless asked". Leave your changes uncommitted and tell Jason.
+- **An output is an output:** every USB port and supply gets a name that `bench_claims.py` can hold (`BenchPower:usb3`, say), and the driver refuses to switch what another project holds.
+- **The rest of the bench software** (a topology file, routes, limits from each board's jack table, an audit log: section 4G of the bench plan) has no agent yet. Write only this board's driver. Tell Jason when the driver's commands are settled, because that layer is built on them.
+
+### A small job on `bell`: the mains strip
+
+`~/mudd/lab-instrument-control/synaccess/` holds a driver for the lab's networked mains strip, a Synaccess netBooter NP-05B at 192.168.8.116. It was written from the manual and **has never talked to the strip.** `synaccess/synaccess.md` has the first run, step by step; its first two steps only ask for the status. Jason, 2026-12-22: "Right now, nothing of interest is connected to any of its outputs."
+
+- Do steps 1 and 2 when you first need the bench. Do step 3 (switching an outlet) only after asking Jason which outlet.
+- BenchPower's own 12 V supply on one of its outlets would give a hard power cycle of the whole unit with nobody there.
+
+### Not verified
+
+- **No data sheet of any part in `PLAN.md` section 7 was opened.** The TPS55288 and ADuM3165 figures are search summaries of the makers' pages.
+- **Every cost and every current is an estimate.**
+- **The reading of "general IO"** (the voltage inputs and contact closures are out) is the planning agent's, not confirmed.
+- **The debug connector's and Qwiic's pinouts** are from search summaries of the publishers' pages: read Raspberry Pi's specification itself (`docs/EVIDENCE.md` has the address).
+- **Whether `debugprobe` builds for the microcontroller you choose** for the probe: from memory that it does for both RP2040 and RP2350.
+
+### Working with Jason
+
+`~/pcbs/ai-pcb-design/guide/working/with-the-owner.md` has it all. The points that bite soonest:
+
+- **Log every prompt verbatim,** with your response and the real time range, in `CLAUDE_CODE_CHAT.md`. The next entry is Prompt 6.
+- **Be opinionated.** Every number has its source or is marked as an estimate.
+- **He follows from another device and reads on a phone.** Keep bench instructions to the one next thing.
+- **Sub-agents:** keep batches small and say the cost first. A burst of 23 once hit his plan's limit.
+- **He prefers** SMA or MMCX over U.FL, a jack at every test point, JLCPCB soldering everything, and every header pin labelled beside itself.
+
+---
+
+## 2. (the next agent's section)
