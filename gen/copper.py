@@ -286,9 +286,9 @@ LANE = 3.6
 
 def lanes(cu, v, where):
     """5 A each on the back: from the sense resistor's end left, down beside or under the 12 V input, and to the port's second
-    fuse. Nested, so that none crosses another; clear of the vias under the hub at (129, 95)."""
+    fuse. Nested, so that none crosses another; the second round the 12 V field and its hundred vias; clear of the vias under the hub at (129, 95)."""
     y1, y2 = where["R3106"][1], where["R3206"][1]
-    route = {1: [(140.6, y1), (140.6, y2 - 4.1), (120.9, y2 - 4.1), (120.9, 100.7)], 2: [(124.9, y2), (124.9, 104.8)], 3: [(134.0, where["R3306"][1]), (134.0, 105.6)], 4: [(None, where["R3406"][1])]}
+    route = {1: [(140.6, y1), (140.6, y2 - 4.1), (120.9, y2 - 4.1), (120.9, 100.7)], 2: [(140.6, y2), (140.6, y2 + 13.6), (124.9, y2 + 13.6), (124.9, 104.8)], 3: [(134.0, where["R3306"][1]), (134.0, 105.6)], 4: [(None, where["R3406"][1])]}
     for n in range(1, 5):
         net = "SUP%d" % n
         rx, ry, _ = where["R3%d06" % n]
@@ -304,6 +304,7 @@ def lanes(cu, v, where):
                 x1 = sx
             if q == path[-1]:
                 y1 = uy - 1.9
+            LANES.append((x0, y0, x1, y1))
             boxes.append([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
         cu.zone(net, ["B.Cu"], boxes, 12, clearance=0.25, width=0.3, name=net + " lane")
         # down at the sense resistor, up at the fuse
@@ -441,15 +442,16 @@ GUARD = {
 
 
 def guards():
-    """Rectangles on the board, for gen/board.py's keep-outs."""
+    """(layer, rectangle on the board), for gen/board.py's keep-outs."""
     out = []
     for name, _, xy, turn in FP.PLACED:
         for x0, y0, x1, y1 in GUARD.get(name, ()):
             a, b = FP.out((x0, y0), _tiles()[name]["size"], xy, turn), FP.out((x1, y1), _tiles()[name]["size"], xy, turn)
             out.append((min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])))
-    return out + [(ux - 1.3, uy - 5.3, ux + 1.3, uy - 1.2) for ux, uy in FUSES]
+    return [("F.Cu", r) for r in out + [(ux - 1.3, uy - 5.3, ux + 1.3, uy - 1.2) for ux, uy in FUSES]] + [("B.Cu", r) for r in LANES]
 
 
+LANES = []                                                                    # the lanes themselves, on the back
 FUSES = []                                                                    # the USB-C ports' second fuses, where the lanes come up (lanes())
 
 
@@ -471,12 +473,18 @@ def planned(cu, pads, where, fills=True):
 
 def routes(cu, stages=None):
     """The router's work, kept in gen/routes.json by tools/route.py, stage by stage: [net, layer, x0, y0, x1, y1, width] and
-    [net, x, y, diameter, drill]. All the stages, or those named."""
+    [net, x, y, diameter, drill]. All the stages, or those named; a name with + in front is laid unlocked, for the router to move. A stage
+    that was let move earlier ones holds their copper too, and says so ("replaces")."""
     path = os.path.join(HERE, "routes.json")
     d = json.load(open(path)) if os.path.exists(path) else {}
     if not d:
         print("   no gen/routes.json: the board is not routed")
-    for stage in d if stages is None else [x for x in stages if x in d]:
+    loose = {x[1:] for x in stages or [] if x[0] == "+"}
+    todo = list(d) if stages is None else [x.lstrip("+") for x in stages if x.lstrip("+") in d]
+    gone = {y for x in todo for y in d[x].get("replaces", ())}
+    locked = cu.lock
+    for stage in [x for x in todo if x not in gone]:
+        cu.lock = locked and stage not in loose
         for net, layer, x0, y0, x1, y1, w in d[stage]["tracks"]:
             cu.track(net, layer, (x0, y0), (x1, y1), w)
         for net, x, y, a, b in d[stage]["vias"]:

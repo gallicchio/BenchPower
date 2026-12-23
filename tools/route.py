@@ -21,7 +21,7 @@ X0, Y0 = 50.0, 30.0                                                          # g
 PAIR = ["--layers", "F.Cu", "B.Cu", "--layer-costs", "1", "3", "--track-width", str(stack.PAIR[0]), "--diff-pair-gap", str(stack.PAIR[1]), "--clearance", "0.127", "--via-size", "0.45", "--via-drill", "0.25",
         "--grid-step", "0.05", "--fab-tier", "standard"]
 ONE = ["--layers", "F.Cu", "In2.Cu", "B.Cu", "--track-width", "0.15", "--class-track-widths", "--clearance", "0.127", "--via-size", "0.45", "--via-drill", "0.25", "--grid-step", "0.05", "--fab-tier", "standard",
-       "--keep-input-copper", "--max-iterations", "3000000"]                                # its own 200000 ends a 20 mm way on this grid
+       "--keep-input-copper", "--escalation", "board", "--max-iterations", "3000000"]                                # its own 200000 ends a 20 mm way on this grid
 # stage: the side of the barrier, the router's script, its nets, its options
 OTHER = re.compile(r"PC_|GND$|3V3$|5V$|12V$|.*_D[PM]$|SW_|unconnected")
 STAGES = {"pcpair": ("pc", "route_diff.py", ["PC_DP", "PC_DM"], PAIR),
@@ -29,10 +29,14 @@ STAGES = {"pcpair": ("pc", "route_diff.py", ["PC_DP", "PC_DM"], PAIR),
           "pairs": ("bench", "route_diff.py", ["*_UP_DP", "*_UP_DM", "MCU_DP", "MCU_DM", "PRB*_DP", "PRB*_DM"], PAIR),
           # what has the least room for a detour goes first: a crystal, a regulator's coil, a strap
           "near": ("bench", "route.py", lambda far: sorted(n for n, mm in far.items() if mm < 8 and not OTHER.match(n)), ONE),
+          # before the rails: these wrap round a monitor's two bus pins, and the router never moves a rail
+          "buses": ("bench", "route.py", ["I2C*", "ALLOFF_N", "TRIP*"], ONE + ["--layer-costs", "1.5", "1", "1", "--rip-existing-nets", "*"]),
           # the small loads that stand over another supply's part of the plane: before the signals fill the way
-          "rails": ("bench", "route.py", ["3V3", "5V"], ONE + ["--power-nets", "3V3", "5V", "--power-nets-widths", "0.3", "0.4", "--layer-costs", "1.5", "1", "1"]),
-          "buses": ("bench", "route.py", ["I2C*", "ALLOFF_N", "TRIP*"], ONE + ["--layer-costs", "1.5", "1", "1"]),
+          "rails": ("bench", "route.py", ["3V3", "5V"], ONE + ["--power-nets", "3V3", "5V", "--power-nets-widths", "0.3", "0.4", "--layer-costs", "1.5", "1", "1", "--rip-existing-nets", "*"]),
           "rest": ("bench", "route.py", ["*", "!PC_*", "!GND", "!3V3", "!5V", "!12V"], ONE + ["--rip-existing-nets", "*"])}
+
+
+MOVES = {"buses": ["near"], "rails": ["near", "buses"], "rest": ["near", "buses", "rails"]}        # the stages whose copper this one may move; it then holds theirs too
 
 
 def reach(path):
@@ -84,7 +88,7 @@ def run(stage, loud):
     kept = json.load(open(KEPT)) if os.path.exists(KEPT) else {}
     order = list(STAGES)
     before = [s for s in order[:order.index(stage)] if s in kept]
-    subprocess.run([sys.executable, os.path.join(ROOT, "gen", "board.py"), "--router", side] + before, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, os.path.join(ROOT, "gen", "board.py"), "--router", side] + [("+" if s in MOVES.get(stage, ()) else "") + s for s in before], check=True, stdout=subprocess.DEVNULL)
     a, b, log = os.path.join(W, "in.kicad_pcb"), os.path.join(W, stage + ".kicad_pcb"), os.path.join(W, stage + ".log")
     if os.path.exists(b):
         os.remove(b)
@@ -103,9 +107,9 @@ def run(stage, loud):
     if not os.path.exists(b):
         raise SystemExit("%s: the router wrote no board; see %s" % (stage, os.path.relpath(log, ROOT)))
     kept = {s: kept[s] for s in before}
-    kept[stage] = new_copper(b)
+    kept[stage] = dict(new_copper(b), **({"replaces": MOVES[stage]} if stage in MOVES else {}))
     with open(KEPT, "w") as f:                                                # one track a line, so that a diff can be read
-        f.write("{\n" + ",\n".join('"%s": {"tracks": [\n%s],\n"vias": [\n%s]}' % (s, ",\n".join(map(json.dumps, d["tracks"])), ",\n".join(map(json.dumps, d["vias"]))) for s, d in kept.items()) + "\n}\n")
+        f.write("{\n" + ",\n".join('"%s": {"tracks": [\n%s],\n"vias": [\n%s]%s}' % (s, ",\n".join(map(json.dumps, d["tracks"])), ",\n".join(map(json.dumps, d["vias"])), ', "replaces": %s' % json.dumps(d["replaces"]) if "replaces" in d else "") for s, d in kept.items()) + "\n}\n")
     print("%-7s %4d tracks, %3d vias, %4.0f s" % (stage, len(kept[stage]["tracks"]), len(kept[stage]["vias"]), time.time() - t), flush=True)
     for line in open(log):
         if re.search(r"^\s+(Diff pairs|Single-ended|SE fallback|Member-incomplete|Failed|Multi-point:|Unrouted)", line) or "FAILED:" in line:

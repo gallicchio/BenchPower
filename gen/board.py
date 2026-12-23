@@ -165,11 +165,14 @@ class Copper:
         ch.SetClosed(True); z.Outline().AddOutline(ch); self.b.Add(z)
 
 
-def keepout(board, name, x0, y0, x1, y1, front=False):
+def keepout(board, name, x0, y0, x1, y1, layer=None):
+    """No tracks; no vias either, unless it is for one layer."""
     z = pcbnew.ZONE(board); z.SetIsRuleArea(True); z.SetZoneName(name)
-    z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(not front); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(False)
-    ls = pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu)
-    z.SetLayerSet(ls if front else pcbnew.LSET.AllCuMask(len(stack.COPPER)))
+    z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(layer is None); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(False)
+    ls = pcbnew.LSET()
+    if layer:
+        ls.AddLayer(board.GetLayerID(layer))
+    z.SetLayerSet(ls if layer else pcbnew.LSET.AllCuMask(len(stack.COPPER)))
     ch = pcbnew.SHAPE_LINE_CHAIN()
     for p in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
         ch.Append(P(*p))
@@ -206,8 +209,8 @@ def main():
     if not planned:
         copper.routes(cu, router[1:] if router else None)
     if router:
-        for k, r in enumerate(copper.guards()):
-            keepout(board, "pour %d" % k, *r, front=True)
+        for k, (layer, r) in enumerate(copper.guards()):
+            keepout(board, "pour %d" % k, *r, layer=layer)
         (x0, y0), (x1, y1) = copper.PC_AREA[0], copper.PC_AREA[2]
         if router[0] == "pc":
             for k, r in enumerate(((0, 0, FP.W, y0), (0, y1, FP.W, FP.H), (x1, y0, FP.W, y1))):

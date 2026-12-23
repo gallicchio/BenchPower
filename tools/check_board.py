@@ -3,7 +3,8 @@
 
     barrier     no copper of the PC's side within 5 mm of the bench's, seen from above through all the layers (KiCad's clearance rule looks
                 at one layer at a time, and between two layers there are only 0.2 mm of glass)
-    pairs       D+ and D- of every USB pair equally long, within 2.5 mm from chip to chip (17 ps; USB 2.0 allows 100 ps in the cable alone)
+    pairs       D+ and D- of every USB pair equally long, within 2.5 mm from chip to chip (17 ps; USB 2.0 allows 100 ps in the cable
+                alone); within 10 mm for the three RP2354As, which only do 12 Mbit/s
     bypass      every capacitor that gen/place/tiles.py ties to a supply pin within 4 mm of it
     power       nothing of a net that carries amperes left to a thin track: every pad of it in one piece of copper with its pours
     loops       the switching loop of every converter closed on the front: the switch and its input capacitors in one piece of the front's copper,
@@ -93,10 +94,17 @@ def way(board, net):
         graph[u].append((v, d)); graph[v].append((u, d))
     for a, b, l in segs:
         L = math.dist(a, b)
-        on = sorted({0.0, L} | {math.dist(a, q) for q, m in ends if m == l and abs(math.dist(a, q) + math.dist(q, b) - L) < 0.004} | {math.dist(a, q) for q in vias if abs(math.dist(a, q) + math.dist(q, b) - L) < 0.004})
+        met = []                                                                 # a via the track touches, though not at its centre
+        for q in vias if L else ():
+            t = max(0.0, min(L, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / L))
+            if math.dist(q, (a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L)) < 0.2:
+                met.append((t, q))
+        on = sorted({0.0, L} | {math.dist(a, q) for q, m in ends if m == l and abs(math.dist(a, q) + math.dist(q, b) - L) < 0.004} | {t for t, _ in met})
         at = [key((a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L), l) for t in on]
         for (u, t), (v, w) in zip(zip(at, on), zip(at[1:], on[1:])):
             join(u, v, w - t)
+        for t, q in met:
+            join(key((a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L), l), ("via", *q), 0.8)
     layers = {l for _, _, l in segs}
     for q in vias:
         for l in layers:
@@ -105,6 +113,9 @@ def way(board, net):
         for q, l in ends:
             if p.IsOnLayer(l) and p.HitTest(pcbnew.VECTOR2I(mm(50 + q[0]), mm(30 + q[1]))):
                 join(key(q, l), (ref, k), 0.0)
+        for q in vias:
+            if p.HitTest(pcbnew.VECTOR2I(mm(50 + q[0]), mm(30 + q[1]))):
+                join(("via", *q), (ref, k), 0.0)
     import heapq
     best = 0.0
     refs = sorted({r for r, _ in pads})
@@ -137,7 +148,7 @@ def pairs(board):
         if a is None or b is None:
             out.append("%s: a leg is not whole" % dp[:-3]); continue
         worst = max(worst, (abs(a - b), dp[:-3]))
-        if abs(a - b) > SKEW:
+        if abs(a - b) > (10.0 if re.match(r"(MCU|PRB\d|M|P\d)_", dp) else SKEW):
             out.append("%s: %.1f and %.1f mm" % (dp[:-3], a, b))
     return out, "%d pairs, the least equal, %s, differs by %.1f mm" % (n, worst[1], worst[0])
 
