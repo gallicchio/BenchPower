@@ -4,6 +4,8 @@
     python3 tools/route.py                every stage in order
     python3 tools/route.py pairs rest     these stages; the ones before them are kept as they are
     python3 tools/route.py --log rest     the same, the router's whole output on the screen
+    python3 tools/route.py mend NET ...   after the last stage: lift the nets that cross a guard of gen/copper.py, or patch a cut pour, and
+                                          lay those and the nets named again; every other signal may move for them
 
 Each stage starts from a board that gen/board.py writes afresh: the planned copper and the earlier stages' routes, all
 locked. What the router adds is what is not locked in its answer. The router is build/kct (its commit in tools/ROUTER.md).
@@ -83,12 +85,42 @@ def kicad_python():
     return path
 
 
-def run(stage, loud):
-    side, script, nets, options = STAGES[stage]
+POURED = re.compile(r"(VBSW\d|P\d_SW|SUP\d|S\d_(SW1|SW2|VO))$")                    # nets of pours: a track of the router's in one is a patch over a cut
+
+
+def crosses(t, r):
+    """Does the track [net, layer, x0, y0, x1, y1, width] touch the rectangle?"""
+    h, (x0, y0, x1, y1) = t[6] / 2, r
+    n = max(1, int(math.dist(t[2:4], t[4:6]) / 0.05))
+    return any(x0 - h < t[2] + (t[4] - t[2]) * k / n < x1 + h and y0 - h < t[3] + (t[5] - t[3]) * k / n < y1 + h for k in range(n + 1))
+
+
+def lifted(d, guards):
+    """The nets of a stage that a guard forbids."""
+    out = {t[0] for t in d["tracks"] for layer, r, _ in guards if t[1] == layer and crosses(t, r)}
+    out |= {v[0] for v in d["vias"] for _, r, vias in guards if vias and r[0] - v[3] / 2 < v[1] < r[2] + v[3] / 2 and r[1] - v[3] / 2 < v[2] < r[3] + v[3] / 2}
+    return out | {t[0] for k in ("tracks", "vias") for t in d[k] if POURED.match(t[0])}
+
+
+def run(stage, loud, extra=()):
     kept = json.load(open(KEPT)) if os.path.exists(KEPT) else {}
     order = list(STAGES)
-    before = [s for s in order[:order.index(stage)] if s in kept]
-    subprocess.run([sys.executable, os.path.join(ROOT, "gen", "board.py"), "--router", side] + [("+" if s in MOVES.get(stage, ()) else "") + s for s in before], check=True, stdout=subprocess.DEVNULL)
+    mend = stage == "mend"
+    if mend:
+        stage, whole = "rest", open(KEPT).read()
+        side, script, _, options = STAGES[stage]
+        before = [s for s in order if s in kept and s not in MOVES[stage]]
+        subprocess.run([sys.executable, os.path.join(ROOT, "gen", "board.py"), "--router", side] + [s for s in before if s != stage], check=True, stdout=subprocess.DEVNULL)      # writes the guards
+        nets = sorted(lifted(kept[stage], json.load(open(os.path.join(W, "guards.json")))) | set(extra))
+        print("mend: %d nets: %s" % (len(nets), " ".join(nets)), flush=True)
+        kept[stage] = dict(kept[stage], **{k: [t for t in kept[stage][k] if t[0] not in nets] for k in ("tracks", "vias")})
+        with open(KEPT, "w") as f:
+            json.dump(kept, f)
+        options = options + ["--power-nets", "3V3", "5V", "--power-nets-widths", "0.3", "0.4"]
+    else:
+        side, script, nets, options = STAGES[stage]
+        before = [s for s in order[:order.index(stage)] if s in kept]
+    subprocess.run([sys.executable, os.path.join(ROOT, "gen", "board.py"), "--router", side] + [("+" if s in MOVES.get(stage, ()) or s == stage else "") + s for s in before], check=True, stdout=subprocess.DEVNULL)
     a, b, log = os.path.join(W, "in.kicad_pcb"), os.path.join(W, stage + ".kicad_pcb"), os.path.join(W, stage + ".log")
     if os.path.exists(b):
         os.remove(b)
@@ -105,8 +137,10 @@ def run(stage, loud):
                 sys.stdout.write(line)
         p.wait()
     if not os.path.exists(b):
+        if mend:
+            open(KEPT, "w").write(whole)
         raise SystemExit("%s: the router wrote no board; see %s" % (stage, os.path.relpath(log, ROOT)))
-    kept = {s: kept[s] for s in before}
+    kept = {s: kept[s] for s in before if s != stage}
     kept[stage] = dict(new_copper(b), **({"replaces": MOVES[stage]} if stage in MOVES else {}))
     with open(KEPT, "w") as f:                                                # one track a line, so that a diff can be read
         f.write("{\n" + ",\n".join('"%s": {"tracks": [\n%s],\n"vias": [\n%s]%s}' % (s, ",\n".join(map(json.dumps, d["tracks"])), ",\n".join(map(json.dumps, d["vias"])), ', "replaces": %s' % json.dumps(d["replaces"]) if "replaces" in d else "") for s, d in kept.items()) + "\n}\n")
@@ -118,5 +152,8 @@ def run(stage, loud):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    for s in args or list(STAGES):
-        run(s, "--log" in sys.argv)
+    if args[:1] == ["mend"]:
+        run("mend", "--log" in sys.argv, args[1:])
+    else:
+        for s in args or list(STAGES):
+            run(s, "--log" in sys.argv)

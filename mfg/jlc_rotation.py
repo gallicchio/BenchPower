@@ -343,6 +343,7 @@ JLC_ROTATION_BY_PART = {
     "C2836437": (0, "predicted", "6.3 x 7.7 polymer: '+' and the cut corners on the left in both drawings"),
     "C908853": (0, "symmetric", "SMB TVS, bidirectional: JLCPCB draws two diodes back to back"),
     "C188412": (0, "predicted", "SMB TVS: the bar and '-' on the left in theirs, the cathode, pad 1, on the left in ours"),
+    "C173429": (0, "predicted", "BZT52C12 on D_SOD-123: the bar and '-' on the left in theirs, pad 1, the cathode, on the left in ours"),
     "C353298": (0, "predicted", "SOD-123F diode: the bar and '-' on the left in theirs, pad 1, the cathode, on the left in ours"),
     "C2443373": (0, "symmetric", "PESD24VF1BL: a bidirectional ESD diode, either way round"),
     "C98732": (270, "predicted", "XT60PW-M: theirs has its mouth to the left and '+' at the top, ours its mouth up and '+' at the right: a quarter turn "

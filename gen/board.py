@@ -165,10 +165,10 @@ class Copper:
         ch.SetClosed(True); z.Outline().AddOutline(ch); self.b.Add(z)
 
 
-def keepout(board, name, x0, y0, x1, y1, layer=None):
-    """No tracks; no vias either, unless it is for one layer."""
+def keepout(board, name, x0, y0, x1, y1, layer=None, vias=True):
+    """No tracks, on one layer or all; no vias either, unless told otherwise."""
     z = pcbnew.ZONE(board); z.SetIsRuleArea(True); z.SetZoneName(name)
-    z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(layer is None); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(False)
+    z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(vias); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(False)
     ls = pcbnew.LSET()
     if layer:
         ls.AddLayer(board.GetLayerID(layer))
@@ -191,6 +191,37 @@ def pads_of(fps):
     return out
 
 
+def join_islands(board, v):
+    """The router's tracks leave pieces of the ground pours that no via or plated pad joins to the planes: a via in each, where one fits.
+    Returns how many got one, and those that found no room."""
+    near = lambda q, p, d: q.Collide(p, int(d * 1e6))                                                            # noqa: E731
+    done, crowded = 0, []
+    for net in ("GND", "PC_GND"):
+        joins = [(t.GetPosition(), 0.0) for t in board.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == net]
+        vias = [p for p, _ in joins]
+        joins += [(p.GetPosition(), pcbnew.ToMM(min(p.GetSizeX(), p.GetSizeY())) / 2 + 0.05) for f in board.GetFootprints() for p in f.Pads()
+                  if p.GetNetname() == net and (p.GetDrillSize().x or any(p.HitTest(q) for q in vias if abs(q.x - p.GetPosition().x) < 2e6 and abs(q.y - p.GetPosition().y) < 2e6))]
+        fills = {l: [z.GetFilledPolysList(l) for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetname() == net and z.IsOnLayer(l)] for l in (pcbnew.F_Cu, pcbnew.B_Cu)}
+        others = [z.GetFilledPolysList(l) for l in (pcbnew.F_Cu, pcbnew.B_Cu) for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetname() != net and z.IsOnLayer(l)]
+        for l, polys in fills.items():
+            for ps in polys:
+                for i in range(ps.OutlineCount()):
+                    q = pcbnew.SHAPE_POLY_SET(ps.Outline(i)); b = q.BBox()
+                    if any(b.GetX() - 2e6 < p.x < b.GetRight() + 2e6 and b.GetY() - 2e6 < p.y < b.GetBottom() + 2e6 and near(q, p, d) for p, d in joins):
+                        continue
+                    (x0, y0), (x1, y1) = B(b.GetPosition()), B(b.GetEnd())
+                    n, m = int((x1 - x0) / 0.1), int((y1 - y0) / 0.1)
+                    spots = sorted(((abs(i - n / 2) + abs(j - m / 2), x0 + 0.1 * i, y0 + 0.1 * j) for i in range(n + 1) for j in range(m + 1)))
+                    for size in (stack.VIA, stack.VIA_FINE):
+                        got = next((1 for _, x, y in spots if q.Contains(P(x, y)) and not any(near(o, P(x, y), size[0] / 2 + 0.2) for o in others) and v.put(net, x, y, size)), 0)
+                        if got:
+                            break
+                    done += got
+                    if not got:
+                        crowded.append("%s (%.1f, %.1f)" % (board.GetLayerName(l), (x0 + x1) / 2, (y0 + y1) / 2))
+    return done, crowded
+
+
 def main():
     planned, router = "--planned" in sys.argv, sys.argv[sys.argv.index("--router") + 1:] if "--router" in sys.argv else None
     comps, nets = read_netlist(BI.NETLIST)
@@ -205,12 +236,13 @@ def main():
     seed("copper")
     cu = Copper(board, info)
     cu.lock = router is not None
-    copper.planned(cu, pads_of(fps), where, fills=router is None)
+    v = copper.planned(cu, pads_of(fps), where, fills=router is None)
     if not planned:
         copper.routes(cu, router[1:] if router else None)
     if router:
-        for k, (layer, r) in enumerate(copper.guards()):
-            keepout(board, "pour %d" % k, *r, layer=layer)
+        for k, (layer, r, vias) in enumerate(copper.guards()):
+            keepout(board, "pour %d" % k, *r, layer=layer, vias=vias)
+        json.dump(copper.guards(), open(os.path.join(ROOT, "build", "route", "guards.json"), "w"))                 # for tools/route.py mend
         (x0, y0), (x1, y1) = copper.PC_AREA[0], copper.PC_AREA[2]
         if router[0] == "pc":
             for k, r in enumerate(((0, 0, FP.W, y0), (0, y1, FP.W, FP.H), (x1, y0, FP.W, y1))):
@@ -224,6 +256,11 @@ def main():
         print("   silkscreen: %d labels, %d of %d references beside their parts" % (s.n, shown, len(fps)) + "".join("\n   SILK: " + p for p in s.problems))
     board.BuildConnectivity()
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    if not router and not planned:
+        v.at += [(t.GetNetname(), *B(t.GetPosition()), pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu)), pcbnew.ToMM(t.GetDrillValue())) for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
+        n, crowded = join_islands(board, v)
+        print("   pieces of ground pour joined by a via of their own: %d; no room in %d" % (n, len(crowded)) + "".join("\n      " + c for c in crowded))
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     path = os.path.join(ROOT, "build", "route", "in.kicad_pcb" if router else "planned.kicad_pcb") if planned or router else BI.PCB
     os.makedirs(os.path.dirname(path), exist_ok=True)
     board.Save(path)

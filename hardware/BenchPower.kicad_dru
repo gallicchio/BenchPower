@@ -1,0 +1,11 @@
+(version 1)
+# Written by gen/project.py. Edit that, not this.
+(rule "isolation barrier"
+    (constraint clearance (min 5mm))
+    (condition "A.NetName == 'PC_*' && B.NetName != 'PC_*' && !B.memberOfFootprint('J100')"))
+(rule "isolation barrier, holes"
+    (constraint hole_clearance (min 5mm))
+    (condition "A.NetName == 'PC_*' && B.NetName != 'PC_*' && !B.memberOfFootprint('J100')"))
+(rule "the bus switch's 0.4 mm balls and the 0.4 mm leads"
+    (constraint clearance (min 0.1mm))
+    (condition "A.intersectsCourtyard('U*') && B.intersectsCourtyard('U*')"))

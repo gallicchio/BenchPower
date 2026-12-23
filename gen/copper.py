@@ -177,6 +177,9 @@ for _n in range(5, 9):
 FIELDS.append(("12V", ["F.Cu", "B.Cu"], [(181.6, 121.4), (186.0, 121.4), (186.0, 127.4), (181.6, 127.4)], (182.0, 121.8, 185.7, 127.0), 0.9))      # the 5 V converter's input
 
 
+GAPS = [(129.4, 29.5, 131.0, 31.2)]                                           # no vias here: the ground of TH502, inside the 12 V input's field, gets out this way
+
+
 def fields(cu, v):
     for k, (net, layers, poly, (x0, y0, x1, y1), pitch) in enumerate(FIELDS):
         if poly:
@@ -184,7 +187,8 @@ def fields(cu, v):
         n = 0
         for j in range(int((y1 - y0) / pitch) + 1):
             for i in range(int((x1 - x0) / pitch) + 1):
-                n += v.put(net, x0 + i * pitch, y0 + j * pitch, stack.VIA)
+                x, y = x0 + i * pitch, y0 + j * pitch
+                n += not any(a < x < c and b < y < d for a, b, c, d in GAPS) and v.put(net, x, y, stack.VIA)
         print("   %s: %d vias in its field" % (net, n))
 
 
@@ -207,6 +211,18 @@ def regulators(cu, v, where, nets_of):
         for net, pts in ((tag + "_UDP", [(0.4, -3.438), (0.4, -4.0), (-1.15, -5.55), (-1.15, -6.92)]), (tag + "_UDM", [(0.8, -3.438), (0.775, -3.463), (0.775, -4.101), (-0.1, -4.976), (-0.1, -6.92)])):
             for p, q in zip(pts, pts[1:]):
                 cu.track(net, "F.Cu", T(p), T(q), 0.15)
+
+
+def debug_ways_out(cu, v, pads):
+    """The controller's SWCLK (pin 24) stands between SWDIO and a 1.1 V pin, 0.4 mm apart: two vias of theirs side by side close its way. So a
+    fine via at the end of its own pad, and SWDIO's 0.6 mm farther out."""
+    at = {str(p[1]): (p[2], p[3], p[4]) for p in pads if p[0] == "U300"}
+    for pin, dx in (("24", 0.57), ("25", 1.15)):
+        net, x, y = at[pin]
+        assert net in ("SWCLK_M", "SWDIO_M") and x > 0
+        cu.track(net, "F.Cu", (x, y), (x + dx, y), 0.15)
+        if not v.put(net, x + dx, y, stack.VIA_FINE):
+            raise SystemExit("no room for the via of U300.%s" % pin)
 
 
 def boot_tie(cu, pads):
@@ -306,6 +322,9 @@ def lanes(cu, v, where):
                 y1 = uy - 1.9
             LANES.append((x0, y0, x1, y1))
             boxes.append([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+        if n == 1:                                                            # the longest, 200 mm: wider wherever the back is empty beside it
+            x, y = path[3]
+            boxes += [[(x - a - 1.6, y - a), (x, y - a), (x, y + 40), (x - a - 1.6, y + 40)], [(path[1][0], ry), (157.0, ry), (157.0, ry + a + 1.6), (path[1][0], ry + a + 1.6)]]
         cu.zone(net, ["B.Cu"], boxes, 12, clearance=0.25, width=0.3, name=net + " lane")
         # down at the sense resistor, up at the fuse
         FUSES.append((ux, uy))
@@ -415,7 +434,7 @@ def planes(cu, fills=True):
     whole = [(E, E), (W - E, E), (W - E, H - E), (E, H - E)]
     ground = [(E, E), (W - E, E), (W - E, H - E), (E, H - E), (E, PC_HOLE[3][1]), PC_HOLE[2], PC_HOLE[1], (E, PC_HOLE[0][1])]
     for name in stack.GROUND:
-        cu.zone("GND", [name], ground, 0, connect="tht", name="ground")
+        cu.zone("GND", [name], ground, 0, clearance=0.15, width=0.13, connect="tht", name="ground")      # so that copper stays between the vias of a field, 1 mm apart
     for name in ("F.Cu", "In2.Cu", "B.Cu") if fills else ():                    # not on the router's board: it would take them for obstacles
         cu.zone("GND", [name], ground, 0, connect="tht", width=0.25, name="ground fill")
     for k, (net, poly) in enumerate(REGIONS):
@@ -438,17 +457,24 @@ GUARD = {
                (13.6, 13.0, 19.5, 21.2),                # SW2, from the chip to the coil
                (13.9, 26.2, 19.6, 31.4)],               # the output, from the chip past its capacitors to the shunt
     "buck3": [(9.9, 9.55, 11.0, 9.95)],
+    "usba": [(7.2, 7.5, 8.5, 11.5)],                    # from the fuse to the shunt
+    "usbc": [(4.7, 6.9, 6.5, 8.6), (5.5, 8.6, 7.6, 10.4), (6.6, 10.4, 9.1, 12.1), (8.6, 8.6, 10.3, 10.4), (9.2, 6.9, 11.0, 8.6)],      # from both fuses to the shunt
+    "out12": [(8.2, 6.0, 9.9, 9.5)],
 }
+# where a pour narrows into a fuse's middle pads: no via either, as one is as wide as the neck
+NECKS = {"usba": [(6.7, 3.9, 8.2, 4.95), (7.2, 7.45, 8.6, 9.0)],
+         "usbc": [(3.7, 3.2, 5.2, 4.4), (9.7, 3.2, 11.2, 4.4), (4.2, 6.85, 5.9, 8.6), (9.7, 6.85, 11.5, 8.6)],
+         "out12": [(7.7, 2.2, 9.2, 3.35), (8.2, 5.85, 9.6, 7.4)]}
 
 
 def guards():
-    """(layer, rectangle on the board), for gen/board.py's keep-outs."""
-    out = []
-    for name, _, xy, turn in FP.PLACED:
-        for x0, y0, x1, y1 in GUARD.get(name, ()):
-            a, b = FP.out((x0, y0), _tiles()[name]["size"], xy, turn), FP.out((x1, y1), _tiles()[name]["size"], xy, turn)
-            out.append((min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])))
-    return [("F.Cu", r) for r in out + [(ux - 1.3, uy - 5.3, ux + 1.3, uy - 1.2) for ux, uy in FUSES]] + [("B.Cu", r) for r in LANES]
+    """(layer, rectangle on the board, whether vias are barred too), for gen/board.py's keep-outs."""
+    def out(table):
+        for name, _, xy, turn in FP.PLACED:
+            for x0, y0, x1, y1 in table.get(name, ()):
+                a, b = FP.out((x0, y0), _tiles()[name]["size"], xy, turn), FP.out((x1, y1), _tiles()[name]["size"], xy, turn)
+                yield min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])
+    return [("F.Cu", r, False) for r in out(GUARD)] + [("F.Cu", (ux - 1.3, uy - 5.3, ux + 1.3, uy - 1.2), False) for ux, uy in FUSES] + [("F.Cu", r, True) for r in out(NECKS)] + [("B.Cu", r, False) for r in LANES]
 
 
 LANES = []                                                                    # the lanes themselves, on the back
@@ -465,10 +491,12 @@ def planned(cu, pads, where, fills=True):
     lanes(cu, v, where)
     senses(cu, v, pads)
     boot_tie(cu, pads)
+    debug_ways_out(cu, v, pads)
     power_pours(cu, pads)
     missed = pad_vias(v, pads)
     fields(cu, v)
     print("   plane pads without a via of their own: %d%s" % (len(missed), (" (" + " ".join(missed[:60]) + ")") if missed else ""))
+    return v
 
 
 def routes(cu, stages=None):
