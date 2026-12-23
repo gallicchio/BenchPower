@@ -1,0 +1,374 @@
+/* hal_rp2350.c: hal.h on the RP2354A (after BenchRF's). No simulator runs this file, main.c and usb_descriptors.c: what is in them is
+ * proved on the first board (firmware/README.md lists it).
+ *
+ * I2C A and B and the ADCs' SPI use the chip's own peripherals, which reach only certain pins: the instance follows from the pin,
+ * and the assertions below stop the build if a pin moves to where its function is not. The two Qwiic buses are plain pins. */
+#include "hal.h"
+#include <string.h>
+#include "board.h"
+#include "board_pins.h"
+#include "hal_target.h"
+#include "hardware/adc.h"
+#include "hardware/clocks.h"
+#include "hardware/flash.h"
+#include "hardware/gpio.h"
+#include "hardware/i2c.h"
+#include "hardware/pio.h"
+#include "hardware/spi.h"
+#include "hardware/sync.h"
+#include "hardware/watchdog.h"
+#include "pico/bootrom.h"
+#include "pico/stdlib.h"
+#include "pico/unique_id.h"
+#include "tusb.h"
+
+/* RP2350 data sheet, table of GPIO functions: SPI by fours (RX, CSn, SCK, TX) in blocks of eight, I2C by twos (SDA, SCL) */
+_Static_assert(PIN_ADC_MISO % 4 == 0 && PIN_ADC_SCK % 4 == 2 && PIN_ADC_MOSI % 4 == 3, "the ADCs' pins have no SPI function there");
+_Static_assert(PIN_ADC_MISO / 8 == PIN_ADC_SCK / 8 && PIN_ADC_SCK / 8 == PIN_ADC_MOSI / 8, "the ADCs' pins are of two SPIs");
+_Static_assert(PIN_I2CA_SDA % 4 == 0 && PIN_I2CA_SCL == PIN_I2CA_SDA + 1, "bus A is not I2C 0");
+_Static_assert(PIN_I2CB_SDA % 4 == 2 && PIN_I2CB_SCL == PIN_I2CB_SDA + 1, "bus B is not I2C 1");
+_Static_assert(PIN_MUX1_OUT == 26 && PIN_MUX2_OUT == 27, "the multiplexers are not at ADC inputs 0 and 1");
+_Static_assert(PIN_ADC_MCLK == 21, "GPIO 21 is clock output GPOUT0");
+_Static_assert(PIN_MUX_S1 == PIN_MUX_S0 + 1 && PIN_MUX_S2 == PIN_MUX_S0 + 2 && PIN_MUX_S3 == PIN_MUX_S0 + 3, "the select pins are four in a row");
+#define ADC_SPI SPI_INSTANCE(PIN_ADC_SCK / 8 % 2)
+#define SPI_HZ 8000000              /* ADS131M08: a clock of 64 ns or more at 2.7 V */
+#define MCLK_HZ 8000000             /* 48 MHz / 6: exact, and with no jitter from the system's PLL */
+#define I2C_HZ 400000
+#define I2C_PATIENCE_US 2000
+#define MUX_SETTLE_US 400           /* 100 k and 1 nF at a level's divider, then 100 pF at the output: four times 100 us */
+
+/* ---- open drain: the output is only ever low */
+
+void hal_pull_low(unsigned pin, bool low)
+{
+    gpio_put(pin, false);
+    gpio_set_dir(pin, low ? GPIO_OUT : GPIO_IN);
+}
+bool hal_get(unsigned pin) { return gpio_get(pin); }
+
+/* ---- time */
+
+uint64_t hal_us(void) { return time_us_64(); }
+void hal_delay_us(uint32_t us)
+{
+    uint64_t end = time_us_64() + us;
+    while (time_us_64() < end)
+        hal_poll();
+}
+
+/* ---- I2C */
+
+typedef struct { uint sda, scl; } wires;
+static const wires qwiic[2] = {{PIN_QW1_SDA_M, PIN_QW1_SCL_M}, {PIN_QW2_SDA_M, PIN_QW2_SCL_M}};
+#define HALF_US 5                   /* 100 kHz */
+
+static void rel(uint pin) { gpio_set_dir(pin, GPIO_IN); }
+static void low(uint pin) { gpio_set_dir(pin, GPIO_OUT); }
+
+static bool clock_up(uint scl)      /* a slow part may hold it: 2 ms at the most */
+{
+    uint64_t end = time_us_64() + I2C_PATIENCE_US;
+    rel(scl);
+    while (!gpio_get(scl))
+        if (time_us_64() > end)
+            return false;
+    busy_wait_us(HALF_US);
+    return true;
+}
+
+static bool bit_out(const wires *w, bool one)
+{
+    one ? rel(w->sda) : low(w->sda);
+    busy_wait_us(HALF_US);
+    if (!clock_up(w->scl))
+        return false;
+    low(w->scl);
+    return true;
+}
+
+static bool byte_out(const wires *w, uint8_t v)
+{
+    for (int k = 7; k >= 0; k--)
+        if (!bit_out(w, v >> k & 1))
+            return false;
+    rel(w->sda);
+    busy_wait_us(HALF_US);
+    if (!clock_up(w->scl))
+        return false;
+    bool ack = !gpio_get(w->sda);
+    low(w->scl);
+    return ack;
+}
+
+static bool byte_in(const wires *w, uint8_t *v, bool more)
+{
+    *v = 0;
+    rel(w->sda);
+    for (int k = 0; k < 8; k++) {
+        busy_wait_us(HALF_US);
+        if (!clock_up(w->scl))
+            return false;
+        *v = (uint8_t)(*v << 1 | gpio_get(w->sda));
+        low(w->scl);
+    }
+    bool ok = bit_out(w, !more);
+    rel(w->sda);
+    return ok;
+}
+
+static bool start(const wires *w)
+{
+    rel(w->sda);
+    busy_wait_us(HALF_US);
+    if (!clock_up(w->scl) || !gpio_get(w->sda))
+        return false;                                   /* nothing pulls the bus up: no board, or the socket has no power */
+    low(w->sda);
+    busy_wait_us(HALF_US);
+    low(w->scl);
+    return true;
+}
+
+static void stop(const wires *w)
+{
+    low(w->sda);
+    busy_wait_us(HALF_US);
+    clock_up(w->scl);
+    rel(w->sda);
+    busy_wait_us(HALF_US);
+}
+
+static bool soft_i2c(const wires *w, uint8_t addr, const uint8_t *out, size_t n, uint8_t *in, size_t m)
+{
+    bool ok = true;
+    if (n || !m) {
+        ok = start(w) && byte_out(w, (uint8_t)(addr << 1));
+        for (size_t k = 0; ok && k < n; k++)
+            ok = byte_out(w, out[k]);
+    }
+    if (ok && m) {
+        ok = start(w) && byte_out(w, (uint8_t)(addr << 1 | 1));
+        for (size_t k = 0; ok && k < m; k++)
+            ok = byte_in(w, &in[k], k + 1 < m);
+    }
+    stop(w);
+    return ok;
+}
+
+/* A part that was cut off in the middle of a byte holds SDA low: nine clocks let it finish. */
+static void bus_free(uint sda, uint scl)
+{
+    gpio_init(sda);
+    gpio_init(scl);
+    for (int i = 0; i < 9; i++) {
+        low(scl);
+        busy_wait_us(3);
+        rel(scl);                                       /* and up by the bus's own resistor */
+        busy_wait_us(3);
+    }
+    gpio_set_function(sda, GPIO_FUNC_I2C);
+    gpio_set_function(scl, GPIO_FUNC_I2C);
+}
+
+bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
+{
+    if (bus >= BUS_QW1)
+        return soft_i2c(&qwiic[bus - BUS_QW1], addr, w, nw, r, nr);
+    i2c_inst_t *i = bus == BUS_A ? i2c0 : i2c1;
+    bool ok = (!nw || i2c_write_timeout_us(i, addr, w, nw, nr > 0, I2C_PATIENCE_US) == (int)nw) &&
+              (!nr || i2c_read_timeout_us(i, addr, r, nr, false, I2C_PATIENCE_US) == (int)nr);
+    if (!ok)
+        bus == BUS_A ? bus_free(PIN_I2CA_SDA, PIN_I2CA_SCL) : bus_free(PIN_I2CB_SDA, PIN_I2CB_SCL);
+    return ok;
+}
+
+/* ---- the voltage inputs' ADCs: SPI mode 1 */
+
+void hal_adc_spi(unsigned chip, const uint8_t *out, uint8_t *in, size_t n)
+{
+    uint cs = chip ? PIN_ADC_CS2_N : PIN_ADC_CS1_N;
+    gpio_put(cs, false);
+    busy_wait_us(1);
+    spi_write_read_blocking(ADC_SPI, out, in, n);
+    busy_wait_us(1);
+    gpio_put(cs, true);
+}
+
+void hal_adc_sync(uint32_t low_us)
+{
+    gpio_put(PIN_ADC_SYNC_N, false);
+    busy_wait_us(low_us);
+    gpio_put(PIN_ADC_SYNC_N, true);
+}
+
+unsigned hal_analog(unsigned mux, unsigned channel)
+{
+    static unsigned at = 99;
+    if (at != channel) {
+        gpio_put_masked(0xfu << PIN_MUX_S0, channel << PIN_MUX_S0);
+        at = channel;
+        busy_wait_us(MUX_SETTLE_US);
+    }
+    adc_select_input(mux);
+    return adc_read();
+}
+
+/* ---- the lights: WS2812B-2020 by a PIO program of four instructions, 50 ns a step (BenchRF's).
+ * A 0 is high for 6 steps (300 ns; 220 to 380) and low for 19 (950; 580 to 1000), a 1 is high for 13 (650; 580 to 1000) and low for 12
+ * (600; 580 to 1000). Between two frames there are 50 ms (panel.c), and they want 280 us. */
+enum { T1 = 6, T2 = 7, T3 = 12 };
+static uint led_sm;
+
+static void leds_init(void)
+{
+    static uint16_t code[4];
+    const uint side = 1;
+    code[0] = (uint16_t)(pio_encode_out(pio_x, 1) | pio_encode_sideset(side, 0) | pio_encode_delay(T3 - 1));
+    code[1] = (uint16_t)(pio_encode_jmp_not_x(3) | pio_encode_sideset(side, 1) | pio_encode_delay(T1 - 1));
+    code[2] = (uint16_t)(pio_encode_jmp(0) | pio_encode_sideset(side, 1) | pio_encode_delay(T2 - 1));
+    code[3] = (uint16_t)(pio_encode_nop() | pio_encode_sideset(side, 0) | pio_encode_delay(T2 - 1));
+    static const struct pio_program program = {.instructions = code, .length = 4, .origin = -1};
+    uint at = pio_add_program(pio0, &program);
+    led_sm = pio_claim_unused_sm(pio0, true);
+    pio_sm_config c = pio_get_default_sm_config();
+    sm_config_set_wrap(&c, at, at + 3);
+    sm_config_set_sideset(&c, side, false, false);
+    sm_config_set_sideset_pins(&c, PIN_LED_DATA);
+    sm_config_set_out_shift(&c, false, true, 24);
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
+    sm_config_set_clkdiv(&c, (float)clock_get_hz(clk_sys) / 20e6f);
+    pio_gpio_init(pio0, PIN_LED_DATA);
+    pio_sm_set_consecutive_pindirs(pio0, led_sm, PIN_LED_DATA, 1, true);
+    pio_sm_init(pio0, led_sm, at, &c);
+    pio_sm_set_enabled(pio0, led_sm, true);
+}
+
+void hal_leds(const uint32_t *grb, unsigned n)
+{
+    while (n--)
+        pio_sm_put_blocking(pio0, led_sm, *grb++ << 8);
+}
+
+/* ---- the settings: the last sector of the flash. The core that runs is the only one, so interrupts off is enough. */
+#define KEPT_AT (PICO_FLASH_SIZE_BYTES - FLASH_SECTOR_SIZE)
+
+bool hal_keep(const void *data, size_t n)
+{
+    static uint8_t page[FLASH_PAGE_SIZE];
+    if (n > sizeof page)
+        return false;
+    memset(page, 0xff, sizeof page);
+    memcpy(page, data, n);
+    uint32_t irq = save_and_disable_interrupts();
+    flash_range_erase(KEPT_AT, FLASH_SECTOR_SIZE);
+    flash_range_program(KEPT_AT, page, sizeof page);
+    restore_interrupts(irq);
+    return true;
+}
+void hal_kept(void *data, size_t n) { memcpy(data, (const void *)(XIP_BASE + KEPT_AT), n); }
+
+/* ---- the host */
+
+static bool watching, reboot_asked;
+
+void hal_watch(void)
+{
+    watchdog_enable(HAL_WATCHDOG_MS, true);
+    watching = true;
+}
+bool hal_reboot_asked(void) { return reboot_asked; }
+bool hal_host(void) { return tud_mounted() && !tud_suspended(); }
+
+void hal_poll(void)
+{
+    static bool inside;
+    if (!inside && tud_inited()) {              /* TinyUSB's task is not to be entered twice */
+        inside = true;
+        tud_task();
+        inside = false;
+    }
+    if (!watching)
+        return;
+    /* The reset interface asks for "reboot into the program" by loading the watchdog with 100 ms, which the next feed would undo:
+     * a load that small is somebody else's, and becomes a reboot from the main loop */
+    if ((watchdog_hw->ctrl & WATCHDOG_CTRL_TIME_BITS) <= 100000) {
+        reboot_asked = true;
+        watchdog_enable(HAL_WATCHDOG_MS, true);
+    }
+    watchdog_update();
+}
+
+void hal_write(const char *s, size_t n)
+{
+    uint64_t last = time_us_64();
+    while (n && tud_mounted()) {
+        uint32_t k = tud_cdc_write(s, n);
+        s += k;
+        n -= k;
+        if (k)
+            last = time_us_64();
+        else if (time_us_64() - last > 2000000)
+            return;                             /* the host has stopped reading */
+        tud_cdc_write_flush();
+        if (n)
+            hal_poll();
+    }
+}
+
+const char *hal_serial(void)
+{
+    static char id[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
+    if (!*id)
+        pico_get_unique_board_id_string(id, sizeof id);
+    return id;
+}
+
+void hal_bootloader(void)
+{
+    rom_reset_usb_boot_extra(-1, 0, false);
+    for (;;)
+        tight_loop_contents();
+}
+
+/* ---- */
+
+static void open_drain(uint pin)
+{
+    gpio_init(pin);                             /* an input, its output low */
+    gpio_set_outover(pin, GPIO_OVERRIDE_LOW);   /* and nothing here can ever drive it high */
+    gpio_disable_pulls(pin);
+}
+static void output(uint pin, bool level)
+{
+    gpio_init(pin);
+    gpio_put(pin, level);
+    gpio_set_dir(pin, GPIO_OUT);
+}
+
+void hal_init(void)
+{
+    static const uint8_t drains[] = {PIN_ALLOFF_N, PIN_PRB1_RUN, PIN_PRB2_RUN, PIN_PRB_BOOT_N, PIN_QW1_SDA_M, PIN_QW1_SCL_M, PIN_QW2_SDA_M, PIN_QW2_SCL_M};
+    for (unsigned k = 0; k < sizeof drains; k++)
+        open_drain(drains[k]);
+    gpio_init(PIN_HOST_PRESENT);
+    gpio_init(PIN_ADC_DRDY_N);
+    i2c_init(i2c0, I2C_HZ);
+    i2c_init(i2c1, I2C_HZ);
+    bus_free(PIN_I2CA_SDA, PIN_I2CA_SCL);
+    bus_free(PIN_I2CB_SDA, PIN_I2CB_SCL);
+    for (uint k = 0; k < 4; k++)
+        output(PIN_MUX_S0 + k, false);
+    adc_init();
+    adc_gpio_init(PIN_MUX1_OUT);
+    adc_gpio_init(PIN_MUX2_OUT);
+    output(PIN_ADC_CS1_N, true);
+    output(PIN_ADC_CS2_N, true);
+    output(PIN_ADC_SYNC_N, true);
+    spi_init(ADC_SPI, SPI_HZ);
+    spi_set_format(ADC_SPI, 8, SPI_CPOL_0, SPI_CPHA_1, SPI_MSB_FIRST);
+    gpio_set_function(PIN_ADC_SCK, GPIO_FUNC_SPI);
+    gpio_set_function(PIN_ADC_MOSI, GPIO_FUNC_SPI);
+    gpio_set_function(PIN_ADC_MISO, GPIO_FUNC_SPI);
+    gpio_pull_up(PIN_ADC_MISO);                 /* without an ADC it reads 0xff and not noise */
+    clock_gpio_init(PIN_ADC_MCLK, CLOCKS_CLK_GPOUT0_CTRL_AUXSRC_VALUE_CLK_USB, 48000000 / MCLK_HZ);
+    leds_init();
+}

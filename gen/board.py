@@ -3,7 +3,9 @@
 
     python3 gen/board.py              hardware/BenchPower.kicad_pcb, whole
     python3 gen/board.py --planned    build/route/planned.kicad_pcb: placed, planes, pours and planned copper, no routes
-                                      (what tools/route.py hands to the router)
+    python3 gen/board.py --router SIDE STAGE...     build/route/in.kicad_pcb: the same with the routes of those stages, all
+                                      locked, no fills on the signal layers, and keep-outs that hold the router to one
+                                      side of the isolation barrier (pc or bench): what tools/route.py hands the router
 
 Runs inside KiCad's own Python (it relaunches itself there through tools/kienv.py). Board coordinates are millimetres
 from the board's top left corner, x right, y down; ORIGIN puts that corner on KiCad's page. After GPiBridge's gen/board.py.
@@ -114,16 +116,16 @@ def place(board, comps, nets, where):
 class Copper:
     """What gen/copper.py draws with: tracks, vias and zones in board millimetres."""
     def __init__(self, board, info):
-        self.b, self.info, self.n = board, info, {"track": 0, "via": 0, "zone": 0}
+        self.b, self.info, self.n, self.lock = board, info, {"track": 0, "via": 0, "zone": 0}, False
         self.layer = {n: board.GetLayerID(n) for n in stack.COPPER}
 
     def track(self, net, layer, a, b, w):
         if math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-4:
             return
-        t = pcbnew.PCB_TRACK(self.b); t.SetLayer(self.layer[layer]); t.SetStart(P(*a)); t.SetEnd(P(*b)); t.SetWidth(mm(w)); t.SetNet(self.info[net]); self.b.Add(t); self.n["track"] += 1
+        t = pcbnew.PCB_TRACK(self.b); t.SetLayer(self.layer[layer]); t.SetStart(P(*a)); t.SetEnd(P(*b)); t.SetWidth(mm(w)); t.SetNet(self.info[net]); t.SetLocked(self.lock); self.b.Add(t); self.n["track"] += 1
 
     def via(self, net, x, y, size=stack.VIA):
-        v = pcbnew.PCB_VIA(self.b); v.SetPosition(P(x, y)); v.SetWidth(mm(size[0])); v.SetDrill(mm(size[1])); v.SetNet(self.info[net]); self.b.Add(v); self.n["via"] += 1
+        v = pcbnew.PCB_VIA(self.b); v.SetPosition(P(x, y)); v.SetWidth(mm(size[0])); v.SetDrill(mm(size[1])); v.SetNet(self.info[net]); v.SetLocked(self.lock); self.b.Add(v); self.n["via"] += 1
 
     def zone(self, net, layers, pts, prio, clearance=0.2, width=0.2, connect="solid", name="", islands=False):
         z = pcbnew.ZONE(self.b)
@@ -145,6 +147,16 @@ class Copper:
         return z
 
 
+def keepout(board, name, x0, y0, x1, y1):
+    z = pcbnew.ZONE(board); z.SetIsRuleArea(True); z.SetZoneName(name)
+    z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(False)
+    z.SetLayerSet(pcbnew.LSET.AllCuMask(len(stack.COPPER)))
+    ch = pcbnew.SHAPE_LINE_CHAIN()
+    for p in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+        ch.Append(P(*p))
+    ch.SetClosed(True); z.Outline().AddOutline(ch); board.Add(z)
+
+
 def pads_of(fps):
     """Every pad: (reference, number, net, x, y, width, height on the board, drill, through-hole)."""
     out = []
@@ -158,7 +170,7 @@ def pads_of(fps):
 
 
 def main():
-    planned = "--planned" in sys.argv
+    planned, router = "--planned" in sys.argv, sys.argv[sys.argv.index("--router") + 1:] if "--router" in sys.argv else None
     comps, nets = read_netlist(BI.NETLIST)
     import solve, tiles
     where = FP.positions(tiles.tiles(solve.circuit()), FP.answers())
@@ -170,15 +182,23 @@ def main():
     fps, info = place(board, comps, nets, where)
     seed("copper")
     cu = Copper(board, info)
-    copper.planned(cu, pads_of(fps), where, fills=not planned or "--fills" in sys.argv)
+    cu.lock = router is not None
+    copper.planned(cu, pads_of(fps), where, fills=router is None)
     if not planned:
-        copper.routes(cu)
+        copper.routes(cu, router[1:] if router else None)
+    if router:
+        (x0, y0), (x1, y1) = copper.PC_AREA[0], copper.PC_AREA[2]
+        if router[0] == "pc":
+            for k, r in enumerate(((0, 0, FP.W, y0), (0, y1, FP.W, FP.H), (x1, y0, FP.W, y1))):
+                keepout(board, "bench side %d" % k, *r)
+        else:
+            keepout(board, "PC side", copper.PC_HOLE[0][0], copper.PC_HOLE[0][1], copper.PC_HOLE[2][0], copper.PC_HOLE[2][1])
     board.BuildConnectivity()
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
-    path = os.path.join(ROOT, "build", "route", "planned.kicad_pcb") if planned else BI.PCB
+    path = os.path.join(ROOT, "build", "route", "in.kicad_pcb" if router else "planned.kicad_pcb") if planned or router else BI.PCB
     os.makedirs(os.path.dirname(path), exist_ok=True)
     board.Save(path)
-    project.write(path)
+    project.write(path, barrier=router is None)
     print("board: %d parts, %d tracks, %d vias, %d zones -> %s" % (len(fps), cu.n["track"], cu.n["via"], cu.n["zone"], os.path.relpath(path, ROOT)))
     return 0
 

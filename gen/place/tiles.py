@@ -28,7 +28,7 @@ def fuse_springs(u, c1, ilm, dvdt, itim, en, w=1.0):
 
 # The data path of a port, drawn by gen/copper.py: down from the hub to the switch, on to the socket, the level resistors
 # and the clamps standing beside the pair with their pads on it. HALF is from the pair's middle to the middle of a leg.
-HALF = 0.1735
+HALF = 0.185
 
 
 def beside(y, xc, r_dp, r_dm, d_dp, d_dm):

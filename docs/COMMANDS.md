@@ -1,0 +1,204 @@
+# BenchPower: the commands
+
+Over USB, as a serial port (any baud rate). A line ends with a newline and is at most 511 characters. **Every example here is run by a test** (`firmware/test/test_docs.py`) on the simulated board: `→` is the reply, `✗` the error that is queued, `...` something that varies, `#` a remark. Each section starts from `*RST`.
+
+- **Only queries (`?`) answer.** A command that fails, and a query that fails, says nothing: ask `:SYSTem:ERRor?`. A command that fails changes nothing.
+- Capitals are the short form: `:SUPP:VOLT`, `:SUPPly:VOLTage` and `supply:volt` are the same. The first colon may be left out.
+- Parameters are separated by commas, blanks or both. Units may be written: `3.3V`, `500mA`.
+- Several commands in one line are separated by `;`, each written in full. Their answers come in one line. What follows one that fails is not done.
+- **Names:** `USB1` to `USB8` (1 to 4 are USB-A, 5 to 8 USB-C), `OUT1` to `OUT8` (12 V), `SUP1` to `SUP4`; to measure only, `RAIL5` and `INPUT`.
+
+The line's form, the error queue and `*IDN?` are the same on BenchRF.
+
+## USB ports: plugging and unplugging
+
+```
+:PORT 3 ON                      # 5 V, and 20 ms later D+ and D-: as a plug does it
+:PORT? 3                        → ON
+:PORT 3 OFF                     # data first, then 5 V
+:PORT 3 ON; :PORT:CYCLe 3,800   # out for 800 ms, and in again
+:PORT?                          → OFF,OFF,ON,OFF,OFF,OFF,OFF,OFF
+:PORT:LIMit 3,0.9               # A, 0.02 to 2 (USB5 to USB8: 3.3). 0.5 after *RST
+:PORT:LIMit? 3                  → 0.900
+```
+
+**The limit is hardware.** Each outlet's monitor compares every reading with it and pulls the outlet's own enable low, within about a millisecond, whether the firmware runs or not. The outlet stays off until it is switched on again.
+
+Power without data, or data exchanged (a board whose D+ and D- are swapped):
+
+```
+:PORT:DATA 2,OFF
+:PORT 2 ON                      # charges, but does not appear at the PC
+:PORT:DATA 2,ON                 # now it does
+:PORT:SWAP 2,ON                 # disconnected, exchanged, connected
+:PORT:SWAP? 2                   → ON
+:PORT:LEVels? 2                 → ...,...       # volts on D+ and D-, up to 3.3; on USB5 to USB8 also on CC A and CC B
+```
+
+## USB-C ports: what they offer, and other voltages
+
+```
+:PORT:CC 5,1.5                  # what the port says it can give: OFF, 0.5, 1.5 or 3 A. 0.5 after *RST
+:PORT 5 ON
+:PORT:ATTached? 5               → NONE          # A, B: a board is there, and which way round its plug is
+:PORT:CC 5,3,A                  # on one wire only
+:PORT:CC? 5                     → 3.0,A
+:PORT 5 OFF
+```
+
+A USB-C port can take its power from a programmable supply: 5 from 1, 6 from 2, 7 from 3, 8 from 4. **Above 5.5 V it is locked**, by a comparator in its fuse and not only here. `UNLock` opens that, until the port goes off:
+
+```
+:SUPPly:VOLTage 1,5.0; :SUPPly:CURRent 1,2; :SUPPly 1 ON
+:PORT:SOURce 5,SUPPly
+:PORT 5 ON
+:PORT 5 OFF
+:SUPPly 1 OFF; :SUPPly:CEILing 1,9; :SUPPly:VOLTage 1,9; :SUPPly 1 ON
+:PORT 5 ON                      ✗ 104
+:PORT:UNLock 5,ON
+:PORT 5 ON
+:MEASure:VOLTage? USB5          → ...           # rising: 9 V after 20 ms
+:SUPPly 1 OFF                   # takes the port off first
+:PORT? 5                        → OFF
+```
+
+## 12 V outputs
+
+```
+:OUTPut 1 ON
+:OUTPut:LIMit 1,2.5             # A, 0.02 to 3.5. 1 after *RST
+:OUTPut? 1                      → ON
+:OUTPut:CYCLe 1,300             # ms
+:OUTPut 1 OFF
+```
+
+## Programmable supplies
+
+```
+:SUPPly 2 ON                    ✗ -221          # a voltage first
+:SUPPly:VOLTage 2,3.3           # 0.8 to 20 V
+:SUPPly:CURRent 2,0.25          # A, 0.02 to 5, in steps of 0.05: it holds the current there and lets the voltage fall
+:SUPPly 2 ON
+:SUPPly:MODE? 2                 → VOLTAGE       # CURRENT: at its limit. RAMP, OFF
+:SUPPly:VOLTage 2,12            ✗ -222          # above its ceiling
+:SUPPly 2 OFF
+:SUPPly:CEILing 2,12            # the most this supply may ever be told, 5.3 after *RST. Only while it is off
+:SUPPly:VOLTage 2,12
+:SUPPly:RAMP 2,10               # V a second. 0: at once
+:SUPPly:CURRent 2,1
+:SUPPly 2 ON
+:SUPPly:VOLTage? 2              → 12.000
+:SUPPly:CYCLe 2,300             # ms off, and on again
+```
+
+**The ceiling is there so that a wrong number cannot reach a 3.3 V board.** It also chooses the step: 5 mV up to 5.3 V, 10 mV to 10.6, 15 mV to 15.9, 20 mV to 20. If the converter fails to hold the current, its monitor switches it off at 1.2 times the limit.
+
+## Measuring
+
+```
+:MEASure? INPUT                 → 12...,...,...    # V, A, W
+:MEASure:VOLTage? USB1          → ...
+:MEASure:CURRent? OUT3          → ...
+:MEASure:POWer? SUP2            → ...
+:MEASure:PEAK? USB1             → ...           # the largest current since this was last asked, or since it was switched on
+:MEASure:ALL?                   → USB1,...      # name, V, A of all twenty-two
+:MEASure:INput? 3               → ...           # a voltage input: V, the mean of 10 readings (10 ms)
+:MEASure:INput? 3,200           → ...           # of 200
+:MEASure:INput?                 → ...           # all sixteen, taken together
+:MEASure:TEMPerature?           → 35.0,35.0,35.0,25.0    # C: the 5 V converter, the supplies, the input, the air
+```
+
+**Calibrate the voltage inputs once** (their divider's resistors and the ADC's own 330 k are off by up to 4 %): a wire to ground, then a known voltage of 1 V or more, for each input; then keep it.
+
+```
+:CALibrate:CLEar
+:CALibrate:INput 3,0
+:CALibrate:SAVE
+```
+
+## What the input can promise
+
+```
+:BUDGet?                        → 7.0,228.0     # W: what is promised, and the most
+:OUTPut:LIMit 1,3; :OUTPut 1 ON; :OUTPut:LIMit 2,3; :OUTPut 2 ON
+:OUTPut:LIMit 3,3
+:OUTPut 3 ON                    ✗ 103           # 9 A of 8
+:OUTPut:LIMit 3,2; :OUTPut 3 ON
+:BUDGet?                        → 103.0,228.0
+:BUDGet:LIMit 120               # for a smaller 12 V supply than 20 A
+:SUPPly:VOLTage 1,5; :SUPPly:CURRent 1,5
+:SUPPly 1 ON                    ✗ 103
+```
+
+Every outlet that is on counts with its *limit*, not with what it draws: no board can then take another's power. The 5 V limits may add up to 10 A, the 12 V limits to 8 A, a supply to 60 W.
+
+## Contacts, probes, Qwiic
+
+```
+:CONTact 4 CLOSE                # a floating contact, 60 V and 0.8 A at the most
+:CONTact? 4                     → CLOSED
+:CONTact 4 OPEN
+:CONTact:PULSe 4,150            # presses a button for 150 ms
+:QWIic:POWer 1,ON               # 3.3 V on its red wire: only if the board there does not power it
+:QWIic:SCAN? 1                  → 0x44
+:QWIic:WRITe 1,0x44,0x10,0x2c   # address, then the bytes
+:QWIic:READ? 1,0x44,2           → 0x2c,0x2d
+:QWIic:READ? 1,0x44,1,0x07      → 0x07          # writes 0x07, then reads 1 byte
+:PROBe:RESet 1                  # a debug probe starts again
+:PROBe:BOOT 2                   # and into its USB bootloader, to be given its firmware
+:HUB:RESet A                    # the hub of USB1 to USB4; C: of USB5 to USB8
+:LIGHt:FIND USB6                # blinks white until the next one, or NONE
+```
+
+## Everything off, and what goes off by itself
+
+```
+:PORT 1 ON; :OUTPut 1 ON
+:OFF                            # as the red button: one wire to every switch
+:PORT?                          → OFF,OFF,OFF,OFF,OFF,OFF,OFF,OFF
+```
+
+When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIPPED` and why, and an error is queued (101, or 102 for all):
+
+| | |
+|---|---|
+| `LIMIT` | over its limit |
+| `FUSE` | its electronic fuse opened: a short circuit faster than the monitor, or no supply behind it |
+| `BUTTON` | the all-off button |
+| `INPUT`, `RAIL5` | the whole unit over 21 A, or the 5 V rail over 11 A: everything goes off, in hardware |
+| `HOT` | a converter over 95 C: everything |
+| `HOST` | the PC went away, with `:HOST:LOST DROP` |
+| `LOST` | a chip stopped answering |
+
+```
+:HOST:LOST DROP                 # when the PC's 5 V is gone for 5 s: everything off. Kept without power
+:HOST:LOST?                     → DROP
+:HOST:LOST HOLD                 # as delivered: the outputs stay as they are
+```
+
+**A restart of the controller changes no output.** The expanders keep them, and the firmware reads back what is on, with its limits. `*RST` switches everything off and sets the defaults.
+
+## The rest
+
+```
+*IDN?                           → Gallicchio,BenchPower,...,...
+*TST?                           → 0             # how many things are wrong; which, in the error (-330). Switches nothing
+:SYSTem:ERRor?                  → 0,"No error"
+:SYSTem:ERRor:COUNt?            → 0
+:SYSTem:VERSion?                → ...
+*CLS                            # forgets the errors
+*OPC?                           → 1
+:LST?                           → ...           # every command
+:PORTS?                         → 8
+:OUTPuts?; :SUPPLIES?           → 8;4
+```
+
+`:SYSTem:BOOTloader` restarts into the USB bootloader, for new firmware; so does `picotool reboot -f -u`. The outputs hold.
+
+| Error | |
+|---|---|
+| 101 | an outlet went off by itself |
+| 102 | everything did |
+| 103 | more than the input, a rail or a supply can promise |
+| 104 | the interlock of a USB-C port |
+| -102 to -363 | SCPI's own: `-113` no such command, `-222` out of range, `-221` not now, `-240` a chip does not answer |

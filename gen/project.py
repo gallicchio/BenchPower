@@ -34,7 +34,7 @@ DRU = '''(version 1)
 ''' % (BARRIER, BARRIER)
 
 
-def write(pcb=None):
+def write(pcb=None, barrier=True):
     base = os.path.splitext(pcb or BI.PCB)[0]
     pro = base + ".kicad_pro"
     d = json.load(open(pro)) if os.path.exists(pro) else {"meta": {"version": 3}}
@@ -43,7 +43,7 @@ def write(pcb=None):
     ds = d.setdefault("board", {}).setdefault("design_settings", {})
     ds.setdefault("rules", {}).update(LIMITS)
     ds.setdefault("defaults", {})
-    ds["track_widths"] = [0.0, 0.15, 0.22, 0.3, 0.5]
+    ds["track_widths"] = [0.0, 0.15, W, 0.3, 0.5]
     ds["via_dimensions"] = [{"diameter": 0.0, "drill": 0.0}] + [{"diameter": a, "drill": b} for a, b in (stack.VIA, stack.VIA_FINE)]
     sev = ds.setdefault("rule_severities", {})
     for k in ("lib_footprint_issues", "lib_footprint_mismatch", "footprint_symbol_mismatch", "silk_overlap", "silk_over_copper", "silk_edge_clearance", "text_height", "text_thickness"):
@@ -53,7 +53,7 @@ def write(pcb=None):
                                       "priority": 2147483647 if n == "Default" else i} for i, (n, tw, cl, vd, vr, dw, dg) in enumerate(CLASSES)],
                          "meta": {"version": 4}, "net_colors": None, "netclass_assignments": None, "netclass_patterns": [{"netclass": c, "pattern": p} for c, p in PATTERNS]}
     json.dump(d, open(pro, "w"), indent=2)
-    open(base + ".kicad_dru", "w").write(DRU)
+    open(base + ".kicad_dru", "w").write(DRU if barrier else "(version 1)\n")         # the router would hold every hole 5 mm away; its boards have keep-outs instead
     return pro
 
 

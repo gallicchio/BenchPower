@@ -1,0 +1,50 @@
+/* outlet.h: the twenty things this unit switches: USB ports 1 to 8, 12 V outputs 1 to 8, programmable supplies 1 to 4.
+ *
+ * Each has a limit that its own monitor enforces in hardware and that no loop here is part of. This file switches them in the
+ * right order, notices when one has gone off by itself, says why, and never promises more than the input can give. */
+#pragma once
+#include <stdbool.h>
+#include "board_tables.h"
+
+typedef enum { WHY_NONE, WHY_LIMIT, WHY_FUSE, WHY_BUTTON, WHY_INPUT, WHY_RAIL5, WHY_LOST, WHY_HOT, WHY_HOST } why;
+typedef enum { FROM_RAIL, FROM_SUPPLY } source;
+
+typedef struct {
+    bool on;
+    why tripped;                    /* why it went off by itself, until it is switched on or cleared */
+    float limit;                    /* A */
+    uint64_t since;                 /* when it was switched on or last changed */
+    unsigned low;                   /* readings in a row that found no voltage on it */
+} outlet;
+extern outlet outlets[N_OUTLET];
+extern const char *const why_words[];
+
+typedef struct { bool data, swap, unlocked; source from; float cc; int cc_side; } usb_port;    /* cc: 0, 0.5, 1.5 or 3 A; side: 0 both, 1 A, 2 B */
+extern usb_port ports[8];
+typedef struct { float volts, ceiling, range, ramp, at; bool limiting; } supply_state;    /* ramp: V/s, 0 none; at: where the ramp is; volts: 0 until it is set */
+extern supply_state sup[4];
+
+void outlets_start(void);                       /* takes over what is on, if the board kept its outputs while the controller restarted */
+void outlets_reset(void);                       /* everything off, every setting to its default */
+void outlets_task(void);                        /* one monitor a call; ramps; trips */
+bool outlet_on(unsigned o);
+bool outlet_off(unsigned o);
+bool outlet_limit(unsigned o, float amps);
+float outlet_limit_most(unsigned o);
+void outlet_name(unsigned o, char *out);        /* "USB3", "OUT3", "SUP3"; and "RAIL5" and "INPUT" for the two monitors */
+
+bool port_data(int p, bool connected);          /* p: 0 to 7 */
+bool port_swap(int p, bool swapped);
+bool port_source(int p, source from);
+bool port_unlock(int p, bool on);
+bool port_cc(int p, float amps, int side);
+
+bool supply_set_volts(int s, float volts);
+bool supply_set_ceiling(int s, float volts);
+
+bool everything_off(why because);               /* by the hardware line that the button pulls */
+bool held_off(void);                            /* that line is low now */
+
+float budget_watts(void);                       /* what the input has promised */
+extern float budget_most;
+extern float hot_limit;                         /* C: above it at any thermistor of the converters, everything off */

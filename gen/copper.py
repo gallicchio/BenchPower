@@ -321,14 +321,15 @@ def planned(cu, pads, where, fills=True):
     print("   plane pads without a via of their own: %d%s" % (len(missed), (" (" + " ".join(missed[:60]) + ")") if missed else ""))
 
 
-def routes(cu):
-    """The router's work, kept in gen/routes.json: [net, layer, x0, y0, x1, y1, width] and [net, x, y, diameter, drill]."""
+def routes(cu, stages=None):
+    """The router's work, kept in gen/routes.json by tools/route.py, stage by stage: [net, layer, x0, y0, x1, y1, width] and
+    [net, x, y, diameter, drill]. All the stages, or those named."""
     path = os.path.join(HERE, "routes.json")
-    if not os.path.exists(path):
+    d = json.load(open(path)) if os.path.exists(path) else {}
+    if not d:
         print("   no gen/routes.json: the board is not routed")
-        return
-    d = json.load(open(path))
-    for net, layer, x0, y0, x1, y1, w in d["tracks"]:
-        cu.track(net, layer, (x0, y0), (x1, y1), w)
-    for net, x, y, a, b in d["vias"]:
-        cu.via(net, x, y, (a, b))
+    for stage in d if stages is None else [x for x in stages if x in d]:
+        for net, layer, x0, y0, x1, y1, w in d[stage]["tracks"]:
+            cu.track(net, layer, (x0, y0), (x1, y1), w)
+        for net, x, y, a, b in d[stage]["vias"]:
+            cu.via(net, x, y, (a, b))

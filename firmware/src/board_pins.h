@@ -1,0 +1,32 @@
+/* Written by gen/firmware_tables.py from gen/pins.py. Do not edit. */
+#pragma once
+#define PIN_I2CA_SDA 0
+#define PIN_I2CA_SCL 1
+#define PIN_I2CB_SDA 2
+#define PIN_I2CB_SCL 3
+#define PIN_QW1_SDA_M 4
+#define PIN_QW1_SCL_M 5
+#define PIN_QW2_SDA_M 6
+#define PIN_QW2_SCL_M 7
+#define PIN_ADC_MISO 8
+#define PIN_ADC_CS1_N 9
+#define PIN_ADC_SCK 10
+#define PIN_ADC_MOSI 11
+#define PIN_ADC_CS2_N 12
+#define PIN_ADC_DRDY_N 13
+#define PIN_MUX_S0 14
+#define PIN_MUX_S1 15
+#define PIN_MUX_S2 16
+#define PIN_MUX_S3 17
+#define PIN_LED_DATA 18
+#define PIN_ALLOFF_N 19
+#define PIN_HOST_PRESENT 20
+#define PIN_ADC_MCLK 21
+#define PIN_PRB1_RUN 22
+#define PIN_PRB2_RUN 23
+#define PIN_PRB_BOOT_N 24
+#define PIN_ADC_SYNC_N 25
+#define PIN_MUX1_OUT 26
+#define PIN_MUX2_OUT 27
+#define PIN_DBG_TX 28
+#define PIN_DBG_RX 29

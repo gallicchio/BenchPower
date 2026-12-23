@@ -1,0 +1,135 @@
+#include "board.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include "analog.h"
+#include "board_pins.h"
+#include "commands.h"
+#include "errors.h"
+#include "hal.h"
+#include "inputs.h"
+#include "lines.h"
+#include "monitor.h"
+#include "outlet.h"
+#include "panel.h"
+#include "settings.h"
+
+#define HOST_GONE_US 5000000        /* a PC that restarts its USB is back within this */
+
+void board_start(void)
+{
+    settings_load();
+    outlets_start();
+    inputs_start();
+}
+
+/* The PC is there while its 5 V reaches the isolator. A PC asleep may keep that up: then the outputs hold, whatever is chosen. */
+static void host_watch(void)
+{
+    static uint64_t seen;
+    static bool ever, dropped;
+    if (hal_get(PIN_HOST_PRESENT)) {
+        seen = hal_us();
+        ever = true;
+        dropped = false;
+    } else if (ever && !dropped && kept.drop_with_host && hal_us() - seen > HOST_GONE_US) {
+        dropped = true;
+        everything_off(WHY_HOST);
+        err(E_ALL_OFF, "the PC went away");
+    }
+}
+
+void board_task(void)
+{
+    hal_poll();
+    outlets_task();
+    host_watch();
+    panel_task();
+}
+
+void board_wait_ms(uint32_t ms)
+{
+    uint64_t end = hal_us() + 1000ull * ms;
+    while (hal_us() < end)
+        board_task();
+}
+
+void board_reset(void)
+{
+    outlets_reset();
+    for (int n = 0; n < 8; n++)
+        contact_set(n, false);
+    panel_find(-1);
+}
+
+static const uint8_t contacts[8] = {L_CONT1, L_CONT2, L_CONT3, L_CONT4, L_CONT5, L_CONT6, L_CONT7, L_CONT8};
+bool contact_set(int n, bool closed) { return line_drive(contacts[n], closed) || err(E_HARDWARE, "the expander of contact %d does not answer", n + 1); }
+int contact_state(int n) { return line_state(contacts[n]) == 1; }
+bool qwiic_power(int n, bool on) { return line_drive(L_EN_QW1 + (unsigned)n, on) || err(E_HARDWARE, "the expander does not answer"); }
+int qwiic_powered(int n) { return line_state(L_EN_QW1 + (unsigned)n) == 1; }
+
+bool probe_restart(int n, bool to_bootloader)
+{
+    unsigned run = n ? PIN_PRB2_RUN : PIN_PRB1_RUN;
+    if (to_bootloader)
+        hal_pull_low(PIN_PRB_BOOT_N, true);         /* shared by the two: only the one that restarts looks at it */
+    hal_pull_low(run, true);
+    hal_delay_us(2000);
+    hal_pull_low(run, false);
+    if (to_bootloader) {
+        hal_delay_us(20000);
+        hal_pull_low(PIN_PRB_BOOT_N, false);
+    }
+    return true;
+}
+
+bool hub_restart(char which)
+{
+    unsigned line = which == 'A' ? L_HUBA_RST_N : L_HUBC_RST_N;
+    if (!line_drive(line, false))
+        return err(E_HARDWARE, "the expander does not answer");
+    hal_delay_us(1000);
+    return line_float(line);                        /* its resistor to the 3.3 V rail's power-good holds it up */
+}
+
+static int fault(char *out, size_t size, const char *what)
+{
+    size_t n = strlen(out);
+    snprintf(out + n, size - n, "%s%s", n ? "," : "", what);
+    return 1;
+}
+
+int board_test(char *out, size_t size)
+{
+    int bad = 0;
+    char n[16];
+    *out = 0;
+    for (unsigned x = 0; x < N_EXPANDER; x++)
+        if (!lines_answer(x)) {
+            sprintf(n, "X%u", x + 1);
+            bad += fault(out, size, n);
+        }
+    for (unsigned m = 0; m < N_MONITOR; m++)
+        if (!monitor_answers(m)) {
+            outlet_name(m, n);
+            bad += fault(out, size, strcat(n, ":MON"));
+        }
+    for (unsigned c = 0; c < 2; c++)
+        if (!inputs_answer(c))
+            bad += fault(out, size, c ? "ADC2" : "ADC1");
+    for (unsigned t = 0; t < N_TEMP; t++) {
+        float v = analog_celsius(t);
+        if (!(v > -20 && v < 90)) {
+            sprintf(n, "TEMP%u", t + 1);
+            bad += fault(out, size, n);
+        }
+    }
+    float r5 = analog_rail5(), r3 = analog_rail3(), in = monitor_read(MON_IN) ? readings[MON_IN].v : 0;
+    if (!(r5 > 4.9f && r5 < 5.5f))
+        bad += fault(out, size, "5V");
+    if (!(r3 > 3.1f && r3 < 3.5f))
+        bad += fault(out, size, "3V3");
+    if (!(in > 10.8f && in < 13.2f))
+        bad += fault(out, size, "12V");
+    return bad;
+}

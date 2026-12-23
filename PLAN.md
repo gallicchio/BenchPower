@@ -106,7 +106,7 @@ About 200 x 150 mm, six layers, parts on one side (*est.*). USB on the front edg
 1. **480 Mbit/s through an isolator, two hubs and a data switch on a first board.** One USB-A port gets a bypass footprint round its data switch, for comparison.
 2. **Size.** About 900 parts (*est.*). Repeated tiles, laid once, keep it possible.
 3. **Four switching supplies beside USB.** Opposite ends of the board.
-4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins, and the firmware takes either.
+4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
 5. **Heat:** 4.5 W a supply at 60 W (*est.*), 2.6 W in the 5 V converter at 10 A.
 
 ## 9. Questions
