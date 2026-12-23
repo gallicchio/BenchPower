@@ -93,6 +93,23 @@ Everything at once would ask 418 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 
 **How it is laid.** Each block is a tile, solved once by annealing (`gen/place/`) and copied; the planes, the currents' pours and the USB pairs are planned by `gen/copper.py`; a router does the rest (`tools/route.py`), and its result is kept in `gen/routes.json`.
 
+### What the parts cost
+
+<!-- parts -->
+| Block | Parts | USD a board | The dearest in it |
+|---|---:|---:|---|
+| Four programmable supplies | 168 | 18.59 | 4 TPS55288 $8.58, 44 22u $2.75, 4 INA226 $2.60, 8 4u7 $1.18 |
+| Eight 12 V outputs | 136 | 17.62 | 8 TPS259474L $8.39, 8 INA226 $5.20, 8 5.5x2.1 $1.81, 8 WS2812B-2020 $0.73 |
+| Eight USB ports | 328 | 27.83 | 12 TPS259474L $12.58, 8 TS5USBC402 $5.25, 8 INA226 $5.20, 4 USB-A $0.83 |
+| Input, 5 V and 3.3 V | 66 | 10.17 | 1 LM74800 $2.56, 1 TPS56A37 $2.18, 2 INA226 $1.30, 16 22u $1.00 |
+| PC's side, isolator and hubs | 92 | 25.12 | 1 ADuM3165 $16.77, 4 USB2514B $7.19, 5 24MHz $0.48, 36 100n $0.31 |
+| Controller and two debug probes | 126 | 8.64 | 3 RP2354A $3.73, 3 12MHz $1.18, 6 SH 1x3 $1.12, 3 3u3 $1.05 |
+| Voltage inputs, contacts, sensors, lights, expanders | 140 | 20.86 | 2 ADS131M08 $8.70, 8 GAQY212GS $4.13, 4 TCA6416A $3.35, 1 TCA9539 $1.28 |
+| **All** | **1056** | **128.82** | |
+<!-- /parts -->
+
+JLCPCB's prices on the day of the release, for two boards' worth. The rest of an order (boards, stencil, feeders for 69 codes that are not Basic, minimum quantities, duty, shipping) is in `mfg/release/COST.md`: about $710 of goods and $1,010 delivered for 5 boards with 2 assembled; $420 of the goods is the same however many are assembled.
+
 ## 7. Order of work, and where it stands
 
 | | State |
@@ -113,10 +130,10 @@ Everything at once would ask 418 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 ## 8. Risks, largest first
 
 1. **480 Mbit/s through an isolator, two hubs and a data switch on a first board.** The controller hangs on hub 0 and the probes behind one hub more, neither through a data switch: if they work and a port does not, the fault is in that port's switch or hub.
-2. **Size.** 1056 parts, of about 110 order codes. Repeated tiles, laid once, keep it possible.
+2. **Size.** 1056 parts, of 107 order codes. Repeated tiles, laid once, keep it possible.
 3. **Four switching supplies beside USB.** Opposite ends of the board.
 4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
-5. **Cost.** About $707 of goods and $1,013 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $248 of it is duty). The brief guessed $700.
+5. **Cost.** About $710 of goods and $1,010 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $248 of it is duty). The brief guessed $700.
 6. **The USB-A sockets are rated 1.5 A** and the ports go to 2 A when asked (0.5 A after a reset).
 7. **Heat:** 4.5 W a supply at 60 W (*est.*), 2.6 W in the 5 V converter at 10 A.
 
