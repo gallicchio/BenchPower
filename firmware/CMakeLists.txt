@@ -2,7 +2,9 @@
 # the SDK, runs this, and makes the .uf2 from what comes out.
 cmake_minimum_required(VERSION 3.13)
 
-set(PICO_SDK_PATH ${CMAKE_CURRENT_LIST_DIR}/.deps/pico-sdk CACHE PATH "the Pico SDK")
+# its real path: in a reviewer's clone .deps/pico-sdk is a link, and the SDK's own cmake cannot configure through one a second time
+get_filename_component(SDK_HERE ${CMAKE_CURRENT_LIST_DIR}/.deps/pico-sdk REALPATH)
+set(PICO_SDK_PATH ${SDK_HERE} CACHE PATH "the Pico SDK")
 set(PICO_PLATFORM rp2350-arm-s)
 set(PICO_BOARD benchpower)
 set(PICO_BOARD_HEADER_DIRS ${CMAKE_CURRENT_LIST_DIR}/boards)
