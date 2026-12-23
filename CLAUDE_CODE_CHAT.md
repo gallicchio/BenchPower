@@ -131,3 +131,22 @@ A local git repository with one commit; no remote.
 - **Not checked:** whether the GitHub project is public. `gh` is not installed on `jyzen`.
 - **Files changed to match:** [`HANDOFF.md`](HANDOFF.md) (the state, the command to set the remote again if the sync does not carry it to `bell`, and that the next entry is Prompt 7), [`AGENTS.md`](AGENTS.md) (Git), and this log's header. Committed locally.
 - **The same was done in `~/pcbs/BenchRF`.**
+
+## Prompt 7 (2026-12-23, 00:57)
+
+> Start designing the project (schematic and PCB) as described here. If you ask questions in the next 30 minutes or so, I'll be able to answer them. Otherwise, I'll probably be asleep and you should just keep going. Log this, like other prompts and our responses, in CLAUDE_CODE_CHAT.md. Your responses there should be as close as possible to your responses here in the chat.
+
+### Questions asked at 00:58 - 01:05, and Jason's answers
+
+Each was put with a recommendation; the choice is his.
+
+| Question | Options offered | Jason's answer |
+|---|---|---|
+| Eight switched 12 V outputs: how much current each, and in total? | 3 A each, 8 A total (recommended); 2 A each, 8 A; 5 A each, 15 A | **3 A each, 8 A total** |
+| Four programmable supplies: how much output each? | 3 A up to 45 W (recommended); 5 A up to 60 W; 2 A up to 30 W | **5 A, up to 60 W** |
+| Connectors for the 12 V outputs and the programmable supplies? | Barrel jacks, plus terminals (recommended); barrel on supplies only; terminals everywhere | **Barrel jacks (5.5 x 2.1 mm, centre positive) on all 12, plus a pluggable screw terminal beside each programmable supply** |
+| 16 voltage inputs and 8 contact closures: is it right that they are out? | Leave them out (recommended); keep a few contact closures; keep both | **Keep both** |
+| How big a 12 V supply should the input be designed for? (All loads at once would be about 390 W, so the total is shared.) | 12 V 20 A, 240 W (recommended); 12 V 12.5 A; 24 V 10 A | **12 V, 20 A (240 W)** |
+| When the PC goes away, what do the outputs do? | Hold (recommended); drop; hold, then drop after a time | **Hold their state** |
+| How many debug probes? | Two (recommended); one; four | **Two** |
+| Which USB IDs, for this board and BenchRF? | pid.codes, one each (recommended); Raspberry Pi's scheme; keep the test ID | **pid.codes, one each; the test ID until then. The request is drafted for Jason's approval and not sent without it** |
