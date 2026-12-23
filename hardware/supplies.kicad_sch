@@ -6344,7 +6344,7 @@
 		(property "Description" "" (at 154.9400 81.2800 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(pin "1" (uuid "39b1ddec-751f-5a3b-0948-30a9cca0b140"))
 		(instances (project "BenchPower" (path "/e9763924-5f14-8dd3-9de0-04701332b052" (reference "#FLG012") (unit 1)))))
-	(text_box "TPS55288: four-switch buck-boost converter, the 12 V side's\npair outside, the output's pair inside.\n- The voltage comes over I2C in 20 mV steps, the current\n  limit in 50 mA steps across the 10 mohm it shares with the\n  monitor.\n- RILIM 31k6: 10.4 A peak in the inductor. FSW 49.9k: 400\n  kHz.\n- MODE gives the address, 0x74 or 0x75, two on each bus." (exclude_from_sim no) (at 252.7300 231.1400 0) (size 55.8800 16.5100)
+	(text_box "TPS55288: four-switch buck-boost converter, the 12 V side's\npair outside, the output's pair inside.\n- The voltage comes over I2C in steps of 5 to 20 mV, the\n  current limit in 50 mA steps across the 10 mohm it shares\n  with the monitor.\n- RILIM 31k6: 10.4 A average in the inductor. FSW 49.9k: 400\n  kHz.\n- MODE gives the address, 0x74 or 0x75, two on each bus." (exclude_from_sim no) (at 252.7300 231.1400 0) (size 54.6100 16.5100)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.00 1.00)) (justify left top)) (uuid "bf782a85-1dc2-0467-bfc1-ae6f431fd395"))
 	(wire (pts (xy 187.9600 88.9000) (xy 177.8000 88.9000)) (stroke (width 0) (type default)) (uuid "5759b749-685f-c934-b913-fd81c5de62c2"))

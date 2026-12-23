@@ -4,9 +4,8 @@
     python3 gen/library.py      writes hardware/lib/BenchPower.pretty
 
 Top view, millimetres, y down. A pad is (number, [rectangles (x0, y0, x1, y1)]) or (number, "disc", x, y, diameter); a
-pad of several rectangles becomes one custom pad. The footprints copied from Jason's other boards (the barrel jack and
-the eFuse from CostasLink-FMC; the RP2350A and its inductor, Raspberry Pi's own, from GPiBridge) are in the same folder
-and are not written here.
+pad of several rectangles becomes one custom pad. The footprints copied from Jason's other boards (the eFuse from
+CostasLink-FMC; the RP2350A and its inductor, Raspberry Pi's own, from GPiBridge) are in the same folder and are not written here.
 """
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +47,27 @@ def yfp0012():
 def fuse2410():
     """A 2410 fuse, 6.1 x 2.6 mm: pads that take end caps from 1.0 to 1.9 mm long."""
     return "Fuse_2410_6125Metric", "Fuse 2410 (6.1 x 2.6 mm)", [("1", [box(-2.45, 0, 2.7, 2.9)]), ("2", [box(2.45, 0, 2.7, 2.9)])], (6.1, 2.6)
+
+
+def barrel():
+    """DC-005-5A-2.0, XKB's drawing (rev. A0). The origin is on the jack's axis, over which terminals 1 and 2 stand; terminal 3 is 4.7 mm beside it, outside
+    the 9.0 mm body. The footprint copied from another board had its outline centred between the two rows: 2.35 mm off, and a body here would have
+    stood 0.7 mm inside the next screw terminal."""
+    name = "BarrelJack_XKB_DC-005-5A-2.0_Horizontal"
+    L = ['(footprint "%s"' % name, '\t(version 20241229)', '\t(generator "benchpower")', '\t(layer "F.Cu")',
+         '\t(descr "XKB DC-005-5A-2.0, a 5.5 x 2.1 mm barrel jack, 5 A: 1 the pin (+), 2 the sleeve, 3 a contact that a plug opens; the mouth is at -x")', '\t(attr through_hole)',
+         '\t(property "Reference" "REF**" (at 0 -5.6 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))',
+         '\t(property "Value" "%s" (at 0 7 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))' % name]
+    front, back, half = -10.65, 3.35, 4.5                                      # 7.7 and 13.6 mm from the mouth to terminals 2 and 1; 14.0 mm long; 9.0 wide
+    for n, x, y, w, h in (("1", 2.95, 0, 1, 3.5), ("2", -2.95, 0, 1, 3.5), ("3", -0.05, 4.7, 3.5, 1)):
+        L.append('\t(pad "%s" thru_hole oval (at %.2f %.2f) (size %.2f %.2f) (drill oval %.2f %.2f) (layers "*.Cu" "*.Mask"))' % (n, x, y, w + 0.9, h + 0.9, w, h))
+    for (x0, y0, x1, y1) in ((front, -half, back + 0.9, -half), (front, half, -2.5, half), (2.4, half, back + 0.9, half), (back + 0.9, -half, back + 0.9, half)):
+        L.append('\t(fp_line (start %.2f %.2f) (end %.2f %.2f) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))' % (x0, y0, x1, y1))
+    L.append('\t(fp_rect (start %.2f %.2f) (end %.2f %.2f) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))' % (front, -half, back, half))
+    x0, y0, x1, y1 = front - 0.25, -half - 0.25, back + 0.8, half + 0.25        # the body, terminal 1's pad behind it and terminal 3's beside it
+    L.append('\t(fp_poly (pts %s) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))'
+             % " ".join("(xy %.2f %.2f)" % q for q in ((x0, y0), (x1, y0), (x1, y1), (2.4, y1), (2.4, 5.9), (-2.5, 5.9), (-2.5, y1), (x0, y1))))
+    open(os.path.join(OUT, name + ".kicad_mod"), "w").write("\n".join(L + [")"]) + "\n")
 
 
 def terminal():
@@ -130,5 +150,8 @@ if __name__ == "__main__":
     for f in (rpm0026a, rpa0010a, yfp0012, fuse2410):
         write(*f())
         print("wrote", f()[0])
+    barrel()
     terminal()
     xt60()
+    import models3d
+    models3d.write()

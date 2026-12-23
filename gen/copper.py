@@ -174,7 +174,8 @@ for _n in range(5, 9):
     _x = 88.0 + 18.5 * (_n - 5)
     FIELDS += [("VBUS%d" % _n, ["B.Cu"], [(_x + 5.2, 122.3), (_x + 13.7, 122.3), (_x + 13.7, 141.6), (_x + 5.2, 141.6)], (_x + 7.3, 122.8, _x + 8.6, 128.4), 0.9)]
     FIELDS += [("VBUS%d" % _n, [], None, b, 0.9) for b in ((_x + 5.7, 136.6, _x + 8.5, 141.4), (_x + 10.1, 136.6, _x + 12.4, 141.4))]
-FIELDS.append(("12V", ["F.Cu", "B.Cu"], [(181.6, 121.4), (186.0, 121.4), (186.0, 127.4), (181.6, 127.4)], (182.0, 121.8, 185.7, 127.0), 0.9))      # the 5 V converter's input
+FIELDS.append(("12V", ["F.Cu", "B.Cu"], [(181.6, 121.4), (186.0, 121.4), (186.0, 124.0), (185.3, 124.0), (185.3, 124.95), (186.0, 124.95), (186.0, 127.4), (181.6, 127.4)],
+               (182.0, 121.8, 185.7, 127.0), 0.9))                               # the 5 V converter's input; the notch lets its ground through to C231
 
 
 GAPS = [(129.4, 29.5, 131.0, 31.2)]                                           # no vias here: the ground of TH502, inside the 12 V input's field, gets out this way
@@ -211,6 +212,41 @@ def regulators(cu, v, where, nets_of):
         for net, pts in ((tag + "_UDP", [(0.4, -3.438), (0.4, -4.0), (-1.15, -5.55), (-1.15, -6.92)]), (tag + "_UDM", [(0.8, -3.438), (0.775, -3.463), (0.775, -4.101), (-0.1, -4.976), (-0.1, -6.92)])):
             for p, q in zip(pts, pts[1:]):
                 cu.track(net, "F.Cu", T(p), T(q), 0.15)
+        cu.bare(["In1.Cu"], [T(p) for p in ((1.8, -4.0), (2.35, -4.0), (2.35, -6.05), (3.1, -6.05), (3.1, -8.1), (2.3, -8.1), (2.3, -6.65), (1.8, -6.1))], "no ground under LX_" + tag)      # RP2350 data sheet, figure 27
+
+
+# ---- ground, where a converter's current goes into it ----------------------------------------------------------------------------
+# More vias than pad_vias would give, each if there is room: in the chip's own coordinates, and two in every pad of a 22 uF capacitor.
+CHIP_GROUND = {"U210": [(-0.21, -1.45), (-0.21, -0.92), (-0.21, -0.38), (-0.21, 0.15), (-0.7, -1.3), (-0.7, -0.75), (-0.7, -0.15)],
+               "U3#00": [(-0.625, -0.5), (-0.625, 0.0), (-0.625, 0.5), (-0.625, 1.02)]}
+
+
+def chip_grounds(v, where, pads):
+    for ref, spots in CHIP_GROUND.items():
+        for r in [ref.replace("#", str(n)) for n in range(1, 5)] if "#" in ref else [ref]:
+            x0, y0, rot = where[r]
+            c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+            k = sum(v.put("GND", round(x0 + x * c + y * s, 4), round(y0 - x * s + y * c, 4), stack.VIA_FINE) for x, y in spots)
+            print("   %s: %d vias more in its ground" % (r, k))
+    for ref, num, net, x, y, w, h, drill, tht in pads:
+        if ref[0] == "C" and net in ("GND", "12V", "5V", "3V3") and 1.1 < min(w, h) < 1.2 and 1.75 < max(w, h) < 1.85 and plane_at(net, x, y):
+            for t in (-0.45, 0.45):
+                v.put(net, x + (t if w > h else 0), y + (t if h > w else 0), stack.VIA)
+
+
+# the supplies' second bootstrap and VCC capacitors to their pins, on the front inside what the router may not cross
+SUPPLY_PINS = [("19", "S#_VCC", [(17.575, 20.75), (16.9, 20.75), (15.85, 21.8), (15.625, 21.9)], 0.3), ("20", "S#_B2", [(15.28, 20.55), (15.05, 20.85), (15.05, 21.988)], 0.2)]
+
+
+def supply_pins(cu, pads):
+    at = {(p[0], str(p[1])): (p[2], p[3], p[4]) for p in pads}
+    size = _tiles()["supply"]["size"]
+    for n, (_, xy, turn) in enumerate([(a, xy, turn) for name, a, xy, turn in FP.PLACED if name == "supply"], 1):
+        for pin, net, way, w in SUPPLY_PINS:
+            net = net.replace("#", str(n)); q = [FP.out(p, size, xy, turn) for p in way]
+            assert at["U3%d00" % n, pin][0] == net and math.dist(q[-1], at["U3%d00" % n, pin][1:]) < 0.35, "U3%d00.%s has moved" % (n, pin)
+            for a, b in zip(q, q[1:]):
+                cu.track(net, "F.Cu", a, b, w)
 
 
 def debug_ways_out(cu, v, pads):
@@ -254,7 +290,18 @@ ISN = [(16.0, 25.085), (16.55, 25.085), (15.6, 26.035), (15.6, 31.2), (14.4, 32.
 MEASURED = {(t[0] % n if "%" in t[0] else t[0], pin) for t in SENSE.values() for n in t[1] for pin in ("8", "9", "10")}
 
 
+SENSED = []                                                                    # the tracks and vias of senses()
+
+
 def senses(cu, v, pads):
+    cu.marked = SENSED
+    try:
+        _senses(cu, v, pads)
+    finally:
+        cu.marked = None
+
+
+def _senses(cu, v, pads):
     net, at = {(p[0], str(p[1])): p[2] for p in pads}, {(p[0], str(p[1])): p[3:5] for p in pads}
     for tile, (ref, numbers, ways) in SENSE.items():
         placed = [(a, xy, turn) for name, a, xy, turn in FP.PLACED if name == tile]
@@ -310,6 +357,7 @@ def lanes(cu, v, where):
         rx, ry, _ = where["R3%d06" % n]
         ux, uy, _ = where["U1%d01" % (n + 4)]
         sx = rx + 3.4
+        SHUNTS.append((rx + 1.7, ry - 1.8, rx + 6.0, ry + 1.8))
         path = [(sx, ry)] + [(ux if x is None else x, y) for x, y in route[n]]
         path += [(ux, path[-1][1]), (ux, uy - 2.0)]
         a = LANE / 2
@@ -455,7 +503,8 @@ GUARD = {
                (4.6, 23.9, 7.7, 25.4),                  # 12 V, from the upper MOSFET to the same capacitors
                (4.8, 13.0, 11.3, 20.1),                 # SW1, from the MOSFETs to the coil
                (13.6, 13.0, 19.5, 21.2),                # SW2, from the chip to the coil
-               (13.9, 26.2, 19.6, 31.4)],               # the output, from the chip past its capacitors to the shunt
+               (13.9, 26.2, 19.6, 31.4),                # the output, from the chip past its capacitors to the shunt
+               (11.3, 9.8, 13.6, 20.1)],                # under the coil, between its pads
     "buck3": [(9.9, 9.55, 11.0, 9.95)],
     "usba": [(7.2, 7.5, 8.5, 11.5)],                    # from the fuse to the shunt
     "usbc": [(4.7, 6.9, 6.5, 8.6), (5.5, 8.6, 7.6, 10.4), (6.6, 10.4, 9.1, 12.1), (8.6, 8.6, 10.3, 10.4), (9.2, 6.9, 11.0, 8.6)],      # from both fuses to the shunt
@@ -464,7 +513,18 @@ GUARD = {
 # where a pour narrows into a fuse's middle pads: no via either, as one is as wide as the neck
 NECKS = {"usba": [(6.7, 3.9, 8.2, 4.95), (7.2, 7.45, 8.6, 9.0)],
          "usbc": [(3.7, 3.2, 5.2, 4.4), (9.7, 3.2, 11.2, 4.4), (4.2, 6.85, 5.9, 8.6), (9.7, 6.85, 11.5, 8.6)],
-         "out12": [(7.7, 2.2, 9.2, 3.35), (8.2, 5.85, 9.6, 7.4)]}
+         "out12": [(7.7, 2.2, 9.2, 3.35), (8.2, 5.85, 9.6, 7.4)],
+         "controller": [(13.75, 7.0, 14.25, 10.1), (13.75, 5.05, 15.15, 7.2)],      # the core regulators' switching node, Raspberry Pi's pour
+         "probe": [(12.95, 6.4, 13.45, 9.5), (12.95, 4.45, 14.35, 6.6)]}
+NECKS["usbc"].append((4.65, 35.7, 13.85, 41.9))                               # under the USB-C sockets' grounded shells, which stand on the solder mask
+SCREW = 4.0                                                                   # nothing but ground within 4 mm of a mounting hole's middle, on the outsides
+# where a row of vias, each harmless alone, closed a lane, or one track parted a pour (tools/lane_cuts.py, 2026-12-23)
+PINCH = [("B.Cu", (129.6, 41.0, 133.6, 43.75), True), ("B.Cu", (117.7, 88.8, 120.7, 92.2), True),                 # supply 1's lane
+         ("B.Cu", (99.6, 101.05, 103.5, 102.75), True),
+         ("B.Cu", (123.0, 98.9, 125.7, 101.3), True), ("B.Cu", (124.8, 97.2, 126.75, 99.2), True),                 # supply 2's
+         ("F.Cu", (107.9, 21.7, 111.2, 22.6), False), ("F.Cu", (106.0, 130.3, 110.6, 134.6), False),            # OUT 8, before its jack; USB 6's 5 V
+         ("F.Cu", (187.2, 123.4, 188.9, 125.0), False), ("F.Cu", (185.7, 124.9, 187.1, 126.7), False)]            # the 5 V converter's ground, to its input capacitors
+FUSE = (131.1, 12.9, 133.9, 17.9)                                             # under F200
 
 
 def guards():
@@ -474,9 +534,12 @@ def guards():
             for x0, y0, x1, y1 in table.get(name, ()):
                 a, b = FP.out((x0, y0), _tiles()[name]["size"], xy, turn), FP.out((x1, y1), _tiles()[name]["size"], xy, turn)
                 yield min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])
-    return [("F.Cu", r, False) for r in out(GUARD)] + [("F.Cu", (ux - 1.3, uy - 5.3, ux + 1.3, uy - 1.2), False) for ux, uy in FUSES] + [("F.Cu", r, True) for r in out(NECKS)] + [("B.Cu", r, False) for r in LANES]
+    return [("F.Cu", r, False) for r in out(GUARD)] + [("F.Cu", (ux - 1.3, uy - 5.3, ux + 1.3, uy - 1.2), False) for ux, uy in FUSES] + [("F.Cu", r, True) for r in out(NECKS)] + [("B.Cu", r, False) for r in LANES] \
+        + [(l, (x - SCREW, y - SCREW, x + SCREW, y + SCREW), True) for x, y in FP.HOLES for l in ("F.Cu", "B.Cu")] + [("F.Cu", FUSE, False)] \
+        + PINCH + [("F.Cu", r, False) for r in SHUNTS]
 
 
+SHUNTS = []                                                                   # between a supply's shunt and its output capacitor (lanes())
 LANES = []                                                                    # the lanes themselves, on the back
 FUSES = []                                                                    # the USB-C ports' second fuses, where the lanes come up (lanes())
 
@@ -485,6 +548,8 @@ def planned(cu, pads, where, fills=True):
     planes(cu, fills)
     v = Vias(cu, pads)
     regulators(cu, v, where, None)
+    supply_pins(cu, pads)
+    chip_grounds(v, where, pads)
     ball_ties(cu, v, where)
     port_pairs(cu, v, where, {(p[0], p[1]): p[2] for p in pads})
     rail_inlets(cu, v, where)

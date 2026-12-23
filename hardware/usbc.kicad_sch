@@ -1529,7 +1529,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "four steering-diode clamps"
+			(property "Description" "four steering diodes and a 6 V clamp; VCC may stay open"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1624,7 +1624,7 @@
 						)
 					)
 				)
-				(pin power_in line
+				(pin passive line
 					(at 0.00 11.43 270)
 					(length 5.08)
 					(name "VCC"
@@ -7023,7 +7023,7 @@
 	(text_box "The second source: a programmable supply, for a board\nthat asks for another voltage. Two things guard a 5 V\nboard from it.\n- OVLO keeps this fuse open above 5.69 V until the\n  firmware raises UNLOCK, on a command that names the\n  port and the voltage.\n- Its enable is off with no firmware." (exclude_from_sim no) (at 133.3500 261.6200 0) (size 52.0700 15.2400)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.00 1.00)) (justify left top)) (uuid "e1ff7a7f-4889-4486-32a3-9854cff5bcd9"))
-	(text_box "The type-C pull-ups to 3.3 V: 36.2k offers 0.5\nA, 15.9k offers 1.5 A, 5.6k offers 3 A. All\nopen: the board sees no host." (exclude_from_sim no) (at 330.2000 241.3000 0) (size 41.9100 7.6200)
+	(text_box "The type-C pull-ups to 3.3 V: 36.2k offers 0.5\nA, 12.0k offers 1.5 A, 4.7k offers 3 A. All\nopen: the board sees no host." (exclude_from_sim no) (at 330.2000 241.3000 0) (size 41.9100 7.6200)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.00 1.00)) (justify left top)) (uuid "a860fb9a-369a-3671-1e41-f03717048e93"))
 	(wire (pts (xy 88.9000 66.0400) (xy 83.8200 66.0400)) (stroke (width 0) (type default)) (uuid "0aa2c3f1-965a-604a-ef09-55552f88c290"))

@@ -16,8 +16,8 @@ LIMITS = {"min_clearance": 0.1, "min_track_width": 0.12, "min_via_diameter": 0.3
           "min_copper_edge_clearance": 0.3, "min_connection": 0.0, "min_resolved_spokes": 1, "solder_mask_clearance": 0.0, "solder_mask_min_width": 0.0, "solder_mask_to_copper_clearance": 0.0}
 W, S = stack.PAIR
 # name, track, clearance, via diameter, via drill, pair width, pair gap
-CLASSES = [("Default", 0.15, 0.127, 0.45, 0.25, 0.15, 0.15), ("USB", W, 0.127, 0.45, 0.25, W, S), ("Rail", 0.3, 0.127, 0.45, 0.25, 0.3, 0.2), ("PC", 0.2, 0.127, 0.45, 0.25, W, S)]
-PATTERNS = [("USB", "*_DP"), ("USB", "*_DM"), ("PC", "PC_5V"), ("PC", "PC_VBUS"), ("PC", "PC_GND")] + [("Rail", n) for n in ("3V3", "5V", "12V", "3V3_ADC", "1V1_*")]
+CLASSES = [("Default", 0.15, 0.127, 0.45, 0.25, 0.15, 0.15), ("USB", W, 0.127, 0.45, 0.25, W, S), ("Rail", 0.3, 0.127, 0.45, 0.25, 0.3, 0.2), ("PC", 0.2, 0.127, 0.45, 0.25, W, S), ("Contact", 0.4, 0.127, 0.45, 0.25, 0.4, 0.2)]
+PATTERNS = [("USB", "*_DP"), ("USB", "*_DM"), ("PC", "PC_5V"), ("PC", "PC_VBUS"), ("PC", "PC_GND")] + [("Rail", n) for n in ("3V3", "5V", "12V", "3V3_ADC", "1V1_*")] + [("Contact", "K?A"), ("Contact", "K?B")]
 BARRIER = 5.0                                           # mm between the PC's copper and everything else (5.1 at the isolator's own pads)
 
 DRU = '''(version 1)
@@ -30,7 +30,7 @@ DRU = '''(version 1)
     (condition "A.NetName == 'PC_*' && B.NetName != 'PC_*' && !B.memberOfFootprint('J100')"))
 (rule "the bus switch's 0.4 mm balls and the 0.4 mm leads"
     (constraint clearance (min 0.1mm))
-    (condition "A.intersectsCourtyard('U*') && B.intersectsCourtyard('U*')"))
+    (condition "A.intersectsCourtyard('U*') && B.intersectsCourtyard('U*') && A.Type != 'Zone' && B.Type != 'Zone'"))
 ''' % (BARRIER, BARRIER)
 
 

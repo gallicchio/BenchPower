@@ -132,7 +132,7 @@ def hub(c, b, size, rot, keepouts=()):
 
 
 # (theirs, moved by up to 0.1 mm: KiCad's 0402 outlines are a little larger than the ones they used)
-RPI = {"R301": (-1.15, -7.4, 270), "R302": (-0.1, -7.4, 270), "C302": (2.0, -5.65, 0), "L300": (2.0, -7.2, 180), "C300": (4.2, -5.0, 270), "R300": (4.2, -6.95, 270), "C301": (2.0, -4.61, 0)}
+RPI = {"R301": (-1.15, -7.4, 270), "R302": (-0.1, -7.4, 270), "C302": (2.0, -5.65, 0), "L300": (2.0, -7.2, 0), "C300": (4.2, -5.0, 270), "R300": (4.2, -6.95, 270), "C301": (2.0, -4.61, 0)}
 
 
 def rp2354(c, b, size, at, extra_fixed=(), extra_springs=(), parts=(), planes=("3V3",), keepouts=()):

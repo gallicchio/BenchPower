@@ -95,6 +95,22 @@ class Silk:
             self.problems.append("%r at (%.1f, %.1f): over %s" % (text, x, y, w)); return None
         return self.commit(t, "label " + text)
 
+    def line(self, x0, x1, y, w=0.2, level=True):
+        """A level line from x0 to x1 at y (or an upright one from y0 to y1 at x), broken where something stands."""
+        n, runs = int((x1 - x0) / 0.25), []
+        turn = (lambda a, b, c, d: (a, b, c, d)) if level else (lambda a, b, c, d: (b, a, d, c))
+        for k in range(n):
+            a = x0 + 0.25 * k
+            if self.why(TOP, turn(a, y - w / 2, a + 0.25, y + w / 2)) is None:
+                if runs and abs(runs[-1][1] - a) < 1e-6:
+                    runs[-1][1] = a + 0.25
+                else:
+                    runs.append([a, a + 0.25])
+        for a, b in runs:
+            if b - a >= 1.0:
+                g = pcbnew.PCB_SHAPE(self.board, pcbnew.SHAPE_T_SEGMENT); g.SetLayer(TOP); g.SetWidth(mm(w)); g.SetStart(self.P(*turn(a + w / 2, y, 0, 0)[:2])); g.SetEnd(self.P(*turn(b - w / 2, y, 0, 0)[:2])); self.board.Add(g)
+                self.take(TOP, turn(a, y - w / 2 - GAP, b, y + w / 2 + GAP), "a line")
+
     def row(self, texts, anchors, window, h=TEXT_H, angle=0, prefer=(0, 0), step=0.25, bottom=False, sizes=()):
         """One text for each anchor, all at the same offset from it: the free offset nearest to `prefer` inside window (x0, y0, x1, y1)."""
         x0, y0, x1, y1 = window
@@ -201,13 +217,16 @@ def draw(board, P, B, fps, where, date):
     s.row(["3A or SUP%d" % n for n in P4], [at("J1%d00" % (n + 4)) for n in P4], (-9, -16, 9, -4), 1.0, prefer=(0, -5), sizes=(0.8,))
     s.row(["OUT %d" % n for n in range(1, 9)], [at("J2%d00" % n) for n in range(1, 9)], (-7, 3, 7, 14), 1.5, prefer=(0, 5.5), sizes=(1.3, 1.1, 1.0))
     s.row(["12V 3A"] * 8, [at("J2%d00" % n) for n in range(1, 9)], (-7, 3, 7, 14), 1.0, prefer=(0, 7.5), sizes=(0.8,))
-    s.row(["SUPPLY %d" % n for n in P4], [at("J3%d00" % n) for n in P4], (-24, -20, 4, 8), 1.5, prefer=(-14, -5), sizes=(1.3, 1.1, 1.0))
-    s.row(["0.8-20V 5A 60W"] * 4, [at("J3%d00" % n) for n in P4], (-24, -20, 4, 8), 1.0, prefer=(-12, -3), sizes=(0.8,))
+    # each supply's name beside its screw terminal, as the commands have it, and a line between one supply and the next
+    s.row(["SUP%d" % n for n in P4], [pin["J3%d01" % n, "1"] for n in P4], (-14, -7, -7, 2), 1.8, prefer=(-10.3, -2.5), sizes=(1.5, 1.3))
+    s.row(["0.8-20V 5A 60W"] * 4, [at("J3%d00" % n) for n in P4], (-24, -4, 4, 4.9), 1.0, prefer=(-12, 4), sizes=(0.8,))
+    for n in range(1, 4):
+        s.line(174.0, 199.4, 8.0 + 25.0 * n)
     x, y = at("J200")
     s.row(["12V IN 20A"], [(x, y)], (-16, 2, 16, 16), 1.8, prefer=(0, 8), sizes=(1.5, 1.2))
     s.row(["TO PC"], [at("J100")], (-2, -9, 12, 9), 1.5, prefer=(4, 6.5), sizes=(1.2,))
     s.row(["ISOLATED"], [at("U100")], (-9, -10, 9, 10), 1.2, prefer=(0, 7), sizes=(1.0,))
-    s.row(["PROBE 1", "PROBE 2"], [at("J350"), at("J400")], (0, -7, 26, 14), 1.3, prefer=(6, 5), sizes=(1.1, 1.0))
+    s.row(["PROBE 1 3.3V", "PROBE 2 3.3V"], [at("J350"), at("J400")], (0, -7, 26, 14), 1.3, prefer=(6, 5), sizes=(1.1, 1.0))
     s.row(["SWD"] * 3, [at(r) for r in swd], (0, -6, 12, 6), 1.0, prefer=(4, -3), sizes=(0.8,))
     s.row(["UART"] * 3, [at(r) for r in uart + ["J301"]], (0, -6, 12, 6), 1.0, prefer=(4, -3), sizes=(0.8,))
     s.row(["CONTROLLER"], [at("J300")], (0, -8, 24, 14), 1.0, prefer=(8, 4), sizes=(0.8,))
@@ -217,6 +236,9 @@ def draw(board, P, B, fps, where, date):
     s.row(["CONTACTS"], [pin["J700", "1"]], (-9, -9, 9, 24), 1.2, prefer=(1.3, -3), sizes=(1.0,))
     s.row(["60V 0.8A"], [pin["J700", "1"]], (-9, -9, 9, 24), 1.0, prefer=(1.3, 20))
     s.row(["ALL OFF"], [at("SW302")], (-9, -8, 9, 8), 1.5, prefer=(0, 4), sizes=(1.2, 1.0))
+    x0, y0, x1, y1 = s.box(fps["SW302"].GetCourtyard(pcbnew.F_CrtYd).BBox(), 0.45)          # a frame round the one that matters
+    for a, b, c, level in ((x0, x1, y0, True), (x0, x1, y1, True), (y0, y1, x0, False), (y0, y1, x1, False)):
+        s.line(a, b, c, 0.3, level)
     s.row(["RESET"], [at("SW301")], (-7, -7, 7, 7), 1.0, prefer=(0, 4), sizes=(0.8,))
     s.row(["BOOT"], [at("SW300")], (-7, -7, 7, 7), 1.0, prefer=(0, 4), sizes=(0.8,))
 
@@ -232,10 +254,10 @@ def draw(board, P, B, fps, where, date):
 
 BACK = [
     ("BenchPower", 3.0, ["An isolated USB hub and power unit, for bringing up boards with nobody in the room.", "It appears at the PC as a serial port. Send  *IDN?  and it says who it is."]),
-    ("Cables", 1.6, ["12 V, up to 20 A, into the yellow XT60: + is the right pin seen from the front.", "One USB cable from TO PC to a port of the PC itself, not to another hub.",
+    ("Cables", 1.6, ["12 V, up to 20 A, into the yellow XT60: its + is marked on the front.", "One USB cable from TO PC to a port of the PC itself, not to another hub.",
                      "Ground of everything here is one ground. The PC's is not joined to it.", "Barrel jacks: 5.5 x 2.1 mm, centre positive."]),
-    ("What each gives", 1.6, ["USB 1-4: 5 V, up to 2 A.  USB 5-8: 5 V, up to 3 A, or a supply's voltage: 5 from SUPPLY 1, 6 from 2, 7 from 3, 8 from 4.",
-                              "OUT 1-8: 12 V, up to 3 A each, 8 A in all.", "SUPPLY 1-4: 0.8 to 20 V, up to 5 A and 60 W each.", "Volts in: +-35 V against ground, 1 Mohm.", "Contacts: a floating pair each, 60 V, 0.8 A."]),
+    ("What each gives", 1.6, ["USB 1-4: 5 V, up to 2 A.  USB 5-8: 5 V, up to 3 A, or a supply's voltage: 5 from SUP1, 6 from SUP2, 7 from SUP3, 8 from SUP4.",
+                              "OUT 1-8: 12 V, up to 3 A each, 8 A in all.", "SUP1 to SUP4: 0.8 to 20 V, up to 5 A and 60 W each.", "Volts in: +-35 V against ground, 1 Mohm.", "Contacts: a floating pair each, 60 V, 0.8 A."]),
     ("Commands", 1.6, [":PORT 3 ON      :PORT 3 OFF      :PORT:CYCLe 3      :PORT:LIMit 3,0.5", ":OUTPut 1 ON      :OUTPut:LIMit 1,2.5",
                        ":SUPPly:VOLTage 2,3.3      :SUPPly:CURRent 2,0.25      :SUPPly 2 ON", ":MEASure? USB3      :MEASure:INput? 5      :CONTact 4 CLOSE", ":OFF      :SYSTem:ERRor?      *RST"]),
     ("Lights", 1.6, ["Green: on.   Dark: off.   Blue: a supply holding its current.", "Red: it switched itself off. Ask  :PORT? 3  why.", "White, blinking: the one asked for with  :LIGHt:FIND USB3"]),

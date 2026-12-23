@@ -1,6 +1,6 @@
 # Do the parts fit their footprints?
 
-Written by `tools/check_lands.py`. 107 kinds of part on 52 footprints: 0 errors, 22 notes.
+Written by `tools/check_lands.py`. 108 kinds of part on 53 footprints: 0 errors, 22 notes.
 
 ```
 note  3u3            C42411119  L_Abracon_AOTA-B201610_RPi                     land: worst pad-centre miss 0.299 mm (pad 2) at 0 deg, 2 pad(s) matched by name

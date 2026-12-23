@@ -8,4 +8,4 @@
     (condition "A.NetName == 'PC_*' && B.NetName != 'PC_*' && !B.memberOfFootprint('J100')"))
 (rule "the bus switch's 0.4 mm balls and the 0.4 mm leads"
     (constraint clearance (min 0.1mm))
-    (condition "A.intersectsCourtyard('U*') && B.intersectsCourtyard('U*')"))
+    (condition "A.intersectsCourtyard('U*') && B.intersectsCourtyard('U*') && A.Type != 'Zone' && B.Type != 'Zone'"))

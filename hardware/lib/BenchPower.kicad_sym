@@ -8409,7 +8409,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "four steering-diode clamps"
+		(property "Description" "four steering diodes and a 6 V clamp; VCC may stay open"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8504,7 +8504,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 0.00 11.43 270)
 				(length 5.08)
 				(name "VCC"

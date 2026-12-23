@@ -15,6 +15,8 @@ import blocks, find_part, jlc_api, model                                        
 # the least voltage rating by value and case: 12 V and the supplies' 20 V reach the first four
 VOLT = {("100n", "0402"): 50, ("1u", "0603"): 50, ("4n7", "0402"): 50, ("1n", "0402"): 50, ("10u", "0603"): 10, ("4u7", "0603"): 16,
         ("4u7", "0402"): 6.3, ("1u", "0402"): 10}
+# the least power rating, mW, where a case's usual one is not enough: the resistor in each CC wire has 20 V on it when a board shorts VBUS to CC
+MILLIWATT = {("2k2", "0805"): 250}
 
 
 def ohms(v):
@@ -39,7 +41,8 @@ def fits(kind, v, pkg, text, volt):
     if not re.search(r"(?<![\d.])%s(?![\w])" % re.escape(words(kind, v)), t):
         return False
     if kind == "R":
-        return "±1%" in t
+        w = re.search(r"(\d+)mW", t)
+        return "±1%" in t and (v, pkg) not in MILLIWATT or (w is not None and "±1%" in t and int(w[1]) >= MILLIWATT.get((v, pkg), 0))
     vs = [float(a) * (1000 if k else 1) for a, k in re.findall(r"(?<![\w.])(\d+(?:\.\d+)?)(k?)V(?![\w])", t)]
     if not vs or min(vs) < volt:
         return False

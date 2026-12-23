@@ -78,8 +78,8 @@ TS5USBC = ic("TS5USBC402", """A1 SEL1 in; B2 SEL2 in; B4 OE in; A4 FLT pas; B1 V
     sup=dict(VCC=(2.3, 5.5, 6.0)), ma=dict(VCC=0.1),
     spec={k: dict(vih=Level(v=1.4), vil=Level(v=0.5)) for k in ("SEL1", "SEL2", "OE")},
     desc="USB 2.0 cross switch, 20 V on the connector's side", cite="SCDS375A")
-SRV05 = ic("SRV05-4", "1 IO1 pas; 3 IO2 pas; 4 IO3 pas; 6 IO4 pas; 2 GND gnd; 5 VCC pwr", "Package_TO_SOT_SMD:SOT-23-6", "C7420376",
-           sup=dict(VCC=(0, 5.5, 6)), prefix="D", desc="four steering-diode clamps")
+SRV05 = ic("SRV05-4", "1 IO1 pas; 3 IO2 pas; 4 IO3 pas; 6 IO4 pas; 2 GND gnd; 5 VCC pas", "Package_TO_SOT_SMD:SOT-23-6", "C7420376",
+           prefix="D", desc="four steering diodes and a 6 V clamp; VCC may stay open")
 USBLC6 = ic("USBLC6-2SC6", "1,6 IO1 pas; 3,4 IO2 pas; 2 GND gnd; 5 VBUS pwr", "Package_TO_SOT_SMD:SOT-23-6", "C2827654",
             sup=dict(VBUS=(0, 5.5, 6)), prefix="D", desc="USB ESD clamp")
 

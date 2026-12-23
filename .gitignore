@@ -40,3 +40,11 @@ __pycache__/
 
 # Unison (the file sync between the owner's computers) leaves these while it works.
 .unison*
+
+# A reviewer's clone of this repository, its large scratch files, and the transcripts of its run.
+/design_reviews/*/project/
+/design_reviews/*/work/big/
+/design_reviews/_runs/
+
+# What goes to JLCPCB: made by build.py, not kept.
+/mfg/release/

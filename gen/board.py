@@ -23,7 +23,7 @@ if "--inside" not in sys.argv:
     sys.exit(r.returncode)
 
 import pcbnew                                                                                              # noqa: E402
-import board_info as BI, copper, floorplan as FP, kienv, project, stack                                   # noqa: E402
+import board_info as BI, copper, floorplan as FP, kienv, models3d, project, stack                                   # noqa: E402
 from sexp import parse, kids, kid, val                                                                     # noqa: E402
 ORIGIN = (50.0, 30.0)
 mm = lambda v: pcbnew.FromMM(float(v))                                                                     # noqa: E731
@@ -60,6 +60,7 @@ def setup(board):
     ds.SetBoardThickness(mm(1.6))
     ds.m_MinClearance = mm(0.1); ds.m_HoleClearance = mm(0.2); ds.m_HoleToHoleMin = mm(0.25); ds.m_CopperEdgeClearance = mm(0.3)
     ds.m_TrackMinWidth = mm(0.12); ds.m_ViasMinSize = mm(0.35); ds.m_MinThroughDrill = mm(0.2)
+    ds.m_NetSettings.GetDefaultNetclass().SetClearance(mm(project.CLASSES[0][2]))          # or the pours are filled with KiCad's 0.2, and otherwise when someone fills them again
     ds.SetAuxOrigin(P(0, FP.H)); ds.SetGridOrigin(P(0, FP.H))
 
 
@@ -81,6 +82,9 @@ def load(fpid):
     if fp is None:
         raise SystemExit("footprint %s not found" % fpid)
     fp.SetFPID(pcbnew.LIB_ID(lib, name))
+    if name in models3d.MODEL:                                                 # a plain body where KiCad has none
+        m = pcbnew.FP_3DMODEL(); m.m_Filename = models3d.MODEL[name]
+        fp.Models().clear(); fp.Models().push_back(m)
     return fp
 
 
@@ -118,6 +122,7 @@ class Copper:
     def __init__(self, board, info):
         self.b, self.info, self.n, self.lock = board, info, {"track": 0, "via": 0, "zone": 0}, False
         self.layer = {n: board.GetLayerID(n) for n in stack.COPPER}
+        self.marked = None                                                     # a list: what is laid is kept in it too
         self.laid = {}                                                         # 2 mm cells of the tracks laid, for whoever places a via after them
 
     def track(self, net, layer, a, b, w):
@@ -127,9 +132,13 @@ class Copper:
             for j in range(int(min(a[1], b[1]) // 2) - 1, int(max(a[1], b[1]) // 2) + 2):
                 self.laid.setdefault((i, j), []).append((net, a, b, w))
         t = pcbnew.PCB_TRACK(self.b); t.SetLayer(self.layer[layer]); t.SetStart(P(*a)); t.SetEnd(P(*b)); t.SetWidth(mm(w)); t.SetNet(self.info[net]); t.SetLocked(self.lock); self.b.Add(t); self.n["track"] += 1
+        if self.marked is not None:
+            self.marked.append(t)
 
     def via(self, net, x, y, size=stack.VIA):
         v = pcbnew.PCB_VIA(self.b); v.SetPosition(P(x, y)); v.SetWidth(mm(size[0])); v.SetDrill(mm(size[1])); v.SetNet(self.info[net]); v.SetLocked(self.lock); self.b.Add(v); self.n["via"] += 1
+        if self.marked is not None:
+            self.marked.append(v)
 
     def zone(self, net, layers, pts, prio, clearance=0.2, width=0.2, connect="solid", name="", islands=False):
         z = pcbnew.ZONE(self.b)
@@ -240,6 +249,11 @@ def main():
     if not planned:
         copper.routes(cu, router[1:] if router else None)
     if router:
+        for n in range(1, 5):                                                  # what senses a supply's current is a net of its own to the router, or it starts a track there
+            own = pcbnew.NETINFO_ITEM(board, "SUP%d_SENSE" % n); board.Add(own)
+            pins = [board.FindFootprintByReference(r).FindPadByNumber(q) for r, q in (("U3%d01" % n, "8"), ("U3%d01" % n, "9"), ("U3%d00" % n, "13"))]
+            for t in [t for t in copper.SENSED if t.GetNetname() == "SUP%d" % n] + pins:
+                t.SetNet(own)
         for k, (layer, r, vias) in enumerate(copper.guards()):
             keepout(board, "pour %d" % k, *r, layer=layer, vias=vias)
         json.dump(copper.guards(), open(os.path.join(ROOT, "build", "route", "guards.json"), "w"))                 # for tools/route.py mend

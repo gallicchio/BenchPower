@@ -85,7 +85,7 @@ def kicad_python():
     return path
 
 
-POURED = re.compile(r"(VBSW\d|P\d_SW|SUP\d|S\d_(SW1|SW2|VO))$")                    # nets of pours: a track of the router's in one is a patch over a cut
+POURED = re.compile(r"(VBSW\d|P\d_SW|SUP\d|S\d_(SW1|SW2|VO)|LX_.*)$")                    # nets of pours: a track of the router's in one is a patch over a cut
 
 
 def crosses(t, r):

@@ -543,10 +543,10 @@
 		(comp
 			(ref "C301")
 			(value "4u7")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "BenchPower:C_0402_RPi_wide")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "BenchPower:C_0402_RPi_wide")
 				(field
 					(name "Datasheet")
 				)
@@ -597,10 +597,10 @@
 		(comp
 			(ref "C302")
 			(value "4u7")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "BenchPower:C_0402_RPi_wide")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "BenchPower:C_0402_RPi_wide")
 				(field
 					(name "Datasheet")
 				)
@@ -687,7 +687,7 @@
 				(names "/the controller, the expanders, the multiplexers/")
 				(tstamps "/cdc7ce08-d379-fc85-1cda-81a06a3dd5e3/")
 			)
-			(tstamps "0269df83-895c-5e23-a193-a0fe27088f60")
+			(tstamps "093126c2-0268-d38a-3a7a-488d2b8bd101")
 			(units
 				(unit
 					(name "A")
@@ -704,7 +704,7 @@
 		)
 		(comp
 			(ref "C304")
-			(value "100n")
+			(value "4u7")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -741,7 +741,7 @@
 				(names "/the controller, the expanders, the multiplexers/")
 				(tstamps "/cdc7ce08-d379-fc85-1cda-81a06a3dd5e3/")
 			)
-			(tstamps "6cf718fb-c08b-caba-5de2-d1361ea8b018")
+			(tstamps "7da9491a-a6c9-eac8-e443-c4acd208aaa7")
 			(units
 				(unit
 					(name "A")
@@ -11062,10 +11062,10 @@
 		(comp
 			(ref "C351")
 			(value "4u7")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "BenchPower:C_0402_RPi_wide")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "BenchPower:C_0402_RPi_wide")
 				(field
 					(name "Datasheet")
 				)
@@ -11116,10 +11116,10 @@
 		(comp
 			(ref "C352")
 			(value "4u7")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "BenchPower:C_0402_RPi_wide")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "BenchPower:C_0402_RPi_wide")
 				(field
 					(name "Datasheet")
 				)
@@ -11206,7 +11206,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "5400b935-a75e-4c6c-d07f-8e69c641b2b2")
+			(tstamps "b5b5c78d-dbde-ef2f-49c4-82ee61fa6fcf")
 			(units
 				(unit
 					(name "A")
@@ -11223,7 +11223,7 @@
 		)
 		(comp
 			(ref "C354")
-			(value "100n")
+			(value "4u7")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -11260,7 +11260,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "4e660a6d-a692-e194-455e-a817d48223f2")
+			(tstamps "1411f8be-ec19-bc00-082b-bdbc738fd722")
 			(units
 				(unit
 					(name "A")
@@ -12070,7 +12070,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "9309b69c-1cea-33ee-4d87-85f32736e5ef")
+			(tstamps "59171a3d-1224-b17a-e14e-7822b999da31")
 			(units
 				(unit
 					(name "A")
@@ -12088,10 +12088,10 @@
 		(comp
 			(ref "C401")
 			(value "4u7")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "BenchPower:C_0402_RPi_wide")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "BenchPower:C_0402_RPi_wide")
 				(field
 					(name "Datasheet")
 				)
@@ -12124,7 +12124,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "a2e06e1d-0f9b-9514-d9bb-9c13006c1593")
+			(tstamps "3f4b4edb-8ae0-f92f-d5a8-f9840d04ca3a")
 			(units
 				(unit
 					(name "A")
@@ -12142,10 +12142,10 @@
 		(comp
 			(ref "C402")
 			(value "4u7")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "BenchPower:C_0402_RPi_wide")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "BenchPower:C_0402_RPi_wide")
 				(field
 					(name "Datasheet")
 				)
@@ -12178,7 +12178,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "3c3ccd75-2ff9-987b-5f57-1c8bc5a8c76c")
+			(tstamps "428919cc-cb26-8251-0384-c3bc5ff43c3f")
 			(units
 				(unit
 					(name "A")
@@ -12232,7 +12232,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "a8c2719a-6b94-ec95-f3ff-557d0223f248")
+			(tstamps "32297354-baa1-2c6b-5a1c-310784dd7785")
 			(units
 				(unit
 					(name "A")
@@ -12249,7 +12249,7 @@
 		)
 		(comp
 			(ref "C404")
-			(value "100n")
+			(value "4u7")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -12286,7 +12286,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "fceb857b-3d3d-0c0a-64a8-1d605f7f3c3c")
+			(tstamps "a577344a-9cef-d640-4270-5e279e474bbb")
 			(units
 				(unit
 					(name "A")
@@ -12340,7 +12340,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "766ed20c-e606-f0d5-4ac6-54eb6b763723")
+			(tstamps "3deea83e-9d65-2c91-c820-280a26c07d03")
 			(units
 				(unit
 					(name "A")
@@ -12394,7 +12394,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "b29f84fd-e784-6c9b-1711-cc9124c4f691")
+			(tstamps "7b340454-37c3-cff4-04d6-9f6c4c11632e")
 			(units
 				(unit
 					(name "A")
@@ -12448,7 +12448,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "3e727534-3f2c-460f-97ee-001f757f8726")
+			(tstamps "8075fa6f-59b9-9ab0-6f33-631948b2489d")
 			(units
 				(unit
 					(name "A")
@@ -12502,7 +12502,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "8628070d-3a77-0711-cd3f-27b2ddf2b5ce")
+			(tstamps "efe84070-3ade-bb92-d58e-97a6f3481a67")
 			(units
 				(unit
 					(name "A")
@@ -12556,7 +12556,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "e2e532c1-62fd-2157-40c5-ae5a3c59c1a3")
+			(tstamps "eb1f5614-f1fb-2224-573c-39a79823a875")
 			(units
 				(unit
 					(name "A")
@@ -12610,7 +12610,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "a99859e7-29be-27a4-f958-fddad1cc432a")
+			(tstamps "71294412-7d8d-ebdf-b2af-3cd11d741a63")
 			(units
 				(unit
 					(name "A")
@@ -12664,7 +12664,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "6a19f6a9-908c-59bb-e1f1-b42d66cd2d2f")
+			(tstamps "20ac62f2-9758-030e-ef1e-0a7e14666191")
 			(units
 				(unit
 					(name "A")
@@ -12718,7 +12718,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "df4ed897-c805-a04b-c4d0-2ca526e2ea0a")
+			(tstamps "e048beed-b5e0-d4e7-6cb6-5f4820d2a380")
 			(units
 				(unit
 					(name "A")
@@ -12772,7 +12772,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "936e23c0-a78f-8613-a88d-b878881f3dde")
+			(tstamps "b74c305d-b1e8-b36c-e494-9977926f729a")
 			(units
 				(unit
 					(name "A")
@@ -12826,7 +12826,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "8c42741c-f4bd-b2ee-a257-d370f08d22ff")
+			(tstamps "bec8fc7d-707c-876c-804d-07411431aea5")
 			(units
 				(unit
 					(name "A")
@@ -12880,7 +12880,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "205e28d1-fbfb-d4f9-1d18-e7e4c3594c68")
+			(tstamps "110502e2-86e5-c798-e675-a667bf05625d")
 			(units
 				(unit
 					(name "A")
@@ -12934,7 +12934,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "0dc5f58e-4422-00eb-d3df-bf0dd663c45d")
+			(tstamps "dbb76de0-bc4d-e070-3b62-1f1f771c82c8")
 			(units
 				(unit
 					(name "A")
@@ -12988,7 +12988,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "4e10cadb-ba4e-de8b-3407-9aa85e5e28b0")
+			(tstamps "475a5cb4-fe1e-01ed-69a9-935332a8944a")
 			(units
 				(unit
 					(name "A")
@@ -13042,7 +13042,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "2bd9df5d-3e7d-52bd-5655-dc1a68bf3cbd")
+			(tstamps "036153c9-5f72-eb6a-e395-d5db4eeaf15e")
 			(units
 				(unit
 					(name "A")
@@ -13076,7 +13076,7 @@
 			(libsource
 				(lib "BenchPower")
 				(part "SRV05-4")
-				(description "four steering-diode clamps")
+				(description "four steering diodes and a 6 V clamp; VCC may stay open")
 			)
 			(property
 				(name "LCSC")
@@ -13195,7 +13195,7 @@
 			(libsource
 				(lib "BenchPower")
 				(part "SRV05-4")
-				(description "four steering-diode clamps")
+				(description "four steering diodes and a 6 V clamp; VCC may stay open")
 			)
 			(property
 				(name "LCSC")
@@ -13213,7 +13213,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "ceeaa762-36ec-7e11-ddfb-fe6e2aa12a50")
+			(tstamps "9e0095dc-a5cf-0728-0a7d-e63ee66a3a38")
 			(units
 				(unit
 					(name "A")
@@ -13277,7 +13277,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "9e8a113d-acac-34d9-04f8-fd48db0aedc1")
+			(tstamps "ed6d249f-7852-62b3-4059-cb737ba60125")
 			(units
 				(unit
 					(name "A")
@@ -13448,7 +13448,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "e1a42b3b-4293-ecbb-73e7-d6be7a1bfc7f")
+			(tstamps "2727614f-ea11-b404-a9c7-e4f3bef38797")
 			(units
 				(unit
 					(name "A")
@@ -13506,7 +13506,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "c4dc8663-3e19-13c2-d856-d9d936e71141")
+			(tstamps "ce958851-6d7d-0d4d-ea19-1e6bbcf45431")
 			(units
 				(unit
 					(name "A")
@@ -13632,7 +13632,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "1a8b4c2a-2845-701f-5d20-8e8479433573")
+			(tstamps "ae6e6f05-b3db-0324-6395-e96607263217")
 			(units
 				(unit
 					(name "A")
@@ -14334,7 +14334,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "322ba0a1-c0ac-70c1-c4fb-8a26c3fc22a4")
+			(tstamps "78893ffd-4ed8-839e-6ed8-471872c78862")
 			(units
 				(unit
 					(name "A")
@@ -14388,7 +14388,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "78e12855-9f4f-5262-ab81-12673e844ed5")
+			(tstamps "2eb264db-24c1-cbf0-2662-b5edde8b36e6")
 			(units
 				(unit
 					(name "A")
@@ -14442,7 +14442,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "78dd9c28-ea65-70e8-af8d-ece1a2e24d13")
+			(tstamps "20308255-c9d5-3635-ec88-9b35050547d5")
 			(units
 				(unit
 					(name "A")
@@ -14496,7 +14496,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "950ed95b-8e92-3961-23a3-b28239d3d700")
+			(tstamps "7e513177-1378-556a-a6d1-818b02e4ed43")
 			(units
 				(unit
 					(name "A")
@@ -14550,7 +14550,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "6d97d951-d341-6d39-1014-150816d55c57")
+			(tstamps "a8e525ac-01a7-d231-713a-75a09cf08f55")
 			(units
 				(unit
 					(name "A")
@@ -14604,7 +14604,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "3e8f3341-80ad-3f33-7e3a-271b000343dd")
+			(tstamps "f2a039ae-fb41-e7c3-b54f-17bf2d7f90c7")
 			(units
 				(unit
 					(name "A")
@@ -14658,7 +14658,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "21470b76-dd12-c208-806e-3afe6216701e")
+			(tstamps "34dd0700-9f3e-8b44-60cd-dc4a691d9132")
 			(units
 				(unit
 					(name "A")
@@ -14712,7 +14712,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "333f51e7-5fd1-3c81-3dce-dcb341d862e9")
+			(tstamps "7407ef76-de47-6b08-1e61-ff5848947ef7")
 			(units
 				(unit
 					(name "A")
@@ -14766,7 +14766,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "84ff9d25-b10f-368d-0876-4ce2eb8245a5")
+			(tstamps "0ad400d7-46d4-ab9b-dc41-6b39b4b36f19")
 			(units
 				(unit
 					(name "A")
@@ -14820,7 +14820,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "ed1f674a-3774-bc7b-c2c7-165dbdbc9bf5")
+			(tstamps "48c37d4e-48f1-62ce-e893-2c9254f3666f")
 			(units
 				(unit
 					(name "A")
@@ -14874,7 +14874,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "1e65bfb6-f550-16f8-66d7-e2ad8e4c6247")
+			(tstamps "366a3d4f-2d91-de26-538d-50e35ee7bc24")
 			(units
 				(unit
 					(name "A")
@@ -14928,7 +14928,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "054f7dd3-1938-083d-a04e-5e4bf1014025")
+			(tstamps "66a2267b-226c-a56c-61f7-ef8c5adc2b22")
 			(units
 				(unit
 					(name "A")
@@ -15331,7 +15331,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "87db809c-8b7c-8388-f093-64f175161315")
+			(tstamps "e77e5653-b7e3-1900-9e7b-9fab42185d48")
 			(units
 				(unit
 					(name "A")
@@ -15560,7 +15560,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "4c01e2da-12fd-4448-95e8-28c0af56e6d8")
+			(tstamps "f792b838-df80-549c-38e9-ec1b4fa46434")
 			(units
 				(unit
 					(name "A")
@@ -15621,7 +15621,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "52c8c947-00d8-0260-d711-fce13d0710cd")
+			(tstamps "c602a825-3192-0a24-9702-9c3368bf0873")
 			(units
 				(unit
 					(name "A")
@@ -15740,7 +15740,7 @@
 				(names "/the two debug probes/")
 				(tstamps "/bc42de8f-fda2-07b4-4791-47b3d481aef3/")
 			)
-			(tstamps "a57c7cf0-e100-c632-620f-e3d0b68f78f5")
+			(tstamps "075233ab-e6ad-4c56-332c-25add8298186")
 			(units
 				(unit
 					(name "A")
@@ -25676,7 +25676,7 @@
 			(libsource
 				(lib "BenchPower")
 				(part "SRV05-4")
-				(description "four steering-diode clamps")
+				(description "four steering diodes and a 6 V clamp; VCC may stay open")
 			)
 			(property
 				(name "LCSC")
@@ -25740,7 +25740,7 @@
 			(libsource
 				(lib "BenchPower")
 				(part "SRV05-4")
-				(description "four steering-diode clamps")
+				(description "four steering diodes and a 6 V clamp; VCC may stay open")
 			)
 			(property
 				(name "LCSC")
@@ -54284,7 +54284,7 @@
 			(libsource
 				(lib "BenchPower")
 				(part "SRV05-4")
-				(description "four steering-diode clamps")
+				(description "four steering diodes and a 6 V clamp; VCC may stay open")
 			)
 			(property
 				(name "LCSC")
@@ -64285,7 +64285,7 @@
 		(libpart
 			(lib "BenchPower")
 			(part "SRV05-4")
-			(description "four steering-diode clamps")
+			(description "four steering diodes and a 6 V clamp; VCC may stay open")
 			(fields
 				(field
 					(name "Reference") "D")
@@ -64298,7 +64298,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "four steering-diode clamps")
+					(name "Description") "four steering diodes and a 6 V clamp; VCC may stay open")
 			)
 			(pins
 				(pin
@@ -64324,7 +64324,7 @@
 				(pin
 					(num "5")
 					(name "VCC")
-					(type "power_in")
+					(type "passive")
 				)
 				(pin
 					(num "6")
@@ -65687,8 +65687,8 @@
 			)
 			(node
 				(ref "L300")
-				(pin "2")
-				(pinfunction "2_2")
+				(pin "1")
+				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
@@ -65742,8 +65742,8 @@
 			)
 			(node
 				(ref "L350")
-				(pin "2")
-				(pinfunction "2_2")
+				(pin "1")
+				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
@@ -65797,8 +65797,8 @@
 			)
 			(node
 				(ref "L400")
-				(pin "2")
-				(pinfunction "2_2")
+				(pin "1")
+				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
@@ -66381,34 +66381,16 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D350")
-				(pin "5")
-				(pinfunction "VCC_5")
-				(pintype "power_in")
-			)
-			(node
-				(ref "D400")
-				(pin "5")
-				(pinfunction "VCC_5")
-				(pintype "power_in")
-			)
-			(node
 				(ref "D530")
 				(pin "5")
 				(pinfunction "VCC_5")
-				(pintype "power_in")
+				(pintype "passive")
 			)
 			(node
 				(ref "D531")
 				(pin "5")
 				(pinfunction "VCC_5")
-				(pintype "power_in")
-			)
-			(node
-				(ref "D720")
-				(pin "5")
-				(pinfunction "VCC_5")
-				(pintype "power_in")
+				(pintype "passive")
 			)
 			(node
 				(ref "FB600")
@@ -80721,7 +80703,7 @@
 		(net
 			(code "353")
 			(name "K1A")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "1")
@@ -80738,7 +80720,7 @@
 		(net
 			(code "354")
 			(name "K1B")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "2")
@@ -80755,7 +80737,7 @@
 		(net
 			(code "355")
 			(name "K2A")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "3")
@@ -80772,7 +80754,7 @@
 		(net
 			(code "356")
 			(name "K2B")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "4")
@@ -80789,7 +80771,7 @@
 		(net
 			(code "357")
 			(name "K3A")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "5")
@@ -80806,7 +80788,7 @@
 		(net
 			(code "358")
 			(name "K3B")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "6")
@@ -80823,7 +80805,7 @@
 		(net
 			(code "359")
 			(name "K4A")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "7")
@@ -80840,7 +80822,7 @@
 		(net
 			(code "360")
 			(name "K4B")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "8")
@@ -80857,7 +80839,7 @@
 		(net
 			(code "361")
 			(name "K5A")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "9")
@@ -80874,7 +80856,7 @@
 		(net
 			(code "362")
 			(name "K5B")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "10")
@@ -80891,7 +80873,7 @@
 		(net
 			(code "363")
 			(name "K6A")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "11")
@@ -80908,7 +80890,7 @@
 		(net
 			(code "364")
 			(name "K6B")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "12")
@@ -80925,7 +80907,7 @@
 		(net
 			(code "365")
 			(name "K7A")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "13")
@@ -80942,7 +80924,7 @@
 		(net
 			(code "366")
 			(name "K7B")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "14")
@@ -80959,7 +80941,7 @@
 		(net
 			(code "367")
 			(name "K8A")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "15")
@@ -80976,7 +80958,7 @@
 		(net
 			(code "368")
 			(name "K8B")
-			(class "Default")
+			(class "Contact")
 			(node
 				(ref "J700")
 				(pin "16")
@@ -81437,8 +81419,8 @@
 			(class "Default")
 			(node
 				(ref "L300")
-				(pin "1")
-				(pinfunction "1_1")
+				(pin "2")
+				(pinfunction "2_2")
 				(pintype "passive")
 			)
 			(node
@@ -81454,8 +81436,8 @@
 			(class "Default")
 			(node
 				(ref "L350")
-				(pin "1")
-				(pinfunction "1_1")
+				(pin "2")
+				(pinfunction "2_2")
 				(pintype "passive")
 			)
 			(node
@@ -81471,8 +81453,8 @@
 			(class "Default")
 			(node
 				(ref "L400")
-				(pin "1")
-				(pinfunction "1_1")
+				(pin "2")
+				(pinfunction "2_2")
 				(pintype "passive")
 			)
 			(node
@@ -87356,6 +87338,39 @@
 		)
 		(net
 			(code "626")
+			(name "unconnected-(D350-VCC-Pad5)")
+			(class "Default")
+			(node
+				(ref "D350")
+				(pin "5")
+				(pinfunction "VCC_5")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "627")
+			(name "unconnected-(D400-VCC-Pad5)")
+			(class "Default")
+			(node
+				(ref "D400")
+				(pin "5")
+				(pinfunction "VCC_5")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "628")
+			(name "unconnected-(D720-VCC-Pad5)")
+			(class "Default")
+			(node
+				(ref "D720")
+				(pin "5")
+				(pinfunction "VCC_5")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "629")
 			(name "unconnected-(D1104-DO-Pad1)")
 			(class "Default")
 			(node
@@ -87366,7 +87381,7 @@
 			)
 		)
 		(net
-			(code "627")
+			(code "630")
 			(name "unconnected-(J100-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -87377,7 +87392,7 @@
 			)
 		)
 		(net
-			(code "628")
+			(code "631")
 			(name "unconnected-(J100-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -87388,7 +87403,7 @@
 			)
 		)
 		(net
-			(code "629")
+			(code "632")
 			(name "unconnected-(J1500-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -87399,7 +87414,7 @@
 			)
 		)
 		(net
-			(code "630")
+			(code "633")
 			(name "unconnected-(J1500-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -87410,7 +87425,7 @@
 			)
 		)
 		(net
-			(code "631")
+			(code "634")
 			(name "unconnected-(J1600-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -87421,7 +87436,7 @@
 			)
 		)
 		(net
-			(code "632")
+			(code "635")
 			(name "unconnected-(J1600-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -87432,7 +87447,7 @@
 			)
 		)
 		(net
-			(code "633")
+			(code "636")
 			(name "unconnected-(J1700-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -87443,7 +87458,7 @@
 			)
 		)
 		(net
-			(code "634")
+			(code "637")
 			(name "unconnected-(J1700-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -87454,7 +87469,7 @@
 			)
 		)
 		(net
-			(code "635")
+			(code "638")
 			(name "unconnected-(J1800-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -87465,7 +87480,7 @@
 			)
 		)
 		(net
-			(code "636")
+			(code "639")
 			(name "unconnected-(J1800-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -87476,7 +87491,7 @@
 			)
 		)
 		(net
-			(code "637")
+			(code "640")
 			(name "unconnected-(J2100-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87487,7 +87502,7 @@
 			)
 		)
 		(net
-			(code "638")
+			(code "641")
 			(name "unconnected-(J2200-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87498,7 +87513,7 @@
 			)
 		)
 		(net
-			(code "639")
+			(code "642")
 			(name "unconnected-(J2300-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87509,7 +87524,7 @@
 			)
 		)
 		(net
-			(code "640")
+			(code "643")
 			(name "unconnected-(J2400-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87520,7 +87535,7 @@
 			)
 		)
 		(net
-			(code "641")
+			(code "644")
 			(name "unconnected-(J2500-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87531,7 +87546,7 @@
 			)
 		)
 		(net
-			(code "642")
+			(code "645")
 			(name "unconnected-(J2600-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87542,7 +87557,7 @@
 			)
 		)
 		(net
-			(code "643")
+			(code "646")
 			(name "unconnected-(J2700-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87553,7 +87568,7 @@
 			)
 		)
 		(net
-			(code "644")
+			(code "647")
 			(name "unconnected-(J2800-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87564,7 +87579,7 @@
 			)
 		)
 		(net
-			(code "645")
+			(code "648")
 			(name "unconnected-(J3100-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87575,7 +87590,7 @@
 			)
 		)
 		(net
-			(code "646")
+			(code "649")
 			(name "unconnected-(J3200-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87586,7 +87601,7 @@
 			)
 		)
 		(net
-			(code "647")
+			(code "650")
 			(name "unconnected-(J3300-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87597,7 +87612,7 @@
 			)
 		)
 		(net
-			(code "648")
+			(code "651")
 			(name "unconnected-(J3400-SWITCH-Pad3)")
 			(class "Default")
 			(node
@@ -87608,7 +87623,7 @@
 			)
 		)
 		(net
-			(code "649")
+			(code "652")
 			(name "unconnected-(U120-OCS1-Pad13)")
 			(class "Default")
 			(node
@@ -87619,7 +87634,7 @@
 			)
 		)
 		(net
-			(code "650")
+			(code "653")
 			(name "unconnected-(U120-OCS2-Pad17)")
 			(class "Default")
 			(node
@@ -87630,7 +87645,7 @@
 			)
 		)
 		(net
-			(code "651")
+			(code "654")
 			(name "unconnected-(U120-OCS3-Pad19)")
 			(class "Default")
 			(node
@@ -87641,7 +87656,7 @@
 			)
 		)
 		(net
-			(code "652")
+			(code "655")
 			(name "unconnected-(U120-OCS4-Pad21)")
 			(class "Default")
 			(node
@@ -87652,7 +87667,7 @@
 			)
 		)
 		(net
-			(code "653")
+			(code "656")
 			(name "unconnected-(U120-PRTPWR1-Pad12)")
 			(class "Default")
 			(node
@@ -87663,7 +87678,7 @@
 			)
 		)
 		(net
-			(code "654")
+			(code "657")
 			(name "unconnected-(U120-PRTPWR2-Pad16)")
 			(class "Default")
 			(node
@@ -87674,7 +87689,7 @@
 			)
 		)
 		(net
-			(code "655")
+			(code "658")
 			(name "unconnected-(U120-PRTPWR3-Pad18)")
 			(class "Default")
 			(node
@@ -87685,7 +87700,7 @@
 			)
 		)
 		(net
-			(code "656")
+			(code "659")
 			(name "unconnected-(U120-PRTPWR4-Pad20)")
 			(class "Default")
 			(node
@@ -87696,7 +87711,7 @@
 			)
 		)
 		(net
-			(code "657")
+			(code "660")
 			(name "unconnected-(U140-OCS1-Pad13)")
 			(class "Default")
 			(node
@@ -87707,7 +87722,7 @@
 			)
 		)
 		(net
-			(code "658")
+			(code "661")
 			(name "unconnected-(U140-OCS2-Pad17)")
 			(class "Default")
 			(node
@@ -87718,7 +87733,7 @@
 			)
 		)
 		(net
-			(code "659")
+			(code "662")
 			(name "unconnected-(U140-OCS3-Pad19)")
 			(class "Default")
 			(node
@@ -87729,7 +87744,7 @@
 			)
 		)
 		(net
-			(code "660")
+			(code "663")
 			(name "unconnected-(U140-OCS4-Pad21)")
 			(class "Default")
 			(node
@@ -87740,7 +87755,7 @@
 			)
 		)
 		(net
-			(code "661")
+			(code "664")
 			(name "unconnected-(U140-PRTPWR1-Pad12)")
 			(class "Default")
 			(node
@@ -87751,7 +87766,7 @@
 			)
 		)
 		(net
-			(code "662")
+			(code "665")
 			(name "unconnected-(U140-PRTPWR2-Pad16)")
 			(class "Default")
 			(node
@@ -87762,7 +87777,7 @@
 			)
 		)
 		(net
-			(code "663")
+			(code "666")
 			(name "unconnected-(U140-PRTPWR3-Pad18)")
 			(class "Default")
 			(node
@@ -87773,7 +87788,7 @@
 			)
 		)
 		(net
-			(code "664")
+			(code "667")
 			(name "unconnected-(U140-PRTPWR4-Pad20)")
 			(class "Default")
 			(node
@@ -87784,7 +87799,7 @@
 			)
 		)
 		(net
-			(code "665")
+			(code "668")
 			(name "unconnected-(U160-OCS1-Pad13)")
 			(class "Default")
 			(node
@@ -87795,7 +87810,7 @@
 			)
 		)
 		(net
-			(code "666")
+			(code "669")
 			(name "unconnected-(U160-OCS2-Pad17)")
 			(class "Default")
 			(node
@@ -87806,7 +87821,7 @@
 			)
 		)
 		(net
-			(code "667")
+			(code "670")
 			(name "unconnected-(U160-OCS3-Pad19)")
 			(class "Default")
 			(node
@@ -87817,7 +87832,7 @@
 			)
 		)
 		(net
-			(code "668")
+			(code "671")
 			(name "unconnected-(U160-OCS4-Pad21)")
 			(class "Default")
 			(node
@@ -87828,7 +87843,7 @@
 			)
 		)
 		(net
-			(code "669")
+			(code "672")
 			(name "unconnected-(U160-PRTPWR1-Pad12)")
 			(class "Default")
 			(node
@@ -87839,7 +87854,7 @@
 			)
 		)
 		(net
-			(code "670")
+			(code "673")
 			(name "unconnected-(U160-PRTPWR2-Pad16)")
 			(class "Default")
 			(node
@@ -87850,7 +87865,7 @@
 			)
 		)
 		(net
-			(code "671")
+			(code "674")
 			(name "unconnected-(U160-PRTPWR3-Pad18)")
 			(class "Default")
 			(node
@@ -87861,7 +87876,7 @@
 			)
 		)
 		(net
-			(code "672")
+			(code "675")
 			(name "unconnected-(U160-PRTPWR4-Pad20)")
 			(class "Default")
 			(node
@@ -87872,7 +87887,7 @@
 			)
 		)
 		(net
-			(code "673")
+			(code "676")
 			(name "unconnected-(U180-OCS1-Pad13)")
 			(class "Default")
 			(node
@@ -87883,7 +87898,7 @@
 			)
 		)
 		(net
-			(code "674")
+			(code "677")
 			(name "unconnected-(U180-OCS2-Pad17)")
 			(class "Default")
 			(node
@@ -87894,7 +87909,7 @@
 			)
 		)
 		(net
-			(code "675")
+			(code "678")
 			(name "unconnected-(U180-OCS3-Pad19)")
 			(class "Default")
 			(node
@@ -87905,7 +87920,7 @@
 			)
 		)
 		(net
-			(code "676")
+			(code "679")
 			(name "unconnected-(U180-OCS4-Pad21)")
 			(class "Default")
 			(node
@@ -87916,7 +87931,7 @@
 			)
 		)
 		(net
-			(code "677")
+			(code "680")
 			(name "unconnected-(U180-PRTPWR1-Pad12)")
 			(class "Default")
 			(node
@@ -87927,7 +87942,7 @@
 			)
 		)
 		(net
-			(code "678")
+			(code "681")
 			(name "unconnected-(U180-PRTPWR2-Pad16)")
 			(class "Default")
 			(node
@@ -87938,7 +87953,7 @@
 			)
 		)
 		(net
-			(code "679")
+			(code "682")
 			(name "unconnected-(U180-PRTPWR3-Pad18)")
 			(class "Default")
 			(node
@@ -87949,7 +87964,7 @@
 			)
 		)
 		(net
-			(code "680")
+			(code "683")
 			(name "unconnected-(U180-PRTPWR4-Pad20)")
 			(class "Default")
 			(node
@@ -87960,7 +87975,7 @@
 			)
 		)
 		(net
-			(code "681")
+			(code "684")
 			(name "unconnected-(U200-RTN-Pad13)")
 			(class "Default")
 			(node
@@ -87971,7 +87986,7 @@
 			)
 		)
 		(net
-			(code "682")
+			(code "685")
 			(name "unconnected-(U210-PG-Pad4)")
 			(class "Default")
 			(node
@@ -87982,7 +87997,7 @@
 			)
 		)
 		(net
-			(code "683")
+			(code "686")
 			(name "unconnected-(U220-RT-Pad1)")
 			(class "Default")
 			(node
@@ -87993,7 +88008,7 @@
 			)
 		)
 		(net
-			(code "684")
+			(code "687")
 			(name "unconnected-(U300-QSPI_SCLK-Pad56)")
 			(class "Default")
 			(node
@@ -88004,7 +88019,7 @@
 			)
 		)
 		(net
-			(code "685")
+			(code "688")
 			(name "unconnected-(U300-QSPI_SD0-Pad57)")
 			(class "Default")
 			(node
@@ -88015,7 +88030,7 @@
 			)
 		)
 		(net
-			(code "686")
+			(code "689")
 			(name "unconnected-(U300-QSPI_SD1-Pad59)")
 			(class "Default")
 			(node
@@ -88026,7 +88041,7 @@
 			)
 		)
 		(net
-			(code "687")
+			(code "690")
 			(name "unconnected-(U300-QSPI_SD2-Pad58)")
 			(class "Default")
 			(node
@@ -88037,7 +88052,7 @@
 			)
 		)
 		(net
-			(code "688")
+			(code "691")
 			(name "unconnected-(U300-QSPI_SD3-Pad55)")
 			(class "Default")
 			(node
@@ -88048,7 +88063,7 @@
 			)
 		)
 		(net
-			(code "689")
+			(code "692")
 			(name "unconnected-(U350-GPIO0-Pad2)")
 			(class "Default")
 			(node
@@ -88059,7 +88074,7 @@
 			)
 		)
 		(net
-			(code "690")
+			(code "693")
 			(name "unconnected-(U350-GPIO1-Pad3)")
 			(class "Default")
 			(node
@@ -88070,7 +88085,7 @@
 			)
 		)
 		(net
-			(code "691")
+			(code "694")
 			(name "unconnected-(U350-GPIO2-Pad4)")
 			(class "Default")
 			(node
@@ -88081,7 +88096,7 @@
 			)
 		)
 		(net
-			(code "692")
+			(code "695")
 			(name "unconnected-(U350-GPIO3-Pad5)")
 			(class "Default")
 			(node
@@ -88092,7 +88107,7 @@
 			)
 		)
 		(net
-			(code "693")
+			(code "696")
 			(name "unconnected-(U350-GPIO6-Pad9)")
 			(class "Default")
 			(node
@@ -88103,7 +88118,7 @@
 			)
 		)
 		(net
-			(code "694")
+			(code "697")
 			(name "unconnected-(U350-GPIO7-Pad10)")
 			(class "Default")
 			(node
@@ -88114,7 +88129,7 @@
 			)
 		)
 		(net
-			(code "695")
+			(code "698")
 			(name "unconnected-(U350-GPIO8-Pad12)")
 			(class "Default")
 			(node
@@ -88125,7 +88140,7 @@
 			)
 		)
 		(net
-			(code "696")
+			(code "699")
 			(name "unconnected-(U350-GPIO9-Pad13)")
 			(class "Default")
 			(node
@@ -88136,7 +88151,7 @@
 			)
 		)
 		(net
-			(code "697")
+			(code "700")
 			(name "unconnected-(U350-GPIO10-Pad14)")
 			(class "Default")
 			(node
@@ -88147,7 +88162,7 @@
 			)
 		)
 		(net
-			(code "698")
+			(code "701")
 			(name "unconnected-(U350-GPIO11-Pad15)")
 			(class "Default")
 			(node
@@ -88158,7 +88173,7 @@
 			)
 		)
 		(net
-			(code "699")
+			(code "702")
 			(name "unconnected-(U350-GPIO15-Pad19)")
 			(class "Default")
 			(node
@@ -88169,7 +88184,7 @@
 			)
 		)
 		(net
-			(code "700")
+			(code "703")
 			(name "unconnected-(U350-GPIO16-Pad27)")
 			(class "Default")
 			(node
@@ -88180,7 +88195,7 @@
 			)
 		)
 		(net
-			(code "701")
+			(code "704")
 			(name "unconnected-(U350-GPIO17-Pad28)")
 			(class "Default")
 			(node
@@ -88191,7 +88206,7 @@
 			)
 		)
 		(net
-			(code "702")
+			(code "705")
 			(name "unconnected-(U350-GPIO18-Pad29)")
 			(class "Default")
 			(node
@@ -88202,7 +88217,7 @@
 			)
 		)
 		(net
-			(code "703")
+			(code "706")
 			(name "unconnected-(U350-GPIO19-Pad31)")
 			(class "Default")
 			(node
@@ -88213,7 +88228,7 @@
 			)
 		)
 		(net
-			(code "704")
+			(code "707")
 			(name "unconnected-(U350-GPIO20-Pad32)")
 			(class "Default")
 			(node
@@ -88224,7 +88239,7 @@
 			)
 		)
 		(net
-			(code "705")
+			(code "708")
 			(name "unconnected-(U350-GPIO21-Pad33)")
 			(class "Default")
 			(node
@@ -88235,7 +88250,7 @@
 			)
 		)
 		(net
-			(code "706")
+			(code "709")
 			(name "unconnected-(U350-GPIO22-Pad34)")
 			(class "Default")
 			(node
@@ -88246,7 +88261,7 @@
 			)
 		)
 		(net
-			(code "707")
+			(code "710")
 			(name "unconnected-(U350-GPIO23-Pad35)")
 			(class "Default")
 			(node
@@ -88257,7 +88272,7 @@
 			)
 		)
 		(net
-			(code "708")
+			(code "711")
 			(name "unconnected-(U350-GPIO24-Pad36)")
 			(class "Default")
 			(node
@@ -88268,7 +88283,7 @@
 			)
 		)
 		(net
-			(code "709")
+			(code "712")
 			(name "unconnected-(U350-GPIO25-Pad37)")
 			(class "Default")
 			(node
@@ -88279,7 +88294,7 @@
 			)
 		)
 		(net
-			(code "710")
+			(code "713")
 			(name "unconnected-(U350-GPIO26-Pad40)")
 			(class "Default")
 			(node
@@ -88290,7 +88305,7 @@
 			)
 		)
 		(net
-			(code "711")
+			(code "714")
 			(name "unconnected-(U350-GPIO27-Pad41)")
 			(class "Default")
 			(node
@@ -88301,7 +88316,7 @@
 			)
 		)
 		(net
-			(code "712")
+			(code "715")
 			(name "unconnected-(U350-GPIO28-Pad42)")
 			(class "Default")
 			(node
@@ -88312,7 +88327,7 @@
 			)
 		)
 		(net
-			(code "713")
+			(code "716")
 			(name "unconnected-(U350-GPIO29-Pad43)")
 			(class "Default")
 			(node
@@ -88323,7 +88338,7 @@
 			)
 		)
 		(net
-			(code "714")
+			(code "717")
 			(name "unconnected-(U350-QSPI_SCLK-Pad56)")
 			(class "Default")
 			(node
@@ -88334,7 +88349,7 @@
 			)
 		)
 		(net
-			(code "715")
+			(code "718")
 			(name "unconnected-(U350-QSPI_SD0-Pad57)")
 			(class "Default")
 			(node
@@ -88345,7 +88360,7 @@
 			)
 		)
 		(net
-			(code "716")
+			(code "719")
 			(name "unconnected-(U350-QSPI_SD1-Pad59)")
 			(class "Default")
 			(node
@@ -88356,7 +88371,7 @@
 			)
 		)
 		(net
-			(code "717")
+			(code "720")
 			(name "unconnected-(U350-QSPI_SD2-Pad58)")
 			(class "Default")
 			(node
@@ -88367,7 +88382,7 @@
 			)
 		)
 		(net
-			(code "718")
+			(code "721")
 			(name "unconnected-(U350-QSPI_SD3-Pad55)")
 			(class "Default")
 			(node
@@ -88378,7 +88393,7 @@
 			)
 		)
 		(net
-			(code "719")
+			(code "722")
 			(name "unconnected-(U350-SWCLK-Pad24)")
 			(class "Default")
 			(node
@@ -88389,7 +88404,7 @@
 			)
 		)
 		(net
-			(code "720")
+			(code "723")
 			(name "unconnected-(U350-SWDIO-Pad25)")
 			(class "Default")
 			(node
@@ -88400,7 +88415,7 @@
 			)
 		)
 		(net
-			(code "721")
+			(code "724")
 			(name "unconnected-(U351-NC-Pad1)")
 			(class "Default")
 			(node
@@ -88411,7 +88426,7 @@
 			)
 		)
 		(net
-			(code "722")
+			(code "725")
 			(name "unconnected-(U352-NC-Pad1)")
 			(class "Default")
 			(node
@@ -88422,7 +88437,7 @@
 			)
 		)
 		(net
-			(code "723")
+			(code "726")
 			(name "unconnected-(U400-GPIO0-Pad2)")
 			(class "Default")
 			(node
@@ -88433,7 +88448,7 @@
 			)
 		)
 		(net
-			(code "724")
+			(code "727")
 			(name "unconnected-(U400-GPIO1-Pad3)")
 			(class "Default")
 			(node
@@ -88444,7 +88459,7 @@
 			)
 		)
 		(net
-			(code "725")
+			(code "728")
 			(name "unconnected-(U400-GPIO2-Pad4)")
 			(class "Default")
 			(node
@@ -88455,7 +88470,7 @@
 			)
 		)
 		(net
-			(code "726")
+			(code "729")
 			(name "unconnected-(U400-GPIO3-Pad5)")
 			(class "Default")
 			(node
@@ -88466,7 +88481,7 @@
 			)
 		)
 		(net
-			(code "727")
+			(code "730")
 			(name "unconnected-(U400-GPIO6-Pad9)")
 			(class "Default")
 			(node
@@ -88477,7 +88492,7 @@
 			)
 		)
 		(net
-			(code "728")
+			(code "731")
 			(name "unconnected-(U400-GPIO7-Pad10)")
 			(class "Default")
 			(node
@@ -88488,7 +88503,7 @@
 			)
 		)
 		(net
-			(code "729")
+			(code "732")
 			(name "unconnected-(U400-GPIO8-Pad12)")
 			(class "Default")
 			(node
@@ -88499,7 +88514,7 @@
 			)
 		)
 		(net
-			(code "730")
+			(code "733")
 			(name "unconnected-(U400-GPIO9-Pad13)")
 			(class "Default")
 			(node
@@ -88510,7 +88525,7 @@
 			)
 		)
 		(net
-			(code "731")
+			(code "734")
 			(name "unconnected-(U400-GPIO10-Pad14)")
 			(class "Default")
 			(node
@@ -88521,7 +88536,7 @@
 			)
 		)
 		(net
-			(code "732")
+			(code "735")
 			(name "unconnected-(U400-GPIO11-Pad15)")
 			(class "Default")
 			(node
@@ -88532,7 +88547,7 @@
 			)
 		)
 		(net
-			(code "733")
+			(code "736")
 			(name "unconnected-(U400-GPIO15-Pad19)")
 			(class "Default")
 			(node
@@ -88543,7 +88558,7 @@
 			)
 		)
 		(net
-			(code "734")
+			(code "737")
 			(name "unconnected-(U400-GPIO16-Pad27)")
 			(class "Default")
 			(node
@@ -88554,7 +88569,7 @@
 			)
 		)
 		(net
-			(code "735")
+			(code "738")
 			(name "unconnected-(U400-GPIO17-Pad28)")
 			(class "Default")
 			(node
@@ -88565,7 +88580,7 @@
 			)
 		)
 		(net
-			(code "736")
+			(code "739")
 			(name "unconnected-(U400-GPIO18-Pad29)")
 			(class "Default")
 			(node
@@ -88576,7 +88591,7 @@
 			)
 		)
 		(net
-			(code "737")
+			(code "740")
 			(name "unconnected-(U400-GPIO19-Pad31)")
 			(class "Default")
 			(node
@@ -88587,7 +88602,7 @@
 			)
 		)
 		(net
-			(code "738")
+			(code "741")
 			(name "unconnected-(U400-GPIO20-Pad32)")
 			(class "Default")
 			(node
@@ -88598,7 +88613,7 @@
 			)
 		)
 		(net
-			(code "739")
+			(code "742")
 			(name "unconnected-(U400-GPIO21-Pad33)")
 			(class "Default")
 			(node
@@ -88609,7 +88624,7 @@
 			)
 		)
 		(net
-			(code "740")
+			(code "743")
 			(name "unconnected-(U400-GPIO22-Pad34)")
 			(class "Default")
 			(node
@@ -88620,7 +88635,7 @@
 			)
 		)
 		(net
-			(code "741")
+			(code "744")
 			(name "unconnected-(U400-GPIO23-Pad35)")
 			(class "Default")
 			(node
@@ -88631,7 +88646,7 @@
 			)
 		)
 		(net
-			(code "742")
+			(code "745")
 			(name "unconnected-(U400-GPIO24-Pad36)")
 			(class "Default")
 			(node
@@ -88642,7 +88657,7 @@
 			)
 		)
 		(net
-			(code "743")
+			(code "746")
 			(name "unconnected-(U400-GPIO25-Pad37)")
 			(class "Default")
 			(node
@@ -88653,7 +88668,7 @@
 			)
 		)
 		(net
-			(code "744")
+			(code "747")
 			(name "unconnected-(U400-GPIO26-Pad40)")
 			(class "Default")
 			(node
@@ -88664,7 +88679,7 @@
 			)
 		)
 		(net
-			(code "745")
+			(code "748")
 			(name "unconnected-(U400-GPIO27-Pad41)")
 			(class "Default")
 			(node
@@ -88675,7 +88690,7 @@
 			)
 		)
 		(net
-			(code "746")
+			(code "749")
 			(name "unconnected-(U400-GPIO28-Pad42)")
 			(class "Default")
 			(node
@@ -88686,7 +88701,7 @@
 			)
 		)
 		(net
-			(code "747")
+			(code "750")
 			(name "unconnected-(U400-GPIO29-Pad43)")
 			(class "Default")
 			(node
@@ -88697,7 +88712,7 @@
 			)
 		)
 		(net
-			(code "748")
+			(code "751")
 			(name "unconnected-(U400-QSPI_SCLK-Pad56)")
 			(class "Default")
 			(node
@@ -88708,7 +88723,7 @@
 			)
 		)
 		(net
-			(code "749")
+			(code "752")
 			(name "unconnected-(U400-QSPI_SD0-Pad57)")
 			(class "Default")
 			(node
@@ -88719,7 +88734,7 @@
 			)
 		)
 		(net
-			(code "750")
+			(code "753")
 			(name "unconnected-(U400-QSPI_SD1-Pad59)")
 			(class "Default")
 			(node
@@ -88730,7 +88745,7 @@
 			)
 		)
 		(net
-			(code "751")
+			(code "754")
 			(name "unconnected-(U400-QSPI_SD2-Pad58)")
 			(class "Default")
 			(node
@@ -88741,7 +88756,7 @@
 			)
 		)
 		(net
-			(code "752")
+			(code "755")
 			(name "unconnected-(U400-QSPI_SD3-Pad55)")
 			(class "Default")
 			(node
@@ -88752,7 +88767,7 @@
 			)
 		)
 		(net
-			(code "753")
+			(code "756")
 			(name "unconnected-(U400-SWCLK-Pad24)")
 			(class "Default")
 			(node
@@ -88763,7 +88778,7 @@
 			)
 		)
 		(net
-			(code "754")
+			(code "757")
 			(name "unconnected-(U400-SWDIO-Pad25)")
 			(class "Default")
 			(node
@@ -88774,7 +88789,7 @@
 			)
 		)
 		(net
-			(code "755")
+			(code "758")
 			(name "unconnected-(U401-NC-Pad1)")
 			(class "Default")
 			(node
@@ -88785,7 +88800,7 @@
 			)
 		)
 		(net
-			(code "756")
+			(code "759")
 			(name "unconnected-(U402-NC-Pad1)")
 			(class "Default")
 			(node
@@ -88796,7 +88811,7 @@
 			)
 		)
 		(net
-			(code "757")
+			(code "760")
 			(name "unconnected-(U500-INT-Pad22)")
 			(class "Default")
 			(node
@@ -88807,7 +88822,7 @@
 			)
 		)
 		(net
-			(code "758")
+			(code "761")
 			(name "unconnected-(U501-INT-Pad22)")
 			(class "Default")
 			(node
@@ -88818,7 +88833,7 @@
 			)
 		)
 		(net
-			(code "759")
+			(code "762")
 			(name "unconnected-(U502-INT-Pad22)")
 			(class "Default")
 			(node
@@ -88829,7 +88844,7 @@
 			)
 		)
 		(net
-			(code "760")
+			(code "763")
 			(name "unconnected-(U503-INT-Pad22)")
 			(class "Default")
 			(node
@@ -88840,7 +88855,7 @@
 			)
 		)
 		(net
-			(code "761")
+			(code "764")
 			(name "unconnected-(U504-INT-Pad1)")
 			(class "Default")
 			(node
@@ -88851,7 +88866,7 @@
 			)
 		)
 		(net
-			(code "762")
+			(code "765")
 			(name "unconnected-(U600-NCP-Pad27)")
 			(class "Default")
 			(node
@@ -88862,7 +88877,7 @@
 			)
 		)
 		(net
-			(code "763")
+			(code "766")
 			(name "unconnected-(U600-XTAL2-Pad22)")
 			(class "Default")
 			(node
@@ -88873,7 +88888,7 @@
 			)
 		)
 		(net
-			(code "764")
+			(code "767")
 			(name "unconnected-(U601-NCP-Pad27)")
 			(class "Default")
 			(node
@@ -88884,7 +88899,7 @@
 			)
 		)
 		(net
-			(code "765")
+			(code "768")
 			(name "unconnected-(U601-XTAL2-Pad22)")
 			(class "Default")
 			(node
@@ -88895,7 +88910,7 @@
 			)
 		)
 		(net
-			(code "766")
+			(code "769")
 			(name "unconnected-(U720-FAULT-Pad4)")
 			(class "Default")
 			(node
@@ -88906,7 +88921,7 @@
 			)
 		)
 		(net
-			(code "767")
+			(code "770")
 			(name "unconnected-(U721-FAULT-Pad4)")
 			(class "Default")
 			(node
@@ -88917,7 +88932,7 @@
 			)
 		)
 		(net
-			(code "768")
+			(code "771")
 			(name "unconnected-(U1100-PG-Pad3)")
 			(class "Default")
 			(node
@@ -88928,7 +88943,7 @@
 			)
 		)
 		(net
-			(code "769")
+			(code "772")
 			(name "unconnected-(U1200-PG-Pad3)")
 			(class "Default")
 			(node
@@ -88939,7 +88954,7 @@
 			)
 		)
 		(net
-			(code "770")
+			(code "773")
 			(name "unconnected-(U1300-PG-Pad3)")
 			(class "Default")
 			(node
@@ -88950,7 +88965,7 @@
 			)
 		)
 		(net
-			(code "771")
+			(code "774")
 			(name "unconnected-(U1400-PG-Pad3)")
 			(class "Default")
 			(node
@@ -88961,7 +88976,7 @@
 			)
 		)
 		(net
-			(code "772")
+			(code "775")
 			(name "unconnected-(U1500-PG-Pad3)")
 			(class "Default")
 			(node
@@ -88972,7 +88987,7 @@
 			)
 		)
 		(net
-			(code "773")
+			(code "776")
 			(name "unconnected-(U1501-PG-Pad3)")
 			(class "Default")
 			(node
@@ -88983,7 +88998,7 @@
 			)
 		)
 		(net
-			(code "774")
+			(code "777")
 			(name "unconnected-(U1600-PG-Pad3)")
 			(class "Default")
 			(node
@@ -88994,7 +89009,7 @@
 			)
 		)
 		(net
-			(code "775")
+			(code "778")
 			(name "unconnected-(U1601-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89005,7 +89020,7 @@
 			)
 		)
 		(net
-			(code "776")
+			(code "779")
 			(name "unconnected-(U1700-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89016,7 +89031,7 @@
 			)
 		)
 		(net
-			(code "777")
+			(code "780")
 			(name "unconnected-(U1701-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89027,7 +89042,7 @@
 			)
 		)
 		(net
-			(code "778")
+			(code "781")
 			(name "unconnected-(U1800-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89038,7 +89053,7 @@
 			)
 		)
 		(net
-			(code "779")
+			(code "782")
 			(name "unconnected-(U1801-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89049,7 +89064,7 @@
 			)
 		)
 		(net
-			(code "780")
+			(code "783")
 			(name "unconnected-(U2100-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89060,7 +89075,7 @@
 			)
 		)
 		(net
-			(code "781")
+			(code "784")
 			(name "unconnected-(U2200-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89071,7 +89086,7 @@
 			)
 		)
 		(net
-			(code "782")
+			(code "785")
 			(name "unconnected-(U2300-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89082,7 +89097,7 @@
 			)
 		)
 		(net
-			(code "783")
+			(code "786")
 			(name "unconnected-(U2400-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89093,7 +89108,7 @@
 			)
 		)
 		(net
-			(code "784")
+			(code "787")
 			(name "unconnected-(U2500-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89104,7 +89119,7 @@
 			)
 		)
 		(net
-			(code "785")
+			(code "788")
 			(name "unconnected-(U2600-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89115,7 +89130,7 @@
 			)
 		)
 		(net
-			(code "786")
+			(code "789")
 			(name "unconnected-(U2700-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89126,7 +89141,7 @@
 			)
 		)
 		(net
-			(code "787")
+			(code "790")
 			(name "unconnected-(U2800-PG-Pad3)")
 			(class "Default")
 			(node
@@ -89137,7 +89152,7 @@
 			)
 		)
 		(net
-			(code "788")
+			(code "791")
 			(name "unconnected-(U3100-CDC-Pad16)")
 			(class "Default")
 			(node
@@ -89148,7 +89163,7 @@
 			)
 		)
 		(net
-			(code "789")
+			(code "792")
 			(name "unconnected-(U3100-FB_INT-Pad14)")
 			(class "Default")
 			(node
@@ -89159,7 +89174,7 @@
 			)
 		)
 		(net
-			(code "790")
+			(code "793")
 			(name "unconnected-(U3200-CDC-Pad16)")
 			(class "Default")
 			(node
@@ -89170,7 +89185,7 @@
 			)
 		)
 		(net
-			(code "791")
+			(code "794")
 			(name "unconnected-(U3200-FB_INT-Pad14)")
 			(class "Default")
 			(node
@@ -89181,7 +89196,7 @@
 			)
 		)
 		(net
-			(code "792")
+			(code "795")
 			(name "unconnected-(U3300-CDC-Pad16)")
 			(class "Default")
 			(node
@@ -89192,7 +89207,7 @@
 			)
 		)
 		(net
-			(code "793")
+			(code "796")
 			(name "unconnected-(U3300-FB_INT-Pad14)")
 			(class "Default")
 			(node
@@ -89203,7 +89218,7 @@
 			)
 		)
 		(net
-			(code "794")
+			(code "797")
 			(name "unconnected-(U3400-CDC-Pad16)")
 			(class "Default")
 			(node
@@ -89214,7 +89229,7 @@
 			)
 		)
 		(net
-			(code "795")
+			(code "798")
 			(name "unconnected-(U3400-FB_INT-Pad14)")
 			(class "Default")
 			(node

@@ -64,7 +64,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | `R_CC1` | line 1: 34k; lines 1 to 1 high give 36.20 k (0.5 A wants 36.0 k +-20 %) | USB Type-C, pull-ups to 3.3 V |
 | `R_CC2` | line 2: 13k7; lines 1 to 2 high give 11.97 k (1.5 A wants 12.0 k +-5 %) | USB Type-C, pull-ups to 3.3 V |
 | `R_CC3` | line 3: 3k4; lines 1 to 3 high give 4.72 k (3 A wants 4.7 k +-5 %) | USB Type-C, pull-ups to 3.3 V |
-| `R_CC_SER` | 20 V on a CC wire: 7.3 mA into the clamp, 116 mW in the 2.2 k (0805, 125 mW) |  |
+| `R_CC_SER` | 20 V on a CC wire: 7.3 mA into the clamp, 116 mW in the 2.2 k (0805, a 250 mW part) |  |
 
 ## Voltage inputs
 
@@ -87,8 +87,8 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | limit under the monitor's full scale: 78.9, 44.5 and 55.2 mV of 81.92 mV |
 | ok | 5 V inductor saturation: 10.9 A peak, MWSA1004S-3R3MT 16 A |
 | ok | 5 V inductor heating: 10 A, rated 11 A |
-| ok | 5 V at a USB-C port at 3 A: 4.81 V at worst (USB-C asks 4.75 V) |
-| ok | the LEDs stand the 5 V rail: 5.23 V at most; WS2812B-2020-V6 5.3 V |
+| ok | 5 V at a USB-C port at 3 A: 4.77 V at worst (USB-C asks 4.75 V) |
+| ok | the LEDs stand the 5 V rail: 5.27 V at most; WS2812B-2020-V6 5.3 V |
 | ok | 5 V converter at 8 A in a 40 C room: junction about 93 C |
 | ok | 3.3 V stays under the isolator's 3.5 V: 3.43 V at most |
 | ok | 3.3 V inductor: 1.93 A peak, FNR4020S4R7MT 2 A |
@@ -102,7 +102,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | CC pull-up for 0.5 A: 0.56 % off |
 | ok | CC pull-up for 1.5 A: -0.29 % off |
 | ok | CC pull-up for 3 A: 0.47 % off |
-| ok | 2.2 k with 20 V on CC: 116 mW |
+| ok | 2.2 k with 20 V on CC: 116 mW, 169 with the unit off, of 250 (C317266, by JLCPCB's description) |
 | ok | voltage input range: +-34.0 V within 0.96 of full scale |
 | ok | 100 V on an input: 0.1 mA into a pin good for 10 mA |
 | ok | three of the four groups' typical use fits: 158 W with the supplies idle, leaving 82 W for them |

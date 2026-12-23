@@ -88,8 +88,9 @@ put(G, "L_5V", L, "3.3 uH: ripple %.2f A, peak %.1f A at %.0f A" % (rip, RAIL5_A
 need("5 V inductor saturation", RAIL5_A + rip / 2 < 16, "%.1f A peak, MWSA1004S-3R3MT 16 A" % (RAIL5_A + rip / 2))
 need("5 V inductor heating", RAIL5_A <= 11, "10 A, rated 11 A")
 drop = USBC_A * (0.045 + 0.010)
-need("5 V at a USB-C port at 3 A", v5 * .975 - drop > 4.75, "%.2f V at worst (USB-C asks 4.75 V)" % (v5 * .975 - drop))
-need("the LEDs stand the 5 V rail", v5 * 1.025 < 5.3, "%.2f V at most; WS2812B-2020-V6 5.3 V" % (v5 * 1.025))
+v5_least, v5_most = (ref * (1 + r5 / 10e3 * k) for ref, k in ((0.591, 0.99 / 1.01), (0.609, 1.01 / 0.99)))          # FB over the whole temperature range (page 5), resistors of 1 %
+need("5 V at a USB-C port at 3 A", v5_least - drop > 4.75, "%.2f V at worst (USB-C asks 4.75 V)" % (v5_least - drop))
+need("the LEDs stand the 5 V rail", v5_most < 5.3, "%.2f V at most; WS2812B-2020-V6 5.3 V" % v5_most)
 def loss5(a, hot=1.4):
     d5 = v5 / IN_V
     return a * a * (19.4e-3 * d5 + 8.5e-3 * (1 - d5)) * hot + 0.5 * IN_V * a * 20e-9 * f + 0.1       # 20 ns of edges, est
@@ -165,8 +166,9 @@ for k, (nm, tot, tol) in enumerate(targets):
         "USB Type-C, pull-ups to 3.3 V")
     need("CC pull-up for " + nm, abs(got / tot - 1) < tol - .012, "%.2f %% off" % (100 * (got / tot - 1)))
 i20 = (20 - 4.0) / RS
-put(G, "R_CC_SER", RS, "20 V on a CC wire: %.1f mA into the clamp, %.0f mW in the 2.2 k (0805, 125 mW)" % (i20 * 1e3, i20 ** 2 * RS * 1e3))
-need("2.2 k with 20 V on CC", i20 ** 2 * RS < .125, "%.0f mW" % (i20 ** 2 * RS * 1e3))
+put(G, "R_CC_SER", RS, "20 V on a CC wire: %.1f mA into the clamp, %.0f mW in the 2.2 k (0805, a 250 mW part)" % (i20 * 1e3, i20 ** 2 * RS * 1e3))
+off20 = (20 - 0.7) ** 2 / RS                       # the unit off: the clamp's diode into a rail at 0 V
+need("2.2 k with 20 V on CC", off20 < .7 * .25, "%.0f mW, %.0f with the unit off, of 250 (C317266, by JLCPCB's description)" % (i20 ** 2 * RS * 1e3, off20 * 1e3))
 
 # ---- voltage inputs, ADS131M08 (SBAS950B) -----------------------------------------------------------------------------
 G = "voltage inputs"

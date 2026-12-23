@@ -11,7 +11,7 @@ import collections, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import blocks, model, pins                                                                                 # noqa: E402
+import blocks, lib, model, pins                                                                                 # noqa: E402
 
 STATES = [dict(name="12 V and the PC both on"),
           dict(name="the PC away", off=("PC_5V",)),
@@ -57,6 +57,45 @@ def released(c):
                     c.say("error", "bus of a supply that is off", "%s %s is on %s with %s" % (ref, w, net[w], [r for r, _ in on]))
 
 
+CLAMPS = {"SRV05-4": "VCC", "USBLC6-2SC6": "VBUS"}
+SOCKETS = {"SH 1x3": 5.0, "Qwiic": 5.0, "2x8": 50.0, "USB-A": 20.0, "USB-C": 20.0}      # the most a board may put on a signal pin of each, V
+
+
+def visitors(c):
+    """A live board on a unit that is off: from no signal pin of a socket may a clamp's diode lead more than 10 mA into one of the unit's rails."""
+    for ref, i in c.parts.items():
+        if i.value not in SOCKETS or ref == "J100":                                     # J100, the PC's: its clamp stands on the cable's own 5 V
+            continue
+        for p in i.type.pins:
+            start = i.net.get(p.num)
+            if p.kind in (model.GND, model.NC) or not start or start == "GND" or start in c.rails:
+                continue
+            far, todo = {start: 0.0}, [start]
+            while todo:
+                n = todo.pop(0)
+                for r, num in c.nets.get(n, []):
+                    q = c.parts[r]
+                    if q.type.prefix == "R":
+                        to = [v for k, v in q.net.items() if k != num][0]
+                        w = far[n] + (model.ohms(q.value) or 0)
+                        if to and to != "GND" and to not in c.rails and w < far.get(to, 1e12):
+                            far[to] = w
+                            todo.append(to)
+                    elif q.value in CLAMPS and q.net[q.type.by_name[CLAMPS[q.value]][0].num] and q.type.by_name[CLAMPS[q.value]][0].num != num:
+                        amps = (SOCKETS[i.value] - 0.7) / far[n] if far[n] else 1e9
+                        if amps > 0.010:
+                            c.say("error", "a live board on a dead unit", "%s pin %s (%s) reaches %s through %s and %.0f ohm"
+                                  % (ref, p.num, start, q.net[q.type.by_name[CLAMPS[q.value]][0].num], r, far[n]))
+
+
+def coils(c):
+    """The RP2354As' core regulators: the coil's dot (its pad 1) at the 1.1 V end, as Raspberry Pi draws it; the wrong way round its field disturbs the
+    regulator (RP2350 data sheet 6.3.8). All three were turned until a reviewer looked, 2026-12-23."""
+    for ref, i in c.parts.items():
+        if i.type is lib.L_RP and not (i.net["1"].startswith("1V1_") and i.net["2"].startswith("LX_")):
+            c.say("error", "the coil's direction", "%s has its dot on %s" % (ref, i.net["1"]))
+
+
 def addresses(c):
     seen = {}
     rows = ([("X", n, b, a) for n, (b, a, _, _) in pins.EXPANDER.items()] + [("monitor", n, b, a) for n, (b, a, _) in pins.MONITOR.items()]
@@ -67,11 +106,27 @@ def addresses(c):
         seen[bus, addr] = name
 
 
+def planted():
+    """What the two checks above say to one coil turned, and to one socket's clamp tied to 3.3 V again."""
+    c = blocks.build(model.Circuit("planted")); c.findings = []
+    i = next(i for i in c.parts.values() if i.type is lib.L_RP)
+    i.net["1"], i.net["2"] = i.net["2"], i.net["1"]
+    coils(c)
+    turned, c.findings = len(c.findings) == 1, []
+    next(i for i in c.parts.values() if i.value == "SRV05-4" and not i.net["5"]).net["5"] = "3V3"
+    visitors(c)
+    return turned and len(c.findings) == 4
+
+
 def main():
+    if not planted():
+        raise SystemExit("a planted fault was not found: a turned coil, or a socket's clamp on 3V3")
     c = blocks.build(model.Circuit("BenchPower"))
     c.check(STATES)
     isolation(c)
     bleeders(c)
+    coils(c)
+    visitors(c)
     addresses(c)
     released(c)
     tree = c.tree({"5V": [("21 LEDs, full white", 21 * 30)], "3V3": [("two Qwiic sockets", 500), ("eight photo-relays", 40)]})

@@ -24,6 +24,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && python3 bu
   router patches it with a track of its own, 0.15 mm wide, so look for its tracks in nets that own pours.
 - **Repair instead of routing again.** The last stage took 20 minutes and left one net open and two pours cut. `route.py mend NET ...` lifts the nets
   that cross a guard and the ones named, and lays only those, everything else free to move: 5 minutes.
+- **Which nets to name:** `python3 tools/lane_cuts.py` gives each place where a pour is cut and the nets whose vias and tracks stand there. A lane is most often
+  closed by a row of vias, each of which was allowed: bar vias at that place (`PINCH` in `gen/copper.py`) and mend.
+- **The router may lead a sense line all round a converter** and part the ground of its input loop: `check_board.py` (loops) says so. Bar the way between the chip's ground pad and its
+  input capacitors.
+- **Sense pins are nets of their own to the router** (`SUP1_SENSE`, only on its board): it once started a supply's track at the current monitor's pin, and the load's current passed the sense line.
 - **Two vias side by side at a fine-pitch part close the pin between them** (0.4 mm pitch): plan that pin's way out (`debug_ways_out`).
 - **`--escalation board`.** By default it goes below the size asked for, down to the fab's limit (0.089 mm tracks), and past the board's own rules.
 - **`--max-iterations 3000000`.** At the default of 200,000 it gives up on a 20 mm way on a 0.05 mm grid: 21 rail connections failed that

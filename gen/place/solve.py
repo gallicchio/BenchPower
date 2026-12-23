@@ -2,6 +2,8 @@
 """Solve each tile's small parts round its fixed ones, and keep the answers in gen/place/tiles.json.
 
     python3 gen/place/solve.py [tile ...] [--seeds N] [--long]      no names: every tile whose definition changed
+    python3 gen/place/solve.py --keep [tile ...]                    the parts fixed by hand to where the definition has them now, and every other
+                                                                    part left where it is: for a change that needs no new places
 
 A tile (gen/place/tiles.py) is a rectangle with its connector at the bottom edge, some parts fixed by hand, and rules
 for the rest. Several seeds run side by side; the cheapest legal answer is kept. The build only reads tiles.json, so
@@ -130,6 +132,21 @@ def main():
             todo.append((name, t, key))
     if "--all" in sys.argv:
         todo = [(name, t, hashlib.sha256(job(t, c, F, 0, 0)[0].encode()).hexdigest()[:16]) for name, t in defs.items()]
+    if "--keep" in sys.argv:
+        bad = 0
+        for name, t, key in todo:
+            at = {r: list(q) for r, q in ans[name]["at"].items()}
+            if set(at) != set(t["parts"]):
+                print("%-10s has other parts than before: solve it" % name); bad += 1; continue
+            moved = [r for r, q in t["fixed"].items() if [round(v, 3) for v in q[:2]] + [q[2]] != at[r]]
+            at.update({r: [round(q[0], 3), round(q[1], 3), q[2]] for r, q in t["fixed"].items()})
+            box = {r: court(t, c, F, r, *q) for r, q in at.items()}
+            hit = [(a, b) for a in box for b in box if a < b and min(box[a][2], box[b][2]) - max(box[a][0], box[b][0]) > 0.011 and min(box[a][3], box[b][3]) - max(box[a][1], box[b][1]) > 0.011]
+            print("%-10s kept; turned or moved: %s; boxes round courtyards that meet (DRC judges their true shapes): %s" % (name, " ".join(moved) or "none", hit or "none"))
+            ans[name] = dict(key=key, cost=ans[name]["cost"], at=at)
+        if not bad:
+            json.dump(ans, open(ANSWERS, "w"), indent=1, sort_keys=True)
+        return 1 if bad else 0
     ext = outside(defs, ans, c, F)
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() - 2) as ex:
         fut = {(name, s): ex.submit(run, job(t, c, F, s + 1, iters, ext.get(name))[0]) for name, t, _ in todo for s in range(seeds)}

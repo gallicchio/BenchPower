@@ -40,7 +40,7 @@ STOCK_FROM = {"R": "Device:R", "C": "Device:C", "L": "Device:L", "FB": "Device:F
               "LED": "Device:LED", "TH": "Device:Thermistor_NTC", "F": "Device:Fuse", "SW": "Switch:SW_Push", "J": "Connector:Conn_Coaxial"}
 STOCK = {k: "%s:%s" % (NAME, v.split(":")[1]) for k, v in STOCK_FROM.items()}
 FOOT = {("R", "0402"): "Resistor_SMD:R_0402_1005Metric", ("R", "0603"): "Resistor_SMD:R_0603_1608Metric",
-        ("C", "0402"): "Capacitor_SMD:C_0402_1005Metric", ("C", "0603"): "Capacitor_SMD:C_0603_1608Metric",
+        ("C", "0402"): "Capacitor_SMD:C_0402_1005Metric", ("C", "0402 wide"): "BenchPower:C_0402_RPi_wide", ("C", "0603"): "Capacitor_SMD:C_0603_1608Metric",
         ("C", "0805"): "Capacitor_SMD:C_0805_2012Metric", ("C", "1206"): "Capacitor_SMD:C_1206_3216Metric",
         ("FB", "0603"): "Inductor_SMD:L_0603_1608Metric", ("FB", "0402"): "Inductor_SMD:L_0402_1005Metric",
         ("L", "0402"): "Inductor_SMD:L_0402_1005Metric", ("L", "0603"): "Inductor_SMD:L_0603_1608Metric",

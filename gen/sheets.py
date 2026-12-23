@@ -351,7 +351,7 @@ def draw_usbc(c):
     about(h["u2"], "The second source: a programmable supply, for a board that asks for another voltage. Two things guard a 5 V "
                    "board from it.\n- OVLO keeps this fuse open above 5.69 V until the firmware raises UNLOCK, on a command that names the "
                    "port and the voltage.\n- Its enable is off with no firmware.", cols=56, dx=40.0, dy=10 * G)
-    about(h["j"], "The type-C pull-ups to 3.3 V: 36.2k offers 0.5 A, 15.9k offers 1.5 A, 5.6k offers 3 A. All open: the board sees no "
+    about(h["j"], "The type-C pull-ups to 3.3 V: 36.2k offers 0.5 A, 12.0k offers 1.5 A, 4.7k offers 3 A. All open: the board sees no "
                   "host.", cols=48, dx=20.0, dy=4 * G)
 
 
@@ -492,8 +492,8 @@ def draw_supplies(c):
         hs[n] = supply_cell(n, 187.96 + col * 497.84, 88.9 + r * 256.54)
     u, m, j, q = hs[1]
     about(u, "TPS55288: four-switch buck-boost converter, the 12 V side's pair outside, the output's pair inside.\n- The voltage "
-             "comes over I2C in 20 mV steps, the current limit in 50 mA steps across the 10 mohm it shares with the monitor.\n- "
-             "RILIM %s: 10.4 A peak in the inductor. FSW 49.9k: 400 kHz.\n- MODE gives the address, 0x74 or 0x75, two on each bus."
+             "comes over I2C in steps of 5 to 20 mV, the current limit in 50 mA steps across the 10 mohm it shares with the monitor.\n- "
+             "RILIM %s: 10.4 A average in the inductor. FSW 49.9k: 400 kHz.\n- MODE gives the address, 0x74 or 0x75, two on each bus."
           % design.fmt_r(V_["R_ILIM_SUP"]), cols=60, dx=60.0, dy=20 * G)
 
 
@@ -916,7 +916,7 @@ def rp(tag_, x, y, usb, run_net, boot_net):
     tag(vv[0][0] - 6 * G, yv, v11, size=0.8)
     J(xk, yv)
     xe = xk
-    for k, val in enumerate(("4u7", "100n", "100n", "100n")):
+    for k, val in enumerate(("4u7", "4u7", "100n", "100n")):
         xc = xk - 5 * k * G
         if k:
             W((xe, yv), (xc, yv))
@@ -1102,7 +1102,7 @@ def draw_probes(c):
         if n == 1:
             about(u, "RP2354A running Raspberry Pi's own debugprobe firmware, in its Debug Probe pinning: SWCLK 12, SWDIO 14 with its input on 13, "
                      "UART 4 and 5.\n- The controller holds BOOT and RUN, so a probe is loaded over USB with nobody present.\n- The two buffers read "
-                     "a 1.8 V target.", cols=60, dx=60.0, dy=6 * G)
+                     "a 1.8 V target; what the probe drives is 3.3 V through 100 ohm, too much for one.\n- The clamps' supply pin is open: a live board must not feed a unit that is off.", cols=60, dx=60.0, dy=6 * G)
 
 
 # ---- voltage inputs, contacts, Qwiic ----------------------------------------------------------------------------------------------------

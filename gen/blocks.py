@@ -295,9 +295,9 @@ def rp2354(k, tag, gpio, usb, run, boot, swd=True):
             VREG_LX="LX_" + tag, VREG_VIN="3V3", VREG_FB=v11, USB_DP=tag + "_UDP", USB_DM=tag + "_UDM", QSPI_SS="SS_" + tag, XIN="XI_" + tag, XOUT="XO_" + tag,
             SWCLK="SWCLK_" + tag if swd else None, SWDIO="SWDIO_" + tag if swd else None, RUN=run, GND=G, **conn)
     k.R("33R", "3V3", "AV_" + tag); k.C("4u7", "AV_" + tag, G)
-    k.C("4u7", "3V3", G); k.two(lib.L_RP, "LX_" + tag, v11); k.C("4u7", v11, G)
-    for _ in range(3):
-        k.C("100n", v11, G)
+    k.C("4u7", "3V3", G, "0402 wide"); k.two(lib.L_RP, v11, "LX_" + tag); k.C("4u7", v11, G, "0402 wide")      # the coil's dot at the 1.1 V end; LX passes between the capacitors' pads
+    for v in ("100n", "4u7", "100n"):                                           # pins 6, 23 (the farthest from the regulator) and 39
+        k.C(v, v11, G)
     for _ in range(9):
         k.C("100n", "3V3", G)
     k.R("27R", usb + "_DP", tag + "_UDP"); k.R("27R", usb + "_DM", tag + "_UDM")
@@ -343,7 +343,7 @@ def probe(c, n):
     # a host's socket mirrors a target's: pin 1 is SC or the host's TX, pin 3 is SD or the host's RX
     k.add(lib.SH3, P1=p + "J_SWCLK", GND=G, P3=p + "J_SWDIO", MP=G)
     k.add(lib.SH3, P1=p + "J_TX", GND=G, P3=p + "J_RX", MP=G)
-    k.add(lib.SRV05, IO1=p + "J_SWCLK", IO2=p + "J_SWDIO", IO3=p + "J_TX", IO4=p + "J_RX", VCC="3V3", GND=G)
+    k.add(lib.SRV05, IO1=p + "J_SWCLK", IO2=p + "J_SWDIO", IO3=p + "J_TX", IO4=p + "J_RX", VCC=None, GND=G)     # VCC open: a live board on a dead unit must not feed 3V3
     # one line of the controller pulls both boot pins low; without the diode each probe would pull the other's whenever it reads its flash
     k.add(lib.BAT54C, A1=p + "BOOT", A2=p + "BOOT", K="PRB_BOOT_N")
     k.R("10k", "3V3", "PRB_BOOT_N"); k.R("10k", "3V3", p + "RUN")      # a blank controller's pull-downs would leave both at half level
@@ -402,7 +402,7 @@ def io(c):
         k.R("4k7", q + "3V3", q + "SDA"); k.R("4k7", q + "3V3", q + "SCL")   # pulled to whichever board powers pin 2
         k.R("100R", q + "SDA", q + "SDA_M"); k.R("100R", q + "SCL", q + "SCL_M")
         k.add(lib.SH4, GND=G, SDA=q + "SDA", SCL=q + "SCL", MP=G, **{"3V3": q + "3V3"})
-    k.add(lib.SRV05, IO1="QW1_SDA", IO2="QW1_SCL", IO3="QW2_SDA", IO4="QW2_SCL", VCC="3V3", GND=G)
+    k.add(lib.SRV05, IO1="QW1_SDA", IO2="QW1_SCL", IO3="QW2_SDA", IO4="QW2_SCL", VCC=None, GND=G)
 
 
 def build(c):

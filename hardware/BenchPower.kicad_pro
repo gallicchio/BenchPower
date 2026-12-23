@@ -143,6 +143,24 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "wire_width": 6,
         "priority": 3
+      },
+      {
+        "name": "Contact",
+        "track_width": 0.4,
+        "clearance": 0.127,
+        "via_diameter": 0.45,
+        "via_drill": 0.25,
+        "diff_pair_width": 0.4,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.2,
+        "bus_width": 12,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "wire_width": 6,
+        "priority": 4
       }
     ],
     "meta": {
@@ -190,6 +208,14 @@
       {
         "netclass": "Rail",
         "pattern": "1V1_*"
+      },
+      {
+        "netclass": "Contact",
+        "pattern": "K?A"
+      },
+      {
+        "netclass": "Contact",
+        "pattern": "K?B"
       }
     ]
   }

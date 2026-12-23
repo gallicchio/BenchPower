@@ -11,6 +11,9 @@
                 at both ends, and not through vias and a plane
     sense       the monitors' IN+ and IN- (and the TPS55288s' ISP and ISN) meet the copper of their nets at their shunt's pad and nowhere else
     edge        copper 0.3 mm from the edge
+    regulators  the switching node of each RP2354A's core regulator one piece of the front's copper from the pin to the coil, with no via in it
+    screws      nothing but ground within 3.5 mm of a mounting hole's middle on the two outsides: a washer is that wide, and solder mask is paint
+    shells      no track or via under a USB-C socket's metal shell on the front but ground and the socket's own nets
 
 --planted runs each check on the board with a fault put in, and fails if it is not found. Runs inside KiCad's Python.
 """
@@ -233,7 +236,7 @@ def power(board):
     return out, "%d nets" % n
 
 
-LOOPS = [("U220.3", "C261.1"), ("U220.4", "C261.2"), ("U210.8", "C230.1", "C231.1", "C233.1")]
+LOOPS = [("U220.3", "C261.1"), ("U220.4", "C261.2"), ("U210.8", "C230.1", "C231.1", "C233.1"), ("U210.9", "C231.2", "C233.2")]          # C230's ground goes down through its own two vias, 0.1 mm to the plane
 for _n in range(1, 5):
     LOOPS += [tuple(x.replace("#", str(_n)) for x in t) for t in (("Q3#00.5", "C3#04.1", "C3#00.1", "C3#01.1"), ("Q3#01.1", "Q3#01.3", "C3#04.2", "C3#00.2"))]
 
@@ -354,7 +357,106 @@ def edge(board):
     return ["copper within 0.3 mm of the edge at (%.1f, %.1f)" % B(cu.Outline(i).BBox().GetCenter()) for i in range(min(5, cu.OutlineCount()))], ""
 
 
-CHECKS = [("barrier", barrier), ("pairs", pairs), ("bypass", bypass), ("power", power), ("loops", loops), ("sense", sense), ("edge", edge)]
+def front_of(board, net, layer=pcbnew.F_Cu):
+    """The pours, pads, tracks and vias of a net on one layer, joined."""
+    ps = pcbnew.SHAPE_POLY_SET()
+    for z in board.Zones():
+        if not z.GetIsRuleArea() and z.GetNetname() == net and z.IsOnLayer(layer):
+            ps.BooleanAdd(z.GetFilledPolysList(layer))
+    for t in board.GetTracks():
+        if t.GetNetname() == net and t.IsOnLayer(layer):
+            t.TransformShapeToPolygon(ps, layer, 0, mm(0.005), pcbnew.ERROR_OUTSIDE)
+    for f in board.GetFootprints():
+        for p in f.Pads():
+            if p.GetNetname() == net and p.IsOnLayer(layer):
+                p.TransformShapeToPolygon(ps, layer, 0, mm(0.005), pcbnew.ERROR_OUTSIDE)
+    ps.Simplify()
+    return ps
+
+
+def regulators(board):
+    nets = sorted({p.GetNetname() for f in board.GetFootprints() for p in f.Pads() if p.GetNetname().startswith("LX_")})
+    out = [] if len(nets) == 3 else ["%d switching nodes found, not 3" % len(nets)]
+    for net in nets:
+        n = front_of(board, net).OutlineCount()
+        if n != 1:
+            out.append("%s is in %d pieces on the front" % (net, n))
+        if any(t.GetNetname() == net and t.GetClass() == "PCB_VIA" for t in board.GetTracks()):
+            out.append("%s has a via" % net)
+        pour = pcbnew.SHAPE_POLY_SET()
+        for z in board.Zones():
+            if z.GetNetname() == net and not z.GetIsRuleArea():
+                pour.BooleanAdd(z.GetFilledPolysList(pcbnew.F_Cu))
+        for f in board.GetFootprints():
+            for p in f.Pads():
+                if p.GetNetname() == net:
+                    a = pcbnew.SHAPE_POLY_SET(); p.TransformShapeToPolygon(a, pcbnew.F_Cu, 0, mm(0.005), pcbnew.ERROR_OUTSIDE); a.BooleanIntersection(pour)
+                    if not a.OutlineCount():
+                        out.append("%s: the pour does not reach %s.%s" % (net, f.GetReference(), p.GetNumber()))
+    return out, "%d switching nodes" % len(nets)
+
+
+SCREW, SHELL = 3.5, (-4.47, -3.65, 4.47, 3.65)
+
+
+def foreign(board, area, layers, own):
+    """What of the nets not in `own` has copper inside a polygon."""
+    seen = {}
+    def look(ps, net, layer, what):
+        ps.BooleanIntersection(area)
+        if ps.OutlineCount():
+            seen.setdefault((net, what), B(ps.Outline(0).BBox().GetCenter()))
+    for layer in layers:
+        for t in board.GetTracks():
+            if t.GetNetname() not in own and t.IsOnLayer(layer) and area.BBox().Intersects(t.GetBoundingBox()):
+                ps = pcbnew.SHAPE_POLY_SET(); t.TransformShapeToPolygon(ps, layer, 0, mm(0.005), pcbnew.ERROR_OUTSIDE); look(ps, t.GetNetname(), layer, "a via" if t.GetClass() == "PCB_VIA" else "a track")
+        for z in board.Zones():
+            if not z.GetIsRuleArea() and z.GetNetname() not in own and z.IsOnLayer(layer) and area.BBox().Intersects(z.GetBoundingBox()):
+                look(pcbnew.SHAPE_POLY_SET(z.GetFilledPolysList(layer)), z.GetNetname(), layer, "a pour")
+    return ["%s of %s at (%.1f, %.1f)" % (what, net, *at) for (net, what), at in sorted(seen.items())]
+
+
+def screws(board):
+    import floorplan
+    out = []
+    for x, y in floorplan.HOLES:
+        ring = pcbnew.SHAPE_POLY_SET(); ring.NewOutline()
+        for k in range(48):
+            ring.Append(mm(50 + x + SCREW * math.cos(k * math.pi / 24)), mm(30 + y + SCREW * math.sin(k * math.pi / 24)))
+        out += ["%s, under the screw at (%.1f, %.1f)" % (w, x, y) for w in foreign(board, ring, (pcbnew.F_Cu, pcbnew.B_Cu), {"GND"})]
+    return out, "%d mounting holes" % len(floorplan.HOLES)
+
+
+def shells(board):
+    out, n = [], 0
+    for ref in ("J100", "J1500", "J1600", "J1700", "J1800"):
+        f = board.FindFootprintByReference(ref); n += 1
+        turn = math.radians(f.GetOrientationDegrees()); c, s = math.cos(turn), math.sin(turn)
+        x0, y0, x1, y1 = SHELL
+        box = pcbnew.SHAPE_POLY_SET(); box.NewOutline()
+        for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+            box.Append(f.GetPosition().x + mm(x * c + y * s), f.GetPosition().y + mm(-x * s + y * c))
+        own = {"GND", "PC_GND"} | {p.GetNetname() for p in f.Pads()}
+        out += ["%s, under the shell of %s" % (w, ref) for w in foreign(board, box, (pcbnew.F_Cu,), own)]
+    return out, "%d USB-C sockets" % n
+
+
+def fills(board):
+    """The pours in the file are what KiCad makes of them under the project's rules: whoever opens the board and fills them changes nothing."""
+    zones = [(z, l) for z in board.Zones() if not z.GetIsRuleArea() for l in z.GetLayerSet().Seq()]
+    look = lambda z, l: (z.GetFilledPolysList(l).Area() / 1e12, z.GetFilledPolysList(l).OutlineCount())            # noqa: E731
+    was = [look(z, l) for z, l in zones]
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    out = []
+    for (z, l), (a, n) in zip(zones, was):
+        b, m = look(z, l)
+        if m != n or abs(b - a) > max(0.05, 1e-4 * a):
+            out.append("%s, %s: %.1f mm2 in %d pieces in the file, %.1f in %d when filled again" % (z.GetZoneName() or z.GetNetname(), board.GetLayerName(l), a, n, b, m))
+    return out, "%d fills" % len(zones)
+
+
+CHECKS = [("barrier", barrier), ("pairs", pairs), ("bypass", bypass), ("power", power), ("loops", loops), ("sense", sense), ("edge", edge),
+          ("regulators", regulators), ("screws", screws), ("shells", shells), ("fills", fills)]          # fills last: it fills the pours anew
 
 
 def plant(board):
@@ -363,11 +465,10 @@ def plant(board):
     def track(net, a, b, layer, w=0.2):
         t = pcbnew.PCB_TRACK(board); t.SetStart(pcbnew.VECTOR2I(mm(50 + a[0]), mm(30 + a[1]))); t.SetEnd(pcbnew.VECTOR2I(mm(50 + b[0]), mm(30 + b[1]))); t.SetLayer(layer); t.SetWidth(mm(w)); t.SetNet(info.GetNetItem(net)); board.Add(t)
     track("GND", (12, 40), (12, 48), pcbnew.In2_Cu)                                      # an inner layer, under the PC's plane
-    for t in list(board.GetTracks()):                                                     # one leg of a pair goes a longer way round
-        if t.GetNetname() == "HD1_DP" and t.GetClass() != "PCB_VIA" and MM(t.GetLength()) > 8:
-            (x0, y0), (x1, y1) = B(t.GetStart()), B(t.GetEnd())
-            board.Delete(t); track("HD1_DP", (x0, y0), (x0 + 3, y0 + 3), pcbnew.F_Cu); track("HD1_DP", (x0 + 3, y0 + 3), (x1, y1), pcbnew.F_Cu)
-            break
+    leg = [t for t in board.GetTracks() if t.GetNetname() == "HD1_DP" and t.GetClass() != "PCB_VIA"]      # one leg of a pair goes a longer way round
+    if leg:
+        t = max(leg, key=lambda t: t.GetLength()); (x0, y0), (x1, y1) = B(t.GetStart()), B(t.GetEnd()); far = (x0 + 6, y0 + 6)
+        board.Delete(t); track("HD1_DP", (x0, y0), far, pcbnew.F_Cu); track("HD1_DP", far, (x1, y1), pcbnew.F_Cu)
     c = board.FindFootprintByReference("C503"); c.SetPosition(pcbnew.VECTOR2I(mm(60), mm(40)))
     for z in list(board.Zones()):
         if z.GetNetname() == "SUP2" and "into" in z.GetZoneName():
@@ -378,6 +479,12 @@ def plant(board):
     v = pcbnew.PCB_VIA(board); v.SetPosition(board.FindFootprintByReference("U201").FindPadByNumber("8").GetPosition())     # into the 12 V plane at the pin
     v.SetWidth(mm(0.45)); v.SetDrill(mm(0.25)); v.SetNet(info.GetNetItem("12V")); board.Add(v)
     track("GND", (0.1, 70), (0.1, 72), pcbnew.B_Cu)
+    for z in list(board.Zones()):
+        if z.GetNetname() == "LX_M" and not z.GetIsRuleArea():
+            board.Delete(z)
+    track("3V3", (60, 77.5), (64, 77.5), pcbnew.B_Cu)
+    q = board.FindFootprintByReference("J1500").GetPosition(); x, y = B(q)
+    track("ALLOFF_N", (x - 4, y), (x + 4, y), pcbnew.F_Cu)
 
 
 def main():
@@ -393,10 +500,10 @@ def main():
         if planted:
             faults = [x for x in faults if x not in before[name]]
             bad += not faults
-            print("%-8s %s" % (name, "finds the planted fault: " + faults[0] if faults else "DOES NOT FIND THE PLANTED FAULT"))
+            print("%-10s %s" % (name, "finds the planted fault: " + faults[0] if faults else "DOES NOT FIND THE PLANTED FAULT"))
         else:
             bad += bool(faults)
-            print("%-8s %s%s" % (name, "ok" if not faults else "%d FAULTS" % len(faults), "   " + note if note else ""))
+            print("%-10s %s%s" % (name, "ok" if not faults else "%d FAULTS" % len(faults), "   " + note if note else ""))
             for x in faults[:12]:
                 print("         " + x)
     return 1 if bad else 0
