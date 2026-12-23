@@ -240,3 +240,9 @@ While fixing these I found two more: one wrong bit on an internal bus could swit
 **Checks:** the whole build passes, with 141 firmware tests on the simulated board, 73 of them deliberate faults that must be caught. Nothing has run on real hardware. The estimate is now $1,025 for 5 boards, 2 assembled. Everything is committed here, nothing is pushed, and what was done about each finding is in `design_reviews/README.md`.
 
 *Correction, the same day, from BenchRF's session: the budget is in effect ($120.77 used of $500). What stopped the reviews is GitHub's own limit on additional usage that has not been paid yet. Paying that amount now, or a larger plan, lets them go on; Jason has not decided.*
+
+*After Response 9, before Prompt 10: BenchRF's session relayed that Jason had paid GitHub and then moved to Copilot Max (11,168 included credits left until January 1, UTC, for three boards), and that Grok waits until then and Kimi altogether. This session asked for Jason's own yes before it went on with Astra.*
+
+## Prompt 10 (2026-12-23, 12:17)
+
+> Yes, Resume the GPT-6.3 Astra review of BenchPower through your GitHub Copilot
