@@ -316,6 +316,24 @@ bool outlet_on(unsigned o)
     return true;
 }
 
+/* A running supply told to hold less: the converter first. Its monitor follows when the current has come down (the capacitors, the board's
+ * too, give more for a while), for it switches off what is over its limit. After LOWER_US it follows in any case. */
+#define LOWER_US 300000
+static bool lower(unsigned o, float amps)
+{
+    const uint64_t start = hal_us();
+    if (!supply_amps((int)(o - SUP1), amps))
+        return false;
+    while (outlets[o].on && hal_us() - start < LOWER_US) {
+        if (!monitor_read(o))
+            return false;
+        if (readings[o].i < amps * 1.1f + 0.02f)
+            break;
+        hal_poll();
+    }
+    return true;
+}
+
 float outlet_limit_most(unsigned o) { return is_c(o) ? 5.0f : is_usb(o) ? 2.0f : is_12v(o) ? 3.5f : 5.0f; }
 
 bool outlet_limit(unsigned o, float amps)
@@ -329,7 +347,10 @@ bool outlet_limit(unsigned o, float amps)
     if (o >= SUP1 && !supply_fits((int)(o - SUP1), sup[o - SUP1].volts, amps))
         return false;
     if (outlets[o].on) {
-        if (!guard(o, amps) || (o >= SUP1 && !supply_amps((int)(o - SUP1), amps)))
+        const bool sup_lower = o >= SUP1 && amps < outlets[o].limit;
+        if (sup_lower && !lower(o, amps))
+            return err(E_HARDWARE, "%s does not take the limit", n);
+        if (!guard(o, amps) || (o >= SUP1 && !sup_lower && !supply_amps((int)(o - SUP1), amps)))
             return err(E_HARDWARE, "%s does not take the limit", n);
     }
     outlets[o].limit = amps;

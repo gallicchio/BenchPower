@@ -17,7 +17,7 @@ STEPS = [
     ("model", ["gen/build_model.py", "tools/check_pins.py", "tools/fp_dump.py", "tools/check_lands.py"]),
     ("schematic", ["gen/draw.py", "gen/firmware_tables.py"]),
     ("board", ["gen/board.py", "tools/check_board.py", "tools/check_board.py --planted", "tools/drc.py hardware/BenchPower.kicad_pcb --parity --strict", "sim/pi/dc.py hardware/BenchPower.kicad_pcb"]),
-    ("firmware", ["firmware/build.py --test"]),
+    ("firmware", ["firmware/build.py --test", "bringup/run.py --write", "bringup/run.py --sim"]),
     ("release", ["mfg/make_release.py"]),
 ]
 

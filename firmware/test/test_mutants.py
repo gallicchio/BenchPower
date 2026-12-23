@@ -33,6 +33,7 @@ MUTANTS = [     # what is broken, the file, what stands there, what stands there
     ("the feedback ratios exchanged", "supply.c", "{0.2256f, 0.1128f,", "{0.1128f, 0.2256f,", "test_supply_voltage"),
     ("the voltage's bytes exchanged", "supply.c", "(uint8_t)c, (uint8_t)(c >> 8)}, 3)", "(uint8_t)(c >> 8), (uint8_t)c}, 3)", "test_supply_voltage"),
     ("the over-current flag unmasked at the start", "supply.c", "#define CDC_QUIET 0xa0", "#define CDC_QUIET 0xe0", "test_supply_voltage"),
+    ("a supply's monitor comes down before its converter", "outlet.c", "const bool sup_lower = o >= SUP1 && amps < outlets[o].limit;", "const bool sup_lower = false;", "test_supply_told_to_hold_less"),
     ("no ramp", "outlet.c", "float move = u->ramp * dt;", "float move = 100;", "test_ramp"),
     ("no budget", "outlet.c", "    if (w > budget_most)", "    if (0)", "test_budget"),
     ("the 5 V rail's total is not kept", "outlet.c", "    if (rail > RAIL_AMPS + 1e-3f)", "    if (0)", "test_budget"),

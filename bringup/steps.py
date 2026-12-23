@@ -1,0 +1,235 @@
+"""The bench's table of tests: what is connected, what must come out, and from which parts that number follows.
+
+One table for everything: bringup/run.py carries it out on a board or on the simulated one, test_bringup.py plants faults and asks that the right step
+finds them, and `python3 bringup/run.py --write` makes bringup/BRINGUP.md of it.
+
+A step is a function of (b, bench, r): b the board's serial line, bench the hands (a person, or the simulator's side channel), r the results.
+r.near(what, value, wanted, tolerance), r.inside(what, value, low, high), r.true(what, fact). Limits: the monitors are INA226 (0.1 % and 10 uV of offset) on
+1 % shunts, so 1.5 % and an offset; the voltages are the design's own spread (docs/DESIGN_NUMBERS.md).
+"""
+import time
+
+USB, OUT, SUP = ["USB%d" % n for n in range(1, 9)], ["OUT%d" % n for n in range(1, 9)], ["SUP%d" % n for n in range(1, 5)]
+WORD = {"USB": ":PORT", "OUT": ":OUTPut", "SUP": ":SUPPly"}
+OHMS = 10.0                     # the load: a 10 ohm, 50 W resistor on a barrel plug, and one of 10 W on a USB-A and on a USB-C plug
+NOTHING = 0.004                 # A: an INA226's offset on a 10 mohm shunt is 1 mA; the 100 k of a data switch and the light are before the shunt
+STEPS = []
+
+
+def step(title, connect, why, meter=False):
+    def add(f):
+        STEPS.append(dict(name=f.__name__, title=title, connect=connect, why=why, meter=meter, run=f))
+        return f
+    return add
+
+
+def cmd(name, word=""):
+    return WORD[name[:3]] + word, int(name[3:])
+
+
+def on(b, name):
+    b.do("%s %d ON" % cmd(name))
+
+
+def off(b, name):
+    b.do("%s %d OFF" % cmd(name))
+
+
+def state(b, name):
+    return b.ask("%s? %d" % cmd(name))
+
+
+def measure(b, name):
+    return [float(x) for x in b.ask(":MEASure? %s" % name).split(",")]
+
+
+def table(b):
+    f = b.ask(":MEASure:ALL?").split(",")
+    return {f[i]: (float(f[i + 1]), float(f[i + 2])) for i in range(0, len(f) - 2, 3)}
+
+
+def nominal(name, sup=3.3):
+    return {"USB": (5.21, 0.13), "OUT": (12.0, 0.7), "SUP": (sup, 0.02 * sup + 0.02)}[name[:3]]
+
+
+def fresh(b):
+    b.do("*RST")
+    for n in range(1, 5):
+        b.do(":SUPPly:VOLTage %d,3.3; :SUPPly:CURRent %d,1" % (n, n))
+
+
+# ---- by hand, before anything is trusted
+
+@step("Cold, with a meter", "Nothing connected at all. A meter on ohms.", "A solder bridge on a rail is found here for nothing, and with power for the price of a board.", meter=True)
+def cold(b, bench, r):
+    r.inside("ohms from the input's + to its -, red lead on +, after 10 s", bench.read("ohms, XT60 + to -"), 1e3, 1e9)
+    r.inside("ohms from the 5 V side of a USB-A socket's shell to its pin 1", bench.read("ohms, USB1 pin 1 to its shell"), 1e3, 1e9)
+    r.inside("ohms from the PC's USB-C shell to any other socket's shell", bench.read("ohms, PC socket's shell to USB1's shell"), 5e6, 1e12)
+
+
+@step("First power", "The bench supply on the XT60: 12.0 V, limited to 0.5 A. No USB cable, nothing on any output.",
+      "A blank controller, so only resistors hold the outputs off. Everything on 3.3 V takes 1.42 A at the very most with every port "
+      "busy (docs/DESIGN_NUMBERS.md), 0.45 A of 12 V; with nothing running it must be less.", meter=True)
+def first_power(b, bench, r):
+    r.inside("A from the bench supply", bench.read("A, bench supply"), 0.03, 0.40)
+    for name, limit in (("OUT1", 0.3), ("OUT8", 0.3), ("SUP1", 0.3), ("SUP4", 0.3), ("USB1", 0.3), ("USB5", 0.3)):
+        r.inside("V at %s, everything off" % name, abs(bench.read("V, %s" % name)), 0, limit)
+
+
+# ---- by itself, with the firmware in
+
+@step("Who it is, and its own rails", "The PC's USB cable; the firmware loaded (picotool, or the BOOT button held while RUN is pressed).",
+      "*TST? asks every chip on both I2C buses for its address, both ADCs for their identity and the rails for their voltage.")
+def itself(b, bench, r):
+    who = b.ask("*IDN?")
+    r.true("*IDN? answers as a BenchPower: " + who, who.startswith("Gallicchio,BenchPower,"))
+    r.near("*TST?, the number of things wrong", float(b.ask("*TST?")), 0, 0)
+    v, i, _ = measure(b, "INPUT")
+    r.near("V at the input, by its monitor", v, 12.0, 0.6)
+    r.inside("A into the unit, everything off", i, 0.03, 0.6)
+    r.near("V of the 5 V rail", measure(b, "RAIL5")[0], 5.21, 0.13)
+    for name, c in zip(("5 V converter", "supplies", "input", "air"), b.ask(":MEASure:TEMPerature?").split(",")):
+        r.inside("C, " + name, float(c), 10, 60)
+
+
+@step("Everything off is off", "The same.", "What the expanders' reset must give, and what a fuse leaks: under 0.1 V into the monitor's own resistance.")
+def all_off(b, bench, r):
+    b.do(":OFF")
+    time.sleep(0.05); bench.wait(0.5)
+    for name, (v, i) in table(b).items():
+        if name in USB + OUT + SUP:
+            r.true("%s: %.3f V, %.4f A" % (name, v, i), abs(v) < 0.3 and abs(i) < NOTHING)
+
+
+@step("Each outlet alone", "The same: nothing on any outlet.", "One outlet on, and only that one: a crossed enable, monitor or address shows as a voltage somewhere else.")
+def each_alone(b, bench, r):
+    fresh(b)
+    for name in USB + OUT + SUP:
+        on(b, name); bench.wait(0.15)
+        t = table(b)
+        v, tol = nominal(name)
+        r.near("V at " + name, t[name][0], v, tol)
+        r.true("A at %s with nothing on it: %.4f" % (name, t[name][1]), abs(t[name][1]) < 2 * NOTHING)
+        others = [n for n in USB + OUT + SUP if n != name and t[n][0] > 0.4]
+        r.true("nothing else is on: " + (" ".join(others) or "none"), not others)
+        off(b, name); bench.wait(0.3)
+        left = measure(b, name)[0]
+        r.inside("V at %s 0.3 s after" % name, abs(left), 0, 0.5)
+
+
+@step("Each outlet with a load", "The 10 ohm load, moved from outlet to outlet: every light is white where it is wanted next. No key to press.",
+      "The current is the voltage over 10 ohm. With the limit set below it, the outlet must go off by itself, by its monitor and not by the firmware.")
+def each_loaded(b, bench, r):
+    fresh(b)
+    for name in USB + OUT + SUP:
+        b.do(":LIGHt:FIND " + name)
+        word, n = cmd(name)
+        if name in SUP:
+            b.do(":SUPPly:VOLTage %d,5" % n)
+        else:
+            b.do("%s:LIMit %d,1.9" % (word, n))
+        on(b, name)
+        bench.load(name, OHMS)
+        bench.wait(0.2)
+        v, i, w = measure(b, name)
+        v0, tol = nominal(name, 5.0)
+        r.near("V at %s, loaded" % name, v, v0, tol + 0.08)
+        r.near("A at " + name, i, v / OHMS, 0.03 * v / OHMS + 0.005 if bench.exact else 0.08 * v / OHMS)
+        if name not in SUP:
+            b.send("%s:LIMit %d,%.3f" % (word, n, 0.6 * i)); bench.wait(0.1)
+            r.true("%s goes off over its limit: %s" % (name, state(b, name)), state(b, name) == "TRIPPED,LIMIT")
+            b.errors()
+        else:
+            b.do(":SUPPly:CURRent %d,0.3" % n); bench.wait(0.3)
+            v, i, _ = measure(b, name)
+            r.true("%s holds its current: %.3f A, %.2f V, %s" % (name, i, v, b.ask(":SUPPly:MODE? %d" % n)), b.ask(":SUPPly:MODE? %d" % n) == "CURRENT" and i < 0.40 and v < 4.5)
+            off(b, name)
+        bench.load(name, 0)
+    b.do(":LIGHt:FIND NONE")
+
+
+@step("A short circuit", "A plug with its two wires joined: on USB1, USB5, OUT1 and OUT8 in turn.",
+      "The electronic fuse opens in microseconds (it trips at twice its limit); the rail must not dip enough to disturb the neighbour.")
+def short(b, bench, r):
+    fresh(b)
+    for name, neighbour in (("USB1", "USB2"), ("USB5", "USB6"), ("OUT1", "OUT2"), ("OUT8", "OUT7")):
+        b.do(":LIGHt:FIND " + name)
+        on(b, neighbour); on(b, name)
+        bench.load(name, 0.05); bench.wait(0.2)
+        r.true("%s goes off: %s" % (name, state(b, name)), state(b, name).startswith("TRIPPED"))
+        r.true("%s stays on" % neighbour, state(b, neighbour) == "ON")
+        b.errors(); bench.load(name, 0); off(b, neighbour)
+    b.do(":LIGHt:FIND NONE")
+
+
+@step("USB-C: which way round, and what is offered", "A USB-C cable with a board or a 5.1 k plug on USB5 to USB8, each way round.",
+      "5.1 k to ground on one CC wire, against the pull-ups of the offer: 0.41, 0.98 and 1.72 V at the board.")
+def usb_c(b, bench, r):
+    fresh(b)
+    for name in USB[4:]:
+        n = int(name[3:])
+        b.do(":LIGHt:FIND " + name)
+        on(b, name)                                                          # the levels are only read while the port offers something
+        r.true("%s, nothing there: %s" % (name, b.ask(":PORT:ATTached? %d" % n)), b.ask(":PORT:ATTached? %d" % n) == "NONE")
+        for side in "AB":
+            bench.cc(n, side, 5100); bench.wait(0.05)
+            got = b.ask(":PORT:ATTached? %d" % n)
+            r.true("%s, plugged with CC on %s: %s" % (name, side, got), got == side)
+            bench.cc(n, side, 0)
+    b.do(":LIGHt:FIND NONE")
+
+
+@step("A supply on a USB-C port, and its lock", "Nothing on USB5 to USB8, or on the supplies' jacks.",
+      "Above 5.5 V the port refuses; unlocked it follows its supply; and off, it is locked again. In hardware, a comparator at 5.52 to 5.89 V.")
+def supply_to_port(b, bench, r):
+    for n in range(5, 9):
+        fresh(b)
+        s = n - 4
+        b.do(":SUPPly:VOLTage %d,5; :SUPPly %d ON; :PORT:SOURce %d,SUPPly; :PORT %d ON" % (s, s, n, n)); bench.wait(0.2)
+        r.near("V at USB%d from SUP%d" % (n, s), measure(b, "USB%d" % n)[0], 5.0, 0.15)
+        b.do(":PORT %d OFF; :SUPPly %d OFF; :SUPPly:CEILing %d,9; :SUPPly:VOLTage %d,9; :SUPPly %d ON" % (n, s, s, s, s))
+        r.near("USB%d refuses 9 V: error" % n, b.fails(":PORT %d ON" % n), 104, 0)
+        b.do(":PORT:UNLock %d,ON; :PORT %d ON" % (n, n)); bench.wait(0.2)
+        r.near("V at USB%d, unlocked" % n, measure(b, "USB%d" % n)[0], 9.0, 0.25)
+        b.do(":PORT %d OFF" % n)
+        r.near("USB%d is locked again: error" % n, b.fails(":PORT %d ON" % n), 104, 0)
+        b.do("*RST")
+
+
+@step("The voltage inputs", "Eight jumper wires: SUP1's screw terminal to all sixteen inputs of the header, its ground to the header's ground.",
+      "The board measures its own supply, which its monitor also measures: 1 M over 39.2 k and the ADC's 330 k, 4 % before calibration.")
+def inputs(b, bench, r):
+    fresh(b)
+    b.do(":SUPPly:CEILing 1,20")
+    for volts in (3.0, 15.0):
+        b.do(":SUPPly:VOLTage 1,%g; :SUPPly 1 ON" % volts); bench.wait(0.3)
+        ref = measure(b, "SUP1")[0]
+        bench.inputs(ref)
+        for n, v in enumerate(b.ask(":MEASure:INput?").split(","), 1):
+            r.near("V at input %d, with %.2f V on it" % (n, ref), float(v), ref, 0.045 * ref + 0.02)
+    b.do(":SUPPly 1 OFF"); bench.inputs(0.0)
+
+
+@step("The button", "A finger on the red button.", "One wire resets every expander: everything goes off with no firmware in the way, and the firmware says so.")
+def button(b, bench, r):
+    fresh(b)
+    b.do(":PORT 1 ON; :OUTPut 1 ON; :CONTact 1 CLOSE")
+    bench.button(); bench.wait(0.3)
+    r.true("USB1: " + state(b, "USB1"), state(b, "USB1") == "TRIPPED,BUTTON")
+    r.true("OUT1: " + state(b, "OUT1"), state(b, "OUT1") == "TRIPPED,BUTTON")
+    r.true("contact 1: " + b.ask(":CONTact? 1"), b.ask(":CONTact? 1") == "OPEN")
+    r.inside("V at OUT1", abs(measure(b, "OUT1")[0]), 0, 0.5)
+    b.errors()
+
+
+# ---- what the simulator has nothing to say about: a person, the PC and other instruments
+BY_HAND = [
+    ("Every USB port at 480 Mbit/s", "A USB 2.0 flash drive, moved from port to port, each USB-C port both ways round. `bringup/usb_walk.py` watches Linux and says which port it saw.",
+     "The drive appears at the hub port it is in, at 480 Mbit/s, and 64 MB read back without an error. With `:PORT:SWAP` on it must not appear.",
+     "The isolator, two hubs, the data switch and 60 mm of pair. A port that only comes up at 12 Mbit/s is a fault of the pair."),
+    ("The probes", "`:PROBe:BOOT 1`, load Raspberry Pi's debugprobe, then a Pico on the SWD and UART sockets.", "openocd reads the Pico's ID; text goes both ways.", "Raspberry Pi's own firmware and pinout."),
+    ("20 V on every pin a board could put it on", "SUP2 at 20 V, 50 mA, through a lead, onto USB1's 5 V, D+ and D-, USB5's CC wires and OUT1, one after another. Then steps `itself` and `each_alone` again.",
+     "Nothing changes, and the PC's port never drops.", "PLAN.md section 4, line by line. The last step: it may cost the board."),
+    ("The barrier", "The bench supply's 32 V between the PC's shell and the unit's ground, through 1 M and a meter.", "Under 1 uA; and USB keeps working with the bench's ground 32 V up.", "ADuM3165, 3.75 kV; 5.05 mm of gap. Nobody claims more than was measured."),
+    ("An hour of everything", "OUT1 and OUT2 at 3 A, SUP1 and SUP2 at 12 V and 4 A, USB1 to USB4 at 1.5 A, a fan off.", "No part over 95 C by a thermal camera, no trip, 5 V over 5.0 V.", "4.5 W in a supply at 60 W and 1.8 W in the 5 V converter at 8 A, estimates."),
+]

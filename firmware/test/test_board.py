@@ -136,6 +136,21 @@ def test_supply_voltage(b):
         b.do("*RST")
 
 
+def test_supply_told_to_hold_less(b):
+    """Under a load that takes more: it must come down and hold, not trip."""
+    set_supply(b, 1, 5, 2)
+    b.side("load SUP1 5")
+    b.do(":SUPPly 1 ON")
+    b.side("skip 60")
+    b.do(":SUPPly:CURRent 1,0.3")
+    b.side("skip 100")
+    assert b.ask(":SUPPly? 1") == "ON" and b.ask(":SUPPly:MODE? 1") == "CURRENT"
+    assert abs(num(b.ask(":MEASure? SUP1"))[1] - 0.3) < 0.02
+    b.do(":SUPPly:CURRent 1,2")
+    b.side("skip 100")
+    assert b.ask(":SUPPly:MODE? 1") == "VOLTAGE"
+
+
 def test_supply_holds_its_current(b):
     set_supply(b, 1, 5, 0.5)
     b.side("load SUP1 2")

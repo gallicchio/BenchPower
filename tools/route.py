@@ -21,13 +21,13 @@ X0, Y0 = 50.0, 30.0                                                          # g
 PAIR = ["--layers", "F.Cu", "B.Cu", "--layer-costs", "1", "3", "--track-width", str(stack.PAIR[0]), "--diff-pair-gap", str(stack.PAIR[1]), "--clearance", "0.127", "--via-size", "0.45", "--via-drill", "0.25",
         "--grid-step", "0.05", "--fab-tier", "standard"]
 ONE = ["--layers", "F.Cu", "In2.Cu", "B.Cu", "--track-width", "0.15", "--class-track-widths", "--clearance", "0.127", "--via-size", "0.45", "--via-drill", "0.25", "--grid-step", "0.05", "--fab-tier", "standard",
-       "--keep-input-copper"]
+       "--keep-input-copper", "--max-iterations", "3000000"]                                # its own 200000 ends a 20 mm way on this grid
 # stage: the side of the barrier, the router's script, its nets, its options
 STAGES = {"pcpair": ("pc", "route_diff.py", ["PC_DP", "PC_DM"], PAIR),
           "pc": ("pc", "route.py", ["PC_*"], ONE),
           "pairs": ("bench", "route_diff.py", ["*_UP_DP", "*_UP_DM", "MCU_DP", "MCU_DM", "PRB*_DP", "PRB*_DM"], PAIR),
           # the small loads that stand over another supply's part of the plane: before the signals fill the way
-          "rails": ("bench", "route.py", ["3V3", "5V"], ONE + ["--power-nets", "3V3", "5V", "--power-nets-widths", "0.3", "0.4"]),
+          "rails": ("bench", "route.py", ["3V3", "5V"], ONE + ["--power-nets", "3V3", "5V", "--power-nets-widths", "0.3", "0.4", "--layer-costs", "1.5", "1", "1"]),
           "rest": ("bench", "route.py", ["*", "!PC_*", "!GND", "!3V3", "!5V", "!12V"], ONE + ["--rip-existing-nets", "*"])}
 
 
