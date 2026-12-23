@@ -6,7 +6,8 @@ Over USB, as a serial port (any baud rate). A line ends with a newline and is at
 - Capitals are the short form: `:SUPP:VOLT`, `:SUPPly:VOLTage` and `supply:volt` are the same. The first colon may be left out.
 - Parameters are separated by commas, blanks or both. Units may be written: `3.3V`, `500mA`.
 - Several commands in one line are separated by `;`, each written in full. Their answers come in one line. What follows one that fails is not done.
-- **A `CYCLe` or `PULSe` waits,** up to a minute, and so does what is sent after it. If everything goes off meanwhile (the button, the PC gone, heat), nothing in that line switches on again: error 102.
+- **A `CYCLe` or `PULSe` waits,** up to a minute, and so does what is sent after it, an `:OFF` too. The red button waits for nothing.
+- **When everything goes off unasked** (the button, the PC gone, heat, a chip that fails), **nothing is switched on again until you name that stop:** see "Everything off". Lines sent before it fail with 102.
 - **Names:** `USB1` to `USB8` (1 to 4 are USB-A, 5 to 8 USB-C), `OUT1` to `OUT8` (12 V), `SUP1` to `SUP4`; to measure only, `RAIL5` and `INPUT`.
 
 The line's form, the error queue and `*IDN?` are the same on BenchRF.
@@ -48,7 +49,7 @@ Power without data, or data exchanged (a board whose D+ and D- are swapped):
 :PORT 5 OFF
 ```
 
-A USB-C port can take its power from a programmable supply: 5 from 1, 6 from 2, 7 from 3, 8 from 4. A port gives its 5 V when it is told to, whether a board is attached or not: this is a bench, not a charger. **Above 5.5 V it is locked**, by a comparator in its fuse and not only here. `UNLock` opens that, until the port goes off:
+A USB-C port can take its power from a programmable supply: 5 from 1, 6 from 2, 7 from 3, 8 from 4. A port gives its 5 V when it is told to, whether a board is attached or not: this is a bench, not a charger. **Above 5.4 V it is locked**, by a comparator in its fuse (5.5 to 5.9 V) and not only here. `UNLock` opens that, until the port goes off or its board is pulled out (`UNPLUGGED`; only a board whose CC resistor was seen can be missed):
 
 ```
 :SUPPly:VOLTage 1,5.0; :SUPPly:CURRent 1,2; :SUPPly 1 ON
@@ -62,6 +63,14 @@ A USB-C port can take its power from a programmable supply: 5 from 1, 6 from 2, 
 :MEASure:VOLTage? USB5          → ...           # rising: 9 V after 20 ms
 :SUPPly 1 OFF                   # takes the port off first
 :PORT? 5                        → OFF
+```
+
+**`OFF` answers when the jack is safe:** under 5.5 V on a USB-C port, under 1 V on a supply. If something else holds it up, that is error -221, and the outlet's light is yellow. A locked port does not switch on over such a voltage.
+
+The lock's comparator tests itself, with nothing plugged in: the port's own supply rises from 5.3 V until the jack no longer follows.
+
+```
+:PORT:LOCK:TEST? 5              → 5.7...        # V where it opened. An error if it did not by 6.4
 ```
 
 ## 12 V outputs
@@ -97,8 +106,10 @@ A USB-C port can take its power from a programmable supply: 5 from 1, 6 from 2, 
 
 - **5 A from 1.0 V up.** At 0.8 V the converter's own limit is 5.0 A by its data sheet's equation, 4.3 A at the least (estimate).
 - **The voltage is held before a 10 mohm shunt:** at 5 A the jack is 50 mV lower. `:MEASure:VOLTage?` reads the jack.
-- **`OFF` empties it:** the converter pulls its 250 uF under 0.8 V in 50 ms (at most 125) before the command answers. After the button, or if the chip has died, a resistor does it: 3.5 s from 20 V. Lowering the voltage of a supply that is on waits for the load and that resistor.
-- **Not onto a live wire:** if more than its own voltage already stands on the jack, `ON` fails with -221.
+- **`OFF` empties it:** the converter pulls its 250 uF under 1 V in 50 ms (at most 125) before the command answers. After the button, or if the chip has died, a resistor does it: 3.5 s from 20 V. Lowering the voltage of a supply that is on waits for the load and that resistor.
+- **Not onto a live wire:** if 0.5 V more than its own voltage already stands on the jack, `ON` fails with -221.
+- **Every setting is read back** from the converter, and all of them again at every round. One that cannot be confirmed switches the supply off (`LOST`): it might stand at either value.
+- **While it feeds a port:** 2.8 V or more (the port's fuse needs that), and 5.4 V at the most unless the port is unlocked.
 
 ## Measuring
 
@@ -137,7 +148,7 @@ A USB-C port can take its power from a programmable supply: 5 from 1, 6 from 2, 
 :SUPPly 1 ON                    ✗ 103
 ```
 
-Every outlet that is on counts with its *limit*, not with what it draws: no board can then take another's power. The 5 V limits may add up to 10 A, the 12 V limits to 8 A, a supply to 60 W. A supply on its way down counts with the voltage it still has.
+Every outlet that is on counts with its *limit*, not with what it draws: no board can then take another's power. The 5 V limits may add up to 8 A, the 12 V limits to 8 A, a supply to 60 W. A supply on its way down counts with the voltage it still has.
 
 ## Contacts, probes, Qwiic
 
@@ -165,6 +176,13 @@ Every outlet that is on counts with its *limit*, not with what it draws: no boar
 :PORT?                          → OFF,OFF,OFF,OFF,OFF,OFF,OFF,OFF
 ```
 
+An `:OFF` that you sent holds nothing. A stop that you did not send holds, through `*RST` too, until you name it by its number. No line that was sent before it can know that number:
+
+```
+:STOP?                          → 0,NONE        # how many since power-up, and why the last one still holds: 3,BUTTON
+:STOP:CLEar 0                   # with the number that :STOP? gave
+```
+
 When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIPPED` and why, and an error is queued (101, or 102 for all):
 
 | | |
@@ -173,8 +191,9 @@ When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIP
 | `FUSE` | its electronic fuse opened: a short circuit faster than the monitor, or no supply behind it |
 | `BUTTON` | the all-off button |
 | `INPUT`, `RAIL5` | the whole unit over 21 A, or the 5 V rail over 11 A: everything goes off, in hardware |
-| `HOT` | the 5 V converter's or the input's thermistor over 95 C, or the supplies' over 65 C (it stands farther from the chips): everything, until it is 10 C cooler. A thermistor that is broken counts as hot for what it watches. Several supplies at 60 W for long want a fan; one can run from `OUT8` |
+| `HOT` | the 5 V converter's or the input's thermistor over 95 C, or the supplies' over 65 C (it stands farther from the chips): everything, contacts and Qwiic too, and nothing goes on until it is 10 C cooler. A thermistor that is broken counts as hot for what it watches. Several supplies at 60 W for long want a fan; one can run from `OUT8` |
 | `HOST` | the PC went away, with `:HOST:LOST DROP` |
+| `UNPLUGGED` | a USB-C port was unlocked and its board was pulled out |
 | `LOST` | a chip stopped answering, or an outlet could not be read back whole after a restart. If it is one that holds an output, or an "off" that does not reach it, everything goes off by the hardware wire |
 
 ```
@@ -183,7 +202,7 @@ When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIP
 :HOST:LOST HOLD                 # as delivered: the outputs stay as they are
 ```
 
-**A restart of the controller changes no output.** The expanders keep them, and the firmware reads back what is on, with its limits, and says so (105). What it cannot read back goes off (`LOST`). A supply's ceiling is then the voltage it has, a USB-C port that was unlocked but off is locked, and the budget is the default. `*RST` switches everything off and sets the defaults.
+**A restart of the controller changes no output.** The expanders keep them, and the firmware reads back what is on, with its limits, and says so (105). What it cannot read back goes off (`LOST`). It reads each converter twice and holds it against the voltage at the jack. The ceiling of a supply that is on is then the voltage it has, a USB-C port that was unlocked but off is locked, and the budget is the default. `*RST` switches everything off and sets the defaults.
 
 ## The rest
 
@@ -205,7 +224,7 @@ When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIP
 | Error | |
 |---|---|
 | 101 | an outlet went off by itself |
-| 102 | everything did |
+| 102 | everything did, or a stop still holds |
 | 103 | more than the input, a rail or a supply can promise |
 | 104 | the interlock of a USB-C port |
 | 105 | the controller started again under outputs that were on |

@@ -49,6 +49,32 @@ def gerbers():
     return names
 
 
+def job_file(d):
+    """What is wrong with the Gerber job file: its stack-up, finish and revision against gen/stack.py's."""
+    got = [round(q["Thickness"], 4) for q in d["MaterialStackup"] if q["Type"] in ("Copper", "Dielectric")]
+    g = d["GeneralSpecs"]
+    has, want = (got, g["Finish"], g["ProjectId"]["Revision"]), ([t for _, _, t in stack.LAYERS], stack.FINISH, BI.REV)
+    return [] if has == want else ["the Gerber job file says stack-up %s, finish %s, revision %s; the design %s, %s, %s" % (*has, *want)]
+
+
+def job_check():
+    d = json.load(open(os.path.join(ROOT, "build", "gerbers", BI.NAME + "-job.gbrjob"), encoding="utf-8"))
+    bad = job_file(d)
+    wrong = json.loads(json.dumps(d))                                                    # the planted fault: KiCad's own default for one layer
+    next(q for q in wrong["MaterialStackup"] if q["Type"] == "Dielectric")["Thickness"] = 0.274
+    return bad + ([] if job_file(wrong) else ["the job file's check does not see a wrong dielectric"])
+
+
+def lands_with_holes(B):
+    """The holes that a part's own footprint has under its heat pad: no lead goes into them, and they must be filled like the vias."""
+    out = collections.defaultdict(list)
+    for f in B["fps"]:
+        k = [FC_drill(p) for p in f["pads"] if p["type"] == "thru_hole" and p["drill"] is not None and FC_drill(p) <= 0.3]
+        if k:
+            out[f["short"], tuple(sorted(set(k)))].append((f["ref"], len(k)))
+    return out
+
+
 def overhang(B):
     """Parts whose body, by its fabrication drawing, passes the board's edge: ref -> (edge, mm)."""
     r = subprocess.run(kienv.python() + ["-c", """
@@ -135,10 +161,14 @@ def notes(names, boards, assembled, rows, P, total, goods, ext, short, over, unc
           "4. In the parts list every line should be found and in stock. Thin: " + ("; ".join(short) or "none") + ".",
           "5. In 'Confirm parts placement', look at the %d kinds in PLACEMENT_CHECKS.txt that no earlier preview has shown; %d parts were moved to JLCPCB's own zero and should sit on their pads." % (len(unchecked), len(moved)),
           "6. The price should be near $%.0f for the goods, $%.0f delivered (COST.md); a cart far from that means a field above is set differently." % (goods, total), ""]
+    N[-1:-1] = ["7. Every hole of %s mm is to be epoxy-filled and capped flat. %d of them are drilled as COMPONENT holes in the drill file, because a chip's footprint brings them, and" % (
+        " and ".join("%g" % d for d in sorted({d for (_, ds) in HOLED for d in ds})), sum(n for rs in HOLED.values() for _, n in rs)),
+        "   no lead goes into them: " + "; ".join("%d each under %s (%s, %s mm)" % (rs[0][1], " ".join(r for r, _ in rs), fp, "/".join("%g" % d for d in ds)) for (fp, ds), rs in HOLED.items()) + ".",
+        "   Put that in the PCB remark, and look for it in the production file before confirming. Connectors' holes, 0.6 mm and more, stay open."]
     open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write("\n".join(N) + "\n")
 
 
-VIAS = []
+VIAS, HOLED = [], {}
 
 
 def main():
@@ -150,10 +180,12 @@ def main():
     if not B["filled"]:
         sys.exit("FAILED: the board has no filled zones")
     VIAS.extend(sorted({v[3] for v in B["vias"]}))
+    HOLED.update(lands_with_holes(B))
     if subprocess.run([sys.executable, os.path.join(ROOT, "tools", "drc.py"), BI.PCB, "--parity", "--strict"], capture_output=True).returncode:
         fail.append("DRC is not clean (tools/drc.py --parity --strict)")
     shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
     names = gerbers()
+    fail += job_check()
     P, fps = parts(), {f["ref"]: f for f in B["fps"]}
     fitted = [r for r in sorted(P, key=KEY) if not P[r]["dnp"]]
     lost = [r for r in fitted if r not in fps]

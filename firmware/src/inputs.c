@@ -17,6 +17,7 @@ enum { R_ID = 0, R_MODE = 2, R_CLOCK = 3 };
 #define MODE 0x0110                 /* as it wakes up, but its RESET bit cleared: then the status word says it if the chip starts again by itself */
 #define STATUS_MASK 0x0700          /* in the status word: RESET, and the words' length */
 #define STATUS_GOOD 0x0100
+#define STATUS_NEW 0x00ff           /* a bit for each channel that has a new reading */
 
 unsigned inputs_over;
 static bool started[2];
@@ -83,10 +84,17 @@ static bool acquire(float volts[16], unsigned average)
             if (hal_us() > due + 5000)
                 return started[0] = false;
         due = hal_us() + 900;
+        uint16_t new_in_first = 0;
         for (unsigned c = 0; c < 2; c++) {
             int32_t v[8];
             uint16_t status;
             if (!frame(c, 0, 0, v, &status) || (status & STATUS_MASK) != STATUS_GOOD)
+                return started[c] = false;
+            /* Only the first one's ready pin comes here. The second runs in step with it and must say the same of its readings, or it stands still and gives
+             * old ones. The same, and not "all new": the data sheet does not say at which moment these bits are taken. */
+            if (c == 0)
+                new_in_first = status & STATUS_NEW;
+            else if ((status & STATUS_NEW) != new_in_first)
                 return started[c] = false;
             for (unsigned i = 0; i < 8; i++) {
                 sum[8 * c + i] += v[i];

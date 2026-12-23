@@ -4,6 +4,7 @@
     python3 tools/silk_marks.py [board]           the audit; exit 1 if a part that can be fitted turned has no mark
     python3 tools/silk_marks.py --all [board]     every part looked at, with the reason it needs no mark
     python3 tools/silk_marks.py --add [board]     a dot at pin 1 (the cathode) where there is no mark, saved in place
+    python3 tools/silk_marks.py --planted         the audit of a board with one "+" at the wrong end and one chip's mark gone; exit 1 if it finds fewer
     python3 tools/silk_marks.py --dump f.json ... the shapes round each part, for a picture
 
 The default board is hardware/BenchPower.kicad_pcb. Writes build/silk_marks.json when the
@@ -39,6 +40,19 @@ def main():
     paths = [a for a in args if not a.startswith("--")]
     path = paths[0] if paths else BI.PCB
     board = pcbnew.LoadBoard(path)
+    if "--planted" in flags:
+        before = {r["ref"] for r in PM.Survey(board, pcbnew).rows.values() if r["needs"] and r["verdict"] != "mark"}
+        silk = lambda ref: [g for g in board.FindFootprintByReference(ref).GraphicalItems() if g.GetClass() == "PCB_SHAPE" and g.GetLayer() == pcbnew.F_SilkS]      # noqa: E731
+        can = board.FindFootprintByReference("C3118")
+        for g in silk("C3118"):
+            if g.GetShape() == pcbnew.SHAPE_T_SEGMENT and g.GetLength() < pcbnew.FromMM(1.0) and 0 in (g.GetStart().x - g.GetEnd().x, g.GetStart().y - g.GetEnd().y):
+                g.Rotate(can.GetPosition(), pcbnew.EDA_ANGLE(180, pcbnew.DEGREES_T))
+        for g in silk("U1101"):                                         # moved off the silkscreen, not removed: after a Remove() KiCad's Python hands out broken footprints
+            g.SetLayer(pcbnew.F_Fab)
+        rows = PM.Survey(board, pcbnew).rows
+        found = {ref: rows[ref]["verdict"] for ref in ("C3118", "U1101") if rows[ref]["verdict"] != "mark" and ref not in before}
+        print("planted: a can's '+' at the wrong end and a chip without its mark; found: %s" % (found or "NEITHER"))
+        return 0 if len(found) == 2 else 1
     if "--add" in flags:
         sv, added, none = PM.add(board, pcbnew)
         tiers = {0: "clear of every part", 1: "inside its own part's courtyard", 2: "under its own part's body",
@@ -119,7 +133,7 @@ def main():
                                openings=pts(sv.openings(side, box, grow=0.0)), yards=pts(sv.bodies(side, box)),
                                dots=[[pcbnew.ToMM(g.GetCenter().x), pcbnew.ToMM(g.GetCenter().y)] for g in fp.GraphicalItems() if PM.is_dot(g, pcbnew)])
         json.dump(shapes, open(dump, "w"))
-    over = [r for r in need if r["verdict"] == "mark" and (r.get("over") or r.get("crossed"))]
+    over = [r for r in need if r["verdict"] == "mark" and r.get("over")]              # a text over a mark hides it; a neighbour's outline beside it does not
     sys.exit(1 if (bad or over) else 0)
 
 

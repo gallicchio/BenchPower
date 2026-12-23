@@ -37,13 +37,58 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 | 2026-12-23 | an agent of the author's model, given the netlist and the data sheets and not the author's conclusions: [report](2026-12-23_Claude-Opus-5.6_electrical/REPORT.md) | the circuit, before routing | 13 findings, one that could damage the board; answered below |
 | 2026-12-23 | an agent of the author's model, given the routed board: [report](2026-12-23_Claude-Opus-5.6_layout/REPORT.md) | the layout | 15 findings, two that could keep the controller from starting; answered below |
 | 2026-12-23 | the author itself, by the brief that other models get: [report](2026-12-23_Claude-Opus-5.6/REPORT.md) | the whole board | ready to order; 17 findings fixed on the way, six of them major; two minor ones left for the bench |
-| 2026-12-23 | GPT-6.3 Astra, started through GitHub's Copilot CLI: [report](2026-12-23_GPT-6.3-Astra/REPORT.md). **Cut off after 11 minutes by the account's limit:** its verdict and findings are there, its sections 4 to 9 (the cross-check tables) are not | commit bb62cd9, the whole board | do not order; 25 findings, ten of them blockers; answered below |
+| 2026-12-23 | GPT-6.3 Astra, in two sittings, started through GitHub's Copilot CLI: [report](2026-12-23_GPT-6.3-Astra/REPORT.md) | commit bb62cd9, then 3ecaaa5 with the first 25 findings fixed: the whole board | do not order, both times; 25 findings and then 36 more, two of them blockers; all answered below. It took 4,741 credits (about $47) |
 
 No person has reviewed it yet.
 
 ## What was found, and what was done
 
-### The whole board, by GPT-6.3 Astra (2026-12-23)
+### The whole board, by GPT-6.3 Astra, second sitting (2026-12-23)
+
+It looked at the board with the first sitting's findings fixed, and found 36 more. **Both blockers were in the firmware, and again in what happens after something
+has gone wrong.** The rest of the firmware's are fixed with a test from the reviewer's own sequence and a planted fault each. Five parts have other values, on the same
+pads: no copper moved.
+
+| # | Its severity | Finding | Done |
+|---|---|---|---|
+| N28 | blocker | One wrong reading of a converter lets a 60 W supply be asked for 95 W | Fixed: every write to a converter is read back, a restart takes only two equal readings that agree with the voltage at the jack, and what cannot be read back goes off (`LOST`) |
+| N29 | blocker | A line sent before the button was pressed switches 12 V on after it | Fixed: a stop holds until it is named by its number (`:STOP:CLEar 3`), which no line sent before it can know. `*RST` does not clear it |
+| N27 | major | An "off" sent across an expander's reset can pulse an output on | Fixed: an enable is never driven low. Off is letting go of it, and its resistor pulls it down |
+| N33 | major | Holding one hub in reset takes the next one's reset to 1.9 V, under the 2.0 it needs | Fixed: the power-good's pull-up is 6.8 k, 2.15 V at worst; `gen/design.py` checks one low and both low |
+| N34 | major | After a restart a USB-C port may report the wrong way round | Fixed: what the port offers is read back first |
+| N35 | major | Heat stops the ports but not the contacts, and a new pulse gets through | Fixed: one rule for everything that switches |
+| N3 | major | 20 V on a CC wire feeds the dead 3.3 V rail through the clamp | True and left: 8.6 mA at most. With the unit on, the rail uses more than that by itself. With it off, no output has power to give, and the chips on the rail take 8.6 mA long before 3.3 V. The tap to the multiplexer carries 0.16 mA, of 20 allowed: readings of other CC wires may be wrong while that fault lasts |
+| N9 | major | A port that is locked again can still hold a high voltage at its jack | Fixed: `OFF` answers when the jack is under 5.5 V, else -221; a locked port does not switch on over more; its light is yellow meanwhile |
+| N10 | major | The input's slow gate is no protection against a short on the board itself | True: the fuse is, and the bench supply's limit at first power. The cold step now measures behind the input's MOSFETs: 12 V, 5 V on both sides of its shunt, 3.3 V and the three cores |
+| N4 | major | A supply goes on, or counts as off, without a voltage at its jack being known | Fixed: both need a reading |
+| N5 | major | The I2C edges take 250 ns, the converter's table wants 120 | Pull-ups of 1 k: 170 ns with 200 pF (estimate). The 120 are the converter's at up to 1 MHz; its text allows standard mode too, with 1000. A bench step looks at the edges |
+| N6 | major | 100 V at an input, across a resistor made for 75 | The claim is withdrawn: 60 V |
+| N7, N12 | major | The coils' saturation and heating were checked against the typical column | Fixed: against the column that every piece holds, peak for saturation and RMS for heating. All pass with the 5 V rail at 8 A |
+| N16 | major | The 5 V rail was allowed 10 A for good | Fixed: 8 A, and nothing says 10 any more |
+| N13 | major | The fuse opens on a short and then conducts again, at its limit | True (its data sheet, 7.3.5.4). The monitor's limit lies under the fuse's and latches: now a check in `gen/design.py`, and the simulated fuse does the same |
+| N8 | major | The test of the 5 V rail could pass on a dead port | Rewritten: an electronic load, a probe on each side of the shunt |
+| N14 | major | The lock test could end with the port already off for another reason, and joins two live supplies | Replaced: `:PORT:LOCK:TEST? 5` raises the port's own supply until the lock opens, with nothing connected. A planted fault shows that it can fail |
+| N24 | major | One thermistor for four supplies, 37 mm from two of them | The bench step heats each supply alone and takes the lowest reading. The converters stop themselves at 175 C. A sensor each is for a rev B |
+| N26 | major | A good frame from an ADC may hold an old reading | Fixed: both chips must say the same of their readings |
+| N2 | major | The PC side's clamp is made for 5.0 V, USB gives up to 5.25 | Fixed: ST's part, 5.25 V, same pads |
+| N1 | minor | The relays' LEDs get less than the maker's 5 mA at worst | Fixed: 200 ohm, 5.4 mA at least |
+| N11 | minor | The ADC's input resistance was taken at another clock | Fixed: 338 k, and the clock is now one number for the firmware and the arithmetic |
+| N15 | minor | A copper case is named for loads it does not have | Its name says what it has |
+| N17 | minor | The CC inputs float when nothing is plugged in | True and left: it costs supply current, 2 mA at most for all 24 (the expander's table). The firmware reads a CC wire only while the port offers something |
+| N18 | minor | The supplies' output cans are called polymer | Corrected: aluminium electrolytic, 0.6 ohm |
+| N19 | minor | The survey of polarity marks fails | The survey was wrong about cans; they have their "+". It runs at every build now, with a planted fault |
+| N20 | minor | 63 filled holes are not marked as vias in the drill file | Named in the order notes, with a line for the remark field |
+| N21 | minor | `PLAN.md` on the inner balls and the lights | Corrected. A light says what was commanded, and yellow says that an "off" jack still has a voltage |
+| N22 | minor | Qwiic reports success although the stop was never seen | Fixed |
+| N23 | minor | The same voltage on all sixteen inputs hides crossed ones | One wire, walked over the inputs; the others must stay at zero |
+| N25 | minor | The converters' two grounds are joined all over | Left: solid ground under all of it. The field simulation of a supply's loops looks at what reaches the analog pins |
+| N30, N31, N36 | minor | A ceiling creeps up by a step at each restart; a current rounds up; two limits for a supply that feeds a port | Fixed |
+| N32 | minor | A wrong value or a missing thermal via passes the board's checks | Fixed: `tools/check_board.py heat` and `values`, each with a planted fault |
+
+Of the first sitting's, it calls some fixed only in part. **P1:** 10 uF at VCC is what fits; TI's own examples have 4.7 uF nominal, less than half of ours. **I1:** 4.2 V on the
+comparator's pin is under its absolute maximum of 6.5. **U2:** as answered below.
+
+### The whole board, by GPT-6.3 Astra, first sitting (2026-12-23)
 
 **Nearly all of it held up** when read against the code and the data sheets. Most blockers were in what the firmware does after something has already gone
 wrong: a restart with outputs on, a chip that is silent, a reset that did not arrive. The tests until then had one fault at a time and no restart in the

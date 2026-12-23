@@ -195,6 +195,13 @@
   "mpn": "0402WGF1501TCE",
   "says": "-55℃~+155℃ 1.5kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surface"
  },
+ "R 200R 0402": {
+  "lcsc": "C25087",
+  "library": "Basic",
+  "maker": "UNI-ROYAL(Uniroyal Elec)",
+  "mpn": "0402WGF2000TCE",
+  "says": "-55℃~+155℃ 200Ω 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surface "
+ },
  "R 20k 0402": {
   "lcsc": "C25765",
   "library": "Basic",
@@ -334,6 +341,13 @@
   "maker": "FOJAN",
   "mpn": "FRC0402F6191TS",
   "says": "-55℃~+155℃ 50V 6.19kΩ 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surfac"
+ },
+ "R 6k8 0402": {
+  "lcsc": "C25917",
+  "library": "Preferred",
+  "maker": "UNI-ROYAL(Uniroyal Elec)",
+  "mpn": "0402WGF6801TCE",
+  "says": "-55℃~+155℃ 50V 6.8kΩ 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surface"
  },
  "R 80k6 0402": {
   "lcsc": "C2998147",

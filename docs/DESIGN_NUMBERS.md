@@ -6,11 +6,11 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 
 | Load | How much | Delivered, W | From the 12 V input, W |
 |---|---|---|---|
-| eight USB ports | 4 x 1.5 A + 4 x 3.0 A = 18 A asked, the rail gives 10 A | 51 | 55 |
+| eight USB ports | 4 x 1.5 A + 4 x 3.0 A = 18 A asked, the rail gives 8 A | 41 | 44 |
 | four programmable supplies | 60 W each | 240 | 258 |
 | eight 12 V outputs | 3 A each, 8 A in all | 96 | 96 |
 | the unit itself | 3.3 V rail at its most, LEDs | 6 | 7 |
-| **All at once** | | | **417** (the input gives 240) |
+| **All at once** | | | **406** (the input gives 240) |
 
 ## Electronic fuses
 
@@ -28,18 +28,19 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | Name | Value | Source |
 |---|---|---|
 | `R_FB_5V` | feedback 75k over 10k: 5.10 V | 0.6 V at FB |
-| `L_5V` | 3.3 uH: ripple 1.78 A, peak 10.9 A at 10 A | equations 8, 9 |
-| `P_5V` | loss in the chip 2.5 W at 10 A (76 C rise at 30 C/W), 1.8 W at 8 A (53 C) | 19.4 and 8.5 mohm x1.4 hot; 20 ns of edges, est; 30 C/W on TI's board |
-| `RAIL5_CONT` | the firmware shares out 8 A continuously; 10 A for minutes, watched by a thermistor beside the chip |  |
+| `L_5V` | 3.3 uH: ripple 1.78 A, peak 8.9 A at 8 A | equations 8, 9 |
+| `P_5V` | loss in the chip 1.8 W at 8 A (53 C rise at 30 C/W) | 19.4 and 8.5 mohm x1.4 hot; 20 ns of edges, est; 30 C/W on TI's board |
+| `RAIL5_CONT` | the firmware shares out 8 A: with more, a USB-C port at 3 A would have less than 4.75 V |  |
 
 ## 3.3 V rail
 
 | Name | Value | Source |
 |---|---|---|
 | `R_FB_3V3` | feedback 31k6 over 10k: 3.328 V | 0.8 V at FB |
-| `I_3V3` | load 1.42 A at most, of 3 A | four USB2514B, 80 + 3 x 25 mA each with every port at high speed 620 mA; three RP2354A (est 50 mA each) 150 mA; the isolator's bench side, 69 mA at most 69 mA; two ADS131M08, est 12 mA; monitors, switches, expanders, est 30 mA; eight photo-relay LEDs at 5 mA 40 mA; two Qwiic sockets at 250 mA 500 mA |
-| `R_PG` | PG's pull-up 10k: 0.33 mA for an output good to 0.5 | TPS62933P 6.3 |
+| `I_3V3` | load 1.46 A at most, of 3 A | four USB2514B, 80 + 3 x 25 mA each with every port at high speed 620 mA; three RP2354A (est 50 mA each) 150 mA; the isolator's bench side, 69 mA at most 69 mA; two ADS131M08, est 12 mA; monitors, switches, expanders, est 30 mA; eight photo-relay LEDs at 9.5 mA 76 mA; two Qwiic sockets at 250 mA 500 mA |
+| `R_PG` | PG's pull-up 6k8: 0.49 mA for an output good to 0.5 | TPS62933P 6.3 |
 | `R_HUBRST` | each of hubs A's and C's resets hangs on PG_3V3 by 47k; the expander pulls it down |  |
+| `R_RELAY` | a photo-relay's LED: 5.4 mA at least (an expander's 2.6 V, an LED's 1.5 V), about 9.5 | TCA6416A 6.5 at 8 mA and 3 V; GAQY212GS: 5 to 30 mA |
 
 ## Programmable supplies
 
@@ -51,6 +52,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | `R_BLEED` | bleeder 4k7 and the port's 47k4: 254 uF fall from 20 to 0.8 V in 3.5 s when the enable is simply gone | the capacitors as printed; at 20 V they have less |
 | `T_EMPTY` | the converter's own sink does it in 49 ms (122 at most), but only with its enable high and its output off | I(DISCHG) 40, 100, 170 mA |
 | `IL_SUP` | 60 W at 20 V from 11.4 V: inductor 5.7 A average, 2.6 A ripple, 7.0 A peak | est 93 % efficient |
+| `IL_SUP_LIMIT` | in an overload the chip limits the coil at 10.4 A average, 11.7 A peak: over the 10.4 A at which the worst piece has lost 30 % of its inductance, under the typical 15; a pressed-powder coil loses it gently | FXL1040, notes 4 to 6 |
 | `P_SUP` | loss 4.5 W a channel at 60 W, spread over the chip, two FETs and the inductor | est |
 
 ## 12 V input
@@ -72,11 +74,19 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | `R_CC3` | line 3: 3k4; lines 1 to 3 high give 4.72 k (3 A wants 4.7 k +-5 %) | USB Type-C, pull-ups to 3.3 V |
 | `R_CC_SER` | 20 V on a CC wire: 7.3 mA into the clamp, 116 mW in the 2.2 k (0805, a 250 mW part) |  |
 
+## I2C buses
+
+| Name | Value | Source |
+|---|---|---|
+| `R_I2C` | 1k: 2.93 mA for chips that are specified to 3 mA at 0.4 V; with 200 pF (est) edges of 169 ns | 30 to 70 %: 0.847 RC |
+
 ## Voltage inputs
 
 | Name | Value | Source |
 |---|---|---|
-| `R_VIN_BOT` | 1M over 39k2 (and the ADC's 330 k): full scale +-35.4 V; the 330 k is part of the divider, so each channel is calibrated | +-1.2 V, 330 k at gain 1 |
+| `MCLK_HZ` | the ADCs' clock: the controller's 48 MHz over 6 |  |
+| `Z_ADC` | the ADC's own input resistance at that clock: 337.9 k | equation 4: 330 k x 4.096 MHz / f(MOD) |
+| `R_VIN_BOT` | 1M over 39k2 (and the ADC's own 338 k): full scale +-35.4 V; that is part of the divider, so each channel is calibrated | +-1.2 V at gain 1 |
 | `C_VIN` | 1 nF: 4.7 kHz |  |
 
 ## Checks
@@ -90,19 +100,24 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | a locked port never passes 5.9 V: 5.893 V at worst |
 | ok | a port at 5.5 V is not cut off: lowest trip 5.52 V |
 | ok | the OVLO pin with 22 V on a locked supply: 4.64 V; 6.5 V is the pin's absolute maximum, and the 1.5 V recommended is for setting the threshold: the bench tries it at 20 V |
-| ok | limit under the monitor's full scale: 78.9, 44.5 and 55.2 mV of 81.92 mV |
-| ok | 5 V inductor saturation: 10.9 A peak, MWSA1004S-3R3MT 16 A |
-| ok | 5 V inductor heating: 10 A, rated 11 A |
+| ok | every fuse carries its outlet's rated current: 3.51, 1.98, 3.19 and 4.91 A at least, for 3, 1.5, 3 and 3 A |
+| ok | the highest limits lie within the monitors' range: 70 mV at a 12 V output's 3.5 A, of 81.92; what is over 4.1 A there reads as 4.1 |
+| ok | 5 V inductor saturation: 11.9 A peak where the rail's monitor trips, MWSA1004S-3R3MT 12.8 A at least (16 typical) |
+| ok | 5 V inductor heating: 8.0 A rms, 9.5 A for a rise of 20 C at the most |
 | ok | 5 V at a USB-C port at 3 A, the rail at 8 A: 4.762 V at worst (USB-C asks 4.75 V): 5.015 V at the converter, less 165 mV in the fuse and the port's shunt, 40 in the rail's, 47 in copper |
 | ok | the LEDs stand the 5 V rail: 5.19 V at most; WS2812B-2020-V6 5.3 V |
 | ok | 5 V converter at 8 A in a 40 C room: junction about 93 C |
 | ok | 3.3 V stays under the isolator's 3.5 V: 3.43 V at most |
-| ok | the other two hubs run while hubs A and C are held in reset: PG_3V3 falls to 2.12 V, a USB2514B wants 2.0 V (with 10k it was 1.01 V) |
-| ok | a hub's reset goes high through it: 2.36 V with 10 uA into each of four pins |
-| ok | 3.3 V inductor: 1.93 A peak, FNR4020S4R7MT 2 A |
+| ok | PG pulls low: 0.51 mA, 0.3 V at 0.5 mA |
+| ok | the other two hubs run while hubs A and C are held in reset: PG_3V3 falls to 2.39 V, a USB2514B wants 2.0 V |
+| ok | and hub C runs while A is held in reset, and A while C is: 2.15 V at its pin (with 10k it was 1.91) |
+| ok | a hub's reset goes high through it: 2.49 V with 10 uA into each of four pins |
+| ok | 3.3 V inductor saturation: 2.18 A peak at worst, FNR4020S4R7MT 2.35 A at least |
+| ok | 3.3 V inductor heating: 1.52 A rms at the very most; 40 C at 1.34 A, so 91 C in a room of 40 |
+| ok | a photo-relay's LED gets its maker's 5 mA: 5.45 mA |
 | ok | 5 A from 1.0 V up: 5.33 A at least |
 | ok | the firmware waits long enough for it: 122 ms of 200 (EMPTY_US in outlet.c) |
-| ok | supply inductor: FXL1040-4R7-M: 15 A saturation, 9 A heating |
+| ok | supply inductor: 7.0 A peak and 5.7 A rms; FXL1040-4R7-M: 10.4 A saturation and 7.5 A for 20 C at the least (15 and 9 typical) |
 | ok | supply inductor limit clears full power: 10.4 A over 5.7 A |
 | ok | 5 A at low voltage: 5.8 A peak in buck |
 | ok | a 12 V supply 10 % high is not cut off: lowest cut-off 14.7 V |
@@ -113,6 +128,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | CC pull-up for 1.5 A: -0.29 % off |
 | ok | CC pull-up for 3 A: 0.47 % off |
 | ok | 2.2 k with 20 V on CC: 116 mW, 169 with the unit off, of 250 (C317266, by JLCPCB's description) |
-| ok | voltage input range: +-34.0 V within 0.96 of full scale |
-| ok | 100 V on an input: 0.1 mA into a pin good for 10 mA |
-| ok | three of the four groups' typical use fits: 158 W with the supplies idle, leaving 82 W for them |
+| ok | I2C edges: 169 ns of the 300 that 400 kHz allows. The TPS55288's table wants 120 at up to 1 MHz, and its text says that it speaks standard mode, 1000 ns: the bench looks at the edges |
+| ok | voltage input range: +-33.9 V within 0.96 of full scale |
+| ok | 60 V on an input: 58 V across an 0603 resistor made for 75 (it is the limit, not the 0.06 mA into a pin good for 10) |
+| ok | three of the four groups' typical use fits: 148 W with the supplies idle, leaving 92 W for them |

@@ -69,8 +69,8 @@ bool monitor_holds(unsigned m, float amps)
 
 float monitor_limit_now(unsigned m)
 {
-    uint16_t v;
-    return get(m, R_LIMIT, &v) && v ? v * SHUNT_LSB / ohms(m) : 0;
+    uint16_t v, again;
+    return get(m, R_LIMIT, &v) && get(m, R_LIMIT, &again) && v == again && v ? v * SHUNT_LSB / ohms(m) : 0;
 }
 
 bool monitor_read(unsigned m)

@@ -25,6 +25,8 @@ FAULTS = [
     ("the input is low", ["supply 10.9"], "itself"),
     ("something leaks into OUT6", ["back OUT6 1.5"], "all_off"),
     ("a bridge from OUT3 to ground, 40 ohm", ["load OUT3 40"], "each_alone"),
+    ("USB6's lock does not open", ["nolock 6"], "lock"),
+    ("inputs 5 and 6 are joined by solder", ["bridge 5 6"], "inputs"),
 ]
 
 
@@ -54,8 +56,9 @@ def test_a_fault_is_found(what, side, who):
 MUTANTS = [
     ("two enables crossed", "board_tables.c", "L_EN_USB2, L_EN_USB3", "L_EN_USB3, L_EN_USB2", "each_alone"),
     ("a limit ten times too high", "monitor.c", "amps * ohms(m) / SHUNT_LSB", "10 * amps * ohms(m) / SHUNT_LSB", "each_loaded"),
-    ("the lock is not asked", "outlet.c", "if (s->volts > 5.5f && !ports[o].unlocked)", "if (0)", "supply_to_port"),
-    ("the button goes unnoticed", "outlet.c", "        if (!was_low)\n            line_was_low();\n", "", "button"),
+    ("the lock is not asked", "outlet.c", "if (fmaxf(s->volts, s->at) > LOCKED_VOLTS + 1e-3f && !ports[o].unlocked)", "if (0)", "supply_to_port"),
+    ("the button goes unnoticed", "outlet.c", "        if (!was_low || fell)\n            line_was_low();\n", "", "button"),
+    ("two inputs crossed", "inputs.c", "sum[8 * c + i] += v[i];", "sum[8 * c + (i == 2 || i == 3 ? 5 - i : i)] += v[i];", "inputs"),
 ]
 
 

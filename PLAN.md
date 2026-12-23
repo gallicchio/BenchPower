@@ -34,7 +34,7 @@ Not in rev A: USB 3, USB Power Delivery, flipping a USB-C plug, quiet analog rai
                                                   └─ hub C ─ 4 data switches ─ USB-C 5..8
 
  12 V, 20 A ─ XT60 ─ fuse ─ ideal diode + cut-off ─ 1 mohm ─ 12V bus ─┬─ 8 x [cell] ─ 12 V barrel jacks 1..8
-                                                                      ├─ 5.1 V, 10 A ─ 8 x [cell] ─ USB VBUS 1..8
+                                                                      ├─ 5.1 V,  8 A ─ 8 x [cell] ─ USB VBUS 1..8
                                                                       ├─ 3.3 V, 3 A ─ logic
                                                                       └─ 4 x TPS55288 ─ monitor ─ barrel jack + terminal
                                                                                       └─ [locked cell] ─ USB-C VBUS 5..8
@@ -50,7 +50,7 @@ Not in rev A: USB 3, USB Power Delivery, flipping a USB-C plug, quiet analog rai
 8. **Four USB2514B hubs,** the same tile, configured by straps, so a blank controller can be programmed over the one cable.
 9. **16 voltage inputs,** two ADS131M08, +-35 V, 1 M; **8 contact closures,** photo-relays of 60 V, floating.
 10. **Two Qwiic sockets,** each on its own bus; the 3.3 V pin is open until commanded and limited.
-11. **An RGB LED beside every connector.** It shows what is measured there, and blinks to answer "which one is port 6?".
+11. **An RGB LED beside each of the 20 outlets,** and one for the unit. Green: told to be on. Yellow: told to be off, but a voltage still stands there. Red: it went off by itself. White, blinking, answers "which one is port 6?".
 
 **Depth of the USB tree:** the isolator counts as two hubs, hub 0 is the third and hub A, C or S the fourth. USB allows five. So BenchPower plugs into the PC, not into another hub, and a board with a hub of its own still fits.
 
@@ -85,11 +85,11 @@ Ratings from the data sheets; nothing is measured. The first column is the last 
 
 ## 5. The power budget
 
-Everything at once would ask 417 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](docs/DESIGN_NUMBERS.md)). With the 5 V rail and the 12 V outputs at their totals, 82 W is left for the four supplies. The firmware keeps the sum of the promises inside the input's 20 A and refuses a command that would pass it. The 5 V rail gives 10 A for minutes and 8 A continuously (*est.* 53 C rise in the converter), watched by a thermistor.
+Everything at once would ask 406 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](docs/DESIGN_NUMBERS.md)). With the 5 V rail and the 12 V outputs at their totals, 92 W is left for the four supplies. The firmware keeps the sum of the promises inside the input's 20 A and refuses a command that would pass it. The 5 V rail gives 8 A (*est.* 53 C rise in the converter), watched by a thermistor.
 
 ## 6. The board
 
-**200 x 150 mm, six layers (JLCPCB's JLC06161H-7628), 1056 parts, all on the top.** The USB ports are on the front edge, the 12 V outputs and the input on the back, the supplies at the right end; the voltage inputs, contacts, debug sockets and the PC's USB-C are at the left end and in the middle. Six layers because the data switch's inner balls need filled vias in their pads, which JLCPCB includes at six layers, and because 20 A and eight 480 Mbit/s pairs both want planes.
+**200 x 150 mm, six layers (JLCPCB's JLC06161H-7628), 1056 parts, all on the top.** The USB ports are on the front edge, the 12 V outputs and the input on the back, the supplies at the right end; the voltage inputs, contacts, debug sockets and the PC's USB-C are at the left end and in the middle. Six layers because the chips' ground pads and many small pads need filled vias, which JLCPCB includes at six layers, and because 20 A and eight 480 Mbit/s pairs both want planes.
 
 **The barrier:** 5.05 mm between the PC's copper and the bench's, seen from above through all layers (`tools/check_board.py`, which fails the build under 5 mm), with nothing across it but the ADuM3165 and no mounting hole on the PC's side.
 
@@ -137,7 +137,7 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
 5. **Cost.** About $710 of goods and $1,020 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $248 of it is duty). The brief guessed $700.
 6. **The USB-A sockets are rated 1.5 A** and the ports go to 2 A when asked (0.5 A after a reset).
-7. **Heat:** 4.5 W a supply at 60 W (*est.*), 2.6 W in the 5 V converter at 10 A.
+7. **Heat:** 4.5 W a supply at 60 W (*est.*), 1.8 W in the 5 V converter at 8 A.
 
 ## 9. Questions
 

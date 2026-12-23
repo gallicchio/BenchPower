@@ -51,7 +51,8 @@ IN_V, IN_A = 12.0, 20.0
 OUT12_A, OUT12_TOTAL = 3.0, 8.0
 SUP_A, SUP_W, SUP_VMAX = 5.0, 60.0, 20.0
 USBC_A, USBA_A = 3.0, 1.5
-RAIL5_A = 10.0
+RAIL5_A = 8.0            # what the firmware lets the ports' limits add up to
+RAIL5_TRIP = 11.0        # and above this the rail's own monitor switches everything off, in hardware
 
 # ---- the electronic fuses, TPS259474L (SLVSFC9C) -----------------------------------------------------------------------
 G = "electronic fuses"
@@ -75,8 +76,11 @@ need("a locked port never passes 5.9 V", OV_HIGH < 5.9, "%.3f V at worst" % OV_H
 need("a port at 5.5 V is not cut off", OV_LOW > 5.45, "lowest trip %.2f V" % OV_LOW)
 need("the OVLO pin with 22 V on a locked supply", 22 / (1 + r1 / r2) < 6.5 * .8, "%.2f V; 6.5 V is the pin's absolute maximum, and the 1.5 V recommended is for setting the threshold: the bench tries it at 20 V" % (22 / (1 + r1 / r2)))
 put(G, "C_DVDT", 4.7e-9, "slew 4.7 nF: %.2f V/ms, so 12 V in %.0f ms and %.2f A into 1000 uF" % (2000 / 4700., 12 / (2000 / 4700.), 2000 / 4700.), "2000 / C(pF)")
-need("limit under the monitor's full scale", i12 * .02 < 0.08192 and iua * .02 < .08192 and isc * .01 < .08192,
-     "%.1f, %.1f and %.1f mV of 81.92 mV" % (i12 * 20, iua * 20, isc * 10))
+# The table for ILIM: 11 % low to 9 % high at 750 and at 1650 ohm. After a short circuit the fuse waits 30 us and conducts again AT this limit (7.3.5.4), which
+# nothing in it latches until it is too hot: its monitor's limit lies lower, and does.
+need("every fuse carries its outlet's rated current", .89 * i12 > OUT12_A and .89 * iua > USBA_A and .89 * iuc > USBC_A and .89 * isc > USBC_A,
+     "%.2f, %.2f, %.2f and %.2f A at least, for %.0f, %.1f, %.0f and %.0f A" % (.89 * i12, .89 * iua, .89 * iuc, .89 * isc, OUT12_A, USBA_A, USBC_A, USBC_A))
+need("the highest limits lie within the monitors' range", max(3.5 * .02, 2 * .02, 3.3 * .01, 6.05 * .01) < .08192 * .98, "70 mV at a 12 V output's 3.5 A, of 81.92; what is over 4.1 A there reads as 4.1")
 
 # ---- 5 V rail, TPS56A37 (SLVSHC9) -------------------------------------------------------------------------------------
 G = "5 V rail"
@@ -86,9 +90,10 @@ put(G, "R_FB_5V", r5, "feedback %s over 10k: %.2f V" % (fmt_r(r5), v5), "0.6 V a
 L, f = 3.3e-6, 500e3
 rip = v5 * (IN_V - v5) / (IN_V * L * f)
 put(G, "L_5V", L, "3.3 uH: ripple %.2f A, peak %.1f A at %.0f A" % (rip, RAIL5_A + rip / 2, RAIL5_A), "equations 8, 9")
-need("5 V inductor saturation", RAIL5_A + rip / 2 < 16, "%.1f A peak, MWSA1004S-3R3MT 16 A" % (RAIL5_A + rip / 2))
-need("5 V inductor heating", RAIL5_A <= 11, "10 A, rated 11 A")
-RAIL5_CONT = 8.0
+# The coils' tables have two columns, "Max." and "Typ.": the first is what every piece holds. Saturation: 30 % less inductance. Heating: 20 C ("Max.") on the two big ones, 40 on FNR4020S.
+need("5 V inductor saturation", RAIL5_TRIP + rip / 2 < 12.8, "%.1f A peak where the rail's monitor trips, MWSA1004S-3R3MT 12.8 A at least (16 typical)" % (RAIL5_TRIP + rip / 2))
+need("5 V inductor heating", math.hypot(RAIL5_A, rip / 12 ** .5) <= 9.5, "%.1f A rms, 9.5 A for a rise of 20 C at the most" % math.hypot(RAIL5_A, rip / 12 ** .5))
+RAIL5_CONT = RAIL5_A
 SH5, CU5 = 5e-3, 5.9e-3          # the rail's own shunt, behind the feedback's point, and the copper from there to the farthest USB-C port and back (a reviewer's field solution, 2026-12-23: 47 mV at 8 A)
 drop = USBC_A * (0.045 + 0.010) + RAIL5_CONT * (SH5 + CU5)
 v5_least, v5_most = (ref * (1 + r5 / 10e3 * k) for ref, k in ((0.591, 0.999 / 1.001), (0.609, 1.001 / 0.999)))      # FB over the whole temperature range (page 5), resistors of 0.1 %
@@ -98,9 +103,8 @@ need("the LEDs stand the 5 V rail", v5_most < 5.3, "%.2f V at most; WS2812B-2020
 def loss5(a, hot=1.4):
     d5 = v5 / IN_V
     return a * a * (19.4e-3 * d5 + 8.5e-3 * (1 - d5)) * hot + 0.5 * IN_V * a * 20e-9 * f + 0.1       # 20 ns of edges, est
-put(G, "P_5V", loss5(10), "loss in the chip %.1f W at 10 A (%.0f C rise at 30 C/W), %.1f W at 8 A (%.0f C)" % (
-    loss5(10), 30 * loss5(10), loss5(8), 30 * loss5(8)), "19.4 and 8.5 mohm x1.4 hot; 20 ns of edges, est; 30 C/W on TI's board")
-put(G, "RAIL5_CONT", RAIL5_CONT, "the firmware shares out 8 A continuously; 10 A for minutes, watched by a thermistor beside the chip")
+put(G, "P_5V", loss5(8), "loss in the chip %.1f W at 8 A (%.0f C rise at 30 C/W)" % (loss5(8), 30 * loss5(8)), "19.4 and 8.5 mohm x1.4 hot; 20 ns of edges, est; 30 C/W on TI's board")
+put(G, "RAIL5_CONT", RAIL5_CONT, "the firmware shares out 8 A: with more, a USB-C port at 3 A would have less than 4.75 V")
 need("5 V converter at 8 A in a 40 C room", 40 + 30 * loss5(8) < 110, "junction about %.0f C" % (40 + 30 * loss5(8)))
 
 # ---- 3.3 V rail, TPS62933P (SLUSEA4D) ---------------------------------------------------------------------------------
@@ -111,16 +115,25 @@ put(G, "R_FB_3V3", r33, "feedback %s over 10k: %.3f V" % (fmt_r(r33), v33), "0.8
 need("3.3 V stays under the isolator's 3.5 V", v33 * 1.03 < 3.5, "%.2f V at most" % (v33 * 1.03))
 LOAD33 = [("four USB2514B, 80 + 3 x 25 mA each with every port at high speed", 620), ("three RP2354A (est 50 mA each)", 150),
           ("the isolator's bench side, 69 mA at most", 69), ("two ADS131M08, est", 12), ("monitors, switches, expanders, est", 30),
-          ("eight photo-relay LEDs at 5 mA", 40), ("two Qwiic sockets at 250 mA", 500)]
+          ("eight photo-relay LEDs at 9.5 mA", 76), ("two Qwiic sockets at 250 mA", 500)]
 i33 = sum(m for _, m in LOAD33) / 1000.
 rip33 = 3.3 * (12 - 3.3) / (12 * 4.7e-6 * 500e3)
 put(G, "I_3V3", i33, "load %.2f A at most, of 3 A" % i33, "; ".join("%s %d mA" % x for x in LOAD33))
-rpg = put(G, "R_PG", 10e3, "PG's pull-up 10k: %.2f mA for an output good to 0.5" % (v33 / 10), "TPS62933P 6.3")
+rpg = put(G, "R_PG", 6.8e3, "PG's pull-up 6k8: %.2f mA for an output good to 0.5" % (v33 / 6.8), "TPS62933P 6.3")
+need("PG pulls low", v33 * 1.03 / 6.73e3 < .52e-3, "%.2f mA, 0.3 V at 0.5 mA" % (v33 * 1.03 / 6.73))
 rh = put(G, "R_HUBRST", 47e3, "each of hubs A's and C's resets hangs on PG_3V3 by 47k; the expander pulls it down")
 v_pg = lambda r, lo=v33 * .97: (lo / rpg - 20e-6) / (1 / rpg + 2 / r)         # both pulled to 0 V, 10 uA into each of the other two hubs' pins
-need("the other two hubs run while hubs A and C are held in reset", v_pg(rh * .99) > 2.0, "PG_3V3 falls to %.2f V, a USB2514B wants 2.0 V (with 10k it was %.2f V)" % (v_pg(rh * .99), v_pg(10e3)))
+need("the other two hubs run while hubs A and C are held in reset", v_pg(rh * .99) > 2.0, "PG_3V3 falls to %.2f V, a USB2514B wants 2.0 V" % v_pg(rh * .99))
+v_one = (v33 * .97 / (rpg * 1.01) - 31e-6) / (1 / (rpg * 1.01) + 1 / (rh * .99)) - 10e-6 * rh * 1.01      # one pulled down, 10 uA into each of the other three pins, 1 into PG
+need("and hub C runs while A is held in reset, and A while C is", v_one > 2.0, "%.2f V at its pin (with 10k it was 1.91)" % v_one)
 need("a hub's reset goes high through it", v33 * .97 - 40e-6 * rpg - 10e-6 * rh > 2.0, "%.2f V with 10 uA into each of four pins" % (v33 * .97 - 40e-6 * rpg - 10e-6 * rh))
-need("3.3 V inductor", i33 + rip33 / 2 < 2.0, "%.2f A peak, FNR4020S4R7MT 2 A" % (i33 + rip33 / 2))
+rip33m = 3.3 * (12.6 - 3.3) / (12.6 * 4.7e-6 * .8 * 450e3)                  # a coil 20 % low, the converter at its slowest
+irms = math.hypot(i33, rip33m / 12 ** .5)
+need("3.3 V inductor saturation", i33 + rip33m / 2 < 2.35, "%.2f A peak at worst, FNR4020S4R7MT 2.35 A at least" % (i33 + rip33m / 2))
+need("3.3 V inductor heating", 40 + 40 * (irms / 1.34) ** 2 < 105, "%.2f A rms at the very most; 40 C at 1.34 A, so %.0f C in a room of 40" % (irms, 40 + 40 * (irms / 1.34) ** 2))
+vled = (2.6 - 1.5) / (200 * 1.01)
+put(G, "R_RELAY", 200., "a photo-relay's LED: %.1f mA at least (an expander's 2.6 V, an LED's 1.5 V), about %.1f" % (vled * 1e3, (3.05 - 1.15) / 200 * 1e3), "TCA6416A 6.5 at 8 mA and 3 V; GAQY212GS: 5 to 30 mA")
+need("a photo-relay's LED gets its maker's 5 mA", vled >= 5e-3, "%.2f mA" % (vled * 1e3))
 
 # ---- the programmable supplies, TPS55288 (SLVSF01B) -------------------------------------------------------------------
 G = "programmable supplies"
@@ -141,10 +154,11 @@ il = SUP_W / eff / 11.4
 d = 1 - 11.4 / SUP_VMAX
 ripb = 11.4 * d / (4.7e-6 * 400e3)
 put(G, "IL_SUP", il, "60 W at 20 V from 11.4 V: inductor %.1f A average, %.1f A ripple, %.1f A peak" % (il, ripb, il + ripb / 2), "est 93 % efficient")
-need("supply inductor", il + ripb / 2 < 15 and il < 9, "FXL1040-4R7-M: 15 A saturation, 9 A heating")
+need("supply inductor", il + ripb / 2 < 10.4 and math.hypot(il, ripb / 12 ** .5) < 7.5, "%.1f A peak and %.1f A rms; FXL1040-4R7-M: 10.4 A saturation and 7.5 A for 20 C at the least (15 and 9 typical)" % (il + ripb / 2, math.hypot(il, ripb / 12 ** .5)))
+put(G, "IL_SUP_LIMIT", 330000 / rl + ripb / 2, "in an overload the chip limits the coil at %.1f A average, %.1f A peak: over the 10.4 A at which the worst piece has lost 30 %% of its inductance, under the typical 15; a pressed-powder coil loses it gently" % (330000 / rl, 330000 / rl + ripb / 2), "FXL1040, notes 4 to 6")
 need("supply inductor limit clears full power", 330000 / rl > il * 1.2, "%.1f A over %.1f A" % (330000 / rl, il))
 i5 = SUP_A + 5 * (12.6 - 5) / (12.6 * 4.7e-6 * 400e3) / 2
-need("5 A at low voltage", i5 < 15, "%.1f A peak in buck" % i5)
+need("5 A at low voltage", i5 < 10.4, "%.1f A peak in buck" % i5)
 put(G, "P_SUP", SUP_W * (1 / eff - 1), "loss %.1f W a channel at 60 W, spread over the chip, two FETs and the inductor" % (SUP_W * (1 / eff - 1)), "est")
 
 # ---- 12 V input, LM74800-Q1 (SNOSD95C) --------------------------------------------------------------------------------
@@ -188,15 +202,22 @@ put(G, "R_CC_SER", RS, "20 V on a CC wire: %.1f mA into the clamp, %.0f mW in th
 off20 = (20 - 0.7) ** 2 / RS                       # the unit off: the clamp's diode into a rail at 0 V
 need("2.2 k with 20 V on CC", off20 < .7 * .25, "%.0f mW, %.0f with the unit off, of 250 (C317266, by JLCPCB's description)" % (i20 ** 2 * RS * 1e3, off20 * 1e3))
 
+# ---- the two I2C buses ------------------------------------------------------------------------------------------------
+G = "I2C buses"
+rb2 = put(G, "R_I2C", 1e3, "1k: %.2f mA for chips that are specified to 3 mA at 0.4 V; with 200 pF (est) edges of %.0f ns" % ((v33 - .4), .8473 * 1e3 * 200e-12 * 1e9), "30 to 70 %: 0.847 RC")
+need("I2C edges", .8473 * rb2 * 200e-12 < 300e-9 and (v33 - .4) / rb2 <= 3e-3, "%.0f ns of the 300 that 400 kHz allows. The TPS55288's table wants 120 at up to 1 MHz, and its text says that it speaks standard mode, 1000 ns: the bench looks at the edges" % (.8473 * rb2 * 200e-12 * 1e9))
+
 # ---- voltage inputs, ADS131M08 (SBAS950B) -----------------------------------------------------------------------------
 G = "voltage inputs"
 rb = 39.2e3
-eff_b = par(rb, 330e3)
+MCLK = put(G, "MCLK_HZ", 8.0e6, "the ADCs' clock: the controller's 48 MHz over 6")
+Z_IN = put(G, "Z_ADC", 330e3 * 4.096e6 / (MCLK / 2), "the ADC's own input resistance at that clock: %.1f k" % (330 * 4.096e6 / (MCLK / 2)), "equation 4: 330 k x 4.096 MHz / f(MOD)")
+eff_b = par(rb, Z_IN)
 fs = 1.2 * (1e6 + eff_b) / eff_b
-put(G, "R_VIN_BOT", rb, "1M over 39k2 (and the ADC's 330 k): full scale +-%.1f V; the 330 k is part of the divider, so each channel is calibrated" % fs, "+-1.2 V, 330 k at gain 1")
+put(G, "R_VIN_BOT", rb, "1M over 39k2 (and the ADC's own %.0f k): full scale +-%.1f V; that is part of the divider, so each channel is calibrated" % (Z_IN / 1e3, fs), "+-1.2 V at gain 1")
 need("voltage input range", fs * .96 > 30, "+-%.1f V within 0.96 of full scale" % (fs * .96))
 put(G, "C_VIN", 1e-9, "1 nF: %.1f kHz" % (1 / (2 * math.pi * par(1e6, eff_b) * 1e-9) / 1e3))
-need("100 V on an input", 100 / 1e6 < 10e-3, "0.1 mA into a pin good for 10 mA")
+need("60 V on an input", 60 * 1e6 / (1e6 + eff_b) < 75 * .8 and 60 / 1e6 < 10e-3, "%.0f V across an 0603 resistor made for 75 (it is the limit, not the 0.06 mA into a pin good for 10)" % (60 * 1e6 / (1e6 + eff_b)))
 
 # ---- the power budget -------------------------------------------------------------------------------------------------
 G = "power budget"

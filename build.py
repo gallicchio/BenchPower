@@ -32,6 +32,8 @@ STEPS = [
     ("board", "gen/board.py", ["schematic"]),
     ("board", "tools/check_board.py", ["gen/board.py"]),
     ("board", "tools/check_board.py --planted", ["gen/board.py"]),
+    ("board", "tools/silk_marks.py", ["gen/board.py"]),
+    ("board", "tools/silk_marks.py --planted", ["gen/board.py"]),
     ("board", "tools/drc.py %s --parity --strict" % PCB, ["gen/board.py"]),
     ("board", "sim/pi/dc.py", ["gen/board.py"]),
     ("firmware", "firmware/build.py --test", ["schematic"]),

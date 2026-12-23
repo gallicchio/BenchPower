@@ -85,6 +85,8 @@ enum {
     L_CC8B_2 = 78,
     L_CC7A_3 = 79,
 };
+/* the lines that switch something on, a bit each: a resistor holds them low, so letting go of one is its off */
+#define RESTS_LOW {0x090f, 0x0000, 0xffff, 0xffff, 0x0000}
 #define N_EXPANDER 5
 typedef struct { uint8_t bus, addr; } i2c_at;
 extern const i2c_at expanders[N_EXPANDER];
@@ -140,8 +142,9 @@ extern const uint8_t led_of[N_OUTLET];
 #define LED_STATUS 0
 #define N_LED 21
 
-/* a voltage input: 1 M over 39k2 and the ADC's 330 k */
-#define INPUT_GAIN 29.54051
+/* the ADCs' clock, and a voltage input: 1 M over 39k2 and the ADC's own resistance at that clock */
+#define ADC_CLOCK_HZ 8000000
+#define INPUT_GAIN 29.46948
 #define INPUT_FULL 35.4
 /* the electronic fuses' own limits, A: 3334 / R(ILM) */
 #define FUSE_USBA 2.22f

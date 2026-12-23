@@ -60,9 +60,12 @@ def fresh(b):
 
 # ---- by hand, before anything is trusted
 
-@step("Cold, with a meter", "Nothing connected at all. A meter on ohms.", "A solder bridge on a rail is found here for nothing, and with power for the price of a board.", meter=True)
+@step("Cold, with a meter", "Nothing connected at all. A meter on ohms.", "A solder bridge on a rail is found here for nothing, and with power for the price of a board. The lowest values are estimates: a bridge is under 5 ohm, chips are far over them. The cans take a while to fill from a meter.", meter=True)
 def cold(b, bench, r):
-    r.inside("ohms from the input's + to its -, red lead on +, after 10 s", bench.read("ohms, XT60 + to -"), 1e3, 1e9)
+    r.inside("ohms from the input's + to its -, red lead on + (the input's MOSFETs are off: this sees nothing behind them)", bench.read("ohms, XT60 + to -"), 1e3, 1e9)
+    for rail, where, least in (("12 V, behind the input's MOSFETs", "the + of the can C205", 200), ("5 V", "the + of the can C243", 200), ("5 V before its shunt", "the west end of C238", 200),
+                               ("3.3 V", "the east end of C262", 40), ("the controller's core", "the coil beside U300", 15), ("probe 1's core", "the coil beside U350", 15), ("probe 2's core", "the coil beside U400", 15)):
+        r.inside("ohms, red on %s (%s), black on a shell, after 30 s" % (where, rail), bench.read("ohms, %s: %s" % (rail, where)), least, 1e9)
     r.inside("ohms from the 5 V side of a USB-A socket's shell to its pin 1", bench.read("ohms, USB1 pin 1 to its shell"), 1e3, 1e9)
     r.inside("ohms from the PC's USB-C shell to any other socket's shell", bench.read("ohms, PC socket's shell to USB1's shell"), 5e6, 1e12)
 
@@ -74,6 +77,15 @@ def first_power(b, bench, r):
     r.inside("A from the bench supply", bench.read("A, bench supply"), 0.03, 0.40)
     for name, limit in (("OUT1", 0.3), ("OUT8", 0.3), ("SUP1", 0.3), ("SUP4", 0.3), ("USB1", 0.3), ("USB5", 0.3)):
         r.inside("V at %s, everything off" % name, abs(bench.read("V, %s" % name)), 0, limit)
+
+
+@step("The rails, by a meter", "The same. The meter's black lead on a USB shell.", "Before the controller gets a program: its own ADC cannot say whether 3.3 V is right, because that is its reference.", meter=True)
+def rails(b, bench, r):
+    r.near("V, 12 V rail, at the + of the can C205", bench.read("V, the + of C205"), 12.0, 0.3)
+    r.near("V, 5 V rail, at the + of the can C243", bench.read("V, the + of C243"), 5.10, 0.10)
+    r.near("V, 3.3 V rail, at the east end of C262", bench.read("V, the east end of C262"), 3.33, 0.10)
+    for who in ("the controller, U300", "probe 1, U350", "probe 2, U400"):
+        r.near("V, the core of %s, at its coil's far end" % who, bench.read("V, the core of " + who), 1.10, 0.05)
 
 
 # ---- by itself, with the firmware in
@@ -112,9 +124,9 @@ def each_alone(b, bench, r):
         r.true("A at %s with nothing on it: %.4f" % (name, t[name][1]), abs(t[name][1]) < 2 * NOTHING)
         others = [n for n in USB + OUT + SUP if n != name and t[n][0] > 0.4]
         r.true("nothing else is on: " + (" ".join(others) or "none"), not others)
-        off(b, name); bench.wait(0.3)
+        off(b, name); bench.wait(0.6)
         left = measure(b, name)[0]
-        r.inside("V at %s 0.3 s after" % name, abs(left), 0, 0.5)
+        r.inside("V at %s 0.6 s after (its capacitors empty through 4.7 k)" % name, abs(left), 0, 0.5)
 
 
 @step("Each outlet with a load", "The 10 ohm load, moved from outlet to outlet: every light is white where it is wanted next. No key to press.",
@@ -180,7 +192,7 @@ def usb_c(b, bench, r):
 
 
 @step("A supply on a USB-C port, and its lock", "Nothing on USB5 to USB8, or on the supplies' jacks.",
-      "Above 5.5 V the port refuses; unlocked it follows its supply; and off, it is locked again. In hardware, a comparator at 5.52 to 5.89 V.")
+      "Above 5.4 V the port refuses; unlocked it follows its supply; and off, it is locked again.")
 def supply_to_port(b, bench, r):
     for n in range(5, 9):
         fresh(b)
@@ -196,18 +208,39 @@ def supply_to_port(b, bench, r):
         b.do("*RST")
 
 
-@step("The voltage inputs", "Eight jumper wires: SUP1's screw terminal to all sixteen inputs of the header, its ground to the header's ground.",
-      "The board measures its own supply, which its monitor also measures: 1 M over 39.2 k and the ADC's 330 k, 4 % before calibration.")
+@step("The lock itself", "The same: nothing on USB5 to USB8, or on the supplies' jacks.",
+      "The firmware refuses before the comparator is ever asked. Here it raises a port's own supply past the lock, 20 mV at a time, until the port's fuse opens by itself: 5.52 to 5.89 V by its resistors, and a step.")
+def lock(b, bench, r):
+    fresh(b)
+    for n in range(5, 9):
+        r.inside("V at which USB%d's lock opened" % n, float(b.ask(":PORT:LOCK:TEST? %d" % n)), 5.50, 5.93)
+        r.true("USB%d is off after it: %s" % (n, state(b, "USB%d" % n)), state(b, "USB%d" % n) == "OFF")
+        b.errors()
+
+
+@step("The voltage inputs", "One wire on SUP1's screw terminal (15 V, 0.1 A). It goes from input 1 to input 16 in turn, half a second on each; the others stay open. No key to press.",
+      "One input at a time, so that crossed or joined ones show: every other input must stay at zero. The board measures its own supply, which its monitor also measures; 4 % before calibration, "
+      "and each input is calibrated against that monitor (0.1 %, a 1 % shunt does not enter) on the way.")
 def inputs(b, bench, r):
     fresh(b)
-    b.do(":SUPPly:CEILing 1,20")
-    for volts in (3.0, 15.0):
-        b.do(":SUPPly:VOLTage 1,%g; :SUPPly 1 ON" % volts); bench.wait(0.3)
+    b.do(":CALibrate:CLEar; :SUPPly:CEILing 1,20; :SUPPly:VOLTage 1,15; :SUPPly:CURRent 1,0.1")
+    zero = [float(v) for v in b.ask(":MEASure:INput?").split(",")]
+    r.true("all sixteen at 0 with nothing on them: the farthest %.3f V" % max(zero, key=abs), max(map(abs, zero)) < 0.05)
+    b.do("; ".join(":CALibrate:INput %d,0" % n for n in range(1, 9))); b.do("; ".join(":CALibrate:INput %d,0" % n for n in range(9, 17)))
+    b.do(":SUPPly 1 ON"); bench.wait(0.3)
+    ref = measure(b, "SUP1")[0]
+    for n in range(1, 17):
+        bench.touch(n, ref); bench.wait(0.05)
+        got = [float(v) for v in b.ask(":MEASure:INput?").split(",")]
         ref = measure(b, "SUP1")[0]
-        bench.inputs(ref)
-        for n, v in enumerate(b.ask(":MEASure:INput?").split(","), 1):
-            r.near("V at input %d, with %.2f V on it" % (n, ref), float(v), ref, 0.045 * ref + 0.02)
-    b.do(":SUPPly 1 OFF"); bench.inputs(0.0)
+        there = [k for k, v in enumerate(got, 1) if abs(v) > 0.05]
+        r.near("V at input %d, with %.2f V on it" % (n, ref), got[n - 1], ref, 0.045 * ref)
+        r.true("and nowhere else: %s" % (" ".join("%d has %.2f V" % (k, got[k - 1]) for k in there if k != n) or "all under 0.05 V"), there == [n])
+        if there == [n]:
+            b.do(":CALibrate:INput %d,%.4f" % (n, ref))
+            r.near("V at input %d, calibrated" % n, float(b.ask(":MEASure:INput? %d" % n)), ref, 0.003 * ref)
+    bench.touch(0, 0.0)
+    b.do(":SUPPly 1 OFF; :CALibrate:SAVE")
 
 
 @step("The button", "A finger on the red button.", "One wire resets every expander: everything goes off with no firmware in the way, and the firmware says so.")
@@ -220,6 +253,10 @@ def button(b, bench, r):
     r.true("contact 1: " + b.ask(":CONTact? 1"), b.ask(":CONTact? 1") == "OPEN")
     r.inside("V at OUT1", abs(measure(b, "OUT1")[0]), 0, 0.5)
     b.errors()
+    r.near("nothing comes back before the stop is named: error", b.fails(":PORT 1 ON"), 102, 0)
+    b.do(":STOP:CLEar " + b.ask(":STOP?").split(",")[0]); b.do(":PORT 1 ON"); bench.wait(0.1)
+    r.near("V at USB1 after that", measure(b, "USB1")[0], 5.10, 0.13)
+    b.do(":PORT 1 OFF")
 
 
 # ---- what the simulator has nothing to say about: a person, the PC and other instruments
@@ -228,19 +265,20 @@ BY_HAND = [
      "The drive appears at the hub port it is in, at 480 Mbit/s, and 64 MB read back without an error, alone and beside the other. With `:PORT:SWAP` on it must not appear.",
      "The isolator, two hubs, the data switch and the pairs between them (`tools/check_board.py` says how long). A port that only comes up at 12 Mbit/s is a fault of the pair."),
     ("The probes", "`:PROBe:BOOT 1`, load `firmware/build-probe/debugprobe.uf2` (`python3 firmware/build.py --probe`; not the file Raspberry Pi offers, which is for an RP2040), then a Pico on the SWD and UART sockets.", "openocd reads the Pico's ID; text goes both ways.", "Raspberry Pi's own firmware and pinout."),
-    ("The 5 V rail under a step", "2.5 ohm (10 W) on USB1, a scope on the 5 V of USB2, AC coupled. `:PORT:LIMit 1,2`, then `:PORT 1 ON` and `:PORT 1 OFF` ten times.", "Less than 0.1 V down and up, and at most one ring after it.",
-     "The converter has 550 uF behind its shunt and its data sheet's table ends at 220. If it rings on, take C243 or C244 out."),
-    ("20 V on every pin a board could put it on", "SUP2 at 20 V, 50 mA, through a lead, onto USB1's 5 V, USB5's CC wires and OUT1, one after another; then USB1's own 5 V onto its D+ and D-, as a bent plug does it. **Not 20 V on D+ or D-:** that is the data switch's absolute maximum. Then steps `itself` and `each_alone` again.",
+    ("The 5 V rail under a step", "An electronic load on USB5 (`:PORT:LIMit 5,3.3; :PORT 5 ON`), 0.3 to 3 A at 100 Hz, edges of 1 A/us; then the same on USB5 and USB6 at once. A scope, AC coupled, on C238 (the converter's side of its shunt) and on the can C243.",
+     "Under 0.15 V down and up at either, and at most one ring after an edge. The same ring grows with the load: stop.",
+     "The converter has 550 uF behind its shunt, and its data sheet's table ends at 220. A port switched on by its fuse rises in milliseconds and would show none of this. If it rings on, take C243 or C244 out. `sim/` has what it should look like."),
+    ("The I2C edges", "A scope with a short ground spring on SDA and SCL of each bus, at the chip farthest from the controller, while `:MEASure:ALL?` runs.", "Up from 1.0 to 2.3 V in under 300 ns, down to under 0.4 V, no ledge between.",
+     "1 k pull-ups on an estimated 200 pF. The slowest part asks 300 ns at 400 kHz; TI's converter names 120 for its fast mode plus."),
+    ("The inputs' sign", "A 9 V battery the wrong way round on input 1, then on input 9; a meter beside it.", "The meter's voltage, negative, within 0.5 %; the others at zero.", "Everything else the board can measure on itself is positive."),
+    ("20 V on every pin a board could put it on", "The bench supply at 20 V **through 100 ohm, 10 W**, its ground on the unit's, onto USB1's 5 V, USB5's CC wires and OUT1, one after another; then USB1's own 5 V onto its D+ and D-, as a bent plug does it. **Not 20 V on D+ or D-:** that is the data switch's absolute maximum. Then steps `itself` and `each_alone` again.",
      "Nothing changes, and the PC's port never drops.", "PLAN.md section 4, line by line. The last step: it may cost the board."),
     ("The 3.3 V rail", "Nothing on Qwiic 1. `:QWIic:POWer 1,ON`, and a wire from its 3.3 V (the red wire of a Qwiic cable) to voltage input 1, calibrated. `:MEASure:INput? 1`.", "3.23 to 3.43 V.",
      "`*TST?` measures this rail with the controller's ADC, whose reference it is: it would say 3.3 V of any. The voltage inputs' converter has a reference of its own."),
-    ("The lock itself", "`:SUPPly:VOLTage 1,5; :SUPPly:CURRent 1,1; :SUPPly 1 ON; :PORT:SOURce 5,SUPPly; :PORT 5 ON`, a meter on USB5's 5 V. SUP2 at 5 V, 0.1 A through a lead onto SUP1's screw terminal; raise it to 7 V, then to 20 (its ceiling first).",
-     "USB5 goes off between 5.5 and 5.9 V and stays off up to 20. Then steps `supply_to_port` and `each_alone` again.",
-     "The firmware refuses before the comparator is ever asked, so only this tries it. At 20 V its pin stands at 4.2 V: under the 6.5 V it survives, over the 1.5 V its table is written for."),
     ("A live board on a unit that is off", "The XT60 and the USB cable out. 3.3 V (a Pico's) through 1 k and a meter onto pins 1 and 3 of each debug socket, then onto SDA and SCL of both Qwiic sockets.", "Under 0.5 mA at each, and the unit's 3.3 V rail stays under 0.3 V.", "The clamps on these sockets have their supply pin open, so that nothing leads from a board's pins to the unit's rail."),
     ("The barrier", "The bench supply's 32 V between the PC's shell and the unit's ground, through 1 M and a meter.", "Under 1 uA; and USB keeps working with the bench's ground 32 V up.", "ADuM3165, 3.75 kV; 5.05 mm of gap. Nobody claims more than was measured."),
-    ("The supplies' heat", "SUP2 at 20 V into 20 ohm, then 10, then 6.7 (3 A, 60 W), a quarter of an hour each, no fan, a thermal camera on U3200; the same with SUP3 as well. `:MEASure:TEMPerature?` beside it.",
-     "The chip under 110 C at every step. Write down the chip's and the second thermistor's readings, and set the 65 of `hot_limit` in `firmware/src/outlet.c` to what the thermistor reads with the chip at 110.",
-     "The thermistor TH501 is 12.5 mm from both chips. A reviewer's model of the board has it at a fifth to two fifths of the chip's rise at 22 mm; the chip shuts itself down at 175 C, which is no way to run it."),
+    ("The supplies' heat", "Each supply **alone**, SUP1 to SUP4: 20 V into 20 ohm, then 10, then 6.7 (3 A, 60 W), a quarter of an hour each, no fan, a thermal camera on U3100, U3200, U3300 and U3400; then the pair 1 and 4, the farthest from the thermistor; then all that the budget allows. `:MEASure:TEMPerature?` beside it.",
+     "Every chip under 110 C at every step. Write down each chip's and the second thermistor's readings. The 65 of `hot_limit` in `firmware/src/outlet.c` becomes the LOWEST thermistor reading of all these runs at which any chip was at 110; if that is under 45, the four supplies need a limit of their own (watts for minutes) instead.",
+     "One thermistor for four converters: TH501 is 12.5 mm from U3200 and U3300 and 37 from U3100 and U3400, which it hardly feels. Each converter shuts itself down at 175 C (its data sheet), which is a last line and no way to run it."),
     ("An hour of everything", "OUT1 and OUT2 at 3 A, SUP1 and SUP2 at 12 V and 4 A, USB1 to USB4 at 1.5 A, a fan off.", "No part over 95 C by a thermal camera, no trip, the 5 V rail over 4.9 V.", "4.5 W in a supply at 60 W and 1.8 W in the 5 V converter at 8 A, estimates."),
 ]

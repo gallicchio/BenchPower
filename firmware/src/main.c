@@ -10,6 +10,11 @@
 #include "pico/stdlib.h"
 #include "tusb.h"
 
+/* The SDK's reset interface lets the PC name a pin for the ROM to blink while it waits for a program. On this board every pin holds something. */
+#if !PICO_STDIO_USB_RESET_BOOTSEL_FIXED_ACTIVITY_LED || defined PICO_STDIO_USB_RESET_BOOTSEL_ACTIVITY_LED
+#error "the PC could choose a pin for the ROM's activity light"
+#endif
+
 #define HANGS_TO_BOOTLOADER 3       /* counted in watchdog scratch register 0, which a power cycle clears */
 
 int main(void)

@@ -14,6 +14,7 @@ unsigned hal_analog(unsigned mux, unsigned channel);                           /
 
 void hal_pull_low(unsigned pin, bool low);      /* open drain: held low, or let go. For ALLOFF_N, PRBx_RUN and PRB_BOOT_N only */
 bool hal_get(unsigned pin);
+bool hal_fell(unsigned pin);                    /* has it gone low since this was last asked? However short: the pin's own latch */
 void hal_leds(const uint32_t *grb, unsigned n);              /* 0x00GGRRBB each */
 
 uint64_t hal_us(void);

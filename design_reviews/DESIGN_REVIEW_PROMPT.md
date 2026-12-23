@@ -97,10 +97,10 @@ board, a program or a person does something wrong matters more than what it does
 - **One USB cable to the PC,** through an ADuM3165 isolator, then four USB2514B hubs in a tree.
 - **Twenty power cells:** a TPS259474L electronic fuse, a shunt, an INA226 whose alarm pulls the fuse's enable low. Eight on 12 V, eight on the USB ports, and
   four more that put a programmable supply on a USB-C port's VBUS.
-- **Four programmable supplies,** TPS55288 buck-boost, 0.8 to 20 V, 5 A, 60 W. **A 12 V, 20 A input** (XT60, fuse, LM74800 with back-to-back MOSFETs), 5.1 V at 10 A
+- **Four programmable supplies,** TPS55288 buck-boost, 0.8 to 20 V, 5 A, 60 W. **A 12 V, 20 A input** (XT60, fuse, LM74800 with back-to-back MOSFETs), 5.1 V at 8 A
   (TPS56A37), 3.3 V at 3 A.
 - **Data switches** (TS5USBC402) that cut or exchange D+ and D-; CC pull-ups by command; 16 voltage inputs (two ADS131M08); 8 photo-relay contacts; 2 Qwiic
-  buses; an RGB LED at every connector.
+  buses; an RGB LED at every outlet.
 - **An RP2354A drives it** through five I2C expanders. Two more RP2354A are debug probes.
 - **All of it is made by scripts** in `gen/`: read them as well as what they make. `AGENTS.md` says where each thing is decided.
 
@@ -200,7 +200,7 @@ reading or a limit wrong without anyone noticing. If you can run sub-agents, the
   supplies in parallel or in series by mistake, a battery on the output.
 - **B3. USB data.** The pair's impedance; the switch's bandwidth, its on-resistance and the ESD parts' capacitance; stubs at 100 k taps; the longest pair. How much of the eye is left?
 - **B4. What a USB-C board sees:** CC pull-ups, VBUS present before CC, a board that is a host or a source, a cable with an e-marker, VBUS discharge between unplug and plug.
-- **B5. Voltage inputs and contacts:** range, error, a common mode, an open input, 100 V, the relays' current and leakage.
+- **B5. Voltage inputs and contacts:** range, error, a common mode, an open input, 60 V, the relays' current and leakage.
 - **B6. Probes and Qwiic:** levels, back-powering a board that is off, pull-ups of 3.3 V into a 1.8 V board.
 
 **C. The circuit against the data sheets,** beyond section 4

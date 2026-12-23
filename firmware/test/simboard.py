@@ -100,6 +100,11 @@ class Board:
         e = self.errors()
         assert not e, "%s: %s" % (line, e)
 
+    def clear(self):
+        """After a stop: the errors away, and the stop named, as a person who has looked would do it."""
+        self.errors()
+        self.do(":STOP:CLEar " + self.ask(":STOP?").split(",")[0])
+
     def fails(self, line):
         """A command or query that must fail, and say nothing but one error."""
         self.send(line)
@@ -121,6 +126,10 @@ class Board:
 
     def volts(self, outlet):
         return self.state()["outlets"][outlet][0]
+
+    def fed(self, outlet):
+        """Does its fuse, or its converter, give anything? A jack that nothing feeds keeps its capacitors' voltage for a while."""
+        return bool(self.state()["fed"][outlet])
 
     def breaches(self):
         s = self.state()

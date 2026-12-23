@@ -72,6 +72,13 @@ def wiring():
     up = {k for n, k in lines.items() if any(r[0] == "R" and n in e and set(e) & {"3V3", "PG_3V3"} for r, e in ends.items())}
     h += "/* the lines that a resistor pulls up; every other one rests low */\nstatic const unsigned char w_pulled_up[%d] = {%s};\n" % (16 * len(exp), ", ".join(str(int(k in up)) for k in range(16 * len(exp))))
     h += "static const unsigned char w_cc[4][2][3] = {%s};\n" % ", ".join("{%s}" % ", ".join("{%s}" % ", ".join("W_CC%d%s_%d" % (n, w, k) for k in (1, 2, 3)) for w in "AB") for n in range(5, 9))
+    # what each jack keeps when its fuse opens: the capacitors and the resistors from its net to ground, on both sides of its shunt
+    farads = lambda t: float(re.match(r"([\d.]+)\s*([pnu])", t)[1]) * {"p": 1e-12, "n": 1e-9, "u": 1e-6}[re.match(r"([\d.]+)\s*([pnu])", t)[2]]
+    jack = lambda n: {n} | {x for r, e in ends.items() if r[0] == "R" and n in e and value[r] in ("10m", "20m") for x in e}
+    to_ground = lambda n, kind: [value[r] for r, e in ends.items() if r[0] == kind and "GND" in e and set(e) & jack(n)]
+    outs = nets[:20]
+    h += "/* uF and ohms from each outlet's jack to ground */\nstatic const double w_farad[] = {%s};\n" % ", ".join("%.4ge-6" % (1e6 * sum(map(farads, to_ground(n, "C")))) for n in outs)
+    h += "static const double w_bleed[] = {%s};\n" % ", ".join("%.0f" % (1 / sum(1 / design_ohms(r.split()[0]) for r in to_ground(n, "R"))) for n in outs)
     at = {}
     for z in (0, 1):
         r = next(r for r, p in pin.items() if value[r] == "74HC4067" and p["Z"] == "MUX%d_OUT" % (z + 1))
@@ -98,9 +105,11 @@ def main():
     mons = outlets + ["5V", "IN"]
     assert set(mons) == set(pins.MONITOR)
     mux = pins.MUX1 + pins.MUX2
-    rb = design.V["R_VIN_BOT"]; rb = rb * 330e3 / (rb + 330e3)
+    rb = design.V["R_VIN_BOT"]; rb = rb * design.V["Z_ADC"] / (rb + design.V["Z_ADC"])
     h = NOTE + "#pragma once\n#include <stdint.h>\n\n/* the expanders' lines: chip * 16 + line */\nenum {\n"
     h += "".join("    L_%s = %d,\n" % (net, 16 * x + i) for net, x, i in lines) + "};\n"
+    rests = [sum(1 << i for net, c, i in lines if c == x and re.match(r"EN_|UNLOCK|CONT", net)) for x in range(len(pins.EXPANDER))]
+    h += "/* the lines that switch something on, a bit each: a resistor holds them low, so letting go of one is its off */\n#define RESTS_LOW {%s}\n" % ", ".join("0x%04x" % m for m in rests)
     h += "#define N_EXPANDER %d\ntypedef struct { uint8_t bus, addr; } i2c_at;\nextern const i2c_at expanders[N_EXPANDER];\n\n" % len(pins.EXPANDER)
     h += "/* the outlets, and after them the two monitors that watch the whole unit */\nenum { USB1 = 0, OUT1 = 8, SUP1 = 16, N_OUTLET = 20, MON_5V = 20, MON_IN = 21, N_MONITOR = 22 };\n"
     h += "typedef struct { uint8_t bus, addr; uint16_t shunt_10uohm; } monitor_at;\nextern const monitor_at monitors[N_MONITOR];\nextern const uint8_t enable_line[N_OUTLET];\nextern const i2c_at supplies[4];\n\n"
@@ -108,7 +117,7 @@ def main():
     h += "/* D+, D-, CC A and CC B of each port, and the four temperatures, as the enum below counts */\nextern const uint8_t level_at[8][4], temp_at[4];\n\n"
     h += "/* what the two multiplexers bring to the controller's ADC: mux * 16 + channel */\nenum {\n" + "".join("    A_%s = %d,\n" % (n, i) for i, n in enumerate(mux) if n) + "};\n\n"
     h += "/* the LED chain: where each outlet's light is */\nextern const uint8_t led_of[N_OUTLET];\n#define LED_STATUS %d\n#define N_LED %d\n\n" % (pins.LEDS.index("STATUS"), len(pins.LEDS))
-    h += "/* a voltage input: 1 M over %s and the ADC's 330 k */\n#define INPUT_GAIN %.5f\n#define INPUT_FULL %.1f\n" % (design.fmt_r(design.V["R_VIN_BOT"]), (1e6 + rb) / rb, 1.2 * (1e6 + rb) / rb)
+    h += "/* the ADCs' clock, and a voltage input: 1 M over %s and the ADC's own resistance at that clock */\n#define ADC_CLOCK_HZ %d\n#define INPUT_GAIN %.5f\n#define INPUT_FULL %.1f\n" % (design.fmt_r(design.V["R_VIN_BOT"]), design.V["MCLK_HZ"], (1e6 + rb) / rb, 1.2 * (1e6 + rb) / rb)
     h += "/* the electronic fuses' own limits, A: 3334 / R(ILM) */\n#define FUSE_USBA %.2ff\n#define FUSE_USBC %.2ff\n#define FUSE_12V %.2ff\n#define FUSE_SUP %.2ff\n" % tuple(3334 / design.V[k] for k in ("R_ILM_USBA", "R_ILM_USBC", "R_ILM_12V", "R_ILM_SUP"))
     write("board_tables.h", h)
     c = NOTE + '#include "board_tables.h"\n\n'

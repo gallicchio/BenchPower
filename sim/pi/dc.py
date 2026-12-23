@@ -30,14 +30,14 @@ def cases():
     out = lambda n: ("U2%d00" % n, "5")                                                                    # noqa: E731
     usb = lambda n: ("U1%d00" % n, "5")                                                                    # noqa: E731
     # what, net, from, [(to, A)], grid mm, most mV. The amperes add up to what the firmware's budget lets through.
-    yield "12 V bus: OUT 1 to 3 at 3, 3 and 2 A, the 5 V converter full, SUPPLY 4 and 3 at 60 W", "12V", ("R205", "2"), [(out(1), 3), (out(2), 3), (out(3), 2), (("U210", "8"), 4.7), (("Q3400", "5"), 5.4), (("Q3300", "5"), 1.9)], 0.4, 120
+    yield "12 V bus, 20 A: OUT 1 to 3 at 3, 3 and 2 A, the 5 V converter full, SUPPLY 4 at 60 W, SUPPLY 3 at 21 W", "12V", ("R205", "2"), [(out(1), 3), (out(2), 3), (out(3), 2), (("U210", "8"), 4.7), (("Q3400", "5"), 5.4), (("Q3300", "5"), 1.9)], 0.4, 120
     yield "12 V bus: SUPPLY 1 to 3 at 60 W, OUT 8 at 3 A", "12V", ("R205", "2"), [(("Q3100", "5"), 5.4), (("Q3200", "5"), 5.4), (("Q3300", "5"), 5.4), (out(8), 3)], 0.4, 120
     for net, a, b in (("12V_XT", ("J200", "2"), ("F200", "1")), ("12V_IN", ("F200", "2"), ("Q200", "1")), ("12V_MID", ("Q200", "5"), ("Q201", "5")), ("12V_SW", ("Q201", "1"), ("R205", "1"))):
         yield "input, 20 A: " + net, net, a, [(b, 20)], 0.15, 30
     yield "5 V: USB 1 to 5 at 2 A", "5V", ("R235", "2"), [(usb(n), 2) for n in range(1, 6)], 0.4, 100
     yield "5 V: USB 5 to 7 at 3.3 A", "5V", ("R235", "2"), [(usb(n), 3.3) for n in range(5, 8)], 0.4, 100
-    yield "5 V, the converter's side of its shunt", "5V_L", ("L230", "2"), [(("R235", "1"), 10)], 0.15, 20
-    yield "5 V, the converter's switch node", "SW_5V", ("U210", "6"), [(("L230", "1"), 10)], 0.1, 30
+    yield "5 V, the converter's side of its shunt", "5V_L", ("L230", "2"), [(("R235", "1"), 11)], 0.15, 20
+    yield "5 V, the converter's switch node", "SW_5V", ("U210", "6"), [(("L230", "1"), 11)], 0.1, 30
     for n in range(1, 5):
         yield "SUPPLY %d to USB %d, 3.3 A" % (n, n + 4), "SUP%d" % n, ("R3%d06" % n, "2"), [(("U1%d01" % (n + 4), "5"), 3.3)], 0.25, 120
         for net, x, y in (("S%d_SW1", ("L3%d00", "1"), ("Q3%d01", "5")), ("S%d_SW2", ("L3%d00", "2"), ("U3%d00", "25")), ("S%d_VO", ("R3%d06", "1"), ("U3%d00", "26"))):

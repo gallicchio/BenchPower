@@ -62,11 +62,13 @@ static void breach(const char *what)
 
 /* ---- the chips' registers */
 static struct { uint16_t out, config, pol; } x[N_EXPANDER];
-static bool no_reset[N_EXPANDER];
+static bool in_command, no_reset[N_EXPANDER], reset_at_config[N_EXPANDER], reset_in_command[N_EXPANDER], no_lock[4];
+static int mute_bus = -1, mute_addr, mute_reg;
 static struct { uint16_t config, mask, limit; bool alarm; double v, i; uint64_t next; } mon[N_MONITOR];
 static struct { uint8_t r[8]; bool alive; double v; } conv[4];
-static struct { bool open; double v; uint64_t over; } fuse[24];         /* 0 to 15 as the outlets; 20 to 23: a port's second fuse */
-static bool pin_low[48], dropped;
+static struct { bool open; double v; uint64_t over, hot; } fuse[24];         /* 0 to 15 as the outlets; 20 to 23: a port's second fuse */
+static bool pin_low[48], dropped, fell;
+static double jack_v[N_OUTLET];         /* the capacitors behind each fuse */
 
 static bool alloff_low(void) { return button || pin_low[PIN_ALLOFF_N] || mon[MON_IN].alarm || mon[MON_5V].alarm; }
 
@@ -85,8 +87,7 @@ static void converter_reset(int s)
     static const uint8_t def[8] = {0xd2, 0, 0xe4, 0x01, 0x03, 0xe0, 0x20, 0x03};
     memcpy(conv[s].r, def, 8);
 }
-#define SUPPLY_FARAD 254e-6         /* 6 x 22 uF, 100 uF and 22 uF at a supply's output, */
-#define SUPPLY_BLEED 4.28e3         /* and 4.7 k beside a port's 47.4 k divider (gen/design.py) */
+#define SUPPLY_BLEED(o) (1 / (1 / w_bleed[o] + 1 / 47.4e3))        /* beside a port's divider */
 static double converter_set(int s)
 {
     static const double ratio[4] = {0.2256, 0.1128, 0.0752, 0.0564};
@@ -99,32 +100,45 @@ static double drawn(unsigned o, double v)
     return i + (load[o].ohms > 0 ? v / load[o].ohms : 0);
 }
 
-/* One electronic fuse, TPS259474L: rises at 0.43 V/ms, limits, and latches off after its overload time. */
+/* One electronic fuse, TPS259474L (SLVSFC9C 7.3.5): rises at 0.43 V/ms. Over its limit it is a circuit breaker with a timer, and stays open. At twice the
+ * limit it opens at once, for 30 us, and then conducts again AT its limit: that is not latched until it gets too hot (47 W: about 5 ms, est) or its monitor
+ * has seen the current. */
 static void run_fuse(int f, bool enabled, double from, double limit, double lockout, unsigned o, double dt)
 {
     if (!enabled) {
         fuse[f].open = false;
         fuse[f].v = 0;
-        fuse[f].over = 0;
+        fuse[f].over = fuse[f].hot = 0;
         return;
     }
-    if (from > lockout || from < 2.7)
+    if (from > lockout || from < 2.7 || fuse[f].open)
         fuse[f].v = 0;
-    else if (!fuse[f].open)
+    else
         fuse[f].v = fmin(from, fuse[f].v + 430 * dt);
-    if (fuse[f].open)
-        fuse[f].v = 0;
     double i = drawn(o, fuse[f].v);
     if (i > 2 * limit) {
-        fuse[f].open = true;
-        fuse[f].v = 0;
+        fuse[f].v *= limit / i;
+        fuse[f].hot += (uint64_t)(dt * 1e6);
+        if (fuse[f].hot > 5000)
+            fuse[f].open = true;
     } else if (i > limit) {
         fuse[f].over += (uint64_t)(dt * 1e6) + 1;
         if (fuse[f].over > 3000)
             fuse[f].open = true;
     } else {
-        fuse[f].over = 0;
+        fuse[f].over = fuse[f].hot = 0;
     }
+    if (fuse[f].open)
+        fuse[f].v = 0;
+}
+
+/* The jack behind it: the fuse fills its capacitors, and blocks what stands higher there; then only the load, the bleeder and the monitor's 830 k empty them. */
+static double jack(unsigned o, double feed, double dt)
+{
+    double v = jack_v[o];
+    v -= (v / w_bleed[o] + v / 830e3 + drawn(o, v)) / w_farad[o] * dt;
+    jack_v[o] = fmax(fmax(v, 0), feed);
+    return fmax(jack_v[o], load[o].back);
 }
 
 static void convert(unsigned m, double v, double i, uint64_t now)
@@ -146,7 +160,7 @@ static double out_v[N_OUTLET], out_i[N_OUTLET], rail_i, input_i;
 static void physics(void)
 {
     static uint64_t then;
-    static bool was_low = true;
+    static bool was_low = true, was_fed[4];
     uint64_t now = hal_us();
     if (now - then < 100 && then)
         return;
@@ -165,7 +179,7 @@ static void physics(void)
                 if (!no_reset[c])
                     x[c].out = x[c].config = 0xffff, x[c].pol = 0, dropped = false;
         if (low && !was_low)
-            resets++;
+            resets++, fell = true;
         was_low = low;
         rail_i = 0;
         input_i = 0.5;
@@ -184,12 +198,11 @@ static void physics(void)
                 conv[s].r[7] |= 0x40;
             }
             /* up, it charges its capacitors; down, only the load, its bleeder and, told to, its own sink empty them */
-            double sink = conv[s].v / SUPPLY_BLEED + (en && !(conv[s].r[6] & 0x80) && conv[s].r[6] & 0x10 && conv[s].v > 0.5 ? 0.1 : 0) + drawn(o, conv[s].v);
-            conv[s].v = to > conv[s].v ? fmin(to, conv[s].v + 5000 * dt) : fmax(to, conv[s].v - (i > most ? 5000 : sink / SUPPLY_FARAD) * dt);
+            double sink = conv[s].v / SUPPLY_BLEED(o) + (en && !(conv[s].r[6] & 0x80) && conv[s].r[6] & 0x10 && conv[s].v > 0.5 ? 0.1 : 0) + drawn(o, conv[s].v);
+            /* held at its limit it still gives that much; the capacitors, which stand before the shunt, give the rest until the voltage has come down */
+            conv[s].v = to > conv[s].v ? fmin(to, conv[s].v + 5000 * dt) : fmax(to, conv[s].v - (i > most ? fmax(sink - most, 0.01) : sink) / w_farad[o] * dt);
             out_v[o] = fmax(conv[s].v, load[o].back);
             out_i[o] = drawn(o, conv[s].v) + (fuse[20 + s].v > 0 ? drawn(4 + (unsigned)s, fuse[20 + s].v) : 0);
-            if (out_i[o] > most * 1.02 && conv[s].v > 0)
-                out_i[o] = most;
             if (load[o].back > 23.5 && en)
                 conv[s].r[7] |= 0x20;
             input_i += out_v[o] * out_i[o] / 0.93 / v_in;
@@ -203,14 +216,17 @@ static void physics(void)
             if (c) {
                 int s = (int)o - 4;
                 bool unlocked = line(w_unlock[o - 4]);
-                run_fuse(20 + s, line(w_psv[o - 4]) && !mon[o].alarm, conv[s].v, FUSE_SUP, unlocked ? 99 : 5.69, o, dt);
+                run_fuse(20 + s, line(w_psv[o - 4]) && !mon[o].alarm, conv[s].v, FUSE_SUP, unlocked || no_lock[s] ? 99 : 5.69, o, dt);
                 if (en && line(w_psv[o - 4]))
                     breach("both sources of a port enabled");
                 v = fmax(v, fuse[20 + s].v);
-                if (v > 5.9 && !unlocked)
+                if (v > 5.9 && !unlocked && !no_lock[s])
                     breach("a locked port above 5.9 V");
+                if (en && !was_fed[o - 4] && jack_v[o] > 5.9 && !unlocked)
+                    breach("a locked port switched on with more than 5.9 V left on its jack");
+                was_fed[o - 4] = en || line(w_psv[o - 4]);
             }
-            out_v[o] = fmax(v, load[o].back);
+            out_v[o] = jack(o, v, dt);
             out_i[o] = drawn(o, v);
             if (o < 8 && fuse[o].v > 0)
                 rail_i += out_i[o];
@@ -227,7 +243,7 @@ static void physics(void)
         if (out_v[0] < 0)
             breach("impossible");
         for (unsigned o = 0; o < 8; o++)
-            if (!dropped && !line(w_data[o]) && out_v[o] < 0.5 && !line(w_enable[o]) && !(o >= 4 && line(w_psv[o - 4])))
+            if (!dropped && !line(w_data[o]) && !line(w_enable[o]) && !(o >= 4 && line(w_psv[o - 4])))
                 breach("data connected to a port that is off");
         dt = fmin(0.0005, (double)(now - then) * 1e-6);
     } while (now > then + 20);
@@ -240,6 +256,8 @@ static bool expander_io(int c, const uint8_t *w, size_t nw, uint8_t *r, size_t n
     static uint8_t at[N_EXPANDER];
     if (alloff_low() && !no_reset[c])
         return !nr && !nw;                              /* held in reset: no answer */
+    if (in_command && reset_in_command[c])
+        reset_in_command[c] = false, x[c].out = x[c].config = 0xffff, dropped = true;
     if (nw)
         at[c] = w[0];
     if (nw && w[0] > 7)
@@ -247,6 +265,11 @@ static bool expander_io(int c, const uint8_t *w, size_t nw, uint8_t *r, size_t n
     uint16_t *reg[4] = {0, &x[c].out, &x[c].pol, &x[c].config};
     for (size_t k = 1; k < nw; k++) {
         unsigned a = (at[c] & 6u) | ((at[c] + k - 1) & 1);
+        if (k == 1 && a / 2 == 3 && reset_at_config[c]) {       /* it lost its supply for a moment, just before this write */
+            reset_at_config[c] = false;
+            x[c].out = x[c].config = 0xffff;
+            dropped = true;
+        }
         if (a < 2)
             continue;
         uint16_t *p = reg[a / 2];
@@ -346,7 +369,8 @@ static bool converter_io(int s, const uint8_t *w, size_t nw, uint8_t *r, size_t 
 }
 
 static bool i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr);
-static unsigned glitches, misreads, reads_done;
+static unsigned glitches, misreads, reads_done, unsaid;
+static struct { int bus, addr; unsigned byte, bits, times; } wrong;
 bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
 {
     skipped += 25 * (nw + nr + 2);                      /* 400 kHz */
@@ -354,6 +378,10 @@ bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r
     if (glitches && glitches--)
         return false;
     bool ok = i2c(bus, addr, w, nw, r, nr);
+    if (ok && nr > wrong.byte && wrong.times && (int)bus == wrong.bus && addr == wrong.addr)
+        r[wrong.byte] ^= (uint8_t)wrong.bits, wrong.times--;
+    if (ok && nw > 1 && unsaid && unsaid--)
+        return false;                                   /* it arrived, and the answer did not */
     if (ok && nr && misreads && ++reads_done % misreads == 0)
         r[nr - 1] ^= 0x04;
     return ok;
@@ -373,6 +401,8 @@ static bool i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t
     }
     if (dead[bus * 128 + addr])
         return false;
+    if ((int)bus == mute_bus && addr == mute_addr && nw && w[0] == mute_reg)
+        return false;
     for (int c = 0; c < N_EXPANDER; c++)
         if (w_expanders[c].bus == bus && w_expanders[c].addr == addr)
             return expander_io(c, w, nw, r, nr);
@@ -390,6 +420,7 @@ static bool i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t
 static struct { uint16_t reg[0x40], answer; } adc[2];
 static uint64_t adc_ready;
 static void adc_reset(int c) { memset(&adc[c], 0, sizeof adc[c]); adc[c].reg[0] = 0x2800; adc[c].reg[1] = adc[c].answer = 0x05ff; adc[c].reg[2] = 0x0510; adc[c].reg[3] = 0xff0e; }
+static int stale = -1;                                  /* one that has stopped converting */
 static unsigned adc_torn;                               /* frames still to come with one bit wrong */
 
 void hal_adc_sync(uint32_t low_us)
@@ -403,6 +434,14 @@ void hal_adc_sync(uint32_t low_us)
 }
 static double hidden_gain(int i) { return 1 + 0.01 * ((i * 7) % 5 - 2); }     /* what calibration is for */
 
+static int joined[2] = {-1, -1};
+static double at_input(int k)                           /* a wire drives an input hard; an open one follows what it is joined to */
+{
+    if (joined[0] >= 0 && (k == joined[0] || k == joined[1]))
+        return fabs(vin[joined[0]]) > fabs(vin[joined[1]]) ? vin[joined[0]] : vin[joined[1]];
+    return vin[k];
+}
+
 void hal_adc_spi(unsigned c, const uint8_t *out, uint8_t *in, size_t n)
 {
     uint8_t r[30] = {(uint8_t)(adc[c].answer >> 8), (uint8_t)adc[c].answer};
@@ -411,7 +450,7 @@ void hal_adc_spi(unsigned c, const uint8_t *out, uint8_t *in, size_t n)
     if (n != 30)
         breach("an ADC frame that is not ten words");
     for (int k = 0; !dead[c] && k < 8; k++) {
-        double v = (vin[8 * c + (unsigned)k] / INPUT_GAIN * hidden_gain((int)c * 8 + k) + 0.0002) / 1.2 * 8388608;
+        double v = (at_input(8 * (int)c + k) / INPUT_GAIN * hidden_gain((int)c * 8 + k) + 0.0002) / 1.2 * 8388608;
         int32_t code = (int32_t)fmax(-8388608, fmin(8388607, floor(v + 0.5)));
         r[3 + 3 * k] = (uint8_t)(code >> 16);
         r[4 + 3 * k] = (uint8_t)(code >> 8);
@@ -419,6 +458,9 @@ void hal_adc_spi(unsigned c, const uint8_t *out, uint8_t *in, size_t n)
     }
     uint16_t cmd = (uint16_t)(out[0] << 8 | out[1]), a = cmd >> 7 & 0x3f;
     adc[c].answer = adc[c].reg[1];
+    adc[c].reg[1] = (uint16_t)((adc[c].reg[1] & 0xff00) | (stale == (int)c ? 0 : 0xff));      /* DRDY0 to 7 */
+    if ((cmd & 0xe000) == 0)                            /* NULL: the status word as it is now stands in the next answer; a bit is up while its reading is new */
+        adc[c].answer = adc[c].reg[1];
     if ((cmd & 0xe000) == 0xa000)
         adc[c].answer = adc[c].reg[a];
     if ((cmd & 0xe000) == 0x6000) {
@@ -478,6 +520,15 @@ void hal_pull_low(unsigned pin, bool low)
     pin_low[pin] = low;
     physics();
 }
+bool hal_fell(unsigned pin)
+{
+    physics();
+    if (pin != PIN_ALLOFF_N)
+        breach("an edge asked for of another pin");
+    bool was = fell;
+    fell = false;
+    return was;
+}
 bool hal_get(unsigned pin)
 {
     physics();
@@ -486,7 +537,7 @@ bool hal_get(unsigned pin)
     if (pin == PIN_HOST_PRESENT)
         return host;
     if (pin == PIN_ADC_DRDY_N)
-        return hal_us() < adc_ready;
+        return stale == 0 || hal_us() < adc_ready;
     breach("a pin read that is not an input");
     return false;
 }
@@ -517,15 +568,24 @@ static const char help[] =
     "load USB3 OHMS [AMPS]   what is connected: a resistor (0: none) and a constant current\n"
     "back USB3 VOLTS         a board that puts a voltage on the outlet\n"
     "vin N VOLTS             a voltage input\n"
+    "bridge N M              two voltage inputs joined by solder\n"
     "cc N A|B OHMS           what a USB-C port's CC wire finds, 0: nothing\n"
     "data N DP DM            levels on a port's data wires\n"
     "temp N CELSIUS          thermistor 1 to 4; 999: broken off\n"
     "supply VOLTS            the 12 V input\n"
+    "bounce N                the button goes down and up N times, 2 ms each\n"
     "button down|up; press   the all-off button; press: too short for the firmware to see; press MS: later, for 5 ms\n"
     "host on|off; qwiic on|off; flash broken|good\n"
     "dead A|B ADDR|ok        a chip on a bus that stops answering; dead ADC 1|2\n"
     "drop N                  expander N loses its registers\n"
     "glitch N; misread N     the next N transfers on a bus are refused; every Nth read has a wrong bit, 0: none\n"
+    "unsaid N                the next N writes arrive, and are reported as failed\n"
+    "wrong A|B ADDR BYTE BITS TIMES   these bits of this byte of a chip's next answers are wrong\n"
+    "stale N|ok              ADC N has no new readings, and says so\n"
+    "mute A|B ADDR REG|ok    a chip that does not answer for this register\n"
+    "dropat N                expander N is reset just before the next write to its direction register\n"
+    "dropin N                expander N is reset when the next command first speaks to it\n"
+    "nolock N|ok             the comparator of port N's lock does not work\n"
     "noreset N|ok            the all-off wire does not reach expander N\n"
     "torn N; adcreset N      the next N frames of the ADCs have a wrong bit; ADC N starts again by itself\n"
     "forget A|B ADDR         a monitor loses its registers\n"
@@ -548,7 +608,7 @@ static bool side(char *s)
     char c[16] = "", a[16] = "";
     double v = 0, u = 0;
     unsigned o;
-    int n;
+    int n, m2;
     sscanf(s, "%15s %15s", c, a);
     if (!strcmp(c, "help"))
         printf("%s", help);
@@ -556,6 +616,8 @@ static bool side(char *s)
         load[o].ohms = v, load[o].amps = u;
     else if (!strcmp(c, "back") && outlet_of(a, &o) && sscanf(s, "%*s %*s %lf", &v) == 1)
         load[o].back = v;
+    else if (!strcmp(c, "bridge") && sscanf(s, "%*s %d %d", &n, &m2) == 2 && n >= 1 && n <= 16 && m2 >= 1 && m2 <= 16)
+        joined[0] = n - 1, joined[1] = m2 - 1;
     else if (!strcmp(c, "vin") && sscanf(s, "%*s %d %lf", &n, &v) == 2 && n >= 1 && n <= 16)
         vin[n - 1] = v;
     else if (!strcmp(c, "cc") && sscanf(s, "%*s %d %15s %lf", &n, a, &v) == 3 && n >= 5 && n <= 8)
@@ -566,6 +628,14 @@ static bool side(char *s)
         temp_c[n - 1] = v;
     else if (!strcmp(c, "supply") && sscanf(s, "%*s %lf", &v) == 1)
         v_in = v;
+    else if (!strcmp(c, "bounce") && sscanf(s, "%*s %d", &n) == 1)
+        for (; n > 0; n--) {
+            for (int k = 0; k < 20; k++) {
+                button = k < 10;
+                hal_delay_us(200);
+                board_task();
+            }
+        }
     else if (!strcmp(c, "button"))
         button = !strcmp(a, "down");
     else if (!strcmp(c, "host"))
@@ -590,6 +660,26 @@ static bool side(char *s)
         no_reset[n - 1] = true;
     else if (!strcmp(c, "glitch") && sscanf(s, "%*s %d", &n) == 1 && n >= 0)
         glitches = (unsigned)n;
+    else if (!strcmp(c, "unsaid") && sscanf(s, "%*s %d", &n) == 1 && n >= 0)
+        unsaid = (unsigned)n;
+    else if (!strcmp(c, "wrong") && sscanf(s, "%*s %*s %i %u %i %u", &wrong.addr, &wrong.byte, (int *)&wrong.bits, &wrong.times) == 4)
+        wrong.bus = *a == 'B';
+    else if (!strcmp(s, "mute ok"))
+        mute_bus = -1;
+    else if (!strcmp(c, "mute") && sscanf(s, "%*s %*s %i %i", &mute_addr, &mute_reg) == 2)
+        mute_bus = *a == 'B';
+    else if (!strcmp(c, "dropat") && sscanf(s, "%*s %d", &n) == 1 && n >= 1 && n <= N_EXPANDER)
+        reset_at_config[n - 1] = true;
+    else if (!strcmp(c, "dropin") && sscanf(s, "%*s %d", &n) == 1 && n >= 1 && n <= N_EXPANDER)
+        reset_in_command[n - 1] = true;
+    else if (!strcmp(s, "nolock ok"))
+        memset(no_lock, 0, sizeof no_lock);
+    else if (!strcmp(c, "nolock") && sscanf(s, "%*s %d", &n) == 1 && n >= 5 && n <= 8)
+        no_lock[n - 5] = true;
+    else if (!strcmp(s, "stale ok"))
+        stale = -1;
+    else if (!strcmp(c, "stale") && sscanf(s, "%*s %d", &n) == 1 && n >= 1 && n <= 2)
+        stale = n - 1;
     else if (!strcmp(c, "misread") && sscanf(s, "%*s %d", &n) == 1 && n >= 0)
         misreads = (unsigned)n;
     else if (!strcmp(c, "torn") && sscanf(s, "%*s %d", &n) == 1 && n >= 0)
@@ -614,6 +704,13 @@ static bool side(char *s)
             char name[8];
             outlet_name(o, name);
             printf("%s\"%s\": [%.3f, %.4f]", o ? ", " : "", name, out_v[o], out_i[o]);
+        }
+        printf("}, \"fed\": {");
+        for (o = 0; o < N_OUTLET; o++) {
+            char name[8];
+            outlet_name(o, name);
+            bool is = o < SUP1 ? fuse[o].v > 0.3 || (o >= 4 && o < 8 && fuse[16 + o].v > 0.3) : conv[o - SUP1].alive && conv[o - SUP1].r[6] & 0x80;
+            printf("%s\"%s\": %d", o ? ", " : "", name, is);
         }
         printf("}, \"converting\": [");
         for (n = 0; n < 4; n++)
@@ -666,8 +763,10 @@ int main(int argc, char **argv)
         if (p[0].revents & POLLIN) {
             char b[256];
             ssize_t k = read(tty, b, sizeof b);
+            in_command = true;
             for (ssize_t i = 0; i < k; i++)
                 commands_char(b[i]);
+            in_command = false;
         }
         while (p[1].revents) {
             char c;

@@ -21,11 +21,20 @@ import collections, math, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "gen"), os.path.join(ROOT, "gen", "place")]
+# What one process does, in the order of the report: each loads the board (4 s) and they run side by side, which is three times as fast as one after another.
+GROUPS = ["barrier", "pairs,bypass", "power", "loops,sense,edge", "regulators,screws,shells,heat,values", "fills"]
 if "--inside" not in sys.argv:
     import subprocess, kienv
-    r = subprocess.run(kienv.python() + [os.path.abspath(__file__), "--inside"] + sys.argv[1:], cwd=ROOT, text=True, capture_output=True)
-    print("\n".join(x for x in r.stdout.splitlines() if "Font '" not in x)); sys.stderr.write("\n".join(x for x in r.stderr.splitlines() if "Font '" not in x))
-    sys.exit(r.returncode)
+    runs = [subprocess.Popen(kienv.python() + [os.path.abspath(__file__), "--inside", g] + sys.argv[1:], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE) for g in GROUPS]
+    code = 0
+    for g, p in zip(GROUPS, runs):
+        out, err = p.communicate()
+        lines = [x for x in out.splitlines() if "Font '" not in x and "memory leak" not in x]
+        print("\n".join(lines))
+        if p.returncode not in (0, 1) or {x.split()[0] for x in lines if x[:1].strip()} != set(g.split(",")):
+            print("THE CHECKS %s DID NOT ALL RUN\n%s" % (g, err[-2000:])); code = 1
+        code |= p.returncode != 0
+    sys.exit(code)
 import pcbnew                                                                                              # noqa: E402
 import board_info as BI                                                                                    # noqa: E402
 mm, MM = pcbnew.FromMM, pcbnew.ToMM
@@ -455,8 +464,50 @@ def fills(board):
     return out, "%d fills" % len(zones)
 
 
+LEAST = {"AON7544 12V": ("5", 4), "BSC014N04LS": ("5", 25), "RP2354A": ("61", 9), "TCA6416A": ("25", 4), "TPS55288": ("24", 3), "TPS56A37": ("9", 4), "USB2514B": ("37", 21)}      # which land, and its holes
+
+
+def heat(board):
+    """The holes that take a chip's heat down are all there: a net check is content with one."""
+    out, n = [], 0
+    vias = collections.defaultdict(list)
+    for t in board.GetTracks():
+        if t.GetClass() == "PCB_VIA":
+            vias[t.GetNetname()].append(t.GetPosition())
+    kinds = {kind.split()[0] for kind in LEAST}
+    for f in [f for f in board.GetFootprints() if f.GetValue() in kinds]:
+        for kind, (num, least) in LEAST.items():
+            if f.GetValue() == kind.split()[0]:
+                lands = [p for p in f.Pads() if p.GetNumber() == num and (" " not in kind or p.GetNetname() == kind.split()[1])]
+                if lands:
+                    n += 1
+                    shapes = [(p.GetBoundingBox(), p.GetEffectiveShape(pcbnew.F_Cu)) for p in lands]
+                    k = sum(p.GetDrillSize().x > 0 for p in lands) + sum(any(b.Contains(v) and s.Collide(v, 0) for b, s in shapes) for v in vias[lands[0].GetNetname()])
+                    if k < least:
+                        out.append("%s.%s (%s) has %d holes, %d planned" % (f.GetReference(), num, f.GetValue(), k, least))
+    return out, "%d lands" % n
+
+
+def values(board):
+    """What each part on the board says it is, and its order code if it is a part of one maker, against the circuit's model. (A resistor's and a capacitor's
+    code comes from gen/passives.json into the order; mfg/make_release.py holds each code's record at JLCPCB against the model's value.)"""
+    import blocks, model
+    parts, out = blocks.build(model.Circuit("x")).parts, []
+    on = {f.GetReference(): f for f in board.GetFootprints() if not f.GetReference().startswith("H") or f.GetReference() in parts}
+    for ref in sorted(set(parts) ^ set(on)):
+        out.append("%s is %s" % (ref, "not on the board" if ref in parts else "not in the circuit"))
+    for ref in sorted(set(parts) & set(on)):
+        t = parts[ref].type
+        f, code = on[ref], t.lcsc or ""
+        has = (f.GetValue(), f.GetFieldText("LCSC") if f.HasField("LCSC") else "")
+        if has != (t.value, code) and not (getattr(parts[ref], "dnp", False) and has[0] == t.value):
+            out.append("%s is %s %s, the circuit has %s %s" % (ref, *has, t.value, code))
+    return out, "%d parts" % len(parts)
+
+
 CHECKS = [("barrier", barrier), ("pairs", pairs), ("bypass", bypass), ("power", power), ("loops", loops), ("sense", sense), ("edge", edge),
-          ("regulators", regulators), ("screws", screws), ("shells", shells), ("fills", fills)]          # fills last: it fills the pours anew
+          ("regulators", regulators), ("screws", screws), ("shells", shells), ("heat", heat), ("values", values), ("fills", fills)]          # fills alone: it fills the pours anew
+assert ",".join(GROUPS).split(",") == [n for n, _ in CHECKS]
 
 
 def plant(board):
@@ -476,6 +527,9 @@ def plant(board):
     for z in list(board.Zones()):
         if z.GetNetname() == "12V" and z.IsOnLayer(pcbnew.F_Cu) and z.HitTestFilledArea(pcbnew.F_Cu, board.FindFootprintByReference("C3204").FindPadByNumber("1").GetPosition(), 0):
             board.Delete(z)
+    board.FindFootprintByReference("R2603").SetValue("10m")                                 # half the shunt: twice the trip current
+    p = board.FindFootprintByReference("U3100").FindPadByNumber("24")
+    board.Delete(next(t for t in board.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND" and p.GetEffectiveShape(pcbnew.F_Cu).Collide(t.GetPosition(), 0)))
     v = pcbnew.PCB_VIA(board); v.SetPosition(board.FindFootprintByReference("U201").FindPadByNumber("8").GetPosition())     # into the 12 V plane at the pin
     v.SetWidth(mm(0.45)); v.SetDrill(mm(0.25)); v.SetNet(info.GetNetItem("12V")); board.Add(v)
     track("GND", (0.1, 70), (0.1, 72), pcbnew.B_Cu)
@@ -488,14 +542,15 @@ def plant(board):
 
 
 def main():
-    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    a = [x for x in sys.argv[3:] if not x.startswith("--")]
     board = pcbnew.LoadBoard(a[0] if a else BI.PCB)
     planted = "--planted" in sys.argv
+    mine = [(n, f) for n, f in CHECKS if n in sys.argv[sys.argv.index("--inside") + 1].split(",")]
     if planted:
-        before = {name: set(f(board)[0]) for name, f in CHECKS}
+        before = {name: set(f(board)[0]) for name, f in mine}
         plant(board)
     bad = 0
-    for name, f in CHECKS:
+    for name, f in mine:
         faults, note = f(board)
         if planted:
             faults = [x for x in faults if x not in before[name]]

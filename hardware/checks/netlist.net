@@ -3152,7 +3152,7 @@
 		)
 		(comp
 			(ref "R309")
-			(value "1k5")
+			(value "1k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -3206,7 +3206,7 @@
 		)
 		(comp
 			(ref "R310")
-			(value "1k5")
+			(value "1k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -3260,7 +3260,7 @@
 		)
 		(comp
 			(ref "R311")
-			(value "1k5")
+			(value "1k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -3314,7 +3314,7 @@
 		)
 		(comp
 			(ref "R312")
-			(value "1k5")
+			(value "1k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -8260,7 +8260,7 @@
 			(footprint "Package_TO_SOT_SMD:SOT-23-6")
 			(fields
 				(field
-					(name "LCSC") "C2827654")
+					(name "LCSC") "C7519")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
@@ -8277,7 +8277,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2827654")
+				(value "C7519")
 			)
 			(property
 				(name "Sheetname")
@@ -56733,7 +56733,7 @@
 		)
 		(comp
 			(ref "R700")
-			(value "330R")
+			(value "200R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -56787,7 +56787,7 @@
 		)
 		(comp
 			(ref "R701")
-			(value "330R")
+			(value "200R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -56841,7 +56841,7 @@
 		)
 		(comp
 			(ref "R702")
-			(value "330R")
+			(value "200R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -56895,7 +56895,7 @@
 		)
 		(comp
 			(ref "R703")
-			(value "330R")
+			(value "200R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -56949,7 +56949,7 @@
 		)
 		(comp
 			(ref "R704")
-			(value "330R")
+			(value "200R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57003,7 +57003,7 @@
 		)
 		(comp
 			(ref "R705")
-			(value "330R")
+			(value "200R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57057,7 +57057,7 @@
 		)
 		(comp
 			(ref "R706")
-			(value "330R")
+			(value "200R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57111,7 +57111,7 @@
 		)
 		(comp
 			(ref "R707")
-			(value "330R")
+			(value "200R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -62079,7 +62079,7 @@
 		)
 		(comp
 			(ref "R264")
-			(value "10k")
+			(value "6k8")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field

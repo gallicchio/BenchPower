@@ -68,7 +68,7 @@
 		)
 		(uuid "5885439e-8e68-61f6-22e4-1e55c1930582")
 	)
-	(text "XT60, fuse, ideal diode and cut-off, meter; 5.1 V at 10 A for the ports; 3.3 V for the board."
+	(text "XT60, fuse, ideal diode and cut-off, meter; 5.1 V at 8 A for the ports; 3.3 V for the board."
 		(exclude_from_sim no)
 		(at 185.42 88.9 0)
 		(effects

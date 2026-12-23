@@ -231,6 +231,25 @@ def join_islands(board, v):
     return done, crowded
 
 
+def stackup_text():
+    """The stack-up as KiCad stores it in (setup ...): without it the Gerber job file gives the factory KiCad's default dielectrics, 0.274 mm each
+    (found on BenchRF by a design review, 2026-12-23)."""
+    rows = ['(layer "F.SilkS" (type "Top Silk Screen"))', '(layer "F.Paste" (type "Top Solder Paste"))', '(layer "F.Mask" (type "Top Solder Mask") (thickness %g))' % stack.MASK]
+    for name, kind, t in stack.LAYERS:
+        rows.append('(layer "%s" (type "copper") (thickness %g))' % (name, t) if kind == "copper" else
+                    '(layer "%s" (type "%s") (thickness %g) (material "FR4") (epsilon_r %g) (loss_tangent 0.02))' % (name, kind, t, stack.ER[kind]))
+    rows += ['(layer "B.Mask" (type "Bottom Solder Mask") (thickness %g))' % stack.MASK, '(layer "B.Paste" (type "Bottom Solder Paste"))',
+             '(layer "B.SilkS" (type "Bottom Silk Screen"))', '(copper_finish "%s")' % stack.FINISH, '(dielectric_constraints yes)']
+    return "\t\t(stackup\n" + "".join("\t\t\t%s\n" % r for r in rows) + "\t\t)\n"
+
+
+def write_stackup(path):
+    """Into the saved file: pcbnew's Python has no way to set it."""
+    t, at = open(path, encoding="utf-8").read(), "\n\t(setup\n"
+    assert t.count(at) == 1 and "(stackup" not in t
+    open(path, "w", encoding="utf-8").write(t.replace(at, at + stackup_text()))
+
+
 def main():
     planned, router = "--planned" in sys.argv, sys.argv[sys.argv.index("--router") + 1:] if "--router" in sys.argv else None
     comps, nets = read_netlist(BI.NETLIST)
@@ -277,7 +296,10 @@ def main():
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     path = os.path.join(ROOT, "build", "route", "in.kicad_pcb" if router else "planned.kicad_pcb") if planned or router else BI.PCB
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    tb = board.GetTitleBlock()
+    tb.SetTitle(BI.NAME); tb.SetRevision(BI.REV); tb.SetDate(BI.DATE)
     board.Save(path)
+    write_stackup(path)
     project.write(path, barrier=router is None)
     print("board: %d parts, %d tracks, %d vias, %d zones -> %s" % (len(fps), cu.n["track"], cu.n["via"], cu.n["zone"], os.path.relpath(path, ROOT)))
     return 1 if not router and s.problems else 0

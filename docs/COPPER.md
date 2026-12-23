@@ -4,7 +4,7 @@ Written by `sim/pi/dc.py` from the board as laid; do not edit. Copper at 70 C. T
 
 | Path | Drop | Warmest pour | Most in one via | |
 |---|---|---|---|---|
-| 12 V bus: OUT 1 to 3 at 3, 3 and 2 A, the 5 V converter full, SUPPLY 4 and 3 at 60 W | 49 mV of 120 | 26 C, F.Cu at (134, 45), 0.90 A/mm | 0.87 A | ok |
+| 12 V bus, 20 A: OUT 1 to 3 at 3, 3 and 2 A, the 5 V converter full, SUPPLY 4 at 60 W, SUPPLY 3 at 21 W | 49 mV of 120 | 26 C, F.Cu at (134, 45), 0.90 A/mm | 0.87 A | ok |
 | 12 V bus: SUPPLY 1 to 3 at 60 W, OUT 8 at 3 A | 19 mV of 120 | 8 C, F.Cu at (134, 46), 0.89 A/mm | 0.81 A | ok |
 | input, 20 A: 12V_XT | 4 mV of 30 | 1 C, F.Cu at (132, 11), 2.31 A/mm | 0.59 A | ok |
 | input, 20 A: 12V_IN | 6 mV of 30 | 1 C, F.Cu at (132, 22), 2.96 A/mm | 0.99 A | ok |
@@ -12,8 +12,8 @@ Written by `sim/pi/dc.py` from the board as laid; do not edit. Copper at 70 C. T
 | input, 20 A: 12V_SW | 6 mV of 30 | 1 C, F.Cu at (133, 38), 4.23 A/mm | 0.99 A | ok |
 | 5 V: USB 1 to 5 at 2 A | 47 mV of 100 | 10 C, In3.Cu at (110, 112), 0.33 A/mm | 0.57 A | ok |
 | 5 V: USB 5 to 7 at 3.3 A | 26 mV of 100 | 9 C, In3.Cu at (167, 129), 0.29 A/mm | 0.75 A | ok |
-| 5 V, the converter's side of its shunt | 4 mV of 20 | 0 C, F.Cu at (174, 118), 1.10 A/mm | - | ok |
-| 5 V, the converter's switch node | 17 mV of 30 | 4 C, F.Cu at (185, 118), 4.44 A/mm | - | ok |
+| 5 V, the converter's side of its shunt | 4 mV of 20 | 0 C, F.Cu at (174, 118), 1.21 A/mm | - | ok |
+| 5 V, the converter's switch node | 19 mV of 30 | 4 C, F.Cu at (185, 118), 4.89 A/mm | - | ok |
 | SUPPLY 1 to USB 5, 3.3 A | 101 mV of 120 | 10 C, B.Cu at (100, 101), 1.52 A/mm | 0.60 A | ok |
 | S1_SW1, 6 A | 3 mV of 40 | 0 C, F.Cu at (156, 22), 0.82 A/mm | - | ok |
 | S1_SW2, 6 A | 18 mV of 40 | 11 C, F.Cu at (159, 18), 4.52 A/mm | - | ok |

@@ -31,6 +31,7 @@ target_compile_definitions(benchpower PRIVATE
     PICO_STDIO_USB_RESET_BOOTSEL_INTERFACE_DISABLE_MASK=0
     PICO_STDIO_USB_RESET_RESET_TO_FLASH_DELAY_MS=100
     PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=0
+    PICO_STDIO_USB_RESET_BOOTSEL_FIXED_ACTIVITY_LED=1       # and no pin is named: or the PC's request could make the ROM blink any pin of ours
     PICO_STACK_SIZE=0x1000                  # all of SCRATCH_Y, not the SDK's 2 KB
 )
 # our own files: every warning is an error. The SDK's are left as they are

@@ -21,4 +21,7 @@ COPPER = [n for n, k, _ in LAYERS if k == "copper"]
 GROUND = ["In1.Cu", "In4.Cu"]
 SIGNAL = ["F.Cu", "In2.Cu", "B.Cu"]
 VIA, VIA_FINE = (0.45, 0.25), (0.35, 0.2)               # diameter, drill; the fine one in pads under 0.45 mm wide and at the chips' pins
+ER = {"prepreg": 4.4, "core": 4.6}                    # JLCPCB's impedance calculator, 7628 and core; measured by nobody here
+MASK = 0.01
+FINISH = "ENIG"
 PAIR = (0.22, 0.15)                                     # leg, gap: 90 ohm between the legs over 0.2104 mm (sim/usb_pair.py)

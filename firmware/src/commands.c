@@ -182,6 +182,15 @@ static void ports_q(args *a) { (void)a; put("8"); }
 static void outs_q(args *a) { (void)a; put("8"); }
 static void supplies_q(args *a) { (void)a; put("4"); }
 static void off_c(args *a) { (void)a; everything_off(WHY_NONE); }
+static void stop_q(args *a) { (void)a; put_int((long)stops); item(why_words[stop_why], false); }
+static void stop_clear_c(args *a)
+{
+    int n;
+    if (!parse_int(a->v[0], 0, 1000000000, &n))
+        err(E_DATA_TYPE, "the number that :STOP? gives");
+    else
+        stop_clear((unsigned)n);
+}
 
 /* ---- USB ports */
 
@@ -273,8 +282,6 @@ static void levels_q(args *a)
     }
 }
 
-/* A device's 5.1 k on a CC wire pulls our own pull-up down: which wire, so which way round the plug is. A cable's marker, 1 k on the other wire,
- * pulls lower than any device may, and is none. */
 static void attached_q(args *a)
 {
     int p;
@@ -288,11 +295,15 @@ static void attached_q(args *a)
         err(E_CONFLICT, "USB%d: only while it is on and offers current on both CC wires", p + 1);
         return;
     }
-    float most = ports[p].cc < 2 ? 1.6f : 2.6f;                                 /* USB Type-C: above it, nothing is attached */
-    float least = ports[p].cc < 1 ? 0.2f : ports[p].cc < 2 ? 0.4f : 0.8f;       /* and below it, a marker or a short circuit */
-    float va = analog_volts(level_at[p][2]), vb = analog_volts(level_at[p][3]);
-    bool one = va > least && va < most, two = vb > least && vb < most;
-    put(one && two ? "BOTH" : one ? "A" : two ? "B" : "NONE");
+    put((const char *const[]){"NONE", "A", "B", "BOTH"}[port_attached(p)]);
+}
+
+static void lock_test_q(args *a)
+{
+    int p;
+    float v;
+    if (get_index(a->v[0], 8, "a port", &p) && port_lock_test(p, &v))
+        put_num(v, 2, true);
 }
 
 /* ---- the programmable supplies */
@@ -602,6 +613,7 @@ static const command commands[] = {
     {":PORT:DATA", data_c, 2, 2}, {":PORT:DATA?", data_q, 1, 1},
     {":PORT:SWAP", swap_c, 2, 2}, {":PORT:SWAP?", swap_q, 1, 1},
     {":PORT:SOURce", source_c, 2, 2}, {":PORT:SOURce?", source_q, 1, 1},
+    {":PORT:LOCK:TEST?", lock_test_q, 1, 1},
     {":PORT:UNLock", unlock_c, 2, 2}, {":PORT:UNLock?", unlock_q, 1, 1},
     {":PORT:CC", cc_c, 2, 3}, {":PORT:CC?", cc_q, 1, 1},
     {":PORT:LEVels?", levels_q, 1, 1}, {":PORT:ATTached?", attached_q, 1, 1},
@@ -617,7 +629,7 @@ static const command commands[] = {
     {":SUPPly:RAMP", ramp_c, 2, 2}, {":SUPPly:RAMP?", ramp_q, 1, 1},
     {":SUPPly:MODE?", mode_q, 1, 1},
     {":SUPPly:CYCLe", supply_cycle_c, 1, 2},
-    {":OFF", off_c, 0, 0},
+    {":OFF", off_c, 0, 0}, {":STOP?", stop_q, 0, 0}, {":STOP:CLEar", stop_clear_c, 1, 1},
     {":MEASure?", measure_q, 1, 1}, {":MEASure:VOLTage?", measure_v_q, 1, 1}, {":MEASure:CURRent?", measure_i_q, 1, 1},
     {":MEASure:POWer?", measure_p_q, 1, 1}, {":MEASure:PEAK?", measure_peak_q, 1, 1}, {":MEASure:ALL?", measure_all_q, 0, 0},
     {":MEASure:INput?", measure_in_q, 0, 2}, {":MEASure:TEMPerature?", measure_t_q, 0, 0},
@@ -729,7 +741,6 @@ static bool run_one(char *s)
 void commands_run(char *line)
 {
     began = false;
-    outlets_new_line();
     while (line) {
         line += strspn(line, " \t;");
         if (!*line)

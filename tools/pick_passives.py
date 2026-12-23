@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Pick an order code for every resistor, capacitor and bead the model uses: Basic first, then stock.
 
-    python3 tools/pick_passives.py      writes gen/passives.json (committed; the build reads it)
+    python3 tools/pick_passives.py      writes gen/passives.json (committed; the build reads it). A code chosen before stays, if it still fits
+                                        and JLCPCB has at least LEAST of it; --again chooses all of them anew
 
 A row is taken only if JLCPCB's own description states the value, the case, the tolerance and, for a capacitor, the
 dielectric and a voltage at least the one asked for here. Prints each choice.
@@ -49,10 +50,14 @@ def fits(kind, v, pkg, text, volt):
     return ("C0G" in t or "NP0" in t) if v.endswith("p") or re.match(r"\d+p", v) else ("X7R" in t or "X5R" in t or "C0G" in t)
 
 
+LEAST = 2000
+
+
 def main():
     c = blocks.build(model.Circuit("x"))
     need = collections.Counter((i.type.prefix, i.type.value, i.type.footprint) for i in c.parts.values() if len(i.type.pins) == 2 and not i.type.lcsc)
-    out = {}
+    path = os.path.join(ROOT, "gen", "passives.json")
+    out, was = {}, json.load(open(path)) if os.path.exists(path) and "--again" not in sys.argv else {}
     for (kind, v, pkg), n in sorted(need.items()):
         case = pkg.split()[0]                                               # "0402 wide" is a land of ours for a 0402
         if kind == "FB":
@@ -67,11 +72,12 @@ def main():
         if not rows:
             print("NONE  %s %s %s" % (kind, v, pkg))
             continue
-        r = rows[0]
+        kept = [r for r in rows if r["componentCode"] == was.get("%s %s %s" % (kind, v, pkg), {}).get("lcsc") and (r.get("stockCount") or 0) >= LEAST]
+        r = (kept or rows)[0]
         out["%s %s %s" % (kind, v, pkg)] = dict(lcsc=r["componentCode"], mpn=r.get("componentModelEn"), maker=r.get("componentBrandEn"), library=jlc_api.library_type(r),
                                                says=(r.get("describe") or "")[:90])
         print("%3d %-2s %-5s %-5s %-10s %-9s %9d  %s" % (n, kind, v, pkg, r["componentCode"], jlc_api.library_type(r), r.get("stockCount") or 0, (r.get("describe") or "")[:70]))
-    json.dump(out, open(os.path.join(ROOT, "gen", "passives.json"), "w"), indent=1, ensure_ascii=False, sort_keys=True)
+    json.dump(out, open(path, "w"), indent=1, ensure_ascii=False, sort_keys=True)
     return 1 if len(out) < len(need) else 0
 
 

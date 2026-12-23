@@ -7,6 +7,7 @@
 #include <string.h>
 #include "board.h"
 #include "board_pins.h"
+#include "board_tables.h"
 #include "hal_target.h"
 #include "hardware/adc.h"
 #include "hardware/clocks.h"
@@ -32,7 +33,8 @@ _Static_assert(PIN_ADC_MCLK == 21, "GPIO 21 is clock output GPOUT0");
 _Static_assert(PIN_MUX_S1 == PIN_MUX_S0 + 1 && PIN_MUX_S2 == PIN_MUX_S0 + 2 && PIN_MUX_S3 == PIN_MUX_S0 + 3, "the select pins are four in a row");
 #define ADC_SPI SPI_INSTANCE(PIN_ADC_SCK / 8 % 2)
 #define SPI_HZ 8000000              /* ADS131M08: a clock of 64 ns or more at 2.7 V */
-#define MCLK_HZ 8000000             /* 48 MHz / 6: exact, and with no jitter from the system's PLL */
+#define MCLK_HZ ADC_CLOCK_HZ        /* 48 MHz / 6: exact, and with no jitter from the system's PLL. The inputs' gain hangs on it: gen/design.py */
+_Static_assert(48000000 % MCLK_HZ == 0, "the ADCs' clock is no whole fraction of 48 MHz");
 #define I2C_HZ 400000
 #define I2C_PATIENCE_US 2000
 #define MUX_SETTLE_US 400           /* 100 k and 1 nF at a level's divider, then 100 pF at the output: four times 100 us */
@@ -45,6 +47,14 @@ void hal_pull_low(unsigned pin, bool low)
     gpio_set_dir(pin, low ? GPIO_OUT : GPIO_IN);
 }
 bool hal_get(unsigned pin) { return gpio_get(pin); }
+bool hal_fell(unsigned pin)         /* RP2350 data sheet, IO_BANK0's INTR registers: an edge stays there until a 1 is written to it, interrupt or none */
+{
+    const uint32_t edge = (uint32_t)GPIO_IRQ_EDGE_FALL << 4 * (pin % 8);
+    if (!(io_bank0_hw->intr[pin / 8] & edge))
+        return false;
+    io_bank0_hw->intr[pin / 8] = edge;
+    return true;
+}
 
 /* ---- time */
 
@@ -128,13 +138,14 @@ static bool start(const wires *w)
     return true;
 }
 
-static void stop(const wires *w)
+static bool stop(const wires *w)        /* a part that holds the clock or the data has not seen it, and may not have done what it was told */
 {
     low(w->sda);
     busy_wait_us(HALF_US);
-    clock_up(w->scl);
+    bool ok = clock_up(w->scl);
     rel(w->sda);
     busy_wait_us(HALF_US);
+    return ok && gpio_get(w->scl) && gpio_get(w->sda);
 }
 
 static bool soft_i2c(const wires *w, uint8_t addr, const uint8_t *out, size_t n, uint8_t *in, size_t m)
@@ -150,8 +161,7 @@ static bool soft_i2c(const wires *w, uint8_t addr, const uint8_t *out, size_t n,
         for (size_t k = 0; ok && k < m; k++)
             ok = byte_in(w, &in[k], k + 1 < m);
     }
-    stop(w);
-    return ok;
+    return stop(w) && ok;
 }
 
 /* A part that was cut off in the middle of a byte holds SDA low: nine clocks let it finish. */

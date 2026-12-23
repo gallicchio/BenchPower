@@ -95,5 +95,8 @@ static const unsigned char w_qwiic[] = {W_EN_QW1, W_EN_QW2};
 /* the lines that a resistor pulls up; every other one rests low */
 static const unsigned char w_pulled_up[80] = {0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0};
 static const unsigned char w_cc[4][2][3] = {{{W_CC5A_1, W_CC5A_2, W_CC5A_3}, {W_CC5B_1, W_CC5B_2, W_CC5B_3}}, {{W_CC6A_1, W_CC6A_2, W_CC6A_3}, {W_CC6B_1, W_CC6B_2, W_CC6B_3}}, {{W_CC7A_1, W_CC7A_2, W_CC7A_3}, {W_CC7B_1, W_CC7B_2, W_CC7B_3}}, {{W_CC8A_1, W_CC8A_2, W_CC8A_3}, {W_CC8B_1, W_CC8B_2, W_CC8B_3}}};
+/* uF and ohms from each outlet's jack to ground */
+static const double w_farad[] = {22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 255.1e-6, 255.1e-6, 255.1e-6, 255.1e-6};
+static const double w_bleed[] = {4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700};
 /* what each channel of the two multiplexers reads: port * 4 + (D+, D-, CC A, CC B), 32 + a temperature, 36 and 37 the rails, 99 ground */
 static const unsigned char w_channel[32] = {13, 8, 9, 4, 5, 0, 1, 35, 34, 33, 36, 37, 32, 12, 99, 99, 17, 16, 19, 18, 22, 21, 23, 20, 31, 30, 28, 29, 27, 24, 26, 25};

@@ -3015,7 +3015,7 @@
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6" (at 152.4000 162.5600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 152.4000 162.5600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Description" "" (at 152.4000 162.5600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-		(property "LCSC" "C2827654" (at 152.4000 162.5600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "LCSC" "C7519" (at 152.4000 162.5600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(pin "1" (uuid "986d5e69-c343-b2bd-5e3a-65a42b8bfa66"))
 		(pin "3" (uuid "eab83956-2110-8444-928e-e90af2dc2867"))
 		(pin "6" (uuid "dc5c75a6-30f5-5d7d-18c8-1dca31503115"))

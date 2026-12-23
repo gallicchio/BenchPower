@@ -592,7 +592,7 @@ def draw_power(c):
              "together.", cols=44, dx=30.0, dy=4 * G)
 
     y2 = y + 76 * G
-    heading(x - 10 * G, y2 - 10 * G, "5.1 V, 10 A, for the USB ports")
+    heading(x - 10 * G, y2 - 10 * G, "5.1 V, 8 A, for the USB ports")
     tile(210, 50)
     u, xe, yo = buck("TPS56A37", x + 24 * G, y2, "EN_5V", "FB_5V", "SW_5V", "BST_5V", "5V_L", ["100n", "22u", "22u", "22u"])
     for pin, kind in (("MODE", "R"), ("SS", "C")):

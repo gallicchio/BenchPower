@@ -21,7 +21,7 @@ from model import PWR                                                           
 NAME, HW = BI.NAME, BI.HW
 kisch.POWER_LIB = NAME
 SAYS = {"control": "Every line that switches something starts here; each rests in its safe state by a resistor of its own.",
-        "power": "XT60, fuse, ideal diode and cut-off, meter; 5.1 V at 10 A for the ports; 3.3 V for the board.",
+        "power": "XT60, fuse, ideal diode and cut-off, meter; 5.1 V at 8 A for the ports; 3.3 V for the board.",
         "upstream": "The PC's cable ends at the isolator; four hubs give eleven devices behind it.",
         "probes": "SWD and UART, a USB device each, on the sockets Raspberry Pi's Debug Probe uses.",
         "usba": "Power through a fuse and a meter; data through a switch that can also exchange the pair.",

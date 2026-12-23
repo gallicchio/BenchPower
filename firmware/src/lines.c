@@ -47,9 +47,15 @@ static bool as_left(unsigned x)
     return false;
 }
 
-/* The level goes out before the line is an output, so that a line never shows a level nobody asked for. */
+static const uint16_t rests_low[N_EXPANDER] = RESTS_LOW;
+static bool rests(unsigned line) { return rests_low[line / 16] >> line % 16 & 1; }
+
+/* The level goes out before the line is an output, so that a line never shows a level nobody asked for. A line that switches something on is never driven
+ * low: a chip that is reset between two writes holds "high" for every line, and the second write would make an output of it. Let go of, it stays off. */
 bool line_drive(unsigned line, bool level)
 {
+    if (!level && rests(line))
+        return line_float(line);
     unsigned x = line / 16;
     uint16_t bit = (uint16_t)(1u << line % 16), o = level ? out[x] | bit : out[x] & (uint16_t)~bit;
     if (o == out[x] && !(in[x] & bit))
@@ -84,7 +90,15 @@ bool line_float(unsigned line)
 int line_state(unsigned line)
 {
     unsigned x = line / 16, bit = 1u << line % 16;
-    return in[x] & bit ? -1 : (out[x] & bit) != 0;
+    return in[x] & bit ? rests(line) ? 0 : -1 : (out[x] & bit) != 0;
+}
+
+bool lines_any_on(void)
+{
+    bool any = false;
+    for (unsigned x = 0; x < N_EXPANDER; x++)
+        any |= (rests_low[x] & (uint16_t)~in[x] & out[x]) != 0;
+    return any;
 }
 
 unsigned lines_let_go(void)

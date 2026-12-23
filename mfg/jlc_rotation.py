@@ -340,7 +340,7 @@ JLC_ROTATION_BY_PART = {
                                   "so), either way round"),
     # BenchPower rev A (2026-12-23): PREDICTED by the marks in JLCPCB's drawings, laid beside our footprints (tools/jlc_marks.py)
     "C72497": (0, "predicted", "8 x 10 electrolytic: '+' and the cut corners on the left in both drawings"),
-    "C2836437": (0, "predicted", "6.3 x 7.7 polymer: '+' and the cut corners on the left in both drawings"),
+    "C2836437": (0, "predicted", "6.3 x 7.7 aluminium electrolytic (not a polymer: 0.6 ohm, 230 mA of ripple): '+' and the cut corners on the left in both drawings"),
     "C908853": (0, "symmetric", "SMB TVS, bidirectional: JLCPCB draws two diodes back to back"),
     "C188412": (0, "predicted", "SMB TVS: the bar and '-' on the left in theirs, the cathode, pad 1, on the left in ours"),
     "C173429": (0, "predicted", "BZT52C12 on D_SOD-123: the bar and '-' on the left in theirs, pad 1, the cathode, on the left in ours"),

@@ -198,6 +198,16 @@ class Survey:
                 g.TransformShapeToPolygon(ps, layer, 0, self.err, self.k.ERROR_INSIDE)
         return _simplify(ps)
 
+    def plus(self, fp, side):
+        """The middle of a "+": two lines of the silkscreen that halve each other."""
+        layer = self.S[side][3]
+        lines = [(g.GetStart(), g.GetEnd()) for g in fp.GraphicalItems() if g.GetClass() == "PCB_SHAPE" and g.GetLayer() == layer and g.GetShape() == self.k.SHAPE_T_SEGMENT]
+        for i, (a, b) in enumerate(lines):
+            for c, d in lines[:i]:
+                if abs(a.x + b.x - c.x - d.x) + abs(a.y + b.y - c.y - d.y) < 4000 and (b.x - a.x) * (d.x - c.x) + (b.y - a.y) * (d.y - c.y) == 0:
+                    return (self.mm((a.x + b.x) // 2), self.mm((a.y + b.y) // 2))
+        return None
+
     def openings(self, side, box, grow=CLIP):
         cu = self.S[side][0]
         mask = self.S[side][1]
@@ -240,6 +250,7 @@ class Survey:
         if body is not None:
             hide.BooleanAdd(_rect(pcbnew, body))
         piece = None
+        can = self.plus(fp, side) if r["footprint"].startswith("CP_") else None
         for ang in r["turns"]:
             t = pcbnew.SHAPE_POLY_SET(s0)
             t.Rotate(pcbnew.EDA_ANGLE(ang, pcbnew.DEGREES_T), c)
@@ -271,7 +282,9 @@ class Survey:
             if seen_worst is None or sa < seen_worst:
                 seen_worst = sa
         r["mark"], r["seen"], r["at"] = worst or 0.0, seen_worst or 0.0, where
-        if r["mark"] < A_MIN:
+        if can:                                                       # a can's sign is its "+": its outline's square corners, the larger mark, are at the other end
+            where = r["at"] = can
+        if r["mark"] < A_MIN or where is None:
             r["verdict"] = "NONE"
             return
         # is it at pin 1 (the cathode), not at one of pin 1's images?
@@ -288,9 +301,10 @@ class Survey:
         over = []
         for (tb, whose, t) in self.texts[side]:
             if _hit(tb, mb, 0.05):
-                tp = pcbnew.SHAPE_POLY_SET(_rect(pcbnew, tb))
+                tp = pcbnew.SHAPE_POLY_SET()                                  # the strokes, not the box round them
+                t.TransformShapeToPolygon(tp, self.S[side][3], pcbnew.FromMM(0.05), self.err, pcbnew.ERROR_OUTSIDE)
                 tp.BooleanIntersection(piece)
-                if _area(tp) > 0.005:
+                if _area(tp) > 0.002:
                     over.append((whose or "the board's text", t))
         r["over"] = over
         r["keep"] = [mb]

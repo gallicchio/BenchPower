@@ -152,7 +152,7 @@ def power(c):
     # when 12 V goes away the gate's capacitor would hold the gate up while the source falls: past the LM74800's 15 V
     k.two(lib.ZENER12, "HGATE", "12V_SW")
 
-    k = Cell(c, 210, "power")                                    # 5.1 V, 10 A
+    k = Cell(c, 210, "power")                                    # 5.1 V, 8 A
     k.add(lib.TPS56A37, VIN="12V", EN="EN_5V", FB="FB_5V", AGND=G, PGND=G, SS="SS_5V", SW="SW_5V", BOOT="BST_5V", MODE="MODE_5V")
     k = Cell(c, 230, "power")
     for _ in range(3):
@@ -320,7 +320,7 @@ def controller(c):
     k.R("4k7", "DBG_RX", "DBG_RXJ"); k.R("4k7", "DBG_TX", "DBG_TXJ")        # GPIO28 and 29 have a diode to IOVDD, unlike the others: 5 V there is 0.9 mA at most
     k.add(lib.SH3, P1="DBG_RXJ", GND=G, P3="DBG_TXJ", MP=G)
     for b in "AB":
-        k.R("1k5", "3V3", "I2C%s_SDA" % b); k.R("1k5", "3V3", "I2C%s_SCL" % b)      # 200 pF of chips and track, est: 0.25 us
+        k.R(design.fmt_r(design.V["R_I2C"]), "3V3", "I2C%s_SDA" % b); k.R(design.fmt_r(design.V["R_I2C"]), "3V3", "I2C%s_SCL" % b)
     # all off: the button, or the firmware pulling the same line
     k.R("10k", "3V3", "ALLOFF_N"); k.C("100n", "ALLOFF_N", G)
     k.add(lib.BUTTON, A="ALLOFF_N", B=G)
@@ -390,7 +390,7 @@ def io(c):
 
     k = Cell(c, 700, "contacts")                                  # 8 contact closures
     for i in range(1, 9):
-        k.R("330R", "CONT%d" % i, "CONT%d_A" % i)
+        k.R(design.fmt_r(design.V["R_RELAY"]), "CONT%d" % i, "CONT%d_A" % i)
         k.add(lib.OPTO, A="CONT%d_A" % i, K=G, O1="K%dA" % i, O2="K%dB" % i)
     k.add(lib.HDR16, **{"P%d" % (q + 1): "K%d%s" % (q // 2 + 1, "AB"[q % 2]) for q in range(16)})
 
