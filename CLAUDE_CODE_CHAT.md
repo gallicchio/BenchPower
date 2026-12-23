@@ -238,3 +238,5 @@ The four limits:
 While fixing these I found two more: one wrong bit on an internal bus could switch a supply off, and the schematic PDF was out of date. Both are fixed, and the build now makes the PDF.
 
 **Checks:** the whole build passes, with 141 firmware tests on the simulated board, 73 of them deliberate faults that must be caught. Nothing has run on real hardware. The estimate is now $1,025 for 5 boards, 2 assembled. Everything is committed here, nothing is pushed, and what was done about each finding is in `design_reviews/README.md`.
+
+*Correction, the same day, from BenchRF's session: the budget is in effect ($120.77 used of $500). What stopped the reviews is GitHub's own limit on additional usage that has not been paid yet. Paying that amount now, or a larger plan, lets them go on; Jason has not decided.*
