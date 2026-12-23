@@ -62,11 +62,10 @@ void board_reset(void)
     panel_find(-1);
 }
 
-static const uint8_t contacts[8] = {L_CONT1, L_CONT2, L_CONT3, L_CONT4, L_CONT5, L_CONT6, L_CONT7, L_CONT8};
-bool contact_set(int n, bool closed) { return line_drive(contacts[n], closed) || err(E_HARDWARE, "the expander of contact %d does not answer", n + 1); }
-int contact_state(int n) { return line_state(contacts[n]) == 1; }
-bool qwiic_power(int n, bool on) { return line_drive(L_EN_QW1 + (unsigned)n, on) || err(E_HARDWARE, "the expander does not answer"); }
-int qwiic_powered(int n) { return line_state(L_EN_QW1 + (unsigned)n) == 1; }
+bool contact_set(int n, bool closed) { return line_drive(contact_line[n], closed) || err(E_HARDWARE, "the expander of contact %d does not answer", n + 1); }
+int contact_state(int n) { return line_state(contact_line[n]) == 1; }
+bool qwiic_power(int n, bool on) { return line_drive(qwiic_line[n], on) || err(E_HARDWARE, "the expander does not answer"); }
+int qwiic_powered(int n) { return line_state(qwiic_line[n]) == 1; }
 
 bool probe_restart(int n, bool to_bootloader)
 {

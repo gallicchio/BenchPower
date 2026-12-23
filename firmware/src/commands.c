@@ -265,11 +265,11 @@ static void levels_q(args *a)
     int p;
     if (!get_index(a->v[0], 8, "a port", &p))
         return;
-    put_num(analog_volts(A_DP1_LVL + (unsigned)p), 2, true);
-    put_num(analog_volts(A_DM1_LVL + (unsigned)p), 2, false);
+    put_num(analog_volts(level_at[p][0]), 2, true);
+    put_num(analog_volts(level_at[p][1]), 2, false);
     if (p >= 4) {
-        put_num(analog_volts(A_CC5A_LVL + 2u * (unsigned)(p - 4)), 2, false);
-        put_num(analog_volts(A_CC5B_LVL + 2u * (unsigned)(p - 4)), 2, false);
+        put_num(analog_volts(level_at[p][2]), 2, false);
+        put_num(analog_volts(level_at[p][3]), 2, false);
     }
 }
 
@@ -288,7 +288,7 @@ static void attached_q(args *a)
         return;
     }
     float most = ports[p].cc < 1 ? 1.6f : ports[p].cc < 2 ? 1.6f : 2.6f;        /* USB Type-C: above it, nothing is attached */
-    bool one = analog_volts(A_CC5A_LVL + 2u * (unsigned)(p - 4)) < most, two = analog_volts(A_CC5B_LVL + 2u * (unsigned)(p - 4)) < most;
+    bool one = analog_volts(level_at[p][2]) < most, two = analog_volts(level_at[p][3]) < most;
     put(one && two ? "BOTH" : one ? "A" : two ? "B" : "NONE");
 }
 

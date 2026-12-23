@@ -61,6 +61,22 @@ def wiring():
     h += "static const struct { unsigned char bus, addr; unsigned short shunt_10uohm; } w_monitors[] = {%s};\n" % ", ".join("{%d, 0x%02x, %d}" % mon[n] for n in nets)
     h += "static const struct { unsigned char bus, addr; } w_supplies[] = {%s};\n" % ", ".join("{%d, 0x%02x}" % sup["SUP%d" % n] for n in range(1, 5))
     h += "static const unsigned char w_enable[] = {%s};\n" % ", ".join("W_" + e for e in en)
+    for name, net, ns in (("data", "DATA_OFF", range(1, 9)), ("swap", "SWAP", range(1, 9)), ("psv", "EN_PSV", range(5, 9)), ("unlock", "UNLOCK", range(5, 9)), ("contact", "CONT", range(1, 9)), ("qwiic", "EN_QW", (1, 2))):
+        h += "static const unsigned char w_%s[] = {%s};\n" % (name, ", ".join("W_%s%d" % (net, n) for n in ns))
+    up = {k for n, k in lines.items() if any(r[0] == "R" and n in e and set(e) & {"3V3", "PG_3V3"} for r, e in ends.items())}
+    h += "/* the lines that a resistor pulls up; every other one rests low */\nstatic const unsigned char w_pulled_up[%d] = {%s};\n" % (16 * len(exp), ", ".join(str(int(k in up)) for k in range(16 * len(exp))))
+    h += "static const unsigned char w_cc[4][2][3] = {%s};\n" % ", ".join("{%s}" % ", ".join("{%s}" % ", ".join("W_CC%d%s_%d" % (n, w, k) for k in (1, 2, 3)) for w in "AB") for n in range(5, 9))
+    at = {}
+    for z in (0, 1):
+        r = next(r for r, p in pin.items() if value[r] == "74HC4067" and p["Z"] == "MUX%d_OUT" % (z + 1))
+        at.update({pin[r]["Y%d" % k]: 16 * z + k for k in range(16) if pin[r]["Y%d" % k] != "GND"})
+    h += "/* what each channel of the two multiplexers reads: port * 4 + (D+, D-, CC A, CC B), 32 + a temperature, 36 and 37 the rails, 99 ground */\n"
+    what = {}
+    for n in range(8):
+        what.update({"DP%d_LVL" % (n + 1): 4 * n, "DM%d_LVL" % (n + 1): 4 * n + 1, "CC%dA_LVL" % (n + 1): 4 * n + 2, "CC%dB_LVL" % (n + 1): 4 * n + 3})
+    what.update({"TEMP_5V": 32, "TEMP_SUP": 33, "TEMP_IN": 34, "TEMP_AIR": 35, "LVL_5V": 36, "LVL_3V3": 37})
+    chan = {k: what[n] for n, k in at.items()}
+    h += "static const unsigned char w_channel[32] = {%s};\n" % ", ".join(str(chan.get(k, 99)) for k in range(32))
     write("sim_wiring.h", h, os.path.join(os.path.dirname(OUT), "test"))
 
 
@@ -82,6 +98,8 @@ def main():
     h += "#define N_EXPANDER %d\ntypedef struct { uint8_t bus, addr; } i2c_at;\nextern const i2c_at expanders[N_EXPANDER];\n\n" % len(pins.EXPANDER)
     h += "/* the outlets, and after them the two monitors that watch the whole unit */\nenum { USB1 = 0, OUT1 = 8, SUP1 = 16, N_OUTLET = 20, MON_5V = 20, MON_IN = 21, N_MONITOR = 22 };\n"
     h += "typedef struct { uint8_t bus, addr; uint16_t shunt_10uohm; } monitor_at;\nextern const monitor_at monitors[N_MONITOR];\nextern const uint8_t enable_line[N_OUTLET];\nextern const i2c_at supplies[4];\n\n"
+    h += "/* the lines of each port, from USB1 (data, swap) or USB5; of each contact and Qwiic socket */\nextern const uint8_t data_line[8], swap_line[8], psv_line[4], unlock_line[4], cc_line[4][2][3], contact_line[8], qwiic_line[2];\n"
+    h += "/* D+, D-, CC A and CC B of each port, and the four temperatures, as the enum below counts */\nextern const uint8_t level_at[8][4], temp_at[4];\n\n"
     h += "/* what the two multiplexers bring to the controller's ADC: mux * 16 + channel */\nenum {\n" + "".join("    A_%s = %d,\n" % (n, i) for i, n in enumerate(mux) if n) + "};\n\n"
     h += "/* the LED chain: where each outlet's light is */\nextern const uint8_t led_of[N_OUTLET];\n#define LED_STATUS %d\n#define N_LED %d\n\n" % (pins.LEDS.index("STATUS"), len(pins.LEDS))
     h += "/* a voltage input: 1 M over %s and the ADC's 330 k */\n#define INPUT_GAIN %.5f\n#define INPUT_FULL %.1f\n" % (design.fmt_r(design.V["R_VIN_BOT"]), (1e6 + rb) / rb, 1.2 * (1e6 + rb) / rb)
@@ -92,6 +110,11 @@ def main():
     c += "const monitor_at monitors[N_MONITOR] = {\n" + "".join("    {%d, 0x%02x, %d},%s/* %s */\n" % (BUS[b], a, round(r * 1e5), " " * 4, m) for m in mons for b, a, r in [pins.MONITOR[m]]) + "};\n"
     en = ["EN_USB%d" % n for n in range(1, 9)] + ["EN_12V%d" % n for n in range(1, 9)] + ["EN_SUP%d" % n for n in range(1, 5)]
     c += "const uint8_t enable_line[N_OUTLET] = {%s};\n" % ", ".join("L_" + e for e in en)
+    for name, net, ns in (("data_line", "DATA_OFF", range(1, 9)), ("swap_line", "SWAP", range(1, 9)), ("psv_line", "EN_PSV", pins.USBC), ("unlock_line", "UNLOCK", pins.USBC), ("contact_line", "CONT", range(1, 9)), ("qwiic_line", "EN_QW", (1, 2))):
+        c += "const uint8_t %s[%d] = {%s};\n" % (name, len(ns), ", ".join("L_%s%d" % (net, n) for n in ns))
+    c += "const uint8_t cc_line[4][2][3] = {%s};\n" % ", ".join("{%s}" % ", ".join("{%s}" % ", ".join("L_CC%d%s_%d" % (n, w, k) for k in (1, 2, 3)) for w in "AB") for n in pins.USBC)
+    c += "const uint8_t level_at[8][4] = {%s};\n" % ", ".join("{A_DP%d_LVL, A_DM%d_LVL%s}" % (n, n, ", A_CC%dA_LVL, A_CC%dB_LVL" % (n, n) if n in pins.USBC else "") for n in range(1, 9))
+    c += "const uint8_t temp_at[4] = {A_TEMP_5V, A_TEMP_SUP, A_TEMP_IN, A_TEMP_AIR};\n"
     c += "const i2c_at supplies[4] = {%s};\n" % ", ".join("{%d, 0x%02x}" % (BUS[pins.SUPPLY[n][0]], pins.SUPPLY[n][1]) for n in range(1, 5))
     c += "const uint8_t led_of[N_OUTLET] = {%s};\n" % ", ".join(str(pins.LEDS.index(o)) for o in outlets)
     write("board_tables.c", c)

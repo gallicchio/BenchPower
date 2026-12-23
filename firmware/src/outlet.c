@@ -108,12 +108,11 @@ static bool supply_fits(int s, float volts, float amps)
 
 static bool cc_drive(int p, float amps, int side)
 {
-    static const uint8_t first[4] = {L_CC5A_1, L_CC6A_1, L_CC7A_1, L_CC8A_1};
     int n = amps <= 0 ? 0 : amps < 1 ? 1 : amps < 2 ? 2 : 3;
     bool ok = true;
     for (int w = 0; w < 2; w++)
         for (int k = 0; k < 3; k++) {
-            unsigned line = first[p - 4] + 3u * (unsigned)w + (unsigned)k;
+            unsigned line = cc_line[p - 4][w][k];
             bool pull = k < n && side != 2 - w;                     /* side 1: A only, so not w = 1; side 2: B only */
             ok &= pull ? line_drive(line, true) : line_float(line);
         }
@@ -136,7 +135,7 @@ bool port_cc(int p, float amps, int side)
 bool port_data(int p, bool connected)
 {
     ports[p].data = connected;
-    if (line_drive(L_DATA_OFF1 + (unsigned)p, !(connected && outlets[p].on)))
+    if (line_drive(data_line[p], !(connected && outlets[p].on)))
         return true;
     return bad_line((unsigned)p);
 }
@@ -144,14 +143,14 @@ bool port_data(int p, bool connected)
 /* Exchanged while disconnected: a device must never see a half of each. */
 bool port_swap(int p, bool swapped)
 {
-    bool was = line_state(L_DATA_OFF1 + (unsigned)p) == 0;
-    bool ok = !was || line_drive(L_DATA_OFF1 + (unsigned)p, true);
-    ok = ok && line_drive(L_SWAP1 + (unsigned)p, swapped);
+    bool was = line_state(data_line[p]) == 0;
+    bool ok = !was || line_drive(data_line[p], true);
+    ok = ok && line_drive(swap_line[p], swapped);
     if (ok)
         ports[p].swap = swapped;
     if (was) {
         hal_delay_us(20000);
-        ok &= line_drive(L_DATA_OFF1 + (unsigned)p, false);
+        ok &= line_drive(data_line[p], false);
     }
     return ok || bad_line((unsigned)p);
 }
@@ -174,7 +173,7 @@ bool port_unlock(int p, bool on)
         return err(E_CONFLICT, "USB%d is USB-A and always at 5 V", p + 1);
     if (outlets[p].on && !on && sup[p - 4].at > 5.5f)
         return err(E_CONFLICT, "USB%d is on above 5.5 V", p + 1);
-    if (!line_drive(L_UNLOCK5 + (unsigned)p - 4, on))
+    if (!line_drive(unlock_line[p - 4], on))
         return bad_line((unsigned)p);
     ports[p].unlocked = on;
     return true;
@@ -184,20 +183,20 @@ bool port_unlock(int p, bool on)
 
 static unsigned power_line(unsigned o)
 {
-    return is_c(o) && ports[o].from == FROM_SUPPLY ? L_EN_PSV5 + o - 4 : enable_line[o];
+    return is_c(o) && ports[o].from == FROM_SUPPLY ? psv_line[o - 4] : enable_line[o];
 }
 
 /* Data first, as an unplugged cable does it, and then the enable, whatever the data said; then the CC. The monitor's alarm is
  * cleared last, now that clearing it can switch nothing on. Returns whether the alarm was up. */
 static bool release(unsigned o, bool *ok)
 {
-    bool data = !is_usb(o) || line_drive(L_DATA_OFF1 + o, true);
+    bool data = !is_usb(o) || line_drive(data_line[o], true);
     *ok = line_drive(enable_line[o], false);
     if (is_c(o))
-        *ok &= line_drive(L_EN_PSV5 + o - 4, false);
+        *ok &= line_drive(psv_line[o - 4], false);
     if (is_usb(o)) {
         if (is_c(o)) {
-            *ok &= cc_drive((int)o, 0, 0) && line_drive(L_UNLOCK5 + o - 4, false);
+            *ok &= cc_drive((int)o, 0, 0) && line_drive(unlock_line[o - 4], false);
             ports[o].unlocked = false;
         }
     }
@@ -311,7 +310,7 @@ bool outlet_on(unsigned o)
     if (is_usb(o) && ports[o].data) {                   /* power, then data, as a plug's longer pins do it */
         while (hal_us() - outlets[o].since < DATA_AFTER_US)
             hal_poll();
-        if (!line_drive(L_DATA_OFF1 + o, false))
+        if (!line_drive(data_line[o], false))
             return bad_line(o);
     }
     return true;
@@ -573,7 +572,7 @@ static void adopt(void)
         }
     }
     for (unsigned o = 0; o < SUP1; o++) {
-        bool other = is_c(o) && line_state(L_EN_PSV5 + o - 4) == 1;
+        bool other = is_c(o) && line_state(psv_line[o - 4]) == 1;
         if (line_state(enable_line[o]) != 1 && !other)
             continue;
         float limit = monitor_limit_now(o);
@@ -582,9 +581,9 @@ static void adopt(void)
             outlets[o].limit = limit;
         if (is_usb(o)) {
             ports[o].from = other ? FROM_SUPPLY : FROM_RAIL;
-            ports[o].data = line_state(L_DATA_OFF1 + o) == 0;
-            ports[o].swap = line_state(L_SWAP1 + o) == 1;
-            ports[o].unlocked = is_c(o) && line_state(L_UNLOCK5 + o - 4) == 1;
+            ports[o].data = line_state(data_line[o]) == 0;
+            ports[o].swap = line_state(swap_line[o]) == 1;
+            ports[o].unlocked = is_c(o) && line_state(unlock_line[o - 4]) == 1;
         }
     }
     for (unsigned o = 0; o < N_OUTLET; o++)

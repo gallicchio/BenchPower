@@ -13,8 +13,7 @@ float analog_volts(unsigned which)
 /* Murata NCP15XH103: 10 k at 25 C, B(25/50) 3380 K, under 10 k from 3.3 V. The ADC's reference is the same 3.3 V. */
 float analog_celsius(unsigned temp)
 {
-    static const unsigned at[N_TEMP] = {A_TEMP_5V, A_TEMP_SUP, A_TEMP_IN, A_TEMP_AIR};
-    float x = analog_volts(at[temp]) / 3.3f;
+    float x = analog_volts(temp_at[temp]) / 3.3f;
     if (x < 0.02f || x > 0.98f)
         return NAN;
     return 1 / (1 / 298.15f + logf(x / (1 - x)) / 3380) - 273.15f;

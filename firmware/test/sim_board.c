@@ -74,7 +74,7 @@ static bool line(unsigned l)
     unsigned c = l / 16, bit = 1u << l % 16;
     if (!(x[c].config & bit))
         return x[c].out & bit;
-    return (l >= W_DATA_OFF1 && l <= W_DATA_OFF8) || l == W_HUBA_RST_N || l == W_HUBC_RST_N;      /* the only pull-ups */
+    return w_pulled_up[l];
 }
 static bool driven_low(unsigned l) { return !(x[l / 16].config >> l % 16 & 1) && !(x[l / 16].out >> l % 16 & 1); }
 
@@ -191,9 +191,9 @@ static void physics(void)
             v = fuse[o].v;
             if (c) {
                 int s = (int)o - 4;
-                bool unlocked = line(W_UNLOCK5 + o - 4);
-                run_fuse(20 + s, line(W_EN_PSV5 + o - 4) && !mon[o].alarm, conv[s].v, FUSE_SUP, unlocked ? 99 : 5.69, o, dt);
-                if (en && line(W_EN_PSV5 + o - 4))
+                bool unlocked = line(w_unlock[o - 4]);
+                run_fuse(20 + s, line(w_psv[o - 4]) && !mon[o].alarm, conv[s].v, FUSE_SUP, unlocked ? 99 : 5.69, o, dt);
+                if (en && line(w_psv[o - 4]))
                     breach("both sources of a port enabled");
                 v = fmax(v, fuse[20 + s].v);
                 if (v > 5.9 && !unlocked)
@@ -210,16 +210,13 @@ static void physics(void)
         input_i += rail_i * 5.21 / 0.92 / v_in;
         convert(MON_5V, 5.21, rail_i, then);
         convert(MON_IN, v_in, input_i, then);
-        for (unsigned l = W_CC5A_1; l <= W_CC6B_3; l++)
-            if (driven_low(l))
-                breach("a CC pull-up driven low");
-        for (unsigned l = W_CC7A_1; l <= W_CC8B_3; l++)
-            if (driven_low(l))
+        for (unsigned l = 0; l < 24; l++)
+            if (driven_low(w_cc[l / 6][l / 3 % 2][l % 3]))
                 breach("a CC pull-up driven low");
         if (out_v[0] < 0)
             breach("impossible");
         for (unsigned o = 0; o < 8; o++)
-            if (!dropped && !line(W_DATA_OFF1 + o) && out_v[o] < 0.5 && !line(w_enable[o]) && !(o >= 4 && line(W_EN_PSV5 + o - 4)))
+            if (!dropped && !line(w_data[o]) && out_v[o] < 0.5 && !line(w_enable[o]) && !(o >= 4 && line(w_psv[o - 4])))
                 breach("data connected to a port that is off");
         dt = fmin(0.0005, (double)(now - then) * 1e-6);
     } while (now > then + 20);
@@ -259,7 +256,7 @@ static bool on_line(unsigned m)
 {
     if (m >= N_OUTLET)
         return false;
-    return line(w_enable[m]) || (m >= 4 && m < 8 && line(W_EN_PSV5 + m - 4));
+    return line(w_enable[m]) || (m >= 4 && m < 8 && line(w_psv[m - 4]));
 }
 
 static bool monitor_io(unsigned m, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
@@ -343,7 +340,7 @@ bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r
     physics();
     if (bus >= BUS_QW1) {                               /* a sensor on Qwiic 1 that answers with what was last written to it */
         static uint8_t mem = 0x5a;
-        if (!line(W_EN_QW1 + bus - BUS_QW1) || !qwiic_there || bus != BUS_QW1 || addr != 0x44)
+        if (!line(w_qwiic[bus - BUS_QW1]) || !qwiic_there || bus != BUS_QW1 || addr != 0x44)
             return false;
         if (nw)
             mem = w[nw - 1];
@@ -410,29 +407,28 @@ void hal_adc_spi(unsigned c, const uint8_t *out, uint8_t *in, size_t n)
 
 unsigned hal_analog(unsigned mux, unsigned ch)
 {
-    unsigned which = mux * 16 + ch;
+    unsigned which = w_channel[mux * 16 + ch];
     double v = 0;
     physics();
-    if (which <= A_DP8_LVL)
-        v = dplus[which - A_DP1_LVL];
-    else if (which <= A_DM8_LVL)
-        v = dminus[which - A_DM1_LVL];
-    else if (which <= A_CC8B_LVL) {
-        static const uint8_t first[4] = {W_CC5A_1, W_CC6A_1, W_CC7A_1, W_CC8A_1};
+    if (which < 32 && which % 4 == 0)
+        v = dplus[which / 4];
+    else if (which < 32 && which % 4 == 1)
+        v = dminus[which / 4];
+    else if (which < 32) {
         static const double pull[3] = {34e3, 13.7e3, 3.4e3};
-        int p = (int)(which - A_CC5A_LVL) / 2, w = (int)(which - A_CC5A_LVL) % 2;
+        unsigned p = which / 4 - 4, w = which % 4 - 2;
         double g = 0;
         for (int k = 0; k < 3; k++)
-            if (line(first[p] + 3u * (unsigned)w + (unsigned)k))
+            if (line(w_cc[p][w][k]))
                 g += 1 / pull[k];
         double rp = g > 0 ? 1 / g + 2200 : 1e9, rd = cc_rd[p][w] > 0 ? cc_rd[p][w] : 1e8;
         v = 3.3 * rd / (rd + rp);
-    } else if (which <= A_TEMP_AIR) {
-        double t = temp_c[which - A_TEMP_5V], r = 10e3 * exp(3380 * (1 / (t + 273.15) - 1 / 298.15));
+    } else if (which < 36) {
+        double t = temp_c[which - 32], r = 10e3 * exp(3380 * (1 / (t + 273.15) - 1 / 298.15));
         v = t > 900 ? 3.3 : 3.3 * r / (r + 10e3);
-    } else if (which == A_LVL_5V)
+    } else if (which == 36)
         v = 5.21 / 2;
-    else if (which == A_LVL_3V3)
+    else if (which == 37)
         v = 3.328 / 2;
     return (unsigned)fmax(0, fmin(4095, v / 3.3 * 4096));
 }
@@ -560,7 +556,7 @@ static bool side(char *s)
         }
         printf("}, \"data\": [");
         for (n = 0; n < 8; n++)
-            printf("%s%d", n ? ", " : "", line(W_DATA_OFF1 + (unsigned)n) ? 0 : line(W_SWAP1 + (unsigned)n) ? 2 : 1);
+            printf("%s%d", n ? ", " : "", line(w_data[n]) ? 0 : line(w_swap[n]) ? 2 : 1);
         printf("], \"contacts\": [%d, %d, %d, %d, %d, %d, %d, %d]", line(W_CONT1), line(W_CONT2), line(W_CONT3), line(W_CONT4), line(W_CONT5), line(W_CONT6), line(W_CONT7), line(W_CONT8));
         printf(", \"probes\": [[%u, %u], [%u, %u]], \"hubs\": [%d, %d], \"lights\": [", probe_starts[0], probe_boots[0], probe_starts[1], probe_boots[1], line(W_HUBA_RST_N), line(W_HUBC_RST_N));
         for (n = 0; n < N_LED; n++)

@@ -972,7 +972,7 @@ def draw_control(c):
     q = ser(part("R", "LED_5V", "LED_0"), p[0], p[1], lead=5 * G)
     tag(p[0] + G, p[1], "LED_5V", size=0.8)
     port(q[0], q[1], "LED_0", face="right", shape="output", size=1.0)
-    led("STATUS", q[0] + 20 * G, ya)
+    led("STATUS", q[0] + 14 * G, ya)
     finish(b5)
     finish(u, stub=2 * G, size=1.0)
     about(u, "RP2354A, an RP2350 with its flash inside: it runs every sequence and protects nothing. The protections are the fuses' and the "

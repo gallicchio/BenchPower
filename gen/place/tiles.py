@@ -53,7 +53,7 @@ def usba(c):
           ("D1100", "1", "J1100", "1", 1.5), ("D1101", "1", "J1100", "1", 1.0), ("C1104", "1", "R1105", "2", 0.5), ("C1108", "1", "D1104", "4", 4), ("R1106", "1", "J1100", "1", 0.3)]
     x, y = SWITCH_A
     return tile(c, (W, H), refs(c, b, b + 100), fixed, s, planes=("3V3", "5V"), weights={"VBSW*": 2, "VBUS*": 1, "LED_*": 0.4},
-                targets=[("R1102", "1", 1.0, 1.0, 0.1), ("D1104", "3", 0.0, 26.0, 0.3), ("D1104", "1", 18.5, 26.0, 0.3)],
+                targets=[("R1102", "1", 1.0, 1.0, 0.1), ("D1104", "3", 18.5, 26.0, 0.3), ("D1104", "1", 0.0, 26.0, 0.3)],
                 keepouts=[(6.2, 0.2, 9.0, 3.6), (6.4, 8.3, 8.9, 11.2), (x - 1.0, 0, x + 1.0, y), (x - 1.4, y - 1.6, x + 1.4, y + 1.2), (x - 1.0, y, x + 1.0, y + 2), (xc - 0.7, 20.0, xc + 0.7, 28.0)] + diagonal((x, y + 1.4), xc))
 
 
@@ -77,7 +77,7 @@ def usbc(c):
           ("C1513", "1", "D1505", "4", 4), ("R1517", "1", "J1500", "A5", 1), ("R1522", "1", "J1500", "B5", 1), ("R1512", "1", "J1500", "A4", 0.2)]
     x, y = SWITCH_C
     return tile(c, (W, H), refs(c, b, b + 100), fixed, s, planes=("3V3", "5V"), weights={"VBSW*": 2, "VBUS*": 1, "SUP1": 0.3, "LED_*": 0.4},
-                targets=[("D1505", "3", 0.0, 30.0, 0.3), ("D1505", "1", 18.5, 30.0, 0.3)],
+                targets=[("D1505", "3", 18.5, 30.0, 0.3), ("D1505", "1", 0.0, 30.0, 0.3)],
                 keepouts=[(9.2, 0.2, 12.0, 3.0), (3.2, 0.2, 6.0, 3.0), (4.8, 7.6, 11.0, 11.8), (x - 1.0, 0, x + 1.0, y), (x - 1.4, y - 1.6, x + 1.4, y + 1.2), (x - 1.0, y, x + 1.0, y + 2), (xc - 0.7, 26.0, xc + 0.7, 32.6), (xc - 1.0, 32.6, xc + 1.0, 33.6)] + diagonal((x, y + 1.4), xc))
 
 
@@ -220,17 +220,25 @@ def contacts(c):
     return tile(c, (W, H), refs(c, 700, 720), {"J700": (W / 2 - 1.27, 1.9, 0)}, [], weights={"CONT?": 0.2})
 
 
-def expanders(c):
-    s = [("C502", "1", "U502", "21", 4), ("C503", "1", "U503", "21", 4), ("C504", "1", "U504", "24", 4)]
-    return tile(c, (34.0, 21.5), ["U502", "C502", "U503", "C503", "U504", "C504", "R198", "R199"], {}, s, planes=("3V3",), margin={"U502": 0.6, "U503": 0.6, "U504": 0.4})
+def expander12(c):
+    """The 12 V outputs' and the contacts' expander, beside the contacts."""
+    return tile(c, (12.5, 12.0), ["U502", "C502"], {"U502": (6.25, 6.0, 0)}, [("C502", "1", "U502", "21", 4)], planes=("3V3",), margin={"U502": 0.8})
 
 
-def usbio(c):
-    """The USB row's expanders, multiplexers and clamps, between the two hubs that feed it."""
-    s = [("C500", "1", "U500", "21", 4), ("C501", "1", "U501", "21", 4), ("C505", "1", "U505", "24", 4), ("C507", "1", "U506", "24", 4), ("C506", "1", "U505", "1", 1), ("C508", "1", "U506", "1", 1),
+def io_a(c):
+    """Between the USB-A ports and their hub: their expander, their multiplexer with the temperatures' and the rails' dividers, the hubs' resets."""
+    s = [("C500", "1", "U500", "21", 4), ("C505", "1", "U505", "24", 4), ("C506", "1", "U505", "1", 1)]
+    return tile(c, (21.0, 17.6), ["U500", "C500", "U505", "C505", "C506", "R198", "R199"] + ["R%d" % n for n in range(500, 508)] + ["C%d" % n for n in range(509, 515)],
+                {}, s, planes=("3V3", "5V"), margin={"U500": 0.8, "U505": 0.5})
+
+
+def io_c(c):
+    """Above the USB-C ports, left of their hub: the two expanders of what is on their CC and data lines, the one of their two sources
+    and of the supplies, their multiplexer, and the CC lines' clamps."""
+    s = [("C501", "1", "U501", "21", 4), ("C503", "1", "U503", "21", 4), ("C504", "1", "U504", "24", 4), ("C507", "1", "U506", "24", 4), ("C508", "1", "U506", "1", 1),
          ("C530", "1", "D530", "5", 4), ("C531", "1", "D531", "5", 4)]
-    return tile(c, (38.0, 16.4), ["U500", "C500", "U501", "C501", "U505", "C505", "C506", "U506", "C507", "C508"] + refs(c, 530, 540) + ["R%d" % n for n in range(500, 508)] + ["C%d" % n for n in range(509, 515)],
-                {}, s, planes=("3V3", "5V"), margin={"U500": 0.6, "U501": 0.6, "U505": 0.4, "U506": 0.4})
+    return tile(c, (30.5, 17.6), ["U501", "C501", "U503", "C503", "U504", "C504", "U506", "C507", "C508"] + refs(c, 530, 540), {}, s, planes=("3V3", "5V"),
+                margin={"U501": 0.8, "U503": 0.8, "U504": 0.5, "U506": 0.5})
 
 
 PORTS_BELOW = [(7.4, 13.0, 12.6, 20.5), (0, 19.6, 20.0, 20.5)]        # the four pairs going down to the ports, and their way to the sides
@@ -238,6 +246,6 @@ PORTS_BELOW = [(7.4, 13.0, 12.6, 20.5), (0, 19.6, 20.0, 20.5)]        # the four
 
 def tiles(c):
     T = dict(usba=usba(c), usbc=usbc(c), out12=out12(c), supply=supply(c), pc=pc(c), intake=intake(c), buck5=buck5(c), buck3=buck3(c), controller=controller(c), probe=probe(c),
-             strip=strip(c), analog=analog(c), contacts=contacts(c), expanders=expanders(c), usbio=usbio(c),
+             strip=strip(c), analog=analog(c), contacts=contacts(c), expander12=expander12(c), io_a=io_a(c), io_c=io_c(c),
              h0=hub(c, 120, (20.0, 20.5), 90), hs=hub(c, 140, (19.0, 25.0), 0), ha=hub(c, 160, (20.0, 20.5), 90, PORTS_BELOW), hc=hub(c, 180, (20.0, 20.5), 90, PORTS_BELOW))
     return T

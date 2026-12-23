@@ -46,7 +46,7 @@ def outside(T, ans, c, F):
         for r in t["parts"]:
             for num, n0 in c.parts[r].net.items():
                 n = c.parts[fp.rename(r, add)].net.get(num)
-                if not n or n in FREE or n0 in t["planes"]:
+                if not n or not n0 or n in FREE or n0 in t["planes"]:
                     continue
                 far = [q for q in pads[n] if q[2] != k]
                 if far:

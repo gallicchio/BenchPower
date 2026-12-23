@@ -358,7 +358,7 @@ def test_expander_forgets(b):
 
 def test_supply_that_does_not_answer(b):
     b.do(":SUPPly:VOLTage 3,3")
-    b.side("dead B 0x74")
+    b.side("dead A 0x74")
     assert b.fails(":SUPPly 3 ON") == -240
     assert b.volts("SUP3") == 0
     b.side("dead ok")
@@ -417,12 +417,12 @@ def test_lights(b):
     b.do(":PORT 6 ON"), b.do(":OUTPut 2 ON")
     b.side("skip 100")
     on = [k for k, c in enumerate(b.state()["lights"]) if c]
-    assert on == [5, 13, 20]
+    assert on == [0, 2, 15]                         # the chain: the status, OUT1 to 8, SUP1 to 4, USB8 to 1
     b.do(":LIGHt:FIND SUP3")
     seen = set()
     for _ in range(12):
         b.side("skip 60")
-        seen.add(b.state()["lights"][10] != 0)
+        seen.add(b.state()["lights"][11] != 0)
     assert seen == {True, False}
 
 
