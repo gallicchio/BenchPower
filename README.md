@@ -3,7 +3,7 @@
 An isolated USB hub and power unit for bringing up circuit boards with nobody in the room.
 One USB cable goes to the bench PC; a 12 V supply feeds everything else.
 
-**Status: rev A, being laid out (2026-12-23). No board exists yet.** The schematic, the firmware and a simulated board are done.
+**Status: rev A, designed and routed (2026-12-23), not ordered. No board exists yet, so nothing here is measured.** The firmware runs on a simulated board.
 
 What it is:
 

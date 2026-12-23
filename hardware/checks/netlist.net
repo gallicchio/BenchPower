@@ -65664,7 +65664,7 @@
 		(net
 			(code "1")
 			(name "1V1_M")
-			(class "Default")
+			(class "Rail")
 			(node
 				(ref "C302")
 				(pin "1")
@@ -65719,7 +65719,7 @@
 		(net
 			(code "2")
 			(name "1V1_P1")
-			(class "Default")
+			(class "Rail")
 			(node
 				(ref "C352")
 				(pin "1")
@@ -65774,7 +65774,7 @@
 		(net
 			(code "3")
 			(name "1V1_P2")
-			(class "Default")
+			(class "Rail")
 			(node
 				(ref "C402")
 				(pin "1")
@@ -65829,7 +65829,7 @@
 		(net
 			(code "4")
 			(name "3V3")
-			(class "Default")
+			(class "Rail")
 			(node
 				(ref "C105")
 				(pin "1")
@@ -67355,7 +67355,7 @@
 		(net
 			(code "5")
 			(name "3V3_ADC")
-			(class "Default")
+			(class "Rail")
 			(node
 				(ref "C600")
 				(pin "1")
@@ -67387,7 +67387,7 @@
 		(net
 			(code "6")
 			(name "5V")
-			(class "Default")
+			(class "Rail")
 			(node
 				(ref "C1100")
 				(pin "1")
@@ -67851,7 +67851,7 @@
 		(net
 			(code "8")
 			(name "12V")
-			(class "Default")
+			(class "Rail")
 			(node
 				(ref "C205")
 				(pin "1")
@@ -77789,7 +77789,7 @@
 		(net
 			(code "227")
 			(name "H0_UP_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U100")
 				(pin "13")
@@ -77806,7 +77806,7 @@
 		(net
 			(code "228")
 			(name "H0_UP_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U100")
 				(pin "12")
@@ -77979,7 +77979,7 @@
 		(net
 			(code "238")
 			(name "HA_UP_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U120")
 				(pin "3")
@@ -77996,7 +77996,7 @@
 		(net
 			(code "239")
 			(name "HA_UP_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U120")
 				(pin "4")
@@ -78169,7 +78169,7 @@
 		(net
 			(code "249")
 			(name "HC_UP_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U120")
 				(pin "6")
@@ -78186,7 +78186,7 @@
 		(net
 			(code "250")
 			(name "HC_UP_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U120")
 				(pin "7")
@@ -78247,7 +78247,7 @@
 		(net
 			(code "253")
 			(name "HD1_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1102")
 				(pin "C1")
@@ -78270,7 +78270,7 @@
 		(net
 			(code "254")
 			(name "HD1_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1102")
 				(pin "C2")
@@ -78293,7 +78293,7 @@
 		(net
 			(code "255")
 			(name "HD2_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1202")
 				(pin "C1")
@@ -78316,7 +78316,7 @@
 		(net
 			(code "256")
 			(name "HD2_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1202")
 				(pin "C2")
@@ -78339,7 +78339,7 @@
 		(net
 			(code "257")
 			(name "HD3_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1302")
 				(pin "C1")
@@ -78362,7 +78362,7 @@
 		(net
 			(code "258")
 			(name "HD3_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1302")
 				(pin "C2")
@@ -78385,7 +78385,7 @@
 		(net
 			(code "259")
 			(name "HD4_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1402")
 				(pin "C1")
@@ -78408,7 +78408,7 @@
 		(net
 			(code "260")
 			(name "HD4_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1402")
 				(pin "C2")
@@ -78431,7 +78431,7 @@
 		(net
 			(code "261")
 			(name "HD5_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1503")
 				(pin "C1")
@@ -78454,7 +78454,7 @@
 		(net
 			(code "262")
 			(name "HD5_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1503")
 				(pin "C2")
@@ -78477,7 +78477,7 @@
 		(net
 			(code "263")
 			(name "HD6_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1603")
 				(pin "C1")
@@ -78500,7 +78500,7 @@
 		(net
 			(code "264")
 			(name "HD6_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1603")
 				(pin "C2")
@@ -78523,7 +78523,7 @@
 		(net
 			(code "265")
 			(name "HD7_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1703")
 				(pin "C1")
@@ -78546,7 +78546,7 @@
 		(net
 			(code "266")
 			(name "HD7_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U1703")
 				(pin "C2")
@@ -78569,7 +78569,7 @@
 		(net
 			(code "267")
 			(name "HD8_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U180")
 				(pin "8")
@@ -78592,7 +78592,7 @@
 		(net
 			(code "268")
 			(name "HD8_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U180")
 				(pin "9")
@@ -78857,7 +78857,7 @@
 		(net
 			(code "283")
 			(name "HS_UP_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U120")
 				(pin "1")
@@ -78874,7 +78874,7 @@
 		(net
 			(code "284")
 			(name "HS_UP_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "U120")
 				(pin "2")
@@ -80225,7 +80225,7 @@
 		(net
 			(code "337")
 			(name "J1_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1103")
 				(pin "1")
@@ -80253,7 +80253,7 @@
 		(net
 			(code "338")
 			(name "J1_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1102")
 				(pin "1")
@@ -80281,7 +80281,7 @@
 		(net
 			(code "339")
 			(name "J2_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1203")
 				(pin "1")
@@ -80309,7 +80309,7 @@
 		(net
 			(code "340")
 			(name "J2_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1202")
 				(pin "1")
@@ -80337,7 +80337,7 @@
 		(net
 			(code "341")
 			(name "J3_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1303")
 				(pin "1")
@@ -80365,7 +80365,7 @@
 		(net
 			(code "342")
 			(name "J3_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1302")
 				(pin "1")
@@ -80393,7 +80393,7 @@
 		(net
 			(code "343")
 			(name "J4_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1403")
 				(pin "1")
@@ -80421,7 +80421,7 @@
 		(net
 			(code "344")
 			(name "J4_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1402")
 				(pin "1")
@@ -80449,7 +80449,7 @@
 		(net
 			(code "345")
 			(name "J5_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1504")
 				(pin "1")
@@ -80483,7 +80483,7 @@
 		(net
 			(code "346")
 			(name "J5_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1503")
 				(pin "1")
@@ -80517,7 +80517,7 @@
 		(net
 			(code "347")
 			(name "J6_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1604")
 				(pin "1")
@@ -80551,7 +80551,7 @@
 		(net
 			(code "348")
 			(name "J6_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1603")
 				(pin "1")
@@ -80585,7 +80585,7 @@
 		(net
 			(code "349")
 			(name "J7_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1704")
 				(pin "1")
@@ -80619,7 +80619,7 @@
 		(net
 			(code "350")
 			(name "J7_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1703")
 				(pin "1")
@@ -80653,7 +80653,7 @@
 		(net
 			(code "351")
 			(name "J8_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1804")
 				(pin "1")
@@ -80687,7 +80687,7 @@
 		(net
 			(code "352")
 			(name "J8_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D1803")
 				(pin "1")
@@ -81485,7 +81485,7 @@
 		(net
 			(code "397")
 			(name "MCU_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "R302")
 				(pin "1")
@@ -81501,7 +81501,7 @@
 		(net
 			(code "398")
 			(name "MCU_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "R301")
 				(pin "1")
@@ -82617,7 +82617,7 @@
 		(net
 			(code "440")
 			(name "PC_5V")
-			(class "Default")
+			(class "PC")
 			(node
 				(ref "C100")
 				(pin "1")
@@ -82681,7 +82681,7 @@
 		(net
 			(code "443")
 			(name "PC_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D100")
 				(pin "3")
@@ -82716,7 +82716,7 @@
 		(net
 			(code "444")
 			(name "PC_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "D100")
 				(pin "1")
@@ -82751,7 +82751,7 @@
 		(net
 			(code "445")
 			(name "PC_GND")
-			(class "Default")
+			(class "PC")
 			(node
 				(ref "C100")
 				(pin "2")
@@ -82863,7 +82863,7 @@
 		(net
 			(code "446")
 			(name "PC_VBUS")
-			(class "Default")
+			(class "PC")
 			(node
 				(ref "FB100")
 				(pin "1")
@@ -83017,7 +83017,7 @@
 		(net
 			(code "452")
 			(name "PRB1_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "R352")
 				(pin "1")
@@ -83033,7 +83033,7 @@
 		(net
 			(code "453")
 			(name "PRB1_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "R351")
 				(pin "1")
@@ -83280,7 +83280,7 @@
 		(net
 			(code "465")
 			(name "PRB2_DM")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "R402")
 				(pin "1")
@@ -83296,7 +83296,7 @@
 		(net
 			(code "466")
 			(name "PRB2_DP")
-			(class "Default")
+			(class "USB")
 			(node
 				(ref "R401")
 				(pin "1")

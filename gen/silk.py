@@ -162,6 +162,10 @@ def draw(board, P, B, fps, where, date):
     for fp in fps.values():                                                              # off the silkscreen until each has found its place
         fp.Reference().SetLayer(pcbnew.F_Fab); fp.Value().SetLayer(pcbnew.F_Fab)
     s.obstacles(fps)
+    for f in board.GetFootprints():                                                      # the mounting holes are no parts of the circuit; a screw's head covers 6 mm
+        if f.GetReference() not in fps:
+            for layer in (TOP, BOT):
+                s.take(layer, s.box(f.Pads()[0].GetBoundingBox(), 1.5), f.GetReference() + " screw")
     _, dots, none = pin_marks.add(board, pcbnew)
     for ref, x, y, _ in dots:
         s.take(TOP, (x - 50 - 0.4, y - 30 - 0.4, x - 50 + 0.4, y - 30 + 0.4), ref + " pin 1")
@@ -255,11 +259,12 @@ def back(s):
     q = pcbnew.PCB_BARCODE(s.board); q.SetKind(pcbnew.BARCODE_T_QR_CODE); q.SetText(URL); q.SetLayer(TOP); q.SetWidth(mm(16)); q.SetHeight(mm(16)); q.SetErrorCorrection(pcbnew.BARCODE_ECC_T_M)
     q.SetShowText(False); q.SetIsKnockout(True); q.SetMargin(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
     vias = [s.B(t.GetPosition()) for t in s.board.GetTracks() if t.GetClass() == "PCB_VIA"]
-    spots = [(26.0 + 0.5 * i, 66.0 + 0.5 * j) for j in range(100) for i in range(100)]
+    spots = [(14.0 + 0.5 * i, 12.0 + 0.5 * j) for j in range(240) for i in range(200)]
     for px, py in sorted(spots, key=lambda c: sum(abs(x - c[0]) < 9.9 and abs(y - c[1]) < 9.9 for x, y in vias)):          # over as few vias as can be
-        if s.why(BOT, (px - 21, py - 9.2, px + 21, py + 12)) is None:
+        if s.why(BOT, (px - 12.5, py - 10.2, px + 12.5, py + 14)) is None:
             q.SetPosition(s.P(px, py)); q.AssembleBarcode(); q.Flip(s.P(px, py), pcbnew.FLIP_DIRECTION_LEFT_RIGHT); s.board.Add(q); s.take(BOT, s.box(q.GetBoundingBox(), 0.3), "QR code")
-            s.label(URL, px, py + 10.9, 1.2, True)
+            for k, t in enumerate((os.path.dirname(URL).split("//")[1] + "/", os.path.basename(URL))):
+                s.label(t, px, py + 10.9 + 2.0 * k, 1.2, True)
             break
     else:
         s.problems.append("the back: no room for the QR code")

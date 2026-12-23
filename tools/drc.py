@@ -22,7 +22,8 @@ def main():
     a = sys.argv[1:]
     d = drc(a[0], "--parity" in a)
     n = int(a[a.index("--max") + 1]) if "--max" in a else 12
-    codes = [v for v in d["violations"] if "barcode visual separation" in v["description"]]          # a tented via under the QR code: it still reads
+    # a tented via or the address beside the QR code: it still reads. A hole or a part's pad is an error as ever.
+    codes = [v for v in d["violations"] if "barcode visual separation" in v["description"] and all(i["description"].startswith(("Barcode", "Via", "PCB text 'github", "PCB text 'BenchPower")) for i in v["items"])]
     d["violations"] = [v for v in d["violations"] if v not in codes]
     if codes:
         print("under or beside the QR code: %d" % len(codes))

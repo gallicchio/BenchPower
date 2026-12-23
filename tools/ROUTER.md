@@ -20,6 +20,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && python3 bu
   `route.py` hands it the earlier signal stages unlocked, and the stage's answer then holds their copper too (`"replaces"` in `routes.json`).
 - **It takes a pour for ground it may cross,** since the fill flows round a track. It cut four switching nodes from their coils and a 5 A lane in two.
   `guards()` in `gen/copper.py` gives it one-layer keep-outs (no tracks, vias allowed) over necks, loops and lanes; `check_board.py` looks afterwards.
+  Where a pour narrows into a pin, one via is as wide as the neck: there vias are barred too (`NECKS`). A cut pour does not show as an open net: the
+  router patches it with a track of its own, 0.15 mm wide, so look for its tracks in nets that own pours.
+- **Repair instead of routing again.** The last stage took 20 minutes and left one net open and two pours cut. `route.py mend NET ...` lifts the nets
+  that cross a guard and the ones named, and lays only those, everything else free to move: 5 minutes.
+- **Two vias side by side at a fine-pitch part close the pin between them** (0.4 mm pitch): plan that pin's way out (`debug_ways_out`).
 - **`--escalation board`.** By default it goes below the size asked for, down to the fab's limit (0.089 mm tracks), and past the board's own rules.
 - **`--max-iterations 3000000`.** At the default of 200,000 it gives up on a 20 mm way on a 0.05 mm grid: 21 rail connections failed that
   all succeed with the larger limit, in 85 s for the stage.

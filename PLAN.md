@@ -118,11 +118,11 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 | Design arithmetic (`gen/design.py`) | 29 checks pass |
 | Circuit model and its checks (`gen/build_model.py`) | 0 errors in five power states |
 | Schematic drawn from the model and read back (`gen/draw.py`) | 9 sheets; KiCad's netlist equals the model's; ERC clean |
-| Firmware and simulated board | 0.1.0; 38 tests pass, and 38 planted faults are found |
+| Firmware and simulated board | 0.1.0; 76 tests pass, 38 of them planted faults that must be found |
 | Driver for the bench PC | written, in `lab-instrument-control/bench/`; tested on the simulator |
 | Placement, planned copper, silkscreen | done; drop and heating checked (`sim/pi/dc.py`) |
-| Routing | under way |
-| Release files (`mfg/make_release.py`) | written, tried on the unrouted board |
+| Routing | done, 2026-12-23: 625 nets, none open; KiCad's DRC clean and the board equal to the schematic; barrier, pairs, bypass capacitors, power nets, input loops, sense lines and edge pass (`tools/check_board.py`), each with a planted fault that it finds |
+| Release files (`mfg/make_release.py`) | made by `build.py`: gerbers, parts list, placement, notes for the form, cost, what to look at in the preview |
 | Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 11 steps with a runner, 6 for a person; rehearsed on the simulated board, 10 planted faults found |
 | Reviews ([`docs/reviews/`](docs/reviews/README.md)) | the circuit: 13 findings, 9 fixed; the layout: after routing |
 | **Stop for Jason before the order** | |

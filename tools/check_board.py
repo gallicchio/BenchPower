@@ -141,16 +141,16 @@ def way(board, net):
 def pairs(board):
     """D+ and D- of every pair, each measured along its copper."""
     names = {t.GetNetname() for t in board.GetTracks()}
-    out, worst, n = [], (0, "-"), 0
+    out, worst, far, n = [], (0, "-"), (0, "-"), 0
     for dp in sorted(x for x in names if re.search(r"(_DP|_UDP)$", x)):
         a, b = way(board, dp), way(board, dp[:-1] + "M")
         n += 1
         if a is None or b is None:
             out.append("%s: a leg is not whole" % dp[:-3]); continue
-        worst = max(worst, (abs(a - b), dp[:-3]))
+        worst, far = max(worst, (abs(a - b), dp[:-3])), max(far, (a, dp[:-3]))
         if abs(a - b) > (10.0 if re.match(r"(MCU|PRB\d|M|P\d)_", dp) else SKEW):
             out.append("%s: %.1f and %.1f mm" % (dp[:-3], a, b))
-    return out, "%d pairs, the least equal, %s, differs by %.1f mm" % (n, worst[1], worst[0])
+    return out, "%d pairs, the least equal, %s, differs by %.1f mm; the longest, %s, is %.0f mm" % (n, worst[1], worst[0], far[1], far[0])
 
 
 def bypass(board):

@@ -130,6 +130,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 - **Placement decides routability here, not the router.** Twenty-two chips on I2C and 100 lines from expanders: the first placement had 19 nets the router could not finish, and moving each expander beside what it switches brought that to 6. After any change of placement run `tools/assign_pins.py --write`, then `build.py`.
 - **The supplies' plane is three regions on one layer** (12 V, 5 V, 3.3 V). Parts over another supply's region get theirs from tracks, routed as a stage of their own before the signals.
+- **After a change to a net or the plan, `python3 tools/route.py mend NET ...`** lays only those nets and whatever crosses a guard, in about 5 minutes; all the stages take 30. Then `gen/board.py`, `tools/check_board.py`, `tools/drc.py`, `sim/pi/dc.py`, or simply `build.py` (8 minutes).
 - **What needs amperes is planned, not routed:** `gen/copper.py`, judged by `sim/pi/dc.py` (drop, heating, current per via) and by `tools/check_board.py` (each such net in one piece without its tracks).
 - **The simulator's wiring comes from the schematic's netlist, the firmware's tables from `gen/pins.py`.** They were one source at first, and three planted faults went unseen.
 

@@ -200079,10 +200079,22 @@
 			(justify left mirror)
 		)
 	)
-	(gr_text "https://github.com/gallicchio/BenchPower"
-		(at 116.5 113.4 0)
+	(gr_text "github.com/gallicchio/"
+		(at 88 128.4 0)
 		(layer "B.SilkS")
 		(uuid "18610906-570f-4320-b0de-51f4e1d8112c")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "BenchPower"
+		(at 88 130.4 0)
+		(layer "B.SilkS")
+		(uuid "0d5df13d-8bb0-48ab-b374-d2bee4cb5057")
 		(effects
 			(font
 				(size 1.2 1.2)
@@ -200164,7 +200176,7 @@
 		)
 	)
 	(barcode
-		(at 116.5 102.5 0)
+		(at 88 117.5 0)
 		(layer "B.SilkS")
 		(size 16 16)
 		(text "https://github.com/gallicchio/BenchPower")
@@ -248945,14 +248957,6 @@
 		(uuid "0d551792-0224-41c8-9689-80d560e81f10")
 	)
 	(via
-		(at 72.995 144.426)
-		(size 0.35)
-		(drill 0.2)
-		(layers "F.Cu" "B.Cu")
-		(net "GND")
-		(uuid "0d5df13d-8bb0-48ab-b374-d2bee4cb5057")
-	)
-	(via
 		(at 154.829999 166.9)
 		(size 0.45)
 		(drill 0.25)
@@ -249049,7 +249053,7 @@
 		(uuid "0feb81f8-5b02-451e-8766-ab6a891816c5")
 	)
 	(via
-		(at 130.918999 61.072)
+		(at 90.419 61.072)
 		(size 0.35)
 		(drill 0.2)
 		(layers "F.Cu" "B.Cu")
@@ -249921,7 +249925,7 @@
 		(uuid "288deb7c-22da-42a0-ae16-afc2d462c102")
 	)
 	(via
-		(at 90.419 61.072)
+		(at 76.919 61.072)
 		(size 0.35)
 		(drill 0.2)
 		(layers "F.Cu" "B.Cu")
@@ -250617,7 +250621,7 @@
 		(uuid "3bfbe36d-e463-41ab-8f7a-68f7ed0d7aad")
 	)
 	(via
-		(at 76.919 61.072)
+		(at 63.419 61.072)
 		(size 0.35)
 		(drill 0.2)
 		(layers "F.Cu" "B.Cu")
@@ -251745,7 +251749,7 @@
 		(uuid "5ef11da3-87b7-4ad8-bb01-6c3ee783fc0e")
 	)
 	(via
-		(at 128.495 144.426)
+		(at 109.995 144.426)
 		(size 0.35)
 		(drill 0.2)
 		(layers "F.Cu" "B.Cu")
@@ -252681,7 +252685,7 @@
 		(uuid "7ca49257-0bb4-4233-83d8-3b8b398a5f04")
 	)
 	(via
-		(at 111.386 78.535)
+		(at 128.495 144.426)
 		(size 0.35)
 		(drill 0.2)
 		(layers "F.Cu" "B.Cu")
@@ -252985,7 +252989,7 @@
 		(uuid "858b4b35-c792-4be3-b682-ed89a9a9af24")
 	)
 	(via
-		(at 109.995 144.426)
+		(at 91.495 144.426)
 		(size 0.35)
 		(drill 0.2)
 		(layers "F.Cu" "B.Cu")
@@ -255377,7 +255381,7 @@
 		(uuid "ce88de37-a3d8-49f0-956c-ca587e1ac924")
 	)
 	(via
-		(at 63.419 61.072)
+		(at 111.386 78.535)
 		(size 0.35)
 		(drill 0.2)
 		(layers "F.Cu" "B.Cu")
@@ -256113,6 +256117,14 @@
 		(uuid "e44e53a8-2a9d-43d9-8544-1cab31cbc91e")
 	)
 	(via
+		(at 130.918999 61.072)
+		(size 0.35)
+		(drill 0.2)
+		(layers "F.Cu" "B.Cu")
+		(net "GND")
+		(uuid "e4a18dbe-1004-4e82-9cab-fde1bd73c38e")
+	)
+	(via
 		(at 146.55 144.81)
 		(size 0.45)
 		(drill 0.25)
@@ -256225,7 +256237,7 @@
 		(uuid "e82bf3e4-6914-4201-af34-07d4b19174f2")
 	)
 	(via
-		(at 91.495 144.426)
+		(at 72.995 144.426)
 		(size 0.35)
 		(drill 0.2)
 		(layers "F.Cu" "B.Cu")

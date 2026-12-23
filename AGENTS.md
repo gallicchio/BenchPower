@@ -31,7 +31,7 @@ that touches the design, and read `git diff` afterwards.
     block; `gen/place/solve.py` solves them into `tiles.json`.
   - `gen/copper.py`: planes, pours, current paths, USB pairs' starts. `gen/silk.py`: text.
   - `gen/routes.json`: what the router laid (`tools/route.py`; [`tools/ROUTER.md`](tools/ROUTER.md)).
-    **After moving a part or changing a net, route again:** old routes are kept as they are.
+    **After moving a part or changing a net, route again** (`tools/route.py mend NET ...` for a few nets): old routes are kept as they are.
 - **Every check has a planted fault** that shows it can fail: `tools/check_board.py --planted`,
   `firmware/test/test_mutants.py`, `bringup/test_bringup.py`, `mfg/jlc_rotation.py`. A new
   check gets one too.
