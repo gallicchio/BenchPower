@@ -13,10 +13,14 @@ A second round is a later date and a second brief beside the first.
 
 ## Starting a reviewer
 
-    design_reviews/start_reviewer.sh gpt-6.3-astra GPT-6.3-Astra max 5000        # Copilot's model id, the name, effort, most AI credits
+    design_reviews/start_reviewer.sh gpt-6.3-astra GPT-6.3-Astra max 6000        # Copilot's model id, the name, effort, most AI credits
 
-- **It costs money:** on CostasLink-FMC one Astra run took 4,554 credits (about $46), Kimi 8,544, Grok 2,275. Look at what is left of the plan first
-  (`/usage` in an interactive `copilot`), and run two at a time at most.
+- **It costs money:** on CostasLink-FMC one Astra run took 4,554 credits (about $46), Kimi 8,544, Grok 2,275. Run two at a time at most, and count
+  other boards' runs on the same account. `/usage` in an interactive `copilot` shows the plan's credits only; what is left of the additional budget is on
+  GitHub's billing page.
+- **Before the first one, test the sandbox** with a cheap model: every write outside the reviewer's directory must be refused, `.git` included, and the brief's
+  recipe must run inside. The starter's head says what Copilot's settings need.
+- **Afterwards compare every repository** with its state before the run: HEAD, refs and `git status`.
 - **With any other agent:** start it in `~/pcbs/BenchPower` with a shell, tell it its model's name and version, and give it the brief.
 - **When it stops:** does `REPORT.md` exist, with a verdict? Before committing its directory take out data sheet text and page images, files over 300 kB, and
   full paths.
