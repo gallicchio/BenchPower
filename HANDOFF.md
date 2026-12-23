@@ -124,7 +124,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **`*IDN?`** answers `Gallicchio,BenchPower,<serial>,<firmware>` (BenchRF: the same with its name).
 - **A command that fails changes nothing and says nothing;** the error waits for `:SYSTem:ERRor?` in SCPI's form, with SCPI's numbers and this board's own from 101.
 - **The simulator's shape** (`firmware/test/simboard.py`, a pseudo-terminal and a side channel) and `firmware/build.py` came from BenchRF.
-- **USB identity:** pid.codes, one ID a board (Jason). 1209:0001, their test ID, until then. The request is to be drafted in `docs/usb/` and **not sent without Jason's word**.
+- **USB identity:** pid.codes, one ID a board (Jason); 1209:0001, their test ID, until then. **The request for both boards is drafted in `~/pcbs/BenchRF/docs/usb/`** (BenchRF 1209:BE4F, BenchPower 1209:BE50), for Jason to send once both repositories are public. It has not been sent.
 
 ### Decisions that are not obvious from the files
 

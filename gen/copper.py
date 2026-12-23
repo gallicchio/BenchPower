@@ -147,6 +147,9 @@ def power_pours(cu, pads):
     for n in range(1, 5):                                                     # the supplies' outputs stay on their own tile
         ps = [p for p in byn["SUP%d" % n] if p[0][0] in "JRCD" and re.match(r"^\D+3%d\d\d$" % n, p[0])]
         todo.append(("SUP%d" % n, OUTER, ps))
+        # the input's switching loop closes on the front: the upper MOSFET's drain and its capacitors' 12 V ends, not through the plane
+        todo.append(("12V", OUTER, [p for p in byn["12V"] if p[0] in ("Q3%d00" % n, "C3%d00" % n, "C3%d01" % n, "C3%d04" % n)]))
+    todo.append(("12V", OUTER, [p for p in byn["12V"] if p[0] in ("U220", "C261")]))      # and the 3.3 V converter's, for its 100 nF
     out = []
     for net, layers, ps in todo:
         m = WIDER.get(re.sub(r"\d", "#", net, count=1), 0.25)

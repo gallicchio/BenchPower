@@ -6,6 +6,8 @@
     pairs       D+ and D- of every USB pair equally long, within 2.5 mm from chip to chip (17 ps; USB 2.0 allows 100 ps in the cable alone)
     bypass      every capacitor that gen/place/tiles.py ties to a supply pin within 4 mm of it
     power       nothing of a net that carries amperes left to a thin track: every pad of it in one piece of copper with its pours
+    loops       the switching loop of every converter closed on the front: the switch and its input capacitors in one piece of the front's copper,
+                at both ends, and not through vias and a plane
     edge        copper 0.3 mm from the edge
 
 --planted runs each check on the board with a fault put in, and fails if it is not found. Runs inside KiCad's Python.
@@ -167,7 +169,7 @@ def power(board):
     """In every net that carries amperes, the pads that carry them (over 0.29 mm wide both ways, or a connector's) hang together through
     zones, pads and vias alone: take the tracks away and see."""
     out, n = [], 0
-    sensing = {f.GetReference() for f in board.GetFootprints() if f.GetValue().startswith(("INA226", "LM7480"))}
+    sensing = {f.GetReference() for f in board.GetFootprints() if f.GetValue().startswith(("INA226", "LM7480"))} | {"D202"}      # the gate's clamp
     nets = sorted({p.GetNetname() for f in board.GetFootprints() for p in f.Pads() if AMPS.match(p.GetNetname())})
     for net in nets:
         measured = sensing | ({"U3%s00" % net[3]} if net.startswith("SUP") else set())        # the converter's ISN pin
@@ -219,6 +221,39 @@ def power(board):
     return out, "%d nets" % n
 
 
+LOOPS = [("U220.3", "C261.1"), ("U220.4", "C261.2"), ("U210.8", "C230.1", "C231.1", "C233.1")]
+for _n in range(1, 5):
+    LOOPS += [tuple(x.replace("#", str(_n)) for x in t) for t in (("Q3#00.5", "C3#04.1", "C3#00.1", "C3#01.1"), ("Q3#01.1", "Q3#01.3", "C3#04.2", "C3#00.2", "C3#01.2"))]
+
+
+def loops(board):
+    pads = {}
+    for f in board.GetFootprints():
+        for p in f.Pads():
+            pads.setdefault("%s.%s" % (f.GetReference(), p.GetNumber()), []).append(p)
+    front, out = {}, []
+    for row in LOOPS:
+        net = pads[row[0]][0].GetNetname()
+        if net not in front:
+            front[net] = pcbnew.SHAPE_POLY_SET()
+            for z in board.Zones():
+                if not z.GetIsRuleArea() and z.GetNetname() == net and z.IsOnLayer(pcbnew.F_Cu):
+                    front[net].BooleanAdd(z.GetFilledPolysList(pcbnew.F_Cu))
+        on = {}
+        for w in row:
+            for p in pads[w]:
+                a = pcbnew.SHAPE_POLY_SET(); p.TransformShapeToPolygon(a, pcbnew.F_Cu, 0, mm(0.005), pcbnew.ERROR_OUTSIDE)
+                for i in range(front[net].OutlineCount()):
+                    if front[net].Outline(i).BBox().Intersects(a.BBox()):
+                        one = pcbnew.SHAPE_POLY_SET(); one.AddOutline(front[net].Outline(i)); one.BooleanIntersection(a)
+                        if one.OutlineCount():
+                            on.setdefault(w, set()).add(i)
+        for w in row[1:]:
+            if not on.get(w, set()) & on.get(row[0], set()):
+                out.append("%s: %s meets %s only through vias" % (net, w, row[0]))
+    return out, "%d ends of the converters' input loops" % len(LOOPS)
+
+
 def edge(board):
     ps = pcbnew.SHAPE_POLY_SET(); board.GetBoardPolygonOutlines(ps, True) if board.GetBoardPolygonOutlines.__doc__ and "bool" in board.GetBoardPolygonOutlines.__doc__ else board.GetBoardPolygonOutlines(ps)
     ps.Inflate(-mm(0.29), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, mm(0.01))
@@ -233,7 +268,7 @@ def edge(board):
     return ["copper within 0.3 mm of the edge at (%.1f, %.1f)" % B(cu.Outline(i).BBox().GetCenter()) for i in range(min(5, cu.OutlineCount()))], ""
 
 
-CHECKS = [("barrier", barrier), ("pairs", pairs), ("bypass", bypass), ("power", power), ("edge", edge)]
+CHECKS = [("barrier", barrier), ("pairs", pairs), ("bypass", bypass), ("power", power), ("loops", loops), ("edge", edge)]
 
 
 def plant(board):
@@ -250,6 +285,9 @@ def plant(board):
     c = board.FindFootprintByReference("C503"); c.SetPosition(pcbnew.VECTOR2I(mm(60), mm(40)))
     for z in list(board.Zones()):
         if z.GetNetname() == "SUP2" and "into" in z.GetZoneName():
+            board.Delete(z)
+    for z in list(board.Zones()):
+        if z.GetNetname() == "12V" and z.IsOnLayer(pcbnew.F_Cu) and z.HitTestFilledArea(pcbnew.F_Cu, board.FindFootprintByReference("C3204").FindPadByNumber("1").GetPosition(), 0):
             board.Delete(z)
     track("GND", (0.1, 70), (0.1, 72), pcbnew.B_Cu)
 
