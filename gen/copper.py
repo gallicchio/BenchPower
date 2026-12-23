@@ -142,7 +142,7 @@ def power_pours(cu, pads):
     for pat, layers in POURS:
         rx = re.compile("^" + pat.replace("#", r"\d") + "$")
         for net in sorted(n for n in byn if rx.match(n)):
-            ps = [p for p in byn[net] if (p[0], None) not in THIN and not re.match(r"^(U\d\d01|U1\d02|R\d\d\d\d)$", p[0] if min(p[5], p[6]) < 0.7 else "")]
+            ps = [p for p in byn[net] if (p[0], None) not in THIN and not re.match(r"^(U1[0-4]01|U2\d01|U1[5-8]02|R\d\d\d\d)$", p[0] if min(p[5], p[6]) < 0.7 else "")]
             todo.append((net, layers, ps))
     for n in range(1, 5):                                                     # the supplies' outputs stay on their own tile
         ps = [p for p in byn["SUP%d" % n] if p[0][0] in "JRCD" and re.match(r"^\D+3%d\d\d$" % n, p[0])]
@@ -170,14 +170,14 @@ FIELDS = [("12V_XT", THICK, [(129.2, 5.8), (138.2, 5.8), (138.2, 15.0), (129.2, 
 for _n in range(5, 9):
     _x = 88.0 + 18.5 * (_n - 5)
     FIELDS += [("VBUS%d" % _n, ["B.Cu"], [(_x + 5.2, 122.3), (_x + 13.7, 122.3), (_x + 13.7, 141.6), (_x + 5.2, 141.6)], (_x + 7.3, 122.8, _x + 8.6, 128.4), 0.9)]
-    FIELDS += [("VBUS%d" % _n, [], None, b, 0.9) for b in ((_x + 5.7, 136.6, _x + 8.5, 141.4), (_x + 10.1, 136.6, _x + 13.3, 141.4))]
+    FIELDS += [("VBUS%d" % _n, [], None, b, 0.9) for b in ((_x + 5.7, 136.6, _x + 8.5, 141.4), (_x + 10.1, 136.6, _x + 12.4, 141.4))]
 FIELDS.append(("12V", ["F.Cu", "B.Cu"], [(181.6, 121.4), (186.0, 121.4), (186.0, 127.4), (181.6, 127.4)], (182.0, 121.8, 185.7, 127.0), 0.9))      # the 5 V converter's input
 
 
 def fields(cu, v):
     for k, (net, layers, poly, (x0, y0, x1, y1), pitch) in enumerate(FIELDS):
         if poly:
-            cu.zone(net, layers, poly, 60 + k, clearance=0.2, width=0.25, name=net + " field")
+            cu.zone(net, layers, poly, 130 + k, clearance=0.2, width=0.25, name=net + " field")
         n = 0
         for j in range(int((y1 - y0) / pitch) + 1):
             for i in range(int((x1 - x0) / pitch) + 1):

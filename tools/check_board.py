@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""What KiCad's rules do not see, checked on the written board:  python3 tools/check_board.py [BOARD] [--planted]
+
+    barrier     no copper of the PC's side within 5 mm of the bench's, seen from above through all the layers (KiCad's clearance rule looks
+                at one layer at a time, and between two layers there are only 0.2 mm of glass)
+    pairs       D+ and D- of every USB pair equally long, within 2.5 mm from chip to chip (17 ps; USB 2.0 allows 100 ps in the cable alone)
+    bypass      every capacitor that gen/place/tiles.py ties to a supply pin within 4 mm of it
+    power       nothing of a net that carries amperes left to a thin track: every pad of it in one piece of copper with its pours
+    edge        copper 0.3 mm from the edge
+
+--planted runs each check on the board with a fault put in, and fails if it is not found. Runs inside KiCad's Python.
+"""
+import collections, math, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path[:0] = [HERE, os.path.join(ROOT, "gen"), os.path.join(ROOT, "gen", "place")]
+if "--inside" not in sys.argv:
+    import subprocess, kienv
+    r = subprocess.run(kienv.python() + [os.path.abspath(__file__), "--inside"] + sys.argv[1:], cwd=ROOT, text=True, capture_output=True)
+    print("\n".join(x for x in r.stdout.splitlines() if "Font '" not in x)); sys.stderr.write("\n".join(x for x in r.stderr.splitlines() if "Font '" not in x))
+    sys.exit(r.returncode)
+import pcbnew                                                                                              # noqa: E402
+import board_info as BI                                                                                    # noqa: E402
+mm, MM = pcbnew.FromMM, pcbnew.ToMM
+B = lambda v: (MM(v.x) - 50.0, MM(v.y) - 30.0)                                                             # noqa: E731
+BARRIER, SKEW, BYPASS = 5.0, 2.5, 4.0
+
+
+def side(f, p):
+    """The net that a pad counts as: a pin without one belongs to the side its part stands on (the isolator's pins 1 to 10 are the PC's)."""
+    n = p.GetNetname()
+    if n and not n.startswith("unconnected"):
+        return n
+    if f.GetReference() == "U100":
+        return "PC_" if int(p.GetNumber()) <= 10 else "bench"
+    return "PC_" if any(q.GetNetname().startswith("PC_") for q in f.Pads()) else "bench"
+
+
+def copper(board, want):
+    """Everything of the wanted nets, all layers pressed into one: tracks, vias, pads and filled zones."""
+    ps = pcbnew.SHAPE_POLY_SET()
+    for t in board.GetTracks():
+        if want(t.GetNetname()):
+            t.TransformShapeToPolygon(ps, t.GetLayer() if t.GetClass() != "PCB_VIA" else pcbnew.F_Cu, 0, mm(0.005), pcbnew.ERROR_OUTSIDE)
+    for f in board.GetFootprints():
+        for p in f.Pads():
+            if p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH and want(side(f, p)):
+                for layer in p.GetLayerSet().CuStack():
+                    p.TransformShapeToPolygon(ps, layer, 0, mm(0.005), pcbnew.ERROR_OUTSIDE)
+    for z in board.Zones():
+        if not z.GetIsRuleArea() and want(z.GetNetname()):
+            for layer in z.GetLayerSet().CuStack():
+                ps.BooleanAdd(z.GetFilledPolysList(layer))
+    ps.Simplify()
+    return ps
+
+
+def barrier(board):
+    pc = copper(board, lambda n: n.startswith("PC_"))
+    rest = copper(board, lambda n: not n.startswith("PC_"))
+    if pc.IsEmpty() or rest.IsEmpty():
+        return ["one side has no copper: nothing was checked"], ""
+    # the largest inflation of the PC's copper that still touches nothing: by halving
+    lo, hi = 0.0, 8.0
+    def touches(d):
+        a = pcbnew.SHAPE_POLY_SET(pc); a.Inflate(mm(d), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, mm(0.01)); a.BooleanIntersection(rest)
+        return a
+    for _ in range(10):
+        m = (lo + hi) / 2
+        lo, hi = (lo, m) if touches(m).OutlineCount() else (m, hi)
+    out = []
+    if lo < BARRIER - 0.01:
+        a = touches(BARRIER)
+        for i in range(min(6, a.OutlineCount())):
+            x, y = B(a.Outline(i).BBox().GetCenter()); out.append("bench copper %.2f mm at the nearest from the PC's, about (%.1f, %.1f)" % (lo, x, y))
+    return out, "%.2f mm between the two sides, through all layers" % lo
+
+
+def way(board, net):
+    """The length of a net's copper between the two of its chips and sockets that are farthest apart along it, vias counted as 1.6 mm."""
+    segs = [(B(t.GetStart()), B(t.GetEnd()), t.GetLayer()) for t in board.GetTracks() if t.GetNetname() == net and t.GetClass() != "PCB_VIA"]
+    vias = [B(t.GetPosition()) for t in board.GetTracks() if t.GetNetname() == net and t.GetClass() == "PCB_VIA"]
+    pads = [(f.GetReference(), p) for f in board.GetFootprints() for p in f.Pads() if p.GetNetname() == net]
+    chips = [q for q in pads if q[0][0] in "UJ"]
+    pads = chips if len({r for r, _ in chips}) > 1 else [q for q in pads if q[0][0] in "UJR"]             # a pair may end at its 27 ohm
+    key = lambda q, l: (round(q[0], 2), round(q[1], 2), l)                                                # noqa: E731
+    ends = {(q, l) for a, b, l in segs for q in (a, b)}
+    graph = collections.defaultdict(list)
+    def join(u, v, d):
+        graph[u].append((v, d)); graph[v].append((u, d))
+    for a, b, l in segs:
+        L = math.dist(a, b)
+        on = sorted({0.0, L} | {math.dist(a, q) for q, m in ends if m == l and abs(math.dist(a, q) + math.dist(q, b) - L) < 0.004} | {math.dist(a, q) for q in vias if abs(math.dist(a, q) + math.dist(q, b) - L) < 0.004})
+        at = [key((a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L), l) for t in on]
+        for (u, t), (v, w) in zip(zip(at, on), zip(at[1:], on[1:])):
+            join(u, v, w - t)
+    layers = {l for _, _, l in segs}
+    for q in vias:
+        for l in layers:
+            join(key(q, l), ("via", *q), 0.8)
+    for k, (ref, p) in enumerate(pads):
+        for q, l in ends:
+            if p.IsOnLayer(l) and p.HitTest(pcbnew.VECTOR2I(mm(50 + q[0]), mm(30 + q[1]))):
+                join(key(q, l), (ref, k), 0.0)
+    import heapq
+    best = 0.0
+    refs = sorted({r for r, _ in pads})
+    for r in refs:
+        dist, heap = {}, [(0.0, str(k), (r, k)) for k, (o, _) in enumerate(pads) if o == r]
+        while heap:
+            d, _, u = heapq.heappop(heap)
+            if u in dist:
+                continue
+            dist[u] = d
+            for v, w in graph[u]:
+                if v not in dist:
+                    heapq.heappush(heap, (d + w, str(v), v))
+        for o in refs:
+            ds = [dist[o, k] for k, (x, _) in enumerate(pads) if x == o and (o, k) in dist]
+            if o != r and not ds:
+                return None
+            if o != r:
+                best = max(best, min(ds))
+    return best
+
+
+def pairs(board):
+    """D+ and D- of every pair, each measured along its copper."""
+    names = {t.GetNetname() for t in board.GetTracks()}
+    out, worst, n = [], (0, "-"), 0
+    for dp in sorted(x for x in names if re.search(r"(_DP|_UDP)$", x)):
+        a, b = way(board, dp), way(board, dp[:-1] + "M")
+        n += 1
+        if a is None or b is None:
+            out.append("%s: a leg is not whole" % dp[:-3]); continue
+        worst = max(worst, (abs(a - b), dp[:-3]))
+        if abs(a - b) > SKEW:
+            out.append("%s: %.1f and %.1f mm" % (dp[:-3], a, b))
+    return out, "%d pairs, the least equal, %s, differs by %.1f mm" % (n, worst[1], worst[0])
+
+
+def bypass(board):
+    import floorplan, tiles
+    pad = {(f.GetReference(), p.GetNumber()): (B(p.GetPosition()), p.GetNetname(), max(MM(p.GetBoundingBox().GetWidth()), MM(p.GetBoundingBox().GetHeight())) / 2) for f in board.GetFootprints() for p in f.Pads()}
+    import blocks, model
+    T = tiles.tiles(blocks.build(model.Circuit("x")))
+    out, n, worst = [], 0, (0, "")
+    for name, add, _, _ in floorplan.PLACED:
+        for a, pa, b, pb, w in T[name]["springs"]:
+            if w < 4 or a[0] != "C":
+                continue
+            a, b = floorplan.rename(a, add), floorplan.rename(b, add)
+            (p, na, _), (q, nb, r) = pad[a, pa], pad[b, pb]
+            d = max(0.0, math.dist(p, q) - (r if r > 1 else 0)); n += 1
+            if na != nb:
+                out.append("%s.%s (%s) is tied to %s.%s (%s), another net" % (a, pa, na, b, pb, nb))
+            worst = max(worst, (d, "%s to %s.%s" % (a, b, pb)))
+            if d > BYPASS:
+                out.append("%s is %.1f mm from %s.%s (%s)" % (a, d, b, pb, na))
+    return out, "%d capacitors, the farthest %.1f mm (%s)" % (n, *worst)
+
+
+AMPS = re.compile(r"^(VBSW\d|VBUS\d|P\d_SW|OUT\d|S\d_SW\d|S\d_VO|SUP\d|SW_5V|5V_L|SW_3V3|12V_XT|12V_IN|12V_MID|12V_SW)$")
+
+
+def power(board):
+    """In every net that carries amperes, the pads that carry them (over 0.29 mm wide both ways, or a connector's) hang together through
+    zones, pads and vias alone: take the tracks away and see."""
+    out, n = [], 0
+    sensing = {f.GetReference() for f in board.GetFootprints() if f.GetValue().startswith(("INA226", "LM7480"))}
+    nets = sorted({p.GetNetname() for f in board.GetFootprints() for p in f.Pads() if AMPS.match(p.GetNetname())})
+    for net in nets:
+        measured = sensing | ({"U3%s00" % net[3]} if net.startswith("SUP") else set())        # the converter's ISN pin
+        layers = {}
+        for l in board.GetEnabledLayers().CuStack():
+            ps = pcbnew.SHAPE_POLY_SET()
+            for z in board.Zones():
+                if not z.GetIsRuleArea() and z.GetNetname() == net and z.GetLayerSet().Contains(l):
+                    ps.BooleanAdd(z.GetFilledPolysList(l))
+            layers[l] = ps
+        items = []                                                                    # (what, layers, position, polygon)
+        for f in board.GetFootprints():
+            for p in f.Pads():
+                if p.GetNetname() == net:
+                    items.append(("%s.%s" % (f.GetReference(), p.GetNumber()), p))
+        for t in board.GetTracks():
+            if t.GetClass() == "PCB_VIA" and t.GetNetname() == net:
+                items.append((None, t))
+        islands = [(l, i) for l, ps in layers.items() for i in range(ps.OutlineCount())]
+        up = list(range(len(items) + len(islands)))
+        def find(k):
+            while up[k] != k:
+                up[k] = up[up[k]]; k = up[k]
+            return k
+        shapes = {}
+        for k, (l, i) in enumerate(islands):
+            one = pcbnew.SHAPE_POLY_SET(); one.AddOutline(layers[l].Outline(i))
+            for h in range(layers[l].HoleCount(i)):
+                one.AddHole(layers[l].Hole(i, h), 0)
+            shapes[k] = one
+        for q, (what, it) in enumerate(items):
+            for k, (l, i) in enumerate(islands):
+                if it.IsOnLayer(l) and shapes[k].BBox().Intersects(it.GetBoundingBox()):
+                    ps = pcbnew.SHAPE_POLY_SET(); it.TransformShapeToPolygon(ps, l, 0, mm(0.005), pcbnew.ERROR_OUTSIDE); ps.BooleanIntersection(shapes[k])
+                    if ps.OutlineCount():
+                        up[find(q)] = find(len(items) + k)
+        groups = collections.defaultdict(list)
+        for q, (what, it) in enumerate(items):
+            if what and min(MM(it.GetBoundingBox().GetWidth()), MM(it.GetBoundingBox().GetHeight())) > 0.29 and what.split(".")[0] not in measured:
+                groups[find(q)].append(what)
+        n += 1
+        if len(groups) > 1:
+            big = max(groups.values(), key=len)
+            for g in groups.values():
+                if g is not big:
+                    small = [w for w in g if not re.match(r"^(R|C)", w)]
+                    if small:
+                        out.append("%s: %s not in one piece of copper with %s" % (net, " ".join(small), " ".join(big[:4])))
+    return out, "%d nets" % n
+
+
+def edge(board):
+    ps = pcbnew.SHAPE_POLY_SET(); board.GetBoardPolygonOutlines(ps, True) if board.GetBoardPolygonOutlines.__doc__ and "bool" in board.GetBoardPolygonOutlines.__doc__ else board.GetBoardPolygonOutlines(ps)
+    ps.Inflate(-mm(0.29), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, mm(0.01))
+    cu = pcbnew.SHAPE_POLY_SET()
+    for t in board.GetTracks():
+        t.TransformShapeToPolygon(cu, t.GetLayer() if t.GetClass() != "PCB_VIA" else pcbnew.F_Cu, 0, mm(0.005), pcbnew.ERROR_OUTSIDE)
+    for z in board.Zones():
+        if not z.GetIsRuleArea():
+            for l in z.GetLayerSet().CuStack():
+                cu.BooleanAdd(z.GetFilledPolysList(l))
+    cu.BooleanSubtract(ps)
+    return ["copper within 0.3 mm of the edge at (%.1f, %.1f)" % B(cu.Outline(i).BBox().GetCenter()) for i in range(min(5, cu.OutlineCount()))], ""
+
+
+CHECKS = [("barrier", barrier), ("pairs", pairs), ("bypass", bypass), ("power", power), ("edge", edge)]
+
+
+def plant(board):
+    """One fault for each check, on a copy in memory."""
+    info = board.GetNetInfo()
+    def track(net, a, b, layer, w=0.2):
+        t = pcbnew.PCB_TRACK(board); t.SetStart(pcbnew.VECTOR2I(mm(50 + a[0]), mm(30 + a[1]))); t.SetEnd(pcbnew.VECTOR2I(mm(50 + b[0]), mm(30 + b[1]))); t.SetLayer(layer); t.SetWidth(mm(w)); t.SetNet(info.GetNetItem(net)); board.Add(t)
+    track("GND", (12, 40), (12, 48), pcbnew.In2_Cu)                                      # an inner layer, under the PC's plane
+    for t in list(board.GetTracks()):                                                     # one leg of a pair goes a longer way round
+        if t.GetNetname() == "HD1_DP" and t.GetClass() != "PCB_VIA" and MM(t.GetLength()) > 8:
+            (x0, y0), (x1, y1) = B(t.GetStart()), B(t.GetEnd())
+            board.Delete(t); track("HD1_DP", (x0, y0), (x0 + 3, y0 + 3), pcbnew.F_Cu); track("HD1_DP", (x0 + 3, y0 + 3), (x1, y1), pcbnew.F_Cu)
+            break
+    c = board.FindFootprintByReference("C503"); c.SetPosition(pcbnew.VECTOR2I(mm(60), mm(40)))
+    for z in list(board.Zones()):
+        if z.GetNetname() == "SUP2" and "into" in z.GetZoneName():
+            board.Delete(z)
+    track("GND", (0.1, 70), (0.1, 72), pcbnew.B_Cu)
+
+
+def main():
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    board = pcbnew.LoadBoard(a[0] if a else BI.PCB)
+    planted = "--planted" in sys.argv
+    if planted:
+        before = {name: set(f(board)[0]) for name, f in CHECKS}
+        plant(board)
+    bad = 0
+    for name, f in CHECKS:
+        faults, note = f(board)
+        if planted:
+            faults = [x for x in faults if x not in before[name]]
+            bad += not faults
+            print("%-8s %s" % (name, "finds the planted fault: " + faults[0] if faults else "DOES NOT FIND THE PLANTED FAULT"))
+        else:
+            bad += bool(faults)
+            print("%-8s %s%s" % (name, "ok" if not faults else "%d FAULTS" % len(faults), "   " + note if note else ""))
+            for x in faults[:12]:
+                print("         " + x)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
