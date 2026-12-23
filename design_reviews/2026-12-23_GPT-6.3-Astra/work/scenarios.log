@@ -1,0 +1,100 @@
+
+Down-ramp
+:SUPP:CEIL 1,20;:SUPP:VOLT 1,20;:SUPP:CURR 1,3;:SUPP 1 ON -> []
+@skip 100 -> {}
+:SUPP:RAMP 1,0.1;:SUPP:VOLT 1,5;:SUPP:CURR 1,5;:SUPP:RAMP 1,0 -> []
+@load SUP1 4.2 -> {}
+@skip 1000 -> {}
+:BUDG? -> 34.2,228.0
+:SUPP:MODE? 1 -> RAMP
+:SUPP:VOLT? 1 -> 5.000
+=SUP1 -> [19.995, 4.7607]
+queue [] sim flags 
+
+Lock across controller restart
+:SUPP:CEIL 1,20;:SUPP:VOLT 1,20;:SUPP:CURR 1,3;:SUPP 1 ON -> []
+@skip 100 -> {}
+:PORT:UNL 5,ON -> []
+@restart -> {}
+:PORT:UNL? 5 -> OFF
+:SUPP:RAMP 1,0.1;:SUPP:VOLT 1,5;:PORT:SOUR 5,SUPP;:PORT 5 ON -> []
+@skip 120 -> {}
+:PORT:UNL? 5 -> OFF
+=USB5 -> [19.975, 0.0]
+queue [] sim flags 
+
+Lost live converter at adoption
+:SUPP:CEIL 1,20;:SUPP:VOLT 1,20;:SUPP:CURR 1,3;:SUPP 1 ON -> []
+@skip 100 -> {}
+@dead B 0x74 -> {}
+@restart -> {}
+@skip 200 -> {}
+:SUPP? 1 -> OFF
+:BUDG? -> 7.0,228.0
+=SUP1 -> [19.995, 0.0]
+queue [] sim flags 
+
+Ceiling across restart
+:SUPP:CEIL 1,3.3;:SUPP:VOLT 1,3.3;:SUPP 1 ON -> []
+@restart -> {}
+:SUPP:CEIL? 1 -> 5.300
+:SUPP:VOLT 1,5 -> []
+@skip 100 -> {}
+=SUP1 -> [4.999, 0.0]
+queue [] sim flags 
+
+Current codes
+:SUPP:VOLT 1,3.3;:SUPP:CURR 1,0.020 -> []
+:SUPP 1 ON -> [(-240, '-240,"Hardware error; SUP1 does not take its settings: off"')]
+:SUPP:CURR 1,0.026;:SUPP 1 ON -> []
+@load SUP1 40 -> {}
+@skip 200 -> {}
+:SUPP:CURR? 1 -> 0.026
+=SUP1 -> [2.0, 0.05]
+queue [] sim flags 
+Host absent after DROP during CYCLE: OUT1 12.0
+reset count 1
+ON [(102, '102,"All off; the PC went away"')]
+Ambiguous short form -108 8 OFF
+
+Invalid NTC
+:OUTP 1 ON -> []
+@temp 2 999 -> {}
+@skip 2300 -> {}
+*TST? -> 1
+:OUTPUT? 1 -> ON
+=OUT1 -> [12.0, 0.0]
+queue [(-330, '-330,"Self-test failed; TEMP2"')] sim flags 
+
+Marker
+@cc 5 A 5100 -> {}
+@cc 5 B 1000 -> {}
+:PORT 5 ON -> []
+:PORT:ATT? 5 -> BOTH
+:PORT:LEV? 5 -> 0.00,0.00,0.41,0.09
+queue [] sim flags 
+
+ADC2 lost after initialization
+@vin 9 12 -> {}
+:MEAS:IN? 9 -> 11.8859
+@dead ADC 2 -> {}
+:MEAS:IN? 9 -> 0.0000
+*TST? -> 1
+queue [(-330, '-330,"Self-test failed; ADC2"')] sim flags 
+
+Missing shared protection
+:OUTP 1 ON -> []
+@dead B 0x4a -> {}
+@skip 1000 -> {}
+:OUTPUT? 1 -> ON
+=OUT1 -> [12.0, 0.0]
+queue [(-240, '-240,"Hardware error; the input\'s monitor does not answer: its limit may be gone"')] sim flags 
+
+Dependent monitor lost on reboot
+:OUTP:LIM 1,0.1;:OUTP 1 ON -> []
+@forget B 0x40 -> {}
+@restart -> {}
+@skip 300 -> {}
+:OUTP:LIM? 1 -> 1.000
+=OUT1 -> [12.0, 0.0]
+queue [] sim flags 

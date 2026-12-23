@@ -1,0 +1,6 @@
+3 full-build
+3 ~/.local/kicad10/AppDir/AppRun python3.11
+3 python3 work/scenarios.py
+3 python3 work/scenarios.py
+3 python3 work/scenarios.py
+3 python3 work/scenarios.py
