@@ -43486,13 +43486,14 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R1108"
-			(at 0 0 0)
-			(layer "F.Fab")
+			(at -2.921428 0.037705 0)
+			(unlocked yes)
+			(layer "F.SilkS")
 			(uuid "9ac79388-d8f4-4ac2-81e5-619945af0633")
 			(effects
 				(font
-					(size 0.5 0.5)
-					(thickness 0.08)
+					(size 0.8 0.8)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -61984,14 +61985,13 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R720"
-			(at 2.50238 0.037705 90)
-			(unlocked yes)
-			(layer "F.SilkS")
+			(at 0 0 90)
+			(layer "F.Fab")
 			(uuid "a5d71661-c382-4ec6-be7a-25e256448610")
 			(effects
 				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
+					(size 0.5 0.5)
+					(thickness 0.08)
 				)
 			)
 		)
@@ -91644,13 +91644,14 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C1100"
-			(at 0 0 270)
-			(layer "F.Fab")
+			(at 0.037705 -2.721429 0)
+			(unlocked yes)
+			(layer "F.SilkS")
 			(uuid "c465c19d-8817-4247-9578-7b9eac75ebb4")
 			(effects
 				(font
-					(size 0.5 0.5)
-					(thickness 0.08)
+					(size 0.8 0.8)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -198222,6 +198223,28 @@
 			)
 		)
 	)
+	(gr_text "QWIIC 1"
+		(at 54.9 137.3 0)
+		(layer "F.SilkS")
+		(uuid "823de746-d5c6-4739-8502-92c42a01c08d")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "QWIIC 2"
+		(at 54.9 145.4 0)
+		(layer "F.SilkS")
+		(uuid "1465cfbc-ca93-4d7b-abc6-506038463c62")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "UART"
 		(at 54.35 102.6 0)
 		(layer "F.SilkS")
@@ -198346,7 +198369,7 @@
 	(gr_text "github.com/gallicchio/BenchPower"
 		(at 88.25 130.25 0)
 		(layer "F.SilkS")
-		(uuid "74d3136c-9cc8-4095-b7cf-b2cb7bc21c81")
+		(uuid "a1039a49-cf9e-430a-8523-ba2d6823e104")
 		(effects
 			(font
 				(size 1 1)
@@ -198379,7 +198402,7 @@
 	(gr_text "BOOT"
 		(at 110.2 93.5 0)
 		(layer "F.SilkS")
-		(uuid "b1341e07-9d93-46ce-b7ff-6926da5d7a9d")
+		(uuid "fb5a16b9-f230-4cfc-9800-f18608ec2411")
 		(effects
 			(font
 				(size 1 1)
@@ -198412,7 +198435,7 @@
 	(gr_text "RESET"
 		(at 124.6 80.05 0)
 		(layer "F.SilkS")
-		(uuid "91efb782-3689-4e04-9e3f-50cfcf06ee72")
+		(uuid "3a46c23f-37b7-4d29-91a7-27b14b1784d4")
 		(effects
 			(font
 				(size 1 1)
@@ -198533,7 +198556,7 @@
 	(gr_text "35V MAX"
 		(at 132.85 91.4 0)
 		(layer "F.SilkS")
-		(uuid "d15151eb-19b3-489f-9c19-ee050f3ca516")
+		(uuid "38227ac3-9352-4a5f-af58-c93accf3eec2")
 		(effects
 			(font
 				(size 1 1)
@@ -198742,7 +198765,7 @@
 	(gr_text "60V 0.8A"
 		(at 153.98 116.4 0)
 		(layer "F.SilkS")
-		(uuid "318f4f8f-8614-428b-a001-d02a02996afa")
+		(uuid "91efb782-3689-4e04-9e3f-50cfcf06ee72")
 		(effects
 			(font
 				(size 1 1)
@@ -198940,7 +198963,7 @@
 	(gr_text "35V MAX"
 		(at 164.05 91.4 0)
 		(layer "F.SilkS")
-		(uuid "23c8d652-7ecc-4a47-aacf-f98658bb0eac")
+		(uuid "318f4f8f-8614-428b-a001-d02a02996afa")
 		(effects
 			(font
 				(size 1 1)
@@ -199116,7 +199139,7 @@
 	(gr_text "2026-12-23   rev A"
 		(at 88 122.25 0)
 		(layer "F.SilkS")
-		(uuid "45c6c01b-3e32-40fe-b2b0-4c70e1963160")
+		(uuid "52eae63e-a752-4a94-9b62-0a8d9d57f076")
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -199127,7 +199150,7 @@
 	(gr_text "Jason Gallicchio and Claude"
 		(at 92.5 117.75 0)
 		(layer "F.SilkS")
-		(uuid "fb5a16b9-f230-4cfc-9800-f18608ec2411")
+		(uuid "74d3136c-9cc8-4095-b7cf-b2cb7bc21c81")
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -199146,32 +199169,10 @@
 			)
 		)
 	)
-	(gr_text "QWIIC 1"
-		(at 73.85 139.3 0)
-		(layer "F.SilkS")
-		(uuid "c972f48d-276f-43ff-b895-a065136185d6")
-		(effects
-			(font
-				(size 1.2 1.2)
-				(thickness 0.18)
-			)
-		)
-	)
-	(gr_text "QWIIC 2"
-		(at 73.85 147.4 0)
-		(layer "F.SilkS")
-		(uuid "bd97f33e-74af-41c8-a04b-5a4d7ee9641e")
-		(effects
-			(font
-				(size 1.2 1.2)
-				(thickness 0.18)
-			)
-		)
-	)
 	(gr_text "VOLTS IN 1-8"
 		(at 132.35 67.15 0)
 		(layer "F.SilkS")
-		(uuid "823de746-d5c6-4739-8502-92c42a01c08d")
+		(uuid "d15151eb-19b3-489f-9c19-ee050f3ca516")
 		(effects
 			(font
 				(size 1.2 1.2)
@@ -199182,7 +199183,7 @@
 	(gr_text "CONTACTS"
 		(at 153.98 93.4 0)
 		(layer "F.SilkS")
-		(uuid "38227ac3-9352-4a5f-af58-c93accf3eec2")
+		(uuid "00d6bd05-ea87-4f34-9807-1824774ceb9e")
 		(effects
 			(font
 				(size 1.2 1.2)
@@ -199193,7 +199194,7 @@
 	(gr_text "VOLTS IN 9-16"
 		(at 163.55 67.15 0)
 		(layer "F.SilkS")
-		(uuid "1465cfbc-ca93-4d7b-abc6-506038463c62")
+		(uuid "23c8d652-7ecc-4a47-aacf-f98658bb0eac")
 		(effects
 			(font
 				(size 1.2 1.2)
@@ -199358,7 +199359,7 @@
 	(gr_text "ALL OFF"
 		(at 121.15 94.15 0)
 		(layer "F.SilkS")
-		(uuid "00d6bd05-ea87-4f34-9807-1824774ceb9e")
+		(uuid "b1341e07-9d93-46ce-b7ff-6926da5d7a9d")
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -199567,7 +199568,7 @@
 	(gr_text "BenchPower"
 		(at 88 115.25 0)
 		(layer "F.SilkS")
-		(uuid "3a46c23f-37b7-4d29-91a7-27b14b1784d4")
+		(uuid "45c6c01b-3e32-40fe-b2b0-4c70e1963160")
 		(effects
 			(font
 				(size 3 3)

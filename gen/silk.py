@@ -211,7 +211,7 @@ def draw(board, P, B, fps, where, date):
     s.row(["SWD"] * 3, [at(r) for r in swd], (0, -6, 12, 6), 1.0, prefer=(4, -3), sizes=(0.8,))
     s.row(["UART"] * 3, [at(r) for r in uart + ["J301"]], (0, -6, 12, 6), 1.0, prefer=(4, -3), sizes=(0.8,))
     s.row(["CONTROLLER"], [at("J300")], (0, -8, 24, 14), 1.0, prefer=(8, 4), sizes=(0.8,))
-    s.row(["QWIIC 1", "QWIIC 2"], [at("J720"), at("J721")], (0, -7, 24, 7), 1.2, prefer=(6, -3.5), sizes=(1.0, 0.8))
+    s.row(["QWIIC 1", "QWIIC 2"], [at("J720"), at("J721")], (-2, -5, 4, -3), 1.0, prefer=(1, -4), sizes=(0.9, 0.8), step=0.1)
     s.row(["VOLTS IN 1-8", "VOLTS IN 9-16"], [pin["J600", "1"], pin["J601", "1"]], (-9, -9, 9, 24), 1.2, prefer=(1.3, -3), sizes=(1.0,))
     s.row(["35V MAX"] * 2, [pin["J600", "1"], pin["J601", "1"]], (-9, -9, 9, 24), 1.0, prefer=(1.3, 20))
     s.row(["CONTACTS"], [pin["J700", "1"]], (-9, -9, 9, 24), 1.2, prefer=(1.3, -3), sizes=(1.0,))
