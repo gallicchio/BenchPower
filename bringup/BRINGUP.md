@@ -12,7 +12,7 @@ Written by `bringup/run.py --write` from [`steps.py`](steps.py); do not edit. **
    - *Connect:* Nothing connected at all. A meter on ohms.
    - *Why that number:* A solder bridge on a rail is found here for nothing, and with power for the price of a board.
 2. **First power** (`first_power`, with a meter)
-   - *Connect:* The bench supply on the XT60: 12.0 V, limited to 2.0 A (filling the board takes 1.3 A for 20 ms; a lower limit makes it start over and over). No USB cable, nothing on any output.
+   - *Connect:* The bench supply on the XT60: 12.0 V, limited to 1.5 A (it fills the board with 0.2 A for a quarter of a second, then the converters start; a much lower limit makes it start over and over). No USB cable, nothing on any output.
    - *Why that number:* A blank controller, so only resistors hold the outputs off. Everything on 3.3 V takes 1.42 A at the very most with every port busy (docs/DESIGN_NUMBERS.md), 0.45 A of 12 V; with nothing running it must be less.
 3. **Who it is, and its own rails** (`itself`)
    - *Connect:* The PC's USB cable; the firmware loaded (picotool, or the BOOT button held while RUN is pressed).
@@ -47,7 +47,7 @@ Written by `bringup/run.py --write` from [`steps.py`](steps.py); do not edit. **
 | Step | Connect | Must be | Rests on |
 |---|---|---|---|
 | **Every USB port at 480 Mbit/s** | A USB 2.0 flash drive, moved from port to port, each USB-C port both ways round. `bringup/usb_walk.py` watches Linux and says which port it saw. | The drive appears at the hub port it is in, at 480 Mbit/s, and 64 MB read back without an error. With `:PORT:SWAP` on it must not appear. | The isolator, two hubs, the data switch and 60 mm of pair. A port that only comes up at 12 Mbit/s is a fault of the pair. |
-| **The probes** | `:PROBe:BOOT 1`, load Raspberry Pi's debugprobe, then a Pico on the SWD and UART sockets. | openocd reads the Pico's ID; text goes both ways. | Raspberry Pi's own firmware and pinout. |
+| **The probes** | `:PROBe:BOOT 1`, load `firmware/build-probe/debugprobe.uf2` (`python3 firmware/build.py --probe`; not the file Raspberry Pi offers, which is for an RP2040), then a Pico on the SWD and UART sockets. | openocd reads the Pico's ID; text goes both ways. | Raspberry Pi's own firmware and pinout. |
 | **20 V on every pin a board could put it on** | SUP2 at 20 V, 50 mA, through a lead, onto USB1's 5 V, D+ and D-, USB5's CC wires and OUT1, one after another. Then steps `itself` and `each_alone` again. | Nothing changes, and the PC's port never drops. | PLAN.md section 4, line by line. The last step: it may cost the board. |
 | **The barrier** | The bench supply's 32 V between the PC's shell and the unit's ground, through 1 M and a meter. | Under 1 uA; and USB keeps working with the bench's ground 32 V up. | ADuM3165, 3.75 kV; 5.05 mm of gap. Nobody claims more than was measured. |
 | **An hour of everything** | OUT1 and OUT2 at 3 A, SUP1 and SUP2 at 12 V and 4 A, USB1 to USB4 at 1.5 A, a fan off. | No part over 95 C by a thermal camera, no trip, 5 V over 5.0 V. | 4.5 W in a supply at 60 W and 1.8 W in the 5 V converter at 8 A, estimates. |

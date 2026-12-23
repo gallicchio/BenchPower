@@ -41,7 +41,7 @@ Not in rev A: USB 3, USB Power Delivery, flipping a USB-C plug, quiet analog rai
 ```
 
 1. **The power cell, twenty times.** A TPS259474L electronic fuse, a shunt, an INA226 monitor. The monitor's alarm pulls the fuse's own enable low, so a limit set by command trips in hardware, in a few hundred microseconds. The fuse's fixed limit stands behind it. Both latch.
-2. **Everything is off without firmware.** Every enable has a pull-down. The enables come from I2C expanders whose lines are inputs after power-up and after RESET. **The "all off" button is that RESET line,** and the 3.3 V converter's power-good holds it at power-up. The expanders keep their outputs while the controller restarts, so a firmware update does not power-cycle a board.
+2. **Everything is off without firmware.** Every enable has a pull-down. The enables come from I2C expanders whose lines are inputs after power-up and after RESET. **The "all off" button is that RESET line.** (The 3.3 V converter's power-good holds the first two hubs in reset until 3.3 V is up.) The expanders keep their outputs while the controller restarts, so a firmware update does not power-cycle a board.
 3. **USB-C VBUS has two sources:** the 5 V rail, and one programmable supply through a second fuse whose over-voltage lock-out opens at 5.7 V. **That lock-out is the interlock.** One line per port, off by default, disables it. Both fuses block reverse current.
 4. **A programmable supply goes straight to its jack,** not through a fuse, because the fuse cannot pass less than 2.7 V. The TPS55288 has its own limit (50 mA steps), its own discharge, and an output-enable bit that is 0 at power-up.
 5. **USB data: one chip a port,** the TS5USBC402 (20 V) or 400 (18 V). It disconnects D+ and D-, exchanges them, and shuts by itself when a board drives them above 4.8 V.
@@ -75,9 +75,9 @@ Ratings from the data sheets; nothing is measured. The first column is the last 
 | The board does | What takes it | Its rating |
 |---|---|---|
 | Shorts VBUS | the cell's fuse: fast trip at twice the limit in 0.5 us, then latched | 23 V, 5.5 A |
-| Puts 20 V on VBUS | both fuses block (output to 28 V, 21 V above the input at most); the monitor stands 40 V | OUT - IN is 15 V on the 5 V path |
+| Puts 20 V on VBUS | both fuses block (output to 28 V, 21 V above the input at most); the monitor stands 40 V | OUT - IN is 15 V on the 5 V path. With the unit off 21 V is the fuse's limit: 20 V, not more |
 | Puts 20 V on D+ or D- | the data switch opens at 4.8 V and stands it | 20 V (402), 18 V (400) |
-| Puts 20 V on CC | 2.2 k, then a clamp to 3.3 V: 7.3 mA, 116 mW | 0805, 125 mW |
+| Puts 20 V on CC | 2.2 k, then a clamp to 3.3 V: 7.3 mA, 116 mW | 0805, 125 mW. With the unit off: 155 mW, accepted |
 | Feeds current back | the fuse blocks it | true reverse blocking |
 | Anything worse | parts on this unit die; **the PC's side shares no copper with them** | 3.75 kV rms isolator, 5.05 mm of gap; we claim 60 V until tested |
 
@@ -87,7 +87,7 @@ Everything at once would ask 418 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 
 ## 6. The board
 
-**200 x 150 mm, six layers (JLCPCB's JLC06161H-7628), 1041 parts, all on the top.** The USB ports are on the front edge, the 12 V outputs and the input on the back, the supplies at the right end; the voltage inputs, contacts, debug sockets and the PC's USB-C are at the left end and in the middle. Six layers because the data switch's inner balls need filled vias in their pads, which JLCPCB includes at six layers, and because 20 A and eight 480 Mbit/s pairs both want planes.
+**200 x 150 mm, six layers (JLCPCB's JLC06161H-7628), 1056 parts, all on the top.** The USB ports are on the front edge, the 12 V outputs and the input on the back, the supplies at the right end; the voltage inputs, contacts, debug sockets and the PC's USB-C are at the left end and in the middle. Six layers because the data switch's inner balls need filled vias in their pads, which JLCPCB includes at six layers, and because 20 A and eight 480 Mbit/s pairs both want planes.
 
 **The barrier:** 5.05 mm between the PC's copper and the bench's, seen from above through all layers (`tools/check_board.py`, which fails the build under 5 mm), with nothing across it but the ADuM3165 and no mounting hole on the PC's side.
 
@@ -97,7 +97,7 @@ Everything at once would ask 418 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 
 | | State |
 |---|---|
-| Data sheets of the main parts | read ([`docs/DATASHEETS.md`](docs/DATASHEETS.md) says which are not) |
+| Data sheets of the main parts | read ([`docs/DATASHEETS.md`](docs/DATASHEETS.md) says what was read in each) |
 | Design arithmetic (`gen/design.py`) | 29 checks pass |
 | Circuit model and its checks (`gen/build_model.py`) | 0 errors in five power states |
 | Schematic drawn from the model and read back (`gen/draw.py`) | 9 sheets; KiCad's netlist equals the model's; ERC clean |
@@ -107,17 +107,17 @@ Everything at once would ask 418 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 | Routing | under way |
 | Release files (`mfg/make_release.py`) | written, tried on the unrouted board |
 | Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 11 steps with a runner, 5 for a person; rehearsed on the simulated board, 10 planted faults found |
-| Reviews | |
+| Reviews ([`docs/reviews/`](docs/reviews/README.md)) | the circuit: 13 findings, 9 fixed; the layout: after routing |
 | **Stop for Jason before the order** | |
 
 ## 8. Risks, largest first
 
 1. **480 Mbit/s through an isolator, two hubs and a data switch on a first board.** The controller hangs on hub 0 and the probes behind one hub more, neither through a data switch: if they work and a port does not, the fault is in that port's switch or hub.
-2. **Size.** 1041 parts, of 108 order codes. Repeated tiles, laid once, keep it possible.
+2. **Size.** 1056 parts, of about 110 order codes. Repeated tiles, laid once, keep it possible.
 3. **Four switching supplies beside USB.** Opposite ends of the board.
 4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
 5. **Cost.** About $707 of goods and $1,013 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $248 of it is duty). The brief guessed $700.
-6. **Ratings taken from a seller's listing.** The input MOSFETs' safe operating area and the USB-A sockets' 1.5 A (the ports go to 2 A) are the two to look up before the order ([`docs/DATASHEETS.md`](docs/DATASHEETS.md)).
+6. **The USB-A sockets are rated 1.5 A** and the ports go to 2 A when asked (0.5 A after a reset).
 7. **Heat:** 4.5 W a supply at 60 W (*est.*), 2.6 W in the 5 V converter at 10 A.
 
 ## 9. Questions

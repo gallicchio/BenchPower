@@ -227,7 +227,7 @@ BY_HAND = [
     ("Every USB port at 480 Mbit/s", "A USB 2.0 flash drive, moved from port to port, each USB-C port both ways round. `bringup/usb_walk.py` watches Linux and says which port it saw.",
      "The drive appears at the hub port it is in, at 480 Mbit/s, and 64 MB read back without an error. With `:PORT:SWAP` on it must not appear.",
      "The isolator, two hubs, the data switch and 60 mm of pair. A port that only comes up at 12 Mbit/s is a fault of the pair."),
-    ("The probes", "`:PROBe:BOOT 1`, load Raspberry Pi's debugprobe, then a Pico on the SWD and UART sockets.", "openocd reads the Pico's ID; text goes both ways.", "Raspberry Pi's own firmware and pinout."),
+    ("The probes", "`:PROBe:BOOT 1`, load `firmware/build-probe/debugprobe.uf2` (`python3 firmware/build.py --probe`; not the file Raspberry Pi offers, which is for an RP2040), then a Pico on the SWD and UART sockets.", "openocd reads the Pico's ID; text goes both ways.", "Raspberry Pi's own firmware and pinout."),
     ("20 V on every pin a board could put it on", "SUP2 at 20 V, 50 mA, through a lead, onto USB1's 5 V, D+ and D-, USB5's CC wires and OUT1, one after another. Then steps `itself` and `each_alone` again.",
      "Nothing changes, and the PC's port never drops.", "PLAN.md section 4, line by line. The last step: it may cost the board."),
     ("The barrier", "The bench supply's 32 V between the PC's shell and the unit's ground, through 1 M and a meter.", "Under 1 uA; and USB keeps working with the bench's ground 32 V up.", "ADuM3165, 3.75 kV; 5.05 mm of gap. Nobody claims more than was measured."),

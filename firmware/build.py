@@ -4,6 +4,8 @@
     python3 firmware/build.py               build/benchpower.uf2 for the board, build-host/benchpower-sim for a PC
     python3 firmware/build.py --host        the simulator only: needs gcc and nothing else
     python3 firmware/build.py --test        both, and every test
+    python3 firmware/build.py --probe       build-probe/debugprobe.uf2, Raspberry Pi's debugprobe for the two debug probes (fetches it, and
+                                            a second Pico SDK, from GitHub the first time)
 
 The board's part needs arm-none-eabi-gcc 12 or later and cmake: the system's are taken first (/usr/bin), because other tools bring old ones
 along on PATH. The Pico SDK (2.1.1, with TinyUSB) goes into firmware/.deps/, which git ignores: copied from a GPiBridge repository beside
@@ -11,6 +13,7 @@ this one if it has it, otherwise fetched from GitHub. No picotool: the .uf2 is p
 """
 import argparse
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -110,6 +113,50 @@ def target():
         rel(os.path.join(OUT, "benchpower.uf2")), len(data), FLASH_SIZE, 100 * len(data) / FLASH_SIZE, ram, RAM_SIZE, 100 * ram / RAM_SIZE, stack), flush=True)
 
 
+PROBE = {"debugprobe": ("https://github.com/raspberrypi/debugprobe.git", "262f9625d75a2bad8d76cc228ee5e21ca3a64d3a", ["freertos"]),
+         "pico-sdk-2.3.0": ("https://github.com/raspberrypi/pico-sdk.git", "2.3.0", ["lib/tinyusb"])}
+
+
+def fetch(name):
+    """One repository at one commit or tag, with the submodules named, into .deps/."""
+    url, at, subs = PROBE[name]
+    d, git = os.path.join(HERE, ".deps", name), ["git", "-c", "http.userAgent=git", "-c", "advice.detachedHead=false"]
+    if os.path.exists(os.path.join(d, ".complete")):
+        return d
+    print("%s %s: from GitHub" % (name, at[:12]), flush=True)
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    run(["git", "-C", d, "init", "--quiet"])
+    run([*git, "-C", d, "fetch", "--quiet", "--depth", "1", url, at])
+    run([*git, "-C", d, "checkout", "--quiet", "FETCH_HEAD"])
+    run([*git, "-C", d, "remote", "add", "origin", url])
+    for sub in subs:
+        run([*git, "-C", d, "submodule", "--quiet", "update", "--init", "--depth", "1", sub])
+    if name == "debugprobe":
+        run([*git, "-C", os.path.join(d, "freertos"), "submodule", "--quiet", "update", "--init", "--depth", "1", "portable/ThirdParty/Community-Supported-Ports"])
+    open(os.path.join(d, ".complete"), "w").close()
+    return d
+
+
+def probe():
+    """Raspberry Pi's debugprobe, unchanged, for this board's two probes: boards/benchpower_probe.h says it is their Debug Probe."""
+    src, kit, out = fetch("debugprobe"), fetch("pico-sdk-2.3.0"), os.path.join(HERE, "build-probe")
+    text = open(os.path.join(src, "include", "board_debug_probe_config.h")).read()
+    theirs = {k: eval(v, {"PROBE_PIN_OFFSET": 12}) for k, v in re.findall(r"#define PROBE_(PIN_SW\w+|UART_[TR]X) (.+)", text)}
+    sys.path.insert(0, os.path.join(ROOT, "gen"))
+    import pins
+    ours = {("UART_" if s in ("TX", "RX") else "PIN_") + s: g for g, s in pins.PROBE.items()}
+    if theirs != ours:
+        sys.exit("debugprobe's pins %s are not this board's %s" % (theirs, ours))
+    run(["cmake", "-S", src, "-B", out, "-DPICO_SDK_PATH=" + kit, "-DPICO_TOOLCHAIN_PATH=/usr", "-DPICO_BOARD=benchpower_probe",
+         "-DPICO_BOARD_HEADER_DIRS=" + os.path.join(HERE, "boards"), "-DPICO_NO_PICOTOOL=1", "-DPICO_NO_UF2=1"], env=dict(ENV, PICO_SDK_PATH=kit))
+    run(["cmake", "--build", out, "-j", str(os.cpu_count() or 4)])
+    data = open(os.path.join(out, "debugprobe_on_benchpower_probe.bin"), "rb").read()
+    with open(os.path.join(out, "debugprobe.uf2"), "wb") as f:
+        f.write(uf2(data))
+    print("%s: %d bytes, pins as gen/pins.py has them" % (rel(os.path.join(out, "debugprobe.uf2")), len(data)))
+
+
 def test():
     r = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", os.path.join(HERE, "test")])
     return r.returncode
@@ -119,7 +166,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", action="store_true", help="the simulator only")
     ap.add_argument("--test", action="store_true", help="and run every test")
+    ap.add_argument("--probe", action="store_true", help="the debug probes' firmware, and nothing else")
     a = ap.parse_args()
+    if a.probe:
+        return probe()
     tables()
     print("%s: the simulated board" % rel(host()), flush=True)
     if not a.host:

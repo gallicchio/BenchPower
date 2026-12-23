@@ -25,7 +25,16 @@ runner are BenchRF's.
 It models each chip from its data sheet at the ends of the controller's buses, wired as the schematic's netlist says: the expanders with their reset, the
 monitors with alarms that latch and pull an enable low, fuses that rise, limit and latch, converters that forget their registers when disabled. `help` on its
 standard input lists what can be connected and broken. It counts what must never happen (a CC pull-up driven low, an alarm cleared under a live
-enable, a locked port above 5.9 V, ...), and every test ends by asking for the count. `test/test_mutants.py` breaks the firmware in 37 places and checks that a test notices each.
+enable, a locked port above 5.9 V, ...), and every test ends by asking for the count. `test/test_mutants.py` breaks the firmware in 38 places and checks that a test notices each.
+
+## The two debug probes
+
+    python3 firmware/build.py --probe        writes build-probe/debugprobe.uf2
+
+They run Raspberry Pi's own [debugprobe](https://github.com/raspberrypi/debugprobe), unchanged and pinned to one commit. The files they offer are for an RP2040,
+or for a Pico 2 with other pins; `boards/benchpower_probe.h` describes this board's RP2354A as a Debug Probe, and the build stops if the pins differ from
+`gen/pins.py`. **It has run on nothing yet.** `:PROBe:BOOT 1` makes a probe a drive to copy the file to. It keeps Raspberry Pi's USB IDs, which is what openocd
+looks for.
 
 ## What no test has run
 
