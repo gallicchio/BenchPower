@@ -12,14 +12,14 @@ All paths are relative to `$HOME`, or to this repository when they have no `~`. 
 
 - **Nothing is designed.** This repository holds a brief ([`PLAN.md`](PLAN.md)), its sources ([`docs/EVIDENCE.md`](docs/EVIDENCE.md)), the chat log, licences and this file. There is no generator, no schematic and no firmware.
 - **Jason has given the word to design.** Prompt 1 of [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md): "Start the two projects in ~/pcbs/ with instructions for two different agents that will pick up there and start the actual design work."
-- **There is no git remote yet.** Jason: "Once those directories are in place, I'll create github projects and tell the other agents to make those the remote." Commit locally until he does.
+- **The git remote is set and nothing is pushed yet.** `origin` is `git@github.com:gallicchio/BenchPower.git`; Jason created the GitHub project on 2026-12-23 (Prompt 6) and it was empty when checked. `git remote -v` shows it; if the sync did not carry that setting to `bell`, run `git remote add origin git@github.com:gallicchio/BenchPower.git`. The session that set it was asked for the remote only, so the first push is yours: `git push -u origin main`, at your first milestone and after the check in [`AGENTS.md`](AGENTS.md) under Git.
 - **You run on `bell`,** the bench PC (Jason, Prompt 4). The planning session ran on another computer that cannot reach the lab's network. So nothing below was tried on the bench, and no instrument was touched.
 - **A second agent is starting BenchRF at the same time,** in `~/pcbs/BenchRF`. What the two share is in "Shared with BenchRF" below.
 
 ### Read first, in this order
 
 1. [`AGENTS.md`](AGENTS.md) here.
-2. [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md): the two prologues and Prompts 1 to 5. They are Jason's own words about this board.
+2. [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md): the two prologues and Prompts 1 to 6. They are Jason's own words about this board.
 3. [`PLAN.md`](PLAN.md), then [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 4. `~/pcbs/ai-pcb-design/AGENTS.md`, and what its table lists for "First session on a board". Then `power`, `fast-digital` (for USB) and `standards` before the schematic.
 5. `~/mudd/lab-instrument-control/AGENTS.md`: the bench's rules, and what is on `bell`'s bench.
@@ -30,7 +30,7 @@ All paths are relative to `$HOME`, or to this repository when they have no `~`. 
 |---|---|
 | `~/mudd/other/big-plans/self-driving-bench/PLAN.md` | The plan for the whole bench: both boards, the software layer, cameras, the order of work. Sections 3 (rules common to the units), 4B (this board) and 4G (the software) matter here. **Where it differs from this repository's `PLAN.md`, this repository is newer** |
 | `~/mudd/other/big-plans/self-driving-bench/EVIDENCE_2026-12-22.md` | Every source behind that plan: counts, stock tables, prices, what was not verified |
-| `~/mudd/other/big-plans/CLAUDE_CHAT.md` | The planning conversation: Prompts 38 to 44 and their responses |
+| `~/mudd/other/big-plans/CLAUDE_CHAT.md` | The planning conversation: Prompts 38 to 45 and their responses |
 | `~/mudd/other/big-plans/PROJECTS.md` | Jason's list of projects; this bench is its item 33. Private: do not copy from it into this repository |
 
 That directory is not public and is not yours to edit, except to correct the bench plan when this board proves it wrong (say so in `PROJECTS.md`'s change log).
@@ -100,7 +100,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 `~/pcbs/ai-pcb-design/guide/working/with-the-owner.md` has it all. The points that bite soonest:
 
-- **Log every prompt verbatim,** with your response and the real time range, in `CLAUDE_CODE_CHAT.md`. The next entry is Prompt 6.
+- **Log every prompt verbatim,** with your response and the real time range, in `CLAUDE_CODE_CHAT.md`. The next entry is Prompt 7.
 - **Be opinionated.** Every number has its source or is marked as an estimate.
 - **He follows from another device and reads on a phone.** Keep bench instructions to the one next thing.
 - **Sub-agents:** keep batches small and say the cost first. A burst of 23 once hit his plan's limit.
