@@ -73,7 +73,7 @@ USB2514B = ic("USB2514B", """1 DN1_N usb; 2 DN1_P usb; 3 DN2_N usb; 4 DN2_P usb;
     sup=dict(VDDA33=(3.0, 3.6, 4.6), VDD33=(3.0, 3.6, 4.6)), ma=dict(VDD33=155), desc="4-port USB 2.0 hub", cite="DS00001692C")
 TS5USBC = ic("TS5USBC402", """A1 SEL1 in; B2 SEL2 in; B4 OE in; A4 FLT pas; B1 VCC pwr; B3 GND gnd
     A2 D_P usb; A3 D_N usb; C3 D1_P usb; C4 D1_N usb; C1 D2_P ana; C2 D2_N ana""",
-    OWN + "Texas_YFP0012_DSBGA-12_1.2x1.6mm_P0.4mm", "C2872261", dom="VCC", mpn="TS5USBC402IYFPR",
+    OWN + "Texas_YFP0012_DSBGA-12_1.2x1.6mm_P0.4mm", "C2872261", dom="VCC", mpn="TS5USBC402YFPR",
     sup=dict(VCC=(2.3, 5.5, 6.0)), ma=dict(VCC=0.1),
     spec={k: dict(vih=Level(v=1.4), vil=Level(v=0.5)) for k in ("SEL1", "SEL2", "OE")},
     desc="USB 2.0 cross switch, 20 V on the connector's side", cite="SCDS375A")
@@ -146,9 +146,9 @@ RP2354A = ic("RP2354A", "; ".join("%d GPIO%d io" % (p, g) for g, p in GPIO_PIN.i
     USB_OTP_VDD=(3.0, 3.6, 3.63), QSPI_IOVDD=(3.0, 3.6, 3.63)), ma=dict(IOVDD=50), desc="microcontroller, 2 MB flash inside", cite="RP2350 data sheet")
 
 
-def crystal(value, lcsc):
-    return ic(value, "1 X1 pas; 3 X2 pas; 2,4 GND gnd", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", lcsc, prefix="Y", desc="crystal")
-X12, X24 = crystal("12MHz", "C20625731"), crystal("24MHz", "C70583")
+def crystal(value, lcsc, mpn):
+    return ic(value, "1 X1 pas; 3 X2 pas; 2,4 GND gnd", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", lcsc, prefix="Y", mpn=mpn, desc="crystal")
+X12, X24 = crystal("12MHz", "C20625731", "ABM8-272-T3"), crystal("24MHz", "C70583", "X322524MMB4SI")
 
 # ---- connectors -----------------------------------------------------------------------------------------------------
 def conn(value, pins, fp, lcsc, desc, mpn=None, prefix="J"):

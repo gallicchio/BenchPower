@@ -198,9 +198,9 @@ def main():
         else:
             keepout(board, "PC side", copper.PC_HOLE[0][0], copper.PC_HOLE[0][1], copper.PC_HOLE[2][0], copper.PC_HOLE[2][1])
     if not router:
-        import datetime, silk
+        import silk
         seed("silkscreen")
-        s, shown = silk.draw(board, P, B, fps, where, datetime.date.today().isoformat())
+        s, shown = silk.draw(board, P, B, fps, where, BI.DATE)
         print("   silkscreen: %d labels, %d of %d references beside their parts" % (s.n, shown, len(fps)) + "".join("\n   SILK: " + p for p in s.problems))
     board.BuildConnectivity()
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
@@ -209,7 +209,7 @@ def main():
     board.Save(path)
     project.write(path, barrier=router is None)
     print("board: %d parts, %d tracks, %d vias, %d zones -> %s" % (len(fps), cu.n["track"], cu.n["via"], cu.n["zone"], os.path.relpath(path, ROOT)))
-    return 0
+    return 1 if not router and s.problems else 0
 
 
 if __name__ == "__main__":

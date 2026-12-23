@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""KiCad's design-rule check, counted and listed:  python3 tools/drc.py BOARD [--parity] [--list KIND] [--max N]"""
+"""KiCad's design-rule check, counted and listed:  python3 tools/drc.py BOARD [--parity] [--strict] [--list KIND] [--max N]
+
+--strict exits 1 on any error, any unconnected item, any difference from the schematic, and any warning whose kind ALLOWED does not explain."""
 import collections, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import kienv                                                                                               # noqa: E402
+
+
+ALLOWED = {}                                                                # kind of warning: why it may stay
 
 
 def drc(pcb, parity=False):
@@ -31,6 +36,9 @@ def main():
             print("  %s" % v["description"][:150])
             for i in v["items"][:2]:
                 print("      (%.2f, %.2f) %s" % (i["pos"]["x"] - 50, i["pos"]["y"] - 30, i["description"][:120]))
+    if "--strict" in a:
+        left = [v for v in d["violations"] if v["severity"] == "error" or v["type"] not in ALLOWED]
+        return 1 if left or d.get("unconnected_items") or d.get("schematic_parity") else 0
     return 0
 
 

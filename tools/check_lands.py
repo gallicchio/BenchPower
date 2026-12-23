@@ -44,7 +44,7 @@ def main():
         if code and (foot, code) not in done:
             done.add((foot, code))
             k = [dict(number=p[0], type="np_thru_hole" if p[6] else ("thru_hole" if p[5] else "smd"), x=p[1], y=p[2], w=p[3], h=p[4], drill=p[5], layers=["F.Cu"]) for p in pads if p[0] or p[5]]
-            inst = dict(ref=value, at=[0.0, 0.0, 0.0], layer="F.Cu", pads=k)
+            inst = dict(ref=value, short=foot.split(":")[1], at=[0.0, 0.0, 0.0], layer="F.Cu", pads=k)
             try:
                 probs, lp, _ = fc.check(code, [inst], [(p[1], p[2], p[5]) for p in pads if p[5]], "--refresh" in sys.argv)
                 say += [(t, m) for t, m in probs if t != "datum"]
