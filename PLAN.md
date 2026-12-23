@@ -56,15 +56,17 @@ Not in rev A: USB 3, USB Power Delivery, flipping a USB-C plug, quiet analog rai
 
 ### Lines from the expanders
 
-| | Bus | Address | Lines |
-|---|---|---|---|
-| X1 | A | 0x20 | 5 V enables 1..8, supply-to-VBUS enables 5..8, over-voltage unlocks 5..8 |
-| X2 | A | 0x21 | data off 1..8, D+/D- exchange 1..8 |
-| X3 | B | 0x20 | 12 V enables 1..8, supply enables 1..4, Qwiic power 1..2, hub A and C resets |
-| X4 | B | 0x21 | CC pull-ups, ports 5 and 6 (12); contacts 1..4 |
-| X5 | A | 0x76 | CC pull-ups, ports 7 and 8 (12); contacts 5..8 |
+Each chip stands beside what it switches ([`gen/pins.py`](gen/pins.py) is the source; `tools/assign_pins.py` chooses which line goes where, so that no two wires cross).
 
-Bus A also has the USB monitors, the 5 V rail's, and supplies 1 and 2; bus B the 12 V outputs' monitors, the input's, and supplies 3 and 4. Each TPS55288 takes 0x74 or 0x75, so two fit on a bus.
+| | Bus | Address | Switches |
+|---|---|---|---|
+| X1 | A | 0x20 | USB1 to USB4: 5 V, data, D+/D- exchange; both Qwiic supplies; the resets of hubs A and C |
+| X2 | A | 0x21 | USB5 and USB6: CC pull-ups, data, exchange |
+| X5 | A | 0x76 | USB7 and USB8: the same |
+| X3 | B | 0x20 | the eight 12 V outputs, the eight contacts |
+| X4 | B | 0x21 | USB5 to USB8: 5 V, supply-to-VBUS, over-voltage unlock; the four supplies |
+
+Bus A also has the USB ports' monitors, the 5 V rail's, and supplies 3 and 4; bus B the 12 V outputs' monitors, the input's, and supplies 1 and 2. Each TPS55288 takes 0x74 or 0x75, so two fit on a bus.
 
 ## 4. What a board can do to a port, and what takes it
 
@@ -85,29 +87,36 @@ Everything at once would ask 418 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 
 ## 6. The board
 
-About 200 x 150 mm, six layers, parts on one side (*est.*). USB on the front edge, the 12 V outputs and the input on the back, the supplies on one end, the headers, debug sockets and the PC's USB-C on the other. Six layers because the data switch's inner balls need filled vias in their pads, which JLCPCB includes at six layers, and because 20 A and eight 480 Mbit/s pairs both want planes.
+**200 x 150 mm, six layers (JLCPCB's JLC06161H-7628), 1041 parts, all on the top.** The USB ports are on the front edge, the 12 V outputs and the input on the back, the supplies at the right end; the voltage inputs, contacts, debug sockets and the PC's USB-C are at the left end and in the middle. Six layers because the data switch's inner balls need filled vias in their pads, which JLCPCB includes at six layers, and because 20 A and eight 480 Mbit/s pairs both want planes.
 
-**The barrier:** 5.3 mm or more, on every layer, with nothing across it but the ADuM3165, no mounting hole on the PC's side, and a check that fails the build.
+**The barrier:** 5.05 mm between the PC's copper and the bench's, seen from above through all layers (`tools/check_board.py`, which fails the build under 5 mm), with nothing across it but the ADuM3165 and no mounting hole on the PC's side.
+
+**How it is laid.** Each block is a tile, solved once by annealing (`gen/place/`) and copied; the planes, the currents' pours and the USB pairs are planned by `gen/copper.py`; a router does the rest (`tools/route.py`), and its result is kept in `gen/routes.json`.
 
 ## 7. Order of work, and where it stands
 
 | | State |
 |---|---|
-| Data sheets of the main parts | read |
+| Data sheets of the main parts | read ([`docs/DATASHEETS.md`](docs/DATASHEETS.md) says which are not) |
 | Design arithmetic (`gen/design.py`) | 27 checks pass |
-| Circuit model and its checks (`gen/build_model.py`) | next |
-| Schematic drawn from the model and read back | |
-| Firmware, simulated board, bench test table | |
-| Placement, routing, gates, reviews, release | |
+| Circuit model and its checks (`gen/build_model.py`) | 0 errors in five power states |
+| Schematic drawn from the model and read back (`gen/draw.py`) | 9 sheets; KiCad's netlist equals the model's; ERC clean |
+| Firmware and simulated board | 0.1.0; 37 tests pass, and 37 planted faults are found |
+| Driver for the bench PC | written, in `lab-instrument-control/bench/`; tested on the simulator |
+| Placement, planned copper, silkscreen | done; drop and heating checked (`sim/pi/dc.py`) |
+| Routing | under way |
+| Release files (`mfg/make_release.py`) | written, tried on the unrouted board |
+| Bench test table, reviews | |
 | **Stop for Jason before the order** | |
 
 ## 8. Risks, largest first
 
-1. **480 Mbit/s through an isolator, two hubs and a data switch on a first board.** One USB-A port gets a bypass footprint round its data switch, for comparison.
-2. **Size.** About 900 parts (*est.*). Repeated tiles, laid once, keep it possible.
+1. **480 Mbit/s through an isolator, two hubs and a data switch on a first board.** The controller hangs on hub 0 and the probes behind one hub more, neither through a data switch: if they work and a port does not, the fault is in that port's switch or hub.
+2. **Size.** 1041 parts, of 108 order codes. Repeated tiles, laid once, keep it possible.
 3. **Four switching supplies beside USB.** Opposite ends of the board.
 4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
-5. **Heat:** 4.5 W a supply at 60 W (*est.*), 2.6 W in the 5 V converter at 10 A.
+5. **Cost.** About $707 of goods and $1,013 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $248 of it is duty). The brief guessed $700.
+6. **Heat:** 4.5 W a supply at 60 W (*est.*), 2.6 W in the 5 V converter at 10 A.
 
 ## 9. Questions
 

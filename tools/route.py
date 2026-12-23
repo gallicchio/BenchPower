@@ -26,7 +26,9 @@ ONE = ["--layers", "F.Cu", "In2.Cu", "B.Cu", "--track-width", "0.15", "--class-t
 STAGES = {"pcpair": ("pc", "route_diff.py", ["PC_DP", "PC_DM"], PAIR),
           "pc": ("pc", "route.py", ["PC_*"], ONE),
           "pairs": ("bench", "route_diff.py", ["*_UP_DP", "*_UP_DM", "MCU_DP", "MCU_DM", "PRB*_DP", "PRB*_DM"], PAIR),
-          "rest": ("bench", "route.py", ["*", "!PC_*"], ONE + ["--rip-existing-nets", "*"])}
+          # the small loads that stand over another supply's part of the plane: before the signals fill the way
+          "rails": ("bench", "route.py", ["3V3", "5V"], ONE + ["--power-nets", "3V3", "5V", "--power-nets-widths", "0.3", "0.4"]),
+          "rest": ("bench", "route.py", ["*", "!PC_*", "!GND", "!3V3", "!5V", "!12V"], ONE + ["--rip-existing-nets", "*"])}
 
 
 def new_copper(path):
@@ -49,6 +51,15 @@ def new_copper(path):
     return out
 
 
+def kicad_python():
+    """KiCad's Python as one executable, for the router's exact zone fills."""
+    path = os.path.join(W, "kicad_python.sh")
+    with open(path, "w") as f:
+        f.write("#!/bin/sh\nexec " + " ".join("'%s'" % x for x in kienv.python()) + ' "$@"\n')
+    os.chmod(path, 0o755)
+    return path
+
+
 def run(stage, loud):
     side, script, nets, options = STAGES[stage]
     kept = json.load(open(KEPT)) if os.path.exists(KEPT) else {}
@@ -59,7 +70,7 @@ def run(stage, loud):
     if os.path.exists(b):
         os.remove(b)
     kp = kienv.python()
-    env = dict(os.environ, PYTHONHASHSEED="0")
+    env = dict(os.environ, PYTHONHASHSEED="0", KICAD_PYTHON=kicad_python())
     cmd = [os.path.join(KCT, ".venv", "bin", "python"), os.path.join(KCT, "py_router", script), a, b, "--nets"] + nets + options
     t = time.time()
     with open(log, "w") as f:

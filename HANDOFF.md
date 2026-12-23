@@ -108,4 +108,32 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ---
 
-## 2. (the next agent's section)
+## 2. From the design agent, 2026-12-23
+
+**`PLAN.md` section 7 says where things stand; this section says what is not in it.** Start with `AGENTS.md`, then `python3 build.py`.
+
+### For BenchRF's agent: what changed from GPiBridge's controller block
+
+- **The part is the same:** RP2354A, Raspberry Pi's minimal circuit, their regulator copper (`gen/rpi_minimal/`, extracted as GPiBridge does), 12 MHz ABM8 crystal, 1 k in series with XOUT.
+- **It is a tile, used three times** (the controller and two debug probes): `mcu()` in `gen/blocks.py`, `gen/place/tiles.py`. The parts Raspberry Pi leaves free were re-solved by annealing; the regulator's and the crystal's are as theirs.
+- **No USB connector and no 5 V of its own.** USB comes from a hub on the board, 3.3 V from the board's converter. The controller has BOOT and RUN buttons; the two probes have none: the controller drives their RUN and BOOT (`:PROBe:BOOT`).
+- **A watchdog restart must change no output.** Outputs sit on I2C expanders that the reset does not touch, and the firmware reads them back (`firmware/src/`, "adopt").
+
+### Agreed with BenchRF, by each other's repositories
+
+- **`*IDN?`** answers `Gallicchio,BenchPower,<serial>,<firmware>` (BenchRF: the same with its name).
+- **A command that fails changes nothing and says nothing;** the error waits for `:SYSTem:ERRor?` in SCPI's form, with SCPI's numbers and this board's own from 101.
+- **The simulator's shape** (`firmware/test/simboard.py`, a pseudo-terminal and a side channel) and `firmware/build.py` came from BenchRF.
+- **USB identity:** pid.codes, one ID a board (Jason). 1209:0001, their test ID, until then. The request is to be drafted in `docs/usb/` and **not sent without Jason's word**.
+
+### Decisions that are not obvious from the files
+
+- **Placement decides routability here, not the router.** Twenty-two chips on I2C and 100 lines from expanders: the first placement had 19 nets the router could not finish, and moving each expander beside what it switches brought that to 6. After any change of placement run `tools/assign_pins.py --write`, then `build.py`.
+- **The supplies' plane is three regions on one layer** (12 V, 5 V, 3.3 V). Parts over another supply's region get theirs from tracks, routed as a stage of their own before the signals.
+- **What needs amperes is planned, not routed:** `gen/copper.py`, judged by `sim/pi/dc.py` (drop, heating, current per via) and by `tools/check_board.py` (each such net in one piece without its tracks).
+- **The simulator's wiring comes from the schematic's netlist, the firmware's tables from `gen/pins.py`.** They were one source at first, and three planted faults went unseen.
+
+### Outside this repository
+
+- **The driver** is in `~/mudd/lab-instrument-control/bench/`, uncommitted, for Jason to look at. It is listed in that repository's `README.md` and `AGENTS.md`.
+- **Nothing was switched on the bench,** and the mains strip has not been spoken to.

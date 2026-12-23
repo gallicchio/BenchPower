@@ -136,7 +136,7 @@ A local git repository with one commit; no remote.
 
 > Start designing the project (schematic and PCB) as described here. If you ask questions in the next 30 minutes or so, I'll be able to answer them. Otherwise, I'll probably be asleep and you should just keep going. Log this, like other prompts and our responses, in CLAUDE_CODE_CHAT.md. Your responses there should be as close as possible to your responses here in the chat.
 
-### Questions asked at 00:58 - 01:05, and Jason's answers
+### Questions asked from 00:58, answered by 01:32 at the latest, and Jason's answers
 
 Each was put with a recommendation; the choice is his.
 
