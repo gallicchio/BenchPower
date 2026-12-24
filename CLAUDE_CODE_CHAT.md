@@ -511,3 +511,5 @@ firmware's simulator, 15 of them on a stand-in, and each of six planted faults i
 
 **The mended driver is committed in lab-instrument-control (f80cdff), but not pushed.** GitHub asks for the SSH key, and the agent that held it for this session is gone, so the push needs Jason's own terminal:
 `git -C ~/mudd/lab-instrument-control push`. Until then GitHub has the version with the two faults. The tests passed again on the files just before the commit: 18 on the firmware's simulator, 15 of them on a stand-in.
+
+**15:58: it is on GitHub.** The big-plans session's push, which Jason had approved there, took f80cdff along (main is at b99617a). Nothing is left to push there.
