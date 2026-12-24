@@ -177,7 +177,9 @@ class Rules:
     def iso(self, u):                                                   # ADuM3165: VBUS1, VDD1, crystal of 24 MHz, 100 nF each
         self.rail(u, 1, 4.5, 5.5)
         self.cap(u, 1, "GND", 0.09 * UF, 10 * UF, "VBUS1", 1)
-        self.cap(u, 3, "GND", 0.09 * UF, 1 * UF, "VDD1, its own regulator's output")
+        # 0.1 uF and no more while the regulator is used: "more than 0.1 uF can disrupt start-up sequencing, less can result in too much ripple" (applications
+        # information). Up to 1 uF passed here until the second review planted one (2026-12-24). Side 2 is fed with 3.3 V on both pins and may have more.
+        self.cap(u, 3, "GND", 0.09 * UF, 0.11 * UF, "VDD1, its own regulator's output: 0.1 uF exactly")
         self.crystal(u, 5, 6, 24)
         self.rail(u, 18, 3.0, 3.6), self.rail(u, 20, 3.0, 3.6)
         self.gnd(u, 2, 4, 7, 10, 11, 15, 16, 17, 19)

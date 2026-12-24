@@ -135,7 +135,7 @@ AHCT = ic("SN74AHCT1G125", "1 OE ana; 2 A in; 3 GND gnd; 4 Y out; 5 VCC pwr", "P
           sup=dict(VCC=(4.5, 5.5, 7)), ma=dict(VCC=0.1), spec=dict(A=dict(vih=Level(v=2.0), vil=Level(v=0.8), above_rail=7, abs_v=7)), desc="3.3 V to 5 V for the LED chain")
 OPTO = ic("GAQY212GS", "1 A pas; 2 K pas; 3 O1 pas; 4 O2 pas", "Package_SO:SO-4_4.4x4.3mm_P2.54mm", "C7435107", prefix="U", desc="photo-relay, 60 V, 0.8 A")
 RGB = ic("WS2812B-2020", "1 DO out; 2 GND gnd; 3 DI in; 4 VDD pwr", "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm", "C52917434", dom="VDD", prefix="D",
-         sup=dict(VDD=(3.3, 5.5, 6)), ma=dict(VDD=6), desc="addressable RGB LED")
+         sup=dict(VDD=(3.3, 5.3, 5.3)), ma=dict(VDD=6), desc="addressable RGB LED")       # its sheet's "maximum rated" range is 3.3 to 5.3 V
 
 # RP2350 data sheet, table of QFN-60 pins; checked against KiCad's RP2350A symbol by tools/check_pins.py
 GPIO_PIN = {0: 2, 1: 3, 2: 4, 3: 5, 4: 7, 5: 8, 6: 9, 7: 10, 8: 12, 9: 13, 10: 14, 11: 15, 12: 16, 13: 17, 14: 18, 15: 19, 16: 27, 17: 28, 18: 29,
@@ -145,7 +145,7 @@ RP2354A = ic("RP2354A", "; ".join("%d GPIO%d io" % (p, g) for g, p in GPIO_PIN.i
     51 USB_DM usb; 52 USB_DP usb; 53 USB_OTP_VDD pwr; 54 QSPI_IOVDD pwr; 55 QSPI_SD3 nc; 56 QSPI_SCLK nc; 57 QSPI_SD0 nc; 58 QSPI_SD2 nc; 59 QSPI_SD1 nc
     60 QSPI_SS ana; 21 XIN ana; 22 XOUT ana; 24 SWCLK ana; 25 SWDIO ana; 26 RUN ana; 61 GND gnd""",
     OWN + "RP2350A_QFN-60_7x7mm_P0.4mm_RPi", "C41378174", dom="IOVDD", sup=dict(IOVDD=(3.0, 3.6, 3.63), ADC_AVDD=(3.0, 3.6, 3.63), VREG_VIN=(2.7, 5.5, 5.8),
-    USB_OTP_VDD=(3.0, 3.6, 3.63), QSPI_IOVDD=(3.0, 3.6, 3.63)), ma=dict(IOVDD=50), desc="microcontroller, 2 MB flash inside", cite="RP2350 data sheet")
+    USB_OTP_VDD=(3.135, 3.6, 3.63), QSPI_IOVDD=(3.0, 3.6, 3.63)), ma=dict(IOVDD=50), desc="microcontroller, 2 MB flash inside", cite="RP2350 data sheet")
 
 
 def crystal(value, lcsc, mpn):

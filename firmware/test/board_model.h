@@ -34,6 +34,7 @@ extern wires_t wires;
 int model_drives(unsigned c, unsigned bit);     /* an expander's line: 0 or 1 driven, -1 let go */
 bool model_alarm(unsigned m);                   /* a monitor pulls its alert pin down */
 bool model_button(void);
+extern void (*model_pressed)(void);                                     /* the emulator's: called when the model itself presses the button, so that its pin follows at once */
 double model_outlet(unsigned o);                /* volts at a jack */
 double model_bench(char what, unsigned n, unsigned which);  /* what is connected: 'D' volts on a port's D+ (0) or D- (1), 'C' ohms at CC A or B, 'T' a thermistor's ohms, 'V' an input's volts, 'S' the supply */
 void model_light(unsigned k, uint32_t grb);     /* one light has taken a new colour */

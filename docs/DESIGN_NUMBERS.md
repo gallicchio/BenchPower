@@ -67,7 +67,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | `R_UVIN_TOP` | turn-on divider 69k8 over 10k: 9.8 V | V(UVLOR) 1.231 V, falling 1.132 V |
 | `P_INFET` | 0.78 W in each input FET at 20 A, hot | BSC014N04LS 1.4 mohm, x1.4 hot, est |
 | `P_INSH` | 0.40 W in the 1 mohm input shunt; 20 mV of 81.92 |  |
-| `I_INRUSH` | inrush 0.13 A (0.20 A at the most) for 218 ms into 2.4 mF; 1.6 W in the cut-off MOSFET at the start, 0.17 J in all | I(HGATE) 39, 55, 75 uA, SNOSD95C 6.5; its equation 2 |
+| `I_INRUSH` | inrush 0.15 A (0.22 A at the most) for 218 ms into 2.6 mF; 1.7 W in the cut-off MOSFET at the start, 0.19 J in all | I(HGATE) 39, 55, 75 uA, SNOSD95C 6.5; its equation 2 |
 
 ## USB-C CC
 
@@ -108,7 +108,8 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | the OVLO pin with 22 V on a locked supply: 4.64 V; 6.5 V is the pin's absolute maximum, and the 1.5 V recommended is for setting the threshold: the bench tries it at 20 V |
 | ok | every fuse carries the highest limit that its outlet can be set to: OUT12 3.56 A at least for 3.5, USBA 2.05 A at least for 2.0, USBC 3.39 A at least for 3.3, USBC from its supply 4.86 A at least for 3.3 |
 | ok | the highest limits lie within the monitors' range: 70 mV at a 12 V output's 3.5 A, of 81.92; what is over 4.1 A there reads as 4.1 |
-| ok | 5 V inductor saturation: 11.9 A peak where the rail's monitor trips, MWSA1004S-3R3MT 12.8 A at least (16 typical) |
+| ok | 5 V inductor saturation: 10.9 A peak where the rail's monitor trips, MWSA1004S-3R3MT 12.8 A at least (16 typical). In a short the converter's own limit acts, up to 13.8 A in the valley: 15.6 A at the peak, past what every piece holds and under the typical one, for the 256 us before it hiccups |
+| ok | the 5 V rail's monitor trips before the converter limits: 10.0 A, and the converter from 10.9 A (valley limit 10 A at the least, half the ripple) |
 | ok | 5 V inductor heating: 8.0 A rms, 9.5 A for a rise of 20 C at the most |
 | ok | 5 V at a USB-C port at 3 A, the rail at 8 A: 4.762 V at worst (USB-C asks 4.75 V): 5.015 V at the converter, less 165 mV in the fuse and the port's shunt, 40 in the rail's, 47 in copper |
 | ok | the LEDs stand the 5 V rail: 5.19 V at most; WS2812B-2020-V6 5.3 V |
@@ -125,12 +126,12 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | the firmware waits long enough for it: 132 ms of 200 (EMPTY_US in outlet.c) |
 | ok | supply inductor: 7.0 A peak and 5.7 A rms; FXL1040-4R7-M: 10.4 A saturation and 7.5 A for 20 C at the least (15 and 9 typical) |
 | ok | supply inductor limit clears full power: 10.4 A over 5.7 A |
-| ok | compensation zero with 2200 uF on the jack: 169 Hz; the loop crosses at 264 Hz and more |
+| ok | compensation zero with 2200 uF on the jack: 169 Hz; as a buck the loop crosses at 264 Hz and more |
 | ok | the snubber's resistor bears it: 0.17 W of 0.25 in a 1206 |
 | ok | 5 A at low voltage: 5.8 A peak in buck |
 | ok | a 12 V supply 10 % high is not cut off: lowest cut-off 14.7 V |
 | ok | the 12 V outputs never pass 16.5 V: highest cut-off 16.1 V |
-| ok | switch-on stays inside half the MOSFET's continuous operating area at 13.2 V: 0.20 A of 0.42 A |
+| ok | switch-on stays inside 0.6 of the MOSFET's continuous operating area at 13.2 V: 0.22 A of 0.42 A, for a quarter of a second |
 | ok | and with the converters' 1.5 A from 7.9 V on, 5.3 V across it: 1.7 A of 2.6 A |
 | ok | CC pull-up for 0.5 A: 0.56 % off |
 | ok | CC pull-up for 1.5 A: -0.29 % off |

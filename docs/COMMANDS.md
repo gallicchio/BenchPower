@@ -25,7 +25,7 @@ The line's form, the error queue and `*IDN?` are the same on BenchRF.
 ```
 
 **The limit is hardware.** Each outlet's monitor compares every reading with it and pulls the outlet's own enable low, within about a millisecond, whether the firmware runs or not. The outlet stays off until it is switched on again.
-Two more monitors do the same for the whole board (input over 21 A, 5 V rail over 11 A: everything off). The firmware looks round all 22 of them, whether each still holds its limit: an outlet whose monitor has lost it goes off, and nothing is switched on while a shared one does not answer.
+Two more monitors do the same for the whole board (input over 21 A, 5 V rail over 10 A: everything off). The firmware looks round all 22 of them, whether each still holds its limit: an outlet whose monitor has lost it goes off, and nothing is switched on while a shared one does not answer.
 
 Power without data, or data exchanged (a board whose D+ and D- are swapped):
 
@@ -51,7 +51,7 @@ Power without data, or data exchanged (a board whose D+ and D- are swapped):
 
 **The offer is only what the port says.** What it lets through is its limit, 0.5 A after `*RST`: a board that is to take 3 A needs `:PORT:LIMit 5,3` as well as `:PORT:CC 5,3`.
 
-A USB-C port can take its power from a programmable supply: 5 from 1, 6 from 2, 7 from 3, 8 from 4. A port gives its 5 V when it is told to, whether a board is attached or not: this is a bench, not a charger. **Above 5.4 V it is locked**, by a comparator in its fuse (5.5 to 5.9 V) and not only here. `UNLock` opens that, until the port goes off or its board is pulled out (`UNPLUGGED`; only a board whose CC resistor was seen can be missed):
+A USB-C port can take its power from a programmable supply: 5 from 1, 6 from 2, 7 from 3, 8 from 4. A port gives its 5 V when it is told to, whether a board is attached or not: this is a bench, not a charger. **Above 5.25 V it is locked**, by a comparator in its fuse (5.5 to 5.9 V) and not only here. `UNLock` opens that, until the port goes off or its board is pulled out (`UNPLUGGED`; only a board whose CC resistor was seen can be missed):
 
 ```
 :SUPPly:VOLTage 1,5.0; :SUPPly:CURRent 1,2; :SUPPly 1 ON
@@ -69,10 +69,10 @@ A USB-C port can take its power from a programmable supply: 5 from 1, 6 from 2, 
 
 **`OFF` answers when the jack is safe:** under 5.5 V on a USB-C port, under 1 V on a supply. If something else holds it up, that is error -221, and the outlet's light is yellow. A locked port does not switch on over such a voltage.
 
-The lock's comparator tests itself, with nothing plugged in: the port's own supply rises from 5.3 V until the jack no longer follows.
+The lock's comparator tests itself, with nothing plugged in: the port's own supply rises from 5.25 V until the jack no longer follows.
 
 ```
-:PORT:LOCK:TEST? 5              → 5.7...        # V where it opened. An error if it did not by 6.4
+:PORT:LOCK:TEST? 5              → 5...          # V where it opened: 5.5 to 5.9. An error if it did not by 6.4
 ```
 
 ## 12 V outputs
@@ -106,12 +106,14 @@ The lock's comparator tests itself, with nothing plugged in: the port's own supp
 
 **The ceiling is there so that a wrong number cannot reach a 3.3 V board.** It also chooses the step: 5 mV up to 5.3 V, 10 mV to 10.6, 15 mV to 15.9, 20 mV to 20. If the converter fails to hold the current, its monitor switches it off at 1.2 times the limit and 50 mA.
 
+- **The current limit is coarse when it is small.** The converter's own comparison is good to 2 mV on its 10 mohm shunt at 3 A and at 5 A, which is 0.2 A, and its data sheet promises nothing below that or under 2 V at the output. A supply set to 0.25 A may hold 0.1 A or 0.4 A, or be switched off by its monitor (below), which measures to a milliampere. Nothing is measured yet (rev A).
 - **5 A from 1.1 V up.** At 0.8 V the converter's own limit is 5.0 A by its data sheet's equation, 4.0 A at the least (estimate from its table).
 - **The voltage is held before a 10 mohm shunt:** at 5 A the jack is 50 mV lower. `:MEASure:VOLTage?` reads the jack.
 - **`OFF` empties it:** the converter pulls its 250 uF under 1 V in 50 ms (at most 125) before the command answers. After the button, or if the chip has died, a resistor does it: 3.5 s from 20 V. Lowering the voltage of a supply that is on waits for the load and that resistor.
 - **Not onto a live wire:** if 0.5 V more than its own voltage already stands on the jack, `ON` fails with -221.
 - **Every setting is read back** from the converter, and all of them again at every round. One that cannot be confirmed switches the supply off (`LOST`): it might stand at either value.
-- **While it feeds a port:** 2.8 V or more (the port's fuse needs that), and 5.4 V at the most unless the port is unlocked.
+- **A port or an output is switched on before its load, not onto it.** A fuse lets its output rise at 0.43 V/ms and bears the difference meanwhile. Capacitors are fine (1000 uF at 12 V); amperes of plain resistance or an electronic load set beforehand are not: by the fuse's data sheet, 20 V onto 6.7 ohm overheats it within the 47 ms of the rise, and it goes off (`FUSE`); 12 V onto 4 ohm is at the edge. So a port that is to carry more than about 9 V at amperes is switched on with its supply low, and the supply is raised afterwards.
+- **While it feeds a port:** 2.8 V or more (the port's fuse needs that), and 5.25 V at the most unless the port is unlocked. The lock's comparator opens between 5.5 and 5.9 V and closes again only under 5.0 to 5.4 V: a locked port that it has opened (`FUSE`) comes back when its supply has been under 5.0 V.
 
 ## Measuring
 
@@ -127,6 +129,8 @@ The lock's comparator tests itself, with nothing plugged in: the port's own supp
 :MEASure:INput?                 → ...           # all sixteen, taken together
 :MEASure:TEMPerature?           → 35.0,35.0,35.0,25.0    # C: the 5 V converter, the supplies, the input, the air
 ```
+
+**Each monitor also measures its own outlet's bleeder,** 4.7 k to ground behind the shunt: 1.1 mA at 5 V, 2.6 mA at 12 V, 4.3 mA at 20 V, with nothing plugged in. Take V / 4700 off a small current.
 
 **Calibrate the voltage inputs once** (their divider's resistors and the ADC's own 330 k are off by up to 4 %): a wire to ground, then a known voltage of 1 V or more, for each input; then keep it.
 
@@ -170,6 +174,10 @@ Every outlet that is on counts with its *limit*, not with what it draws: no boar
 :LIGHt:FIND USB6                # blinks white until the next one, or NONE
 ```
 
+**A probe's three wires stay at 3.3 V,** behind 100 ohm, when the board they go to is switched off here: as with any debug probe, some 20 mA flow into that board's pins unless they bear it. Unplug the probe's cable from a board that will be off for long.
+
+**`:HUB:RESet` takes the hub's four ports off the data lines for 2 ms,** because the hub reads them as it wakes.
+
 ## Everything off, and what goes off by itself
 
 ```
@@ -192,7 +200,7 @@ When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIP
 | `LIMIT` | over its limit |
 | `FUSE` | its electronic fuse opened: a short circuit faster than the monitor, or no supply behind it |
 | `BUTTON` | the all-off button |
-| `INPUT`, `RAIL5` | the whole unit over 21 A, or the 5 V rail over 11 A: everything goes off, in hardware |
+| `INPUT`, `RAIL5` | the whole unit over 21 A, or the 5 V rail over 10 A: everything goes off, in hardware |
 | `HOT` | the 5 V converter's thermistor over 90 C, the supplies' over 85 or the input's over 95: everything, contacts and Qwiic too, and nothing goes on until it is 10 C cooler. A thermistor that is broken counts as hot for what it watches. With all that the budget allows, in a room of 40 C, a model of the board stays under all three ([`sim/thermal.py`](../sim/thermal.py)); a fan can run from `OUT8` |
 | `HOST` | the PC went away, with `:HOST:LOST DROP` |
 | `UNPLUGGED` | a USB-C port was unlocked and its board was pulled out |

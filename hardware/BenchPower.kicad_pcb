@@ -81940,7 +81940,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "3k4"
 			(at 0 1.17 180)
 			(layer "F.Fab")
 			(uuid "f8add980-3830-4450-a17f-19d8ef375ed6")

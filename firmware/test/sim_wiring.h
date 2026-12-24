@@ -99,6 +99,6 @@ static const unsigned char w_cc[4][2][3] = {{{W_CC5A_1, W_CC5A_2, W_CC5A_3}, {W_
 static const double w_farad[] = {22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 277.1e-6, 277.1e-6, 277.1e-6, 277.1e-6};
 static const double w_bleed[] = {4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700};
 /* s: the resistor and the capacitor at ALLOFF_N */
-#define ALLOFF_S 1.000e-03
+#define ALLOFF_S 3.400e-04
 /* what each channel of the two multiplexers reads: port * 4 + (D+, D-, CC A, CC B), 32 + a temperature, 36 and 37 the rails, 99 ground */
 static const unsigned char w_channel[32] = {13, 8, 9, 4, 5, 0, 1, 35, 34, 33, 36, 37, 32, 12, 99, 99, 17, 16, 19, 18, 22, 21, 23, 20, 31, 30, 28, 29, 27, 24, 26, 25};

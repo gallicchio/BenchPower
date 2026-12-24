@@ -91,8 +91,11 @@ def rails(b, bench, r):
 
 # ---- by itself, with the firmware in
 
-@step("Who it is, and its own rails", "The PC's USB cable; the firmware loaded (picotool, or the BOOT button held while RUN is pressed).",
-      "*TST? asks every chip on both I2C buses for its address, both ADCs for their identity and the rails for their voltage.")
+@step("Who it is, and its own rails", "The PC's USB cable, into a port of the PC itself and not of another hub; the firmware loaded (picotool, or the BOOT button held while RUN is pressed).",
+      "*TST? asks every chip on both I2C buses for its address, both ADCs for their identity and the rails for their voltage. "
+      "If the PC sees no hub at all (`lsusb`: 0424:2514 four times): with the cable in and 12 V on, pin 14 of the isolator U100 (HOST_PRESENT) must be at 3.3 V; "
+      "if it is not, 10 k from pin 14 to pin 18, and look at its crystal Y100 (24 MHz on pin 6, with a 10x probe; it should be within 150 ppm, and 10 pF in place of C103 and C104 slows it). "
+      "The controller can be loaded without any of that, through the three-pin socket J300.")
 def itself(b, bench, r):
     who = b.ask("*IDN?")
     r.true("*IDN? answers as a BenchPower: " + who, who.startswith("Gallicchio,BenchPower,"))
@@ -153,10 +156,19 @@ def each_loaded(b, bench, r):
             r.true("%s goes off over its limit: %s" % (name, state(b, name)), state(b, name) == "TRIPPED,LIMIT")
             b.errors()
         else:
+            # The converter's own limit is good to 2 mV on 10 mohm, 0.2 A (SLVSF01B 6.5), and its monitor switches it off at 1.2 times the limit and 50 mA: only from
+            # about 1 A on must a good board hold the current. So 1 A of the 1.5 A that 15 V would give; and what it does at 0.3 A is written down, not judged.
             b.do(":SUPPly:CURRent %d,0.3" % n); bench.wait(0.3)
             v, i, _ = measure(b, name)
-            r.true("%s holds its current: %.3f A, %.2f V, %s" % (name, i, v, b.ask(":SUPPly:MODE? %d" % n)), b.ask(":SUPPly:MODE? %d" % n) == "CURRENT" and i < 0.40 and v < 4.5)
+            r.true("for the record, %s set to 0.3 A: %.3f A, %.2f V, %s, %s" % (name, i, v, b.ask(":SUPPly:MODE? %d" % n), state(b, name)), True)
+            b.errors(); off(b, name)
+            b.do(":SUPPly:CEILing %d,15" % n); b.do(":SUPPly:VOLTage %d,15" % n); b.do(":SUPPly:CURRent %d,1" % n)
+            on(b, name); bench.wait(0.3)
+            v, i, _ = measure(b, name)
+            mode = b.ask(":SUPPly:MODE? %d" % n)
+            r.true("%s holds its current: %.3f A of 1.0, %.2f V of 15, %s" % (name, i, v, mode), mode == "CURRENT" and 0.75 < i < 1.25 and v < 13.5)
             off(b, name)
+            b.do(":SUPPly:VOLTage %d,5" % n); b.do(":SUPPly:CEILing %d,5.3" % n)
         bench.load(name, 0)
     b.do(":LIGHt:FIND NONE")
 
@@ -205,7 +217,7 @@ def usb_c(b, bench, r):
 
 
 @step("A supply on a USB-C port, and its lock", "Nothing on USB5 to USB8, or on the supplies' jacks.",
-      "Above 5.4 V the port refuses; unlocked it follows its supply; and off, it is locked again.", stop=True)
+      "Above 5.25 V the port refuses; unlocked it follows its supply; and off, it is locked again.", stop=True)
 def supply_to_port(b, bench, r):
     for n in range(5, 9):
         fresh(b)
@@ -319,8 +331,17 @@ BY_HAND = [
     ("A live board on a unit that is off", "The XT60 and the USB cable out. 3.3 V (a Pico's) through 1 k and a meter onto pins 1 and 3 of each debug socket, then onto SDA and SCL of both Qwiic sockets.", "Under 0.5 mA at each, and the unit's 3.3 V rail stays under 0.3 V.", "The clamps on these sockets have their supply pin open, so that nothing leads from a board's pins to the unit's rail."),
     ("The barrier", "The bench supply's 32 V between the PC's shell and the unit's ground, through 1 M and a meter.", "Under 1 uA; and USB keeps working with the bench's ground 32 V up.", "ADuM3165, 3.75 kV; 5.05 mm of gap. Nobody claims more than was measured."),
     ("The supplies' corners", "An electronic load on each supply's jack in turn, a meter on the jack: 0.8 V into 3.5 A, 1.1 V into 5 A, 12 V into 5 A, 20 V into 3 A, a minute each; then its limit at 1 A and at 5 A (`:SUPPly:CURRent`) and the load raised until the voltage falls.",
-     "The voltage it was set to, less 10 mV for each ampere, within 1 % and 10 mV; the current at which it falls within 5 % of the limit; `:MEASure?` within 1.5 % of the meter and of the load.",
+     "The voltage it was set to, less 10 mV for each ampere, within 1 % and 10 mV; the current at which it falls within 0.25 A of the limit (the converter compares 10 mohm's voltage to 2 mV: 0.2 A at any setting); `:MEASure?` within 1.5 % of the meter and of the load. "
+     "Then the limit at 0.1, 0.25 and 0.5 A into a short, at 1.5 V and at 5 V: write down what each supply does (holds, and at what current, or goes off by its monitor). Nothing is promised there.",
      "5 A are promised from 1.1 V up, because the converter's own limit falls with the voltage (`docs/DESIGN_NUMBERS.md`); 60 W; and `docs/COMMANDS.md`: the shunt lies between what is regulated and the jack."),
+    ("A fuse switched onto a load", "A power resistor on the outlet **before** it is switched on, an oscilloscope on the outlet: OUT1 (`:OUTPut:LIMit 1,3.5`) onto 6 ohm, then onto 4 ohm (36 W). "
+     "Then USB5 unlocked and fed from SUP1 (`docs/COMMANDS.md`; `:PORT:LIMit 5,3.3`), the supply on first at 9, 12, 15 and 20 V, and `:PORT 5 ON` onto 6.8 ohm (60 W at 20 V).",
+     "Nothing is harmed in any case. Write down which come on, which go off as `TRIPPED,FUSE`, and how long the rise took. By the fuse's data sheet 20 V onto 6.8 ohm goes off, 12 V onto 4 ohm is at the edge, and 9 V comes on.",
+     "The fuse lets its output rise at 0.43 V/ms and bears the difference meanwhile: 10 W for the 47 ms of a rise to 20 V, where its plot of time to thermal shutdown allows 6.5 ms. "
+     "`docs/COMMANDS.md` says: switch on, then load, or raise the supply afterwards. If 12 V onto 4 ohm goes off, say there that an output is not switched onto more than 2 A of plain resistance."),
+    ("The isolator's clock", "The PC's cable in. A counter, or an oscilloscope that counts, with a 10x probe on pin 6 of U100 (its crystal's output).",
+     "24 MHz, within 150 ppm (3.6 kHz) with the probe's own 10 pF or so on it, which lowers it by a few tens of ppm (estimate).",
+     "Y100 is cut for 10 pF and sees 6 to 8: 25 to 150 ppm fast by calculation, which is what the ADuM3165's data sheet asks for (a 10 pF crystal with less than 10 pF each side, to start in 0.3 ms). USB allows 500 ppm. Over 150: 10 pF in place of C103 and C104."),
     ("The outlets' limits", "The electronic load on USB1 (`:PORT:LIMit 1,2`), USB5 (3.3) and OUT1 (`:OUTPut:LIMit 1,3.5`): raised slowly to 5 % under the limit, a minute there, then over it.", "It stays on under the limit and goes off within 3 % over it, and `:PORT?` says `TRIPPED,LIMIT`, never `FUSE`.",
      "Each fuse carries its outlet's highest limit even at the low end of its spread (`gen/design.py`)."),
     ("The supplies' heat", "Each supply **alone**, SUP1 to SUP4: 20 V into 20 ohm, then 10, then 6.7 (3 A, 60 W), a quarter of an hour each, no fan, a thermal camera on U3100, U3200, U3300 and U3400; then the pair 1 and 4, the farthest from the thermistor; then all that the budget allows. `:MEASure:TEMPerature?` beside it.",

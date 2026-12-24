@@ -26,10 +26,11 @@ const char *const why_words[] = {"NONE", "LIMIT", "FUSE", "BUTTON", "INPUT", "RA
 #define OUT12_AMPS 8.0f
 #define SUPPLY_WATTS 60.0f
 #define INPUT_TRIP 21.0f                /* A: above these everything goes off, in hardware */
-#define RAIL_TRIP 11.0f
+#define RAIL_TRIP 10.0f                 /* under the converter's own limit, 10.9 A at the least, which hiccups and says nothing (gen/design.py) */
 #define RISE_US 80000                   /* the fuses rise at 0.43 V/ms: 28 ms for 12 V; twice that for a big capacitor, and a margin */
 #define DATA_AFTER_US 20000
-#define LOCKED_VOLTS 5.4f               /* what a locked port may be told; its comparator opens at 5.52 to 5.89 */
+#define LOCKED_VOLTS 5.25f              /* what a locked port may be told; its comparator opens at 5.52 to 5.89 V and closes again only under 5.02 to 5.37: 5.4 V, as it was until
+                                         * the second review, was 10 mV under the lowest with the converter's 2 %, and a port that opened once stayed open */
 #define LOCKED_READS 5.52f              /* and what may stand there when it is switched on: the converter's 2 % */
 #define PORT_LEAST 2.8f                 /* its fuse needs 2.7 */
 /* C at the thermistor of the 5 V converter, of the supplies and of the input: above it everything goes off. They watch the board: with all that the budget allows, in a room
@@ -212,6 +213,17 @@ bool port_data(int p, bool connected)
     return true;
 }
 
+/* A hub that comes out of its reset reads D+ and D- of each port as a strap: both high, and the port is disabled until the next reset (USB2514B, section 3.3
+ * and table 5-1). A board that pulls both up would do that, so the four switches of a hub are open while it wakes, and closed again as they were. */
+bool ports_data_held(int first, bool open)
+{
+    bool ok = true;
+    for (int p = first; p < first + 4; p++)
+        if (ports[p].data && outlets[p].on)
+            ok &= line_drive(data_line[p], open) || bad_line((unsigned)p);
+    return ok;
+}
+
 /* Exchanged while disconnected: a device must never see a half of each. */
 bool port_swap(int p, bool swapped)
 {
@@ -242,7 +254,7 @@ bool port_unlock(int p, bool on)
     if (!is_c((unsigned)p))
         return err(E_CONFLICT, "USB%d is USB-A and always at 5 V", p + 1);
     if (outlets[p].on && !on && ports[p].from == FROM_SUPPLY && present(p - 4) > LOCKED_VOLTS + 1e-3f)
-        return err(E_CONFLICT, "USB%d is on above 5.4 V", p + 1);
+        return err(E_CONFLICT, "USB%d is on above 5.25 V", p + 1);
     if (on && !may_switch("the lock"))
         return false;
     if (!line_drive(unlock_line[p - 4], on))
@@ -370,8 +382,8 @@ static void dependents_off(unsigned o)
     }
 }
 
-/* ALLOFF_N has 10 k and 100 nF: it falls at once and rises in a millisecond. This controller may read "high" from 0.8 V on, 0.3 ms after it was let go, and the
- * expanders leave their reset at up to 2.3 V, 1.3 ms after: until then it counts as low, or chips that are only being held look like chips that are broken.
+/* ALLOFF_N has 3.4 k and 100 nF (10 k until the second review): it falls at once and rises in a third of a millisecond. This controller may read "high" from
+ * 0.8 V on, 0.1 ms after it was let go, and the expanders leave their reset at up to 2.3 V, 0.4 ms after: until then it counts as low, or chips that are only being held look like chips that are broken.
  * The time runs from the first look that finds it high: at the last one that found it low the button may have had some milliseconds to go. */
 #define WIRE_RISES_US 3000
 static uint64_t wire_up_at;
@@ -497,7 +509,7 @@ bool outlet_on(unsigned o)
         if (!outlets[SUP1 + o - 4].on)
             return err(E_CONFLICT, "USB%d takes SUP%d, which is off", o + 1, o - 3);
         if (fmaxf(s->volts, s->at) > LOCKED_VOLTS + 1e-3f && !ports[o].unlocked)
-            return err(E_LOCKED, "USB%d: SUP%d is above 5.4 V; :PORT:UNLock first if the board wants that", o + 1, o - 3);
+            return err(E_LOCKED, "USB%d: SUP%d is above 5.25 V; :PORT:UNLock first if the board wants that", o + 1, o - 3);
         if (!ports[o].unlocked && !falls_to(SUP1 + o - 4, LOCKED_READS, FALL_US))
             return err(E_LOCKED, "USB%d: more than 5.5 V still stand on SUP%d", o + 1, o - 3);
         if (s->at < PORT_LEAST)
@@ -597,7 +609,7 @@ bool supply_set_volts(int s, float volts)
     if (!supply_fits(s, volts, outlets[o].limit))
         return false;
     if (outlets[p].on && ports[p].from == FROM_SUPPLY && volts > LOCKED_VOLTS + 1e-3f && !ports[p].unlocked)
-        return err(E_LOCKED, "USB%u takes this supply and is locked to 5.4 V", p + 1);
+        return err(E_LOCKED, "USB%u takes this supply and is locked to 5.25 V", p + 1);
     if (outlets[p].on && ports[p].from == FROM_SUPPLY && volts < PORT_LEAST)
         return err(E_CONFLICT, "USB%u takes this supply, and its fuse needs 2.8 V: switch the port off first", p + 1);
     float was = sup[s].volts;
@@ -686,6 +698,8 @@ static void watch(unsigned o)
         else {
             bool over = false;
             supply_status(s, &sup[s].limiting, &over);
+            if (held_off())                             /* the stop came down while it answered: its enable went, and what was read is the bus's ones, not its flags */
+                return;
             if (over && !sup[s].over)                   /* the converter has stopped by itself, at 23 V: only a board does that */
                 err(E_HARDWARE, "SUP%d: more than 22 V stood on its output", s + 1);
             sup[s].over = over;
@@ -749,7 +763,7 @@ static void line_was_low(void)
     }
     why because = monitor_alarm(MON_IN) ? WHY_INPUT : monitor_alarm(MON_5V) ? WHY_RAIL5 : WHY_BUTTON;
     all_are_off(because);
-    err(E_ALL_OFF, because == WHY_INPUT ? "the input went over 21 A" : because == WHY_RAIL5 ? "the 5 V rail went over 11 A" : "the button");
+    err(E_ALL_OFF, because == WHY_INPUT ? "the input went over 21 A" : because == WHY_RAIL5 ? "the 5 V rail went over 10 A" : "the button");
 }
 
 bool everything_off(why because)
@@ -969,8 +983,8 @@ bool outlets_start(void)
 /* ---- the lock itself */
 
 /* What cuts a locked port off above 5.5 V is a comparator in its fuse. Nothing here ever lets it be asked, so it is asked here: with nothing plugged in,
- * the port's own supply rises in steps of 20 mV from 5.3 V until the jack no longer follows. The task that would switch a port off does not run meanwhile. */
-#define LOCK_FROM 5.3f
+ * the port's own supply rises in steps of 20 mV from 5.25 V until the jack no longer follows. The task that would switch a port off does not run meanwhile. */
+#define LOCK_FROM LOCKED_VOLTS             /* the most that a locked port may be switched on at */
 #define LOCK_TO 6.4f
 bool port_lock_test(int p, float *volts)
 {
@@ -1007,7 +1021,7 @@ bool port_lock_test(int p, float *volts)
         else if (*volts <= 0)
             ok = err(E_HARDWARE, "USB%d still follows SUP%d at 6.4 V: its lock does not work", p + 1, s + 1);
         else if (*volts < LOCK_FROM + 0.1f)
-            ok = err(E_HARDWARE, "USB%d does not follow SUP%d at 5.3 V", p + 1, s + 1);
+            ok = err(E_HARDWARE, "USB%d does not follow SUP%d at 5.25 V", p + 1, s + 1);
     }
     if (!outlet_off(u) || !outlet_off(o))
         ok = false;

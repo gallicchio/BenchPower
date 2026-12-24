@@ -107,10 +107,17 @@ bool probe_restart(int n, bool to_bootloader)
 bool hub_restart(char which)
 {
     unsigned line = which == 'A' ? L_HUBA_RST_N : L_HUBC_RST_N;
-    if (!line_drive(line, false))
+    int first = which == 'A' ? 0 : 4;
+    if (!ports_data_held(first, true))              /* it reads D+ and D- as straps when it wakes: nothing of a board's may be on them (second review, 2026-12-24) */
+        return false;
+    if (!line_drive(line, false)) {
+        ports_data_held(first, false);
         return err(E_HARDWARE, "the expander does not answer");
+    }
     hal_delay_us(1000);
-    return line_float(line);                        /* its resistor to the 3.3 V rail's power-good holds it up */
+    bool ok = line_float(line);                     /* its resistor to the 3.3 V rail's power-good holds it up */
+    hal_delay_us(1000);                             /* the straps are read at the edge and held 1.4 us at the most (its table of reset timing) */
+    return ports_data_held(first, false) && ok;
 }
 
 static int fault(char *out, size_t size, const char *what)
@@ -146,7 +153,7 @@ int board_test(char *out, size_t size)
         }
     }
     float r5 = analog_rail5(), r3 = analog_rail3(), in = monitor_read(MON_IN) ? readings[MON_IN].v : 0;
-    if (!(r5 > 4.9f && r5 < 5.5f))
+    if (!(r5 > 4.7f && r5 < 5.5f))                      /* the ADC's reference is the 3.3 V rail, 3.21 to 3.45 V: a rail of 5.03 V reads 4.79 at the worst (second review) */
         bad += fault(out, size, "5V");
     if (!(r3 > 3.1f && r3 < 3.5f))
         bad += fault(out, size, "3V3");

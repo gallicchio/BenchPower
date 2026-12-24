@@ -330,3 +330,46 @@ none that comes apart (806 nets).
 The three files to upload are in `mfg/release/`: the Gerbers, the BOM, and the placements (`..._cpl_jlcpcb_upload.csv`, not the `kicad_native` one). `FABRICATION_NOTES.txt` goes through the form field by field.
 The ones that matter most: stack-up JLC06161H-7628, epoxy-filled and capped vias, ENIG, Standard assembly, assembled quantity 2, and yes to both confirmations. The PCB remark names the 63 holes under seven chips
 that must be filled too.
+
+## Prompt 14 (2026-12-24, 03:50)
+
+> I have appropriate power supplies with XT60. I'm switching you to Fable to do a high level review of the whole concept and parts selection and a second top to bottom design review. Let's be very sure that this will work on the first try.
+
+
+## Response 14 2026-12-24 04:19 - 06:05 Claude Fable 5.2
+
+**Order it.** The second review found no blocker and no major finding. The gerbers and the placement file are the ones you have; the BOM changed in one resistor's value and the assembly remark got two
+sentences longer. If you have already uploaded the earlier files, the board they make works too.
+
+**How it was done.** Eight fresh helpers each took one part of the board with nothing but the brief (input and rails, a supply, a power cell, the controllers, the expanders and inputs, USB, the placed parts,
+the copper), and each wrote its pin tables against the data sheets. I did the concept and the parts, the states the board can get into by itself, and six faults planted blind, and checked every finding
+at its source before writing it down. The report is `design_reviews/2026-12-24_Claude-Fable-5.2/REPORT.md`; what was done about each finding is in `design_reviews/README.md`.
+
+**What was found right:** every pin of every chip is on the net its data sheet asks for; every connector and polarised part is the right way round on the placed board (I read the XT60's polarity from Amass's
+drawing myself: + is pad 2, on the fuse's side); D+ reaches D+ on all 31 links of the USB tree; all 80 enable lines are held off by resistors with no firmware; no capacitor is under its net's voltage.
+
+**The concept and the parts:** it is the right board. What I would have done differently, none of it a reason to wait: there is one way in (with the isolator or the first hub dead a good board cannot be
+talked to), no range for small currents (a step is 0.125 mA), and no case round 20 A. Stock is at least seven times the need; the thinnest are the data switch (117 for 16) and the INA226 (349 for 44).
+
+**13 minor findings and 5 notes.** The three that matter most:
+1. **JLCPCB has no drawing for the eight USB data switches** (TS5USBC402, 12 balls at 0.4 mm), so nothing could compare their rotation before the order. Turned, every port's power works and its data is dead.
+   The assembly remark now says where ball A1 belongs and asks for an X-ray, and names the three coils' dots too. **In JLCPCB's preview look at U1102, U1202, U1302, U1402, U1503, U1603, U1703, U1803 and L300,
+   L350, L400 first,** and send me the pictures.
+2. **A fuse switched straight onto a heavy load overheats while its output rises, and latches off:** 20 V onto 6.7 ohm certainly, 12 V onto 4 ohm at the edge. Nothing is harmed, and the intended use (port on,
+   then raise the supply) avoids it. The manual says so now, and the bring-up measures where the edge is.
+3. **A supply's own current limit is good to about 0.2 A,** not to the 0.05 A the manual promised; its monitor beside it is exact. Said in the manual; a bring-up step that would have failed a good board
+   for it now judges at 1 A.
+
+**Fixed besides:** the pull-up of the all-off wire is 3.4 k (R313; with the controller in reset its pad pulled the wire to 0.78 of the supply at the worst, and the expanders ask 0.7); the 5 V rail's trip is
+10 A, under the converter's own limit; a locked port's ceiling is 5.25 V, clear of the lock's hysteresis; the I2C pads drive 12 mA; `:HUB:RESet` opens the data switches first; `*TST?` accepts a 5 V rail that
+reads 4.7 V; the rule for the isolator's regulator capacitor is exact (a planted 1 uF had passed everything). **Found while fixing:** the faster wire let two planted faults go unnoticed, and the sweep I added
+for that met a real one on the emulated board: the button coming down in the middle of a converter's status byte made the firmware report "more than 22 V" beside the button. Fixed, with its own test.
+
+**Left for you:** a timer that the PC must feed (a PC that hangs keeps its 5 V on the cable, so `:HOST:LOST DROP` never acts), and the same commands on the debug UART. Both are features; I added neither.
+
+**What can still kill a first board, and what catches it:** a solder fault on the shared trunk (3.3 V converter, isolator, first hub, controller): bring-up steps 1 to 3 with a meter and a supply limited to
+1.5 A, and the SWD socket loads the controller without USB. A short on the 12 V bus, which nothing limits: the same ohmmeter and 1.5 A. The isolator's power-good or crystal: the bring-up now says where
+to measure and what to change. And the data switches' rotation, above.
+
+**After the fixes:** 46 design checks; the board's 15 checks and KiCad's DRC clean, only R313's value changed in it; 220 firmware tests, 107 of them planted faults; 199 on the emulated board; 1552 cut wires,
+none unnoticed; the bring-up rehearsed, 39 tests. Committed, not pushed. Eight lessons went into ai-pcb-design (committed there, not pushed).

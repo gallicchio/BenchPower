@@ -3368,7 +3368,7 @@
 		)
 		(comp
 			(ref "R313")
-			(value "10k")
+			(value "3k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field

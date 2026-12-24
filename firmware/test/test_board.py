@@ -264,6 +264,13 @@ def test_button_at_any_moment(b):
         b.clear()
 
 
+def test_button_at_any_moment_with_a_slow_wire(b):
+    """The firmware gives the all-off wire 3 ms to rise. This board's needs 0.4 ms (3.4 k, 100 nF), and its chips answer again before the firmware could ask one: so
+    the wait is tried on a wire of 1 ms, as it was with 10 k, where a firmware that does not wait blames a chip that is only still held."""
+    b.side("wire 1.0")
+    test_button_at_any_moment(b)
+
+
 def test_button(b):
     some_on(b)
     b.side("button down")
@@ -621,6 +628,15 @@ def test_a_press_too_short_to_see(b, cmd):
     assert everything_is_off(b) and b.state()["contacts"] == [0] * 8
 
 
+def test_a_press_while_a_converter_answers(b):
+    """Its enable goes with the expander's reset, in the middle of a byte, and the rest of that byte is ones: among them the flag for 'more than 22 V'. Found by
+    the button sweep on the emulated board, at one press in 160 (second review, 2026-12-24)."""
+    b.do(":SUPPly:VOLTage 1,3"), b.do(":SUPPly 1 ON")
+    b.side("press status")
+    b.side("skip 60")
+    assert [c for c, _ in b.errors()] == [102] and b.ask(":STOP?") == "1,BUTTON" and everything_is_off(b)
+
+
 def test_a_press_while_the_flash_is_written(b):
     """45 ms in which nothing else runs. The finger is gone again before the firmware can look: only the pin's own latch has seen it."""
     b.do(":OUTPut 1 ON")
@@ -905,9 +921,10 @@ def test_a_port_on_a_supply_stays_within_what_its_fuse_can_do(b):
     b.do(":SUPPly:VOLTage 1,5"), b.do(":SUPPly:CEILing 1,6"), b.do(":SUPPly 1 ON"), b.do(":PORT:SOURce 5,SUPPly"), b.do(":PORT 5 ON")
     assert b.fails(":SUPPly:VOLTage 1,1") == -221
     assert b.fails(":SUPPly:VOLTage 1,5.5") == 104
-    b.do(":SUPPly:VOLTage 1,5.4"), b.do(":PORT 5 OFF"), b.do(":PORT 5 ON")
+    assert b.fails(":SUPPly:VOLTage 1,5.3") == 104      # 5.25 V at the most: the lock opens from 5.52 V and closes again only under 5.02 to 5.37
+    b.do(":SUPPly:VOLTage 1,5.25"), b.do(":PORT 5 OFF"), b.do(":PORT 5 ON")
     b.side("skip 100")
-    assert abs(b.volts("USB5") - 5.4) < 0.03
+    assert abs(b.volts("USB5") - 5.25) < 0.03
 
 
 @pytest.mark.parametrize("offer,side", [("3", ""), ("1.5", ""), ("0.5", ""), ("3", ",A"), ("1.5", ",B")])
@@ -1001,6 +1018,16 @@ def test_probes_and_hubs(b):
     assert s["probes"] == [[0, 1], [1, 0]] and s["hubs"] == [1, 1]
     b.do(":HUB:RESet C")
     assert b.state()["hubs"] == [1, 1]
+
+
+def test_a_hub_wakes_with_its_ports_apart(b):
+    b.do(":PORT 2 ON"), b.do(":PORT 6 ON")
+    b.side("skip 100")
+    assert b.state()["data"][1] == 1 and b.state()["data"][5] == 1
+    b.do(":HUB:RESet A"), b.do(":HUB:RESet C")
+    s = b.state()
+    assert s["strapped"] == [0, 0]                  # it reads D+ and D- as straps when it wakes: a board holding both high would lose its port
+    assert s["data"][1] == 1 and s["data"][5] == 1 and s["hubs"] == [1, 1]
 
 
 def test_lights(b):

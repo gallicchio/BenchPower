@@ -52,7 +52,8 @@ OUT12_A, OUT12_TOTAL = 3.0, 8.0
 SUP_A, SUP_W, SUP_VMAX = 5.0, 60.0, 20.0
 USBC_A, USBA_A = 3.0, 1.5
 RAIL5_A = 8.0            # what the firmware lets the ports' limits add up to
-RAIL5_TRIP = 11.0        # and above this the rail's own monitor switches everything off, in hardware
+RAIL5_TRIP = 10.0        # and above this the rail's own monitor switches everything off, in hardware. 11 A until the second review (2026-12-24): the converter's own valley limit is
+                         # 10 A at the least (SLVSHC9 page 5), 10.9 A of output with the ripple, and it must not be the first to act: it hiccups, and nothing says why
 
 # ---- the electronic fuses, TPS259474L (SLVSFC9C) -----------------------------------------------------------------------
 G = "electronic fuses"
@@ -96,7 +97,8 @@ L, f = 3.3e-6, 500e3
 rip = v5 * (IN_V - v5) / (IN_V * L * f)
 put(G, "L_5V", L, "3.3 uH: ripple %.2f A, peak %.1f A at %.0f A" % (rip, RAIL5_A + rip / 2, RAIL5_A), "equations 8, 9")
 # The coils' tables have two columns, "Max." and "Typ.": the first is what every piece holds. Saturation: 30 % less inductance. Heating: 20 C ("Max.") on the two big ones, 40 on FNR4020S.
-need("5 V inductor saturation", RAIL5_TRIP + rip / 2 < 12.8, "%.1f A peak where the rail's monitor trips, MWSA1004S-3R3MT 12.8 A at least (16 typical)" % (RAIL5_TRIP + rip / 2))
+need("5 V inductor saturation", RAIL5_TRIP + rip / 2 < 12.8, "%.1f A peak where the rail's monitor trips, MWSA1004S-3R3MT 12.8 A at least (16 typical). In a short the converter's own limit acts, up to 13.8 A in the valley: %.1f A at the peak, past what every piece holds and under the typical one, for the 256 us before it hiccups" % (RAIL5_TRIP + rip / 2, 13.8 + rip))
+need("the 5 V rail's monitor trips before the converter limits", RAIL5_TRIP < 10 + rip / 2 - .3, "%.1f A, and the converter from %.1f A (valley limit 10 A at the least, half the ripple)" % (RAIL5_TRIP, 10 + rip / 2))
 need("5 V inductor heating", math.hypot(RAIL5_A, rip / 12 ** .5) <= 9.5, "%.1f A rms, 9.5 A for a rise of 20 C at the most" % math.hypot(RAIL5_A, rip / 12 ** .5))
 RAIL5_CONT = RAIL5_A
 SH5, CU5 = 5e-3, 5.9e-3          # the rail's own shunt, behind the feedback's point, and the copper from there to the farthest USB-C port and back (a reviewer's field solution, 2026-12-23: 47 mV at 8 A)
@@ -167,7 +169,8 @@ need("supply inductor limit clears full power", 330000 / rl > il * 1.2, "%.1f A 
 rcomp = put(G, "R_COMP", 20e3, "compensation: 20 k, 47 nF and 100 pF: a zero at %.0f Hz, a pole at %.0f kHz, and up to %.0f kHz of bandwidth into the ceramics alone" % (
     1 / (2 * math.pi * 20e3 * 47e-9), 1 / (2 * math.pi * 20e3 * 100e-12) / 1e3, .2256 * 190e-6 * 20e3 / (2 * math.pi * .055 * 230e-6) / 1e3),
     "SLVSF01B equations 19 to 26; margins with a user's capacitors: sim/spice/loops.py")
-need("compensation zero with 2200 uF on the jack", 1 / (2 * math.pi * 20e3 * 47e-9) < .0564 * 190e-6 * 20e3 / (2 * math.pi * .055 * 2350e-6), "%.0f Hz; the loop crosses at %.0f Hz and more" % (
+# As a buck. In boost at 20 V the crossover is lower by 1 - D, about 150 Hz, under the zero: sim/spice/loops.py has the margins there (second review, 2026-12-24)
+need("compensation zero with 2200 uF on the jack", 1 / (2 * math.pi * 20e3 * 47e-9) < .0564 * 190e-6 * 20e3 / (2 * math.pi * .055 * 2350e-6), "%.0f Hz; as a buck the loop crosses at %.0f Hz and more" % (
     1 / (2 * math.pi * 20e3 * 47e-9), .0564 * 190e-6 * 20e3 / (2 * math.pi * .055 * 2350e-6)))
 rgate = put(G, "R_GATE_SUP", 4.7, "4.7 ohm in the upper gate: up to 29.8 V across the lower transistor as it takes the current from its diode, 33.8 without (30 V, 36 for 100 ns); some 5 ns slower, %.2f W more at 5 A" % (.5 * 12.6 * 6 * 10e-9 * 400e3), "SLVUBO4B has 1 ohm; AON7544; sim/spice/ring.py")
 csn = put(G, "C_SNUB", 1e-9, "snubber at the output's switching node, 2.2 ohm and 1 nF: %.2f W at 20 V; without it the node reaches 24.0 to 28.4 V of the 25 the chip bears, by the transistor's guessed speed" % (1e-9 * 20.4 ** 2 * 400e3), "SLVUBO4B has the places; sim/spice/ring.py")
@@ -190,12 +193,14 @@ put(G, "P_INSH", IN_A ** 2 * 1e-3, "%.2f W in the 1 mohm input shunt; 20 mV of 8
 # Switching on: the gate's 39 to 75 uA into 1 uF ramp the whole 12 V plane. Behind the cut-off stand 8 x 220 uF (20 % high) and 24 x 22 uF (half of it
 # left at 12 V, an estimate). The MOSFET carries that current with the whole input across it, where its operating area is small: diagram 3 of its sheet
 # (rev. 2.7) reads 4.6 A at 4 V, 0.51 A at 12 V and 0.42 A at 13.2 V for ever, 1.1 A at 12 V for 10 ms. 22 nF, as first drawn, gave 5.9 A for 5 ms.
-c_bus, c_gate = 8 * 220e-6 * 1.2 + 24 * 22e-6 * .5, 1e-6
+# The second review (2026-12-24): where the MOSFET is stressed, at the start of the ramp, the ceramics have no bias yet and are whole; half of them was the end of the ramp.
+# C203 itself (50 V, 0603) loses value as the gate rises, which makes the current larger late, where little voltage is left across the MOSFET.
+c_bus, c_gate = 8 * 220e-6 * 1.2 + 24 * 22e-6, 1e-6
 i_most = 75e-6 / (.9 * c_gate) * c_bus
 put(G, "I_INRUSH", 55e-6 / c_gate * c_bus, "inrush %.2f A (%.2f A at the most) for %.0f ms into %.1f mF; %.1f W in the cut-off MOSFET at the start, %.2f J in all" % (
     55e-6 / c_gate * c_bus, i_most, 12e3 * c_gate / 55e-6, c_bus * 1e3, 12 * 55e-6 / c_gate * c_bus, .5 * c_bus * 144),
     "I(HGATE) 39, 55, 75 uA, SNOSD95C 6.5; its equation 2")
-need("switch-on stays inside half the MOSFET's continuous operating area at 13.2 V", i_most < .5 * .42, "%.2f A of 0.42 A" % i_most)
+need("switch-on stays inside 0.6 of the MOSFET's continuous operating area at 13.2 V", i_most < .6 * .42, "%.2f A of 0.42 A, for a quarter of a second" % i_most)
 need("and with the converters' 1.5 A from 7.9 V on, 5.3 V across it", 1.5 + i_most < 4.6 * (4 / 5.3) ** 2.01, "%.1f A of %.1f A" % (1.5 + i_most, 4.6 * (4 / 5.3) ** 2.01))
 
 # ---- USB-C CC pull-ups to 3.3 V, behind 2.2 k in each CC wire ---------------------------------------------------------

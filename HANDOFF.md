@@ -154,6 +154,12 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **The highest limits a command may set stand once,** `MOST_A` in `gen/design.py`: the fuses are held to them there, and the firmware's table is written from them. Raising one means another
   fuse resistor and another look at `sim/spice/short.py`.
 - **While the controller is in its USB bootloader nothing is watched.** All three ways in go through one function (`hal_rp2350.c`), which drops the outputs if `:HOST:LOST DROP` is chosen and holds them if not.
+- **The all-off wire's pull-up is 3.4 k, not 10 k:** a controller in reset, blank or in its boot ROM pulls the wire down with as little as 36 k, and the expanders read high from 0.7 of the supply.
+  The wire now rises in 0.34 ms, before the firmware could ask a chip that is still held; the firmware's 3 ms wait stays, and is tried on a wire slowed to 1 ms (`wire 1.0` on the simulator's side channel).
+- **An event that comes at any moment is swept at two steps** (the button: `test_button_at_any_moment` and `..._with_a_slow_wire`). The second sweep found what the first never met: a converter's status byte
+  torn by the button. The simulator can put the button inside that read (`press status`).
+- **Left to Jason by the last review** (`design_reviews/README.md`): a timer that the PC must feed (a PC that hangs keeps its 5 V on the cable, so `:HOST:LOST DROP` never acts), and the same commands on the
+  debug UART, so that a board whose isolator or first hub is dead can still be talked to.
 - **The simulator's wiring comes from the schematic's netlist, the firmware's tables from `gen/pins.py`.** They were one source at first, and three planted faults went unseen.
 
 ### Outside this repository

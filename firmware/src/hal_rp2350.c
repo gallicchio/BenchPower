@@ -399,6 +399,11 @@ void hal_init(void)
     i2c_init(i2c1, I2C_HZ);
     bus_free(PIN_I2CA_SDA, PIN_I2CA_SCL);
     bus_free(PIN_I2CB_SDA, PIN_I2CB_SCL);
+    /* The TPS55288 reads a low only under 0.4 V (SLVSF01B 6.5), and a pad is guaranteed to 0.5 V at the current of its setting: at the default 4 mA the 3.3 mA
+     * of the 1 k pull-ups could leave 0.41 V. At 12 mA it is 0.14 V at the most (second review, 2026-12-24) */
+    const uint8_t buses[] = {PIN_I2CA_SDA, PIN_I2CA_SCL, PIN_I2CB_SDA, PIN_I2CB_SCL};
+    for (unsigned i = 0; i < sizeof buses; i++)
+        gpio_set_drive_strength(buses[i], GPIO_DRIVE_STRENGTH_12MA);
     for (uint k = 0; k < 4; k++)
         output(PIN_MUX_S0 + k, false);
     adc_init();

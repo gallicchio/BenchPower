@@ -605,6 +605,7 @@ void parts_ready(void)
         p->tag |= (bus < 0 ? 7 : bus) << 8;
     }
     wires = (wires_t){w_line, w_held, w_on, w_lockout, w_input, w_apart, w_closed};
+    model_pressed = bench_tick;
     model_start();
 }
 void emu_tag(int k, int tag) { parts[k]->tag = tag; }

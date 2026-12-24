@@ -19,5 +19,13 @@ def test_two_nets_of_a_supply_joined(a, b):
     assert any("on the same net" in x for x in rules.Rules(n).all())
 
 
+def test_more_than_100_nF_on_the_isolator_s_regulator():
+    n = NL.Netlist()
+    c = [r for r, p in n.pins.items() if r[0] == "C" and "PC_VDD1" in p.values()]
+    assert len(c) == 1
+    n.change(c[0], "1u")
+    assert any("VDD1" in x for x in rules.Rules(n).all())
+
+
 def test_the_board_as_it_is():
     assert not rules.Rules(NL.Netlist()).all()

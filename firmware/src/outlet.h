@@ -40,6 +40,7 @@ void outlet_name(unsigned o, char *out);        /* "USB3", "OUT3", "SUP3"; and "
 
 bool port_data(int p, bool connected);          /* p: 0 to 7 */
 bool port_swap(int p, bool swapped);
+bool ports_data_held(int first, bool open);     /* the four ports of one hub, for its reset; only those that are connected */
 bool port_source(int p, source from);
 bool port_unlock(int p, bool on);
 bool port_cc(int p, float amps, int side);

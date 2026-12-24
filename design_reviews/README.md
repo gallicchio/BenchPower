@@ -39,10 +39,41 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 | 2026-12-23 | the author itself, by the brief that other models get: [report](2026-12-23_Claude-Opus-5.6/REPORT.md) | the whole board | ready to order; 17 findings fixed on the way, six of them major; two minor ones left for the bench |
 | 2026-12-23 | GPT-6.3 Astra, in two sittings, started through GitHub's Copilot CLI: [report](2026-12-23_GPT-6.3-Astra/REPORT.md) | commit bb62cd9, then 3ecaaa5 with the first 25 findings fixed: the whole board | do not order, both times; 25 findings and then 36 more, two of them blockers; all answered below. It took 4,741 credits (about $47) |
 | 2026-12-23 | Kimi K3.1 Pro, through OpenRouter, with five helpers of its own: [report](2026-12-23_Kimi-K3.1-Pro/REPORT.md) and [theirs](2026-12-23_Kimi-K3.1-Pro/work) | commit cc9fa95: the whole board | do not order. Stopped by us after 36 minutes, when it had cost $16.77 and passed its limit of $15, so its report is unfinished: 9 findings in it and 33 in its helpers' reports; all answered below |
+| 2026-12-24 | Claude Fable 5.2, in the author's session but another model, with eight helpers that had only the brief: [report](2026-12-24_Claude-Fable-5.2/REPORT.md) and [theirs](2026-12-24_Claude-Fable-5.2/work) | commit c70f50c: the concept, the parts, and the whole board again | **order it.** No blocker, no major finding; 13 minor and 5 notes. One resistor's value and the assembly remark changed, the rest is firmware and the manual; two are left open for the owner |
 
 No person has reviewed it yet.
 
 ## What was found, and what was done
+
+### The concept, the parts and the whole board again, by Claude Fable 5.2 (2026-12-24)
+
+Asked for by the owner after the order was decided: "a high level review of the whole concept and parts selection and a second top to bottom
+design review". Commit `c70f50c`. Eight helpers with nothing but the brief and one part of the board each, and the reviewer's own work on the
+concept, the states the board can get into by itself, and six faults planted blind. **Its verdict: order it; no blocker, no major finding.**
+[Report](2026-12-24_Claude-Fable-5.2/REPORT.md); the fixes are in the commit after it. **The gerbers and the placement file did not change;** the
+BOM changed in one resistor's value.
+
+| # | Its severity | Finding | Done |
+|---|---|---|---|
+| F1 | minor | JLCPCB has no drawing for the eight data switches (0.4 mm, 12 balls): their rotation can be seen only in the preview. The three coils' dots rest on one reading of JLCPCB's drawing | The assembly remark names all eleven parts and where ball A1 and the dot belong, and asks for an X-ray of the eight (`mfg/make_release.py`, which fails if either part leaves the board). To be looked at first in the preview |
+| F2 | minor | A fuse switched straight onto a heavy load is a linear regulator for 28 to 47 ms: 20 V onto 6.7 ohm overheats it and it latches off; 12 V onto 4 ohm is at the edge | Said in `docs/COMMANDS.md`: switch on, then load; a port for more than 9 V at amperes goes on with its supply low. 4.7 nF stays: a faster rise would trip on capacitors. To be measured on the first board |
+| F3 | minor | A supply's own current limit is good to about 0.2 A and unspecified below 3 A's sense voltage and under 2 V out; the manual promised steps of 0.05 A | Said in `docs/COMMANDS.md`. The bring-up asked a good board to hold 0.3 A within 0.1 A, and would have stopped there: it now judges 1 A from 15 V, and writes down what happens at 0.3 A |
+| F4 | minor | A locked port could be given 5.4 V: inside the lock's hysteresis (closes again only under 5.02 to 5.37 V), and 10 mV under its lowest trip with the converter's 2 % | 5.25 V, in the firmware, its test, the manual and the bring-up |
+| F5 | minor | The 5 V converter may limit from 10.9 A, before its monitor's 11 A switched everything off | 10 A, and `gen/design.py` checks that the monitor is first |
+| F6 | minor | With the controller in reset, blank or in its boot ROM, its pad's pull-down left the all-off wire at 0.78 of the supply at the worst; the expanders ask 0.7 | R313 is 3.4 k: 0.91. A value already on the board; nothing moved |
+| F7 | minor | The controller's low level on I2C was guaranteed to 0.41 V, the TPS55288 asks 0.4 | The four pads drive 12 mA: 0.14 V at the most |
+| F8 | minor | `:HUB:RESet` let a hub wake with boards on its data lines, which it reads as straps: both high switches that port off | The hub's four switches are open round its reset. The simulated board counts ports that were connected as a hub woke; two planted faults |
+| F9 | minor | Nothing watches a PC that hangs or sleeps with its 5 V still there | **Open, for the owner:** a timer that the PC must feed (`:HOST:WATCH seconds`). Not added without being asked: it is a feature |
+| F10 | minor | `*TST?` took the 5 V rail from 4.9 V; a good board can read 4.79 V, because the ADC's reference is the 3.3 V rail | 4.7 V |
+| F11 | minor | A probe's three wires stay at 3.3 V on a board that is switched off | Said in `docs/COMMANDS.md` |
+| F12 | minor | Every monitor reads its own bleeder, 1 to 4 mA | Said in `docs/COMMANDS.md`, with the figure to take off |
+| F13 | minor | Of six faults planted blind, one was noticed by nothing: 1 uF where the isolator's regulator pin must have 0.1 uF. The rule allowed up to 1 uF | The rule is 0.09 to 0.11 uF, with its planted fault (`firmware/emu/test/test_rules.py`) |
+| F14 | note | The input fuse carries 80 % of its rating at 20 A | Left: its table holds 100 % for four hours. The 30 A part fits the pads if the hour's test finds it hot |
+| F15 | note | `gen/design.py` took the ceramics at half for the inrush where they are whole, and gave the buck's crossover for the boost | Corrected: 0.22 A at the most of the 0.42 A that the MOSFET bears for ever, for a quarter of a second; the check asks for 0.6 of it now; the comment says which mode |
+| F16 | note | The isolator's crystal runs 25 to 150 ppm fast, by its sheet's own recipe | Left; the bring-up says where to measure it and what to change |
+| F17 | note | 12 V for the outputs passes one 9.5 mm corridor of the inner plane | Left: 0.15 W there at 20 A |
+| F18 | note | One way in: with the isolator or hub 0 dead a good board cannot be talked to | **Open, for the owner:** the same commands on the debug UART. The bring-up now says how to tell, and that J300 loads the controller regardless |
+| after it | minor | **Found while fixing F6,** by the button sweep on the emulated board at another step: the button coming down in the middle of a converter's status byte takes its enable away, the rest of the byte reads as ones, and the firmware said "SUP1: more than 22 V stood on its output" beside the button's own error. One press in 160 | Fixed: nothing of a converter's answer is believed if the stop is down after it. The simulator can press the button inside that read (`press status`), with a test and its planted fault. And F6's faster wire needed the simulated board's step made finer and the firmware's wait tried on a slower wire, or two planted faults went unnoticed |
 
 ### The whole board, by Kimi K3.1 Pro (2026-12-23)
 

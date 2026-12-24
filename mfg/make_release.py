@@ -142,6 +142,11 @@ def cost(rows, P, boards, assembled, refresh, joints):
 def notes(names, boards, assembled, rows, P, total, goods, ext, short, over, unchecked, moved):
     sides = collections.Counter(e for e, _ in over.values())
     most = {e: max(d for f, d in over.values() if f == e) for e in sides}
+    # Parts whose rotation nothing here can compare with a drawing of JLCPCB's, or rests on one reading of it (second review, 2026-12-24): the assembler is told in words
+    marked = [(c, what) for c, what in (("C2872261", "TS5USBC402YFPR, 12 balls: ball A1 at the silkscreen dot; please X-ray these"),
+                                         ("C42411119", "AOTA-B201610S3R3-101-T: the part's white dot at the silkscreen dot")) if any(k[2] == c for k in rows)]
+    assert len(marked) == 2, "a part that the remark names is no longer on the board"
+    turned = " ".join("%s (%s)." % (" ".join(sorted(next(rs for k, rs in rows.items() if k[2] == c), key=lambda r: int(r[1:]))), what) for c, what in marked)
     form = [("PCB", [("Base Material", "FR-4", ""), ("Layers", "6 (High Precision PCB)", ">>"), ("Dimensions", "%.0f x %.0f mm" % (FP.W, FP.H), ""), ("PCB Qty", str(boards), ""),
                      ("Product Type", "Industrial/Consumer electronics", "")]),
             ("PCB Specifications", [("Different Design", "1", ""), ("Delivery Format", "Single PCB", ""), ("PCB Thickness", "1.6 mm", ""), ("PCB Color", "Green", ""), ("Silkscreen", "White", ""),
@@ -152,7 +157,7 @@ def notes(names, boards, assembled, rows, P, total, goods, ext, short, over, unc
                                    ("Mark on PCB", "Remove Mark", ">>"), ("Electrical Test", "Flying Probe Fully Test", ""), ("Gold Fingers, Castellated, Press-Fit, Edge Plating, Blind Slots, UL, Backdrill", "No", "")]),
             ("PCB Assembly", [("PCBA Type", "Standard   (NOT Economic: this stack-up is not made there)", ">>"), ("Assembly Side", "Top Side", ""), ("PCBA Qty", str(assembled) + "   (NOT all)", ">>"), ("Edge Rails/Fiducials", "Added by JLCPCB", ""),
                               ("Confirm Parts Placement", "Yes", ">>"), ("Bake Components, Conformal Coating, Function test", "No", ""), ("Depanel boards & edge rail before delivery", "Yes", ">>"),
-                              ("Assembly remark", "Connectors overhang the board's edges by up to %.1f mm (%s). Please keep the rails and the tabs clear of them." % (max(most.values(), default=0), ", ".join("%s %.1f mm" % x for x in sorted(most.items()))), ">>")])]
+                              ("Assembly remark", "Connectors overhang the board's edges by up to %.1f mm (%s). Please keep the rails and the tabs clear of them. %s" % (max(most.values(), default=0), ", ".join("%s %.1f mm" % x for x in sorted(most.items())), turned), ">>")])]
     N = ["%s rev %s: ORDERING FROM JLCPCB (written %s)" % (BI.NAME, BI.REV, datetime.date.today().isoformat()), "", "Lines marked >> are not the form's default.", "",
          "1. Upload %s_gerbers.zip (%d files)." % (TAG, len(names)), "2. Set the form:", ""]
     for head, fields in form:
@@ -160,6 +165,7 @@ def notes(names, boards, assembled, rows, P, total, goods, ext, short, over, unc
     N += ["3. Upload %s_bom.csv (%d lines) and %s_cpl_jlcpcb_upload.csv (%d placements). Not the kicad_native one." % (TAG, len(rows), TAG, sum(map(len, rows.values()))),
           "4. In the parts list every line should be found and in stock. Thin: " + ("; ".join(short) or "none") + ".",
           "5. In 'Confirm parts placement', look at the %d kinds in PLACEMENT_CHECKS.txt that no earlier preview has shown; %d parts were moved to JLCPCB's own zero and should sit on their pads." % (len(unchecked), len(moved)),
+          "   Look first at the parts that the assembly remark names: their rotation is the one thing no check here could compare with a drawing.",
           "6. The price should be near $%.0f for the goods, $%.0f delivered (COST.md); a cart far from that means a field above is set differently." % (goods, total), ""]
     N[-1:-1] = ["7. Every hole of %s mm is to be epoxy-filled and capped flat. %d of them are drilled as COMPONENT holes in the drill file, because a chip's footprint brings them, and" % (
         " and ".join("%g" % d for d in sorted({d for (_, ds) in HOLED for d in ds})), sum(n for rs in HOLED.values() for _, n in rs)),

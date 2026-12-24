@@ -5331,7 +5331,7 @@
 	(symbol (lib_id "BenchPower:R") (at 215.9000 306.0700 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "42edc4c9-258b-fa2a-3e68-6e140b2a316f")
 		(property "Reference" "R313" (at 217.1700 306.0700 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
-		(property "Value" "10k" (at 217.1700 306.0700 0) (effects (font (size 1.00 1.00)) (justify left top)))
+		(property "Value" "3k4" (at 217.1700 306.0700 0) (effects (font (size 1.00 1.00)) (justify left top)))
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 215.9000 306.0700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 215.9000 306.0700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 215.9000 306.0700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))

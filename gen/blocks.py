@@ -329,7 +329,9 @@ def controller(c):
     for b in "AB":
         k.R(design.fmt_r(design.V["R_I2C"]), "3V3", "I2C%s_SDA" % b); k.R(design.fmt_r(design.V["R_I2C"]), "3V3", "I2C%s_SCL" % b)
     # all off: the button, or the firmware pulling the same line
-    k.R("10k", "3V3", "ALLOFF_N"); k.C("100n", "ALLOFF_N", G)
+    # 3.4 k: in reset, blank or in the boot ROM the controller's pad pulls down with 36 to 113 k (RP2350, pad table), and the expanders' RESET reads high from 0.7 of
+    # the supply. 10 k left 0.78 at the worst; this leaves 0.91. The monitors' alerts and the pad sink 1 mA of the 3 and 4 they may (second review, 2026-12-24)
+    k.R("3k4", "3V3", "ALLOFF_N"); k.C("100n", "ALLOFF_N", G)
     k.add(lib.BUTTON, A="ALLOFF_N", B=G)
     # the LED chain's first data line, at 5 V levels
     k.add(lib.AHCT, OE=G, A="LED_DATA", GND=G, Y="LED_5V", VCC="5V")

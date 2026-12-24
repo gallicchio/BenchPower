@@ -19,7 +19,7 @@ static char breaches[2000];
 static unsigned n_breach;
 static unsigned long resets;
 static uint64_t press_at, gone_at;  /* a finger that comes while a command waits; the cable pulled then */
-static bool press_in_flash;
+static bool press_in_flash, press_in_status;
 void model_flash_writes(void) { if (press_in_flash) press_at = model_us() + 10000, press_in_flash = false; }
 
 void breach(const char *what)
@@ -38,10 +38,10 @@ static struct { uint16_t config, mask, limit; bool alarm; double v, i; uint64_t 
 static struct { uint8_t r[8]; bool alive; double v; } conv[4];
 static struct { bool open; double v; uint64_t over, hot; } fuse[24];         /* 0 to 15 as the outlets; 20 to 23: a port's second fuse */
 static bool dropped, ctl_low;             /* the controller pulls ALLOFF_N down */
-static double alloff_v = 3.3;
+static double alloff_v = 3.3, alloff_s = ALLOFF_S;      /* the wire's time constant: the board's, or what a test asks for ("wire") */
 static double jack_v[N_OUTLET];         /* the capacitors behind each fuse */
 
-/* ALLOFF_N has 10 k and 100 nF: it falls at once and rises in a millisecond. The expanders come out of their reset at 0.7 of 3.3 V (TCA6416A, VIH at the most), and the
+/* ALLOFF_N has 3.4 k and 100 nF (ALLOFF_S, from the netlist): it falls at once and rises in a third of a millisecond. The expanders come out of their reset at 0.7 of 3.3 V (TCA6416A, VIH at the most), and the
  * controller may read "high" from 0.8 V on (RP2350, VIL at the most): between the two it sees a wire that is up and chips that do not answer. */
 static bool alloff_pulled(void) { return button || ctl_low || mon[MON_IN].alarm || mon[MON_5V].alarm; }
 static bool held_plain(unsigned c) { (void)c; return alloff_v < 0.7 * 3.3; }
@@ -71,6 +71,7 @@ static bool line(unsigned l) { return wires.line(l); }
 int model_drives(unsigned c, unsigned bit) { return x[c].config >> bit & 1 ? -1 : x[c].out >> bit & 1; }
 bool model_alarm(unsigned m) { return mon[m].alarm; }
 bool model_button(void) { return button; }
+void (*model_pressed)(void);
 static bool driven_low(unsigned l) { return !(x[l / 16].config >> l % 16 & 1) && !(x[l / 16].out >> l % 16 & 1); }
 
 static void converter_reset(int s)
@@ -148,14 +149,34 @@ static void convert(unsigned m, double v, double i, uint64_t now)
 
 static double out_v[N_OUTLET], out_i[N_OUTLET], rail_i, input_i;
 
+/* A USB2514B reads D+ and D- of each port as it comes out of its reset: both high, and that port is disabled until the next reset. The model has no boards on the
+ * data lines, so it counts every port whose switch was closed at that moment. */
+static unsigned hub_strapped[2];
+static void hubs_wake(void)
+{
+    static bool was[2] = {true, true};
+    static const unsigned rst[2] = {W_HUBA_RST_N, W_HUBC_RST_N};
+    for (unsigned h = 0; h < 2; h++) {
+        bool up = line(rst[h]);
+        for (unsigned p = 4 * h; up && !was[h] && p < 4 * h + 4; p++)
+            hub_strapped[h] += !wires.apart(p);
+        was[h] = up;
+    }
+}
+
+/* A step: half a millisecond; and an eighth of the all-off wire's time constant while the button is down or the wire rises. With 3.4 k the wire passes from "the
+ * controller reads high" to "the expanders answer" in 0.3 ms, which a step of 0.5 ms never showed (second review, 2026-12-24) */
+#define STEP_S (button || press_at || alloff_v < 3.25 ? alloff_s / 8 : 0.0005)
+
 void model_physics(void)
 {
     static uint64_t then;
     static bool was_low, was_fed[4];
     uint64_t now = model_us();
+    hubs_wake();
     if (now - then < 100 && then)
         return;
-    double dt = then ? fmin(0.0005, (double)(now - then) * 1e-6) : 0.0001;
+    double dt = then ? fmin(STEP_S, (double)(now - then) * 1e-6) : 0.0001;
     if (then && now - then > 20000)
         then = now - 20000;                             /* 20 ms at the most are followed step by step */
     do {
@@ -166,7 +187,7 @@ void model_physics(void)
         }
         if (gone_at && then >= gone_at)
             gone_at = 0, front_host(host = false);
-        alloff_v = alloff_pulled() ? 0 : alloff_v + (3.3 - alloff_v) * (1 - exp(-dt / ALLOFF_S));
+        alloff_v = alloff_pulled() ? 0 : alloff_v + (3.3 - alloff_v) * (1 - exp(-dt / alloff_s));
         bool low = wires.held(0);
         for (int c = 0; c < N_EXPANDER; c++)
             if (wires.held((unsigned)c) && !no_reset[c])
@@ -238,7 +259,7 @@ void model_physics(void)
         for (unsigned o = 0; o < 8; o++)
             if (!dropped && !wires.apart(o) && !line(w_enable[o]) && !(o >= 4 && line(w_psv[o - 4])))
                 breach("data connected to a port that is off");
-        dt = fmin(0.0005, (double)(now - then) * 1e-6);
+        dt = fmin(STEP_S, (double)(now - then) * 1e-6);
     } while (now > then + 20);
 }
 
@@ -364,6 +385,13 @@ static uint8_t converter_get(int s, unsigned k)
 {
     unsigned a = at_c[s] + k;
     uint8_t v = a < 8 ? conv[s].r[a] : 0xff;
+    if (a == 7 && press_in_status) {                    /* the button comes down while it answers: its enable goes with the expander, and the rest of the byte is ones */
+        press_in_status = false;
+        press_at = model_us(), button = true, alloff_v = 0;
+        if (model_pressed)
+            model_pressed();
+        return 0xff;
+    }
     if (a == 7)
         conv[s].r[7] = 0x03;
     return v;
@@ -652,7 +680,7 @@ static const char help[] =
     "temp N CELSIUS          thermistor 1 to 4; 999: broken off\n"
     "supply VOLTS            the 12 V input\n"
     "bounce N                the button goes down and up N times, 2 ms each\n"
-    "button down|up; press   the all-off button; press: too short for the firmware to see; press MS: later, for 5 ms; press flash: while the next write to the flash goes on\n"
+    "button down|up; press   the all-off button; press: too short for the firmware to see; press MS: later, for 5 ms; press status: while a converter next answers for its status; press flash: while the next write to the flash goes on\n"
     "host on|off; host off MS: the cable is pulled then; qwiic on|off; flash broken|good\n"
     "dead A|B ADDR|ok        a chip on a bus that stops answering; dead ADC 1|2\n"
     "deaf A|B ADDR N TIMES   from its Nth transfer on, that chip misses so many\n"
@@ -776,6 +804,10 @@ bool model_side(char *s)
         adc_reset(n - 1);
     else if (!strcmp(s, "press flash"))
         press_in_flash = true;
+    else if (!strcmp(s, "press status"))
+        press_in_status = true;
+    else if (!strcmp(c, "wire") && sscanf(s, "%*s %lf", &v) == 1)
+        alloff_s = v * 1e-3;                            /* ms: a slower all-off wire than this board's */
     else if (!strcmp(c, "press") && sscanf(s, "%*s %lf", &v) == 1)
         press_at = model_us() + (uint64_t)(v * 1000);
     else if (!strcmp(c, "press")) {                     /* down and up again before the firmware has looked */
@@ -810,7 +842,8 @@ bool model_side(char *s)
         for (n = 0; n < 8; n++)
             fprintf(model_says, "%s%d", n ? ", " : "", wires.apart((unsigned)n) ? 0 : line(w_swap[n]) ? 2 : 1);
         fprintf(model_says, "], \"contacts\": [%d, %d, %d, %d, %d, %d, %d, %d]", wires.closed(0), wires.closed(1), wires.closed(2), wires.closed(3), wires.closed(4), wires.closed(5), wires.closed(6), wires.closed(7));
-        fprintf(model_says, ", \"probes\": [[%u, %u], [%u, %u]], \"hubs\": [%d, %d], \"lights\": [", probe_starts[0], probe_boots[0], probe_starts[1], probe_boots[1], line(W_HUBA_RST_N), line(W_HUBC_RST_N));
+        fprintf(model_says, ", \"probes\": [[%u, %u], [%u, %u]], \"hubs\": [%d, %d], \"strapped\": [%u, %u], \"lights\": [", probe_starts[0], probe_boots[0], probe_starts[1], probe_boots[1], line(W_HUBA_RST_N), line(W_HUBC_RST_N),
+                hub_strapped[0], hub_strapped[1]);
         for (n = 0; n < N_LED; n++)
             fprintf(model_says, "%s%u", n ? ", " : "", lights[n]);
         fprintf(model_says, "]}");
