@@ -191,7 +191,7 @@ When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIP
 | `FUSE` | its electronic fuse opened: a short circuit faster than the monitor, or no supply behind it |
 | `BUTTON` | the all-off button |
 | `INPUT`, `RAIL5` | the whole unit over 21 A, or the 5 V rail over 11 A: everything goes off, in hardware |
-| `HOT` | the 5 V converter's or the input's thermistor over 95 C, or the supplies' over 65 C (it stands farther from the chips): everything, contacts and Qwiic too, and nothing goes on until it is 10 C cooler. A thermistor that is broken counts as hot for what it watches. Several supplies at 60 W for long want a fan; one can run from `OUT8` |
+| `HOT` | the 5 V converter's thermistor over 90 C, the supplies' over 85 or the input's over 95: everything, contacts and Qwiic too, and nothing goes on until it is 10 C cooler. A thermistor that is broken counts as hot for what it watches. With all that the budget allows, in a room of 40 C, a model of the board stays under all three ([`sim/thermal.py`](../sim/thermal.py)); a fan can run from `OUT8` |
 | `HOST` | the PC went away, with `:HOST:LOST DROP` |
 | `UNPLUGGED` | a USB-C port was unlocked and its board was pulled out |
 | `LOST` | a chip stopped answering, or an outlet could not be read back whole after a restart. If it is one that holds an output, or an "off" that does not reach it, everything goes off by the hardware wire |

@@ -27,7 +27,7 @@ computed or from a data sheet, and the firmware has run on a simulated board onl
 | | designed for | measured |
 |---|---|---|
 | USB ports | 480 Mbit/s; 5.1 V, 2 A on USB-A and 3 A on USB-C, 8 A in all | |
-| Programmable supplies | 0.8 to 20 V, 5 A from 1.0 V up, 60 W each (several at full power for long want a fan, which OUT 8 can run) | |
+| Programmable supplies | 0.8 to 20 V, 5 A from 1.0 V up, 60 W each | |
 | 12 V outputs | 3 A each, 8 A in all | |
 | Voltage inputs | +-35 V, 1 Mohm | |
 | Contacts | 60 V, 0.8 A, floating | |

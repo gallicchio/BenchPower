@@ -48,7 +48,7 @@ MUTANTS = [     # what is broken, the file, what stands there, what stands there
     ("the input's own limit is not set", "outlet.c", "m == MON_IN ? INPUT_TRIP : RAIL_TRIP", "m == MON_IN ? 90.0f : RAIL_TRIP", "test_input_over"),
     ("a USB-C port may take a supply's 5 A", "outlet.c", "is_c(o) ? 3.3f", "is_c(o) ? 5.0f", "test_supply_to_a_port_and_its_interlock"),
     ("nothing is too hot", "outlet.c", "        if (any) {\n            char x[24];", "        if (0) {\n            char x[24];", "test_hot"),
-    ("the supplies' thermistor has the converter's limit", "outlet.c", "[T_SUPPLIES] = 65.0f", "[T_SUPPLIES] = 95.0f", "test_hot"),
+    ("the supplies' thermistor has the converter's limit", "outlet.c", "[T_SUPPLIES] = 85.0f", "[T_SUPPLIES] = 90.0f", "test_hot"),
     ("the outputs drop with the PC, asked or not", "board.c", "&& kept.drop_with_host &&", "&&", "test_host_goes_away"),
     ("they never do", "board.c", "!dropped && kept.drop_with_host", "0 && kept.drop_with_host", "test_host_goes_away"),
     ("a restart forgets what is on", "outlet.c", "    if (running)\n        adopt();\n", "", "test_restart_changes_nothing"),

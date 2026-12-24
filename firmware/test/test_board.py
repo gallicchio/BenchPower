@@ -255,10 +255,10 @@ def test_off_command(b):
 def test_button_at_any_moment(b):
     """Whatever the program was looking at when it came down: the button is named, and no part that the button switched off."""
     b.do(":SUPPly:VOLTage 1,3")
-    for k in range(40):
+    for k in range(160):
         for c in (":PORT 1 ON", ":PORT 5 ON", ":OUTPut 3 ON", ":SUPPly 1 ON"):
             b.do(c)
-        b.side("press %.3f" % (8 + 0.173 * k))
+        b.side("press %.3f" % (8 + 0.0731 * k))
         b.side("skip 40")
         assert [c for c, _ in b.errors()] == [102] and b.ask(":STOP?").endswith("BUTTON"), k
         b.clear()
@@ -300,12 +300,12 @@ def test_input_over_its_limit(b):
 
 def test_hot(b):
     some_on(b)
-    b.side("temp 2 64")                             # the supplies' thermistor stands farther from its chips, and has a limit of its own
-    b.side("temp 1 90")
+    b.side("temp 2 83")                             # the supplies' thermistor stands farther from its chips, and has a limit of its own
+    b.side("temp 1 88")
     b.side("temp 3 90")
     b.side("skip 1500")
     assert not everything_is_off(b)
-    b.side("temp 2 67")
+    b.side("temp 2 87")
     b.side("skip 1500")
     assert everything_is_off(b)
     assert b.ask(":OUTPut? 3") == "TRIPPED,HOT"
@@ -633,16 +633,16 @@ def test_a_broken_thermistor_protects_nothing(b, n, cmd, other):
 
 def test_hot_stays_off_until_it_has_cooled(b):
     b.do(":SUPPly:VOLTage 1,3"), b.do(":SUPPly 1 ON")
-    b.side("temp 2 67")
+    b.side("temp 2 87")
     b.side("skip 1500")
     b.clear()
-    b.side("temp 2 60")
+    b.side("temp 2 80")
     b.side("skip 1500")
     assert b.fails(":SUPPly 1 ON") == -240
     for cmd in (":OUTPut 1 ON", ":CONTact 1 CLOSE", ":QWIic:POWer 1,ON"):      # what is hot may not be known: nothing is switched on beside it
         assert b.fails(cmd) == -240
     assert everything_is_off(b) and b.state()["contacts"] == [0] * 8
-    b.side("temp 2 50")
+    b.side("temp 2 70")
     b.side("skip 1500")
     b.do(":SUPPly 1 ON")
 

@@ -32,10 +32,10 @@ const char *const why_words[] = {"NONE", "LIMIT", "FUSE", "BUTTON", "INPUT", "RA
 #define LOCKED_VOLTS 5.4f               /* what a locked port may be told; its comparator opens at 5.52 to 5.89 */
 #define LOCKED_READS 5.52f              /* and what may stand there when it is switched on: the converter's 2 % */
 #define PORT_LEAST 2.8f                 /* its fuse needs 2.7 */
-/* C at the thermistor of the 5 V converter, of the supplies and of the input: above it everything goes off. The first and the last stand beside what they
-   watch. The supplies' one stands 12 mm from the two chips in the middle and 37 mm from the others, and reads a third to a half of their rise: 65 is an
-   estimate for a chip at about 125 C, to be set again from the first board (bringup/steps.py, "The supplies' heat") */
-static const float hot_limit[] = {[T_5V] = 95.0f, [T_SUPPLIES] = 65.0f, [T_INPUT] = 95.0f};
+/* C at the thermistor of the 5 V converter, of the supplies and of the input: above it everything goes off. They watch the board: with all that the budget allows, in a room
+   of 40 C, sim/thermal.py finds 84 at the 5 V converter's and 80 at the supplies', and no chip over 125. One supply alone that has gone wrong is not seen there in time: its chip
+   stops itself at 175. To be set again from the first board (bringup/steps.py, "The supplies' heat") */
+static const float hot_limit[] = {[T_5V] = 90.0f, [T_SUPPLIES] = 85.0f, [T_INPUT] = 95.0f};
 
 static bool is_usb(unsigned o) { return o < OUT1; }
 static bool is_12v(unsigned o) { return o >= OUT1 && o < SUP1; }
