@@ -34,7 +34,7 @@ ordered**, so anything can still change. Written 2026-12-23 for one model workin
    git clone -q --no-hardlinks $M $D/project && cd $D/project
    mkdir -p build firmware/.deps $D/work/big/tmp $D/patches
    ln -s $M/datasheets datasheets                                    # read only: never write through a link
-   ln -s $M/firmware/.deps/pico-sdk firmware/.deps/pico-sdk          # else the firmware's build fetches it from GitHub
+   for x in pico-sdk pico-sdk-2.3.0 debugprobe bootrom.bin; do ln -s $M/firmware/.deps/$x firmware/.deps/$x; done      # else the builds fetch them from GitHub
    cp $M/tools/jlc_cache.json tools/; cp $M/mfg/jlc_footprint_cache.json mfg/          # JLCPCB's answers, for work without a network
    export TMPDIR=$D/work/big/tmp OMP_NUM_THREADS=6                   # in every shell
    ```

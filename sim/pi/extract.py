@@ -117,6 +117,7 @@ def main(pcb, dst):
                                      x=round(p.GetPosition().x * MM, 4), y=round(p.GetPosition().y * MM, 4),
                                      layers=cu, drill=[round(d.x * MM, 4), round(d.y * MM, 4)],
                                      smd=p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD, poly=ring))
+    os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
     json.dump(data, open(dst, "w"))
     print("%s: %d zones, %d tracks, %d vias, %d pads, %d footprints -> %s" % (
         pcb, len(data["zones"]), len(data["tracks"]), len(data["vias"]), len(data["pads"]), len(data["fps"]), dst))
