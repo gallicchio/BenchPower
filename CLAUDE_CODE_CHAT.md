@@ -382,7 +382,7 @@ none unnoticed; the bring-up rehearsed, 39 tests. Committed, not pushed. Eight l
 > They should each simulate and debug.
 
 
-## Response 15 2026-12-24 10:52 - 12:55 Claude Fable 5.2
+## Response 15 2026-12-24 10:52 - 12:45 Claude Fable 5.2
 
 **The firmware is written out and simulated, and the simulation found two faults in the debug probes. One of them would have left both probes unable to debug anything.** Both are fixed. **The order
 files have changed:** use the ones made today at 12:33, not this morning's.
@@ -417,7 +417,7 @@ DRC clean. Committed here, not pushed. Four lessons went into ai-pcb-design, com
 
 **Yours:**
 
-- **The order files** in `mfg/release/` are from 12:33. Against this morning's only the BOM differs, by R359 and R409. If the morning's files are already ordered, the boards work all the same once the
+- **The order files** in `mfg/release/` are from 12:33, and I have sent them to you again. Against this morning's only the BOM differs, by R359 and R409. If the morning's files are already ordered, the boards work all the same once the
   probes have the new firmware; the two buffers' inputs then idle between their levels, which two 0402 resistors by hand would cure.
 - **Raspberry Pi's debugprobe project** may want to hear of the RP2350's inputs. I have sent nothing.
 - **Not done:** the bench driver does not know `:HOST:WATCH` yet. The big-plans session would like this repository to write `bringup/jacks.json` for the bench's route layer; I have not started that.
