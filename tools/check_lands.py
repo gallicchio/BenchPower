@@ -17,7 +17,7 @@ import blocks, footprint_check as fc, model, sch                                
 VIAS = "the extra positions are the thermal vias in our ground pad"
 SEEN = {("C41378174", "PADS"): VIAS, ("C16251", "PADS"): VIAS,
         ("C2872261", "NET"): "EasyEDA has no pattern; ours is TI's own (SCDS375A page 23)",
-        ("C55585686", "NET"): "EasyEDA has no pattern; an 0402 resistor",
+        ("C5203998", "NET"): "EasyEDA has no pattern; an 0402 resistor",
         ("C2760081", "PADS"): "JLCPCB draws the drain as four leads and a tab and joins the sources; ours is one drain pad",
         ("C2760081", "LAND"): "the miss is the drain pad's centre, for the same reason; the source and gate leads line up"}
 

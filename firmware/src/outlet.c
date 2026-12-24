@@ -135,6 +135,8 @@ static bool supply_fits(int s, float volts, float amps)
 
 /* ---- CC: what a USB-C port says it can give */
 
+static bool gone(unsigned o, why because, const char *what);
+
 static bool cc_drive(int p, float amps, int side)
 {
     int n = amps <= 0 ? 0 : amps < 1 ? 1 : amps < 2 ? 2 : 3;
@@ -190,11 +192,13 @@ bool port_cc(int p, float amps, int side)
 {
     if (!is_c((unsigned)p))
         return err(E_CONFLICT, "USB%d is USB-A and has no CC", p + 1);
-    ports[p].seen = false;                                          /* to be found again under the new offer */
+    if (outlets[p].on) {
+        if (!cc_drive(p, amps, side))                               /* some of its six lines may have changed: whether a board is there cannot be told by them */
+            return gone((unsigned)p, WHY_LOST, "its new offer on CC did not reach it");
+        ports[p].seen = false;                                      /* to be found again under the new offer */
+    }
     ports[p].cc = amps;
     ports[p].cc_side = side;
-    if (outlets[p].on && !cc_drive(p, amps, side))
-        return bad_line((unsigned)p);
     return true;
 }
 
@@ -202,10 +206,10 @@ bool port_cc(int p, float amps, int side)
 
 bool port_data(int p, bool connected)
 {
+    if (!line_drive(data_line[p], !(connected && outlets[p].on)))
+        return bad_line((unsigned)p);
     ports[p].data = connected;
-    if (line_drive(data_line[p], !(connected && outlets[p].on)))
-        return true;
-    return bad_line((unsigned)p);
+    return true;
 }
 
 /* Exchanged while disconnected: a device must never see a half of each. */
@@ -534,7 +538,6 @@ bool outlet_on(unsigned o)
 /* A running supply told to hold less: the converter first. Its monitor follows when the current has come down (the capacitors, the board's
  * too, give more for a while), for it switches off what is over its limit. After LOWER_US it follows in any case. */
 #define LOWER_US 300000
-static bool gone(unsigned o, why because, const char *what);
 static bool lower(unsigned o, float amps)
 {
     const uint64_t start = hal_us();
@@ -551,7 +554,7 @@ static bool lower(unsigned o, float amps)
 }
 
 /* A: a USB-C port 3.3 from either source (a cable without a marker is made for 3, and the copper from the supplies is checked at 3.3: sim/pi/dc.py) */
-float outlet_limit_most(unsigned o) { return is_c(o) ? 3.3f : is_usb(o) ? 2.0f : is_12v(o) ? 3.5f : 5.0f; }
+float outlet_limit_most(unsigned o) { return is_c(o) ? MOST_USBC : is_usb(o) ? MOST_USBA : is_12v(o) ? MOST_OUT12 : MOST_SUP; }
 
 bool outlet_limit(unsigned o, float amps)
 {
@@ -709,7 +712,11 @@ static void watch(unsigned o)
 static unsigned all_are_off(why because)
 {
     const bool held = held_off();                       /* then the chips are in reset and do not answer */
-    const unsigned bad = lines_let_go();
+    unsigned missed;
+    const unsigned bad = lines_let_go(&missed);
+    for (unsigned x = 0; x < N_EXPANDER; x++)
+        if (missed >> x & 1)                            /* the wire is there for when no firmware runs: a break in it must not stay hidden behind the firmware */
+            err(E_HARDWARE, "the all-off wire did not switch expander X%u off: the firmware did", x + 1);
     if (because != WHY_NONE) {
         stops++;
         stop_why = because;

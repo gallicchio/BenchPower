@@ -89,11 +89,12 @@ class Board:
 
     def errors(self):
         out = []
-        while True:
+        while len(out) < 100:
             e = self.ask(":SYSTem:ERRor?")
             if e.startswith("0,"):
                 return out
             out.append((int(e.split(",")[0]), e))
+        raise AssertionError("errors without end: %s" % out[-1][1])
 
     def do(self, line):
         self.send(line)

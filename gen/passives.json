@@ -181,12 +181,12 @@
   "mpn": "0402WGF1001TCE",
   "says": "-55℃~+155℃ 1kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surface M"
  },
- "R 1k5 0402": {
-  "lcsc": "C25867",
-  "library": "Basic",
-  "maker": "UNI-ROYAL(Uniroyal Elec)",
-  "mpn": "0402WGF1501TCE",
-  "says": "-55℃~+155℃ 1.5kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surface"
+ "R 1k43 0402": {
+  "lcsc": "C2974009",
+  "library": "Extended",
+  "maker": "FOJAN",
+  "mpn": "FRC0402F1431TS",
+  "says": "-55℃~+155℃ 1.43kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surfac"
  },
  "R 200R 0402": {
   "lcsc": "C25087",
@@ -264,13 +264,6 @@
   "maker": "YAGEO",
   "mpn": "RC0402FR-0737K4L",
   "says": "-55℃~+155℃ 37.4kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surfac"
- },
- "R 39k2 0402": {
-  "lcsc": "C7467415",
-  "library": "Extended",
-  "maker": "FOJAN",
-  "mpn": "FRC0402F3922TS",
-  "says": "-55℃~+155℃ 39.2kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surfac"
  },
  "R 3k4 0402": {
   "lcsc": "C4940",
@@ -363,18 +356,18 @@
   "mpn": "FRC0402F8062TS",
   "says": "-55℃~+155℃ 50V 62.5mW 80.6kΩ Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surfac"
  },
- "R 845R 0402": {
-  "lcsc": "C20627046",
+ "R 825R 0402": {
+  "lcsc": "C5126010",
   "library": "Extended",
-  "maker": "FH (Guangdong Fenghua Advanced Tech)",
-  "mpn": "RC-02K8450FT",
-  "says": "-55℃~+155℃ 50V 62.5mW 845Ω Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surface "
+  "maker": "FOJAN",
+  "mpn": "FRC0402F8250TS",
+  "says": "-55℃~+155℃ 50V 62.5mW 825Ω Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surface "
  },
- "R 931R 0402": {
-  "lcsc": "C55585686",
+ "R 866R 0402": {
+  "lcsc": "C5203998",
   "library": "Extended",
-  "maker": "Guangdong Hottech",
-  "mpn": "RI0402L9310FT",
-  "says": "-55℃~+155℃ 50V 62.5mW 931Ω Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surface "
+  "maker": "FOJAN",
+  "mpn": "FRC0402F8660TS",
+  "says": "-55℃~+155℃ 50V 62.5mW 866Ω Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surface "
  }
 }

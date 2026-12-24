@@ -1,7 +1,7 @@
 """The copper laid by plan, before any router: planes, power pours, a filled via in every plane pad, the RP2354As'
 regulator copper, the programmable supplies' lanes to the USB-C ports; and the routes kept from the router."""
 import collections, json, math, os, re
-import floorplan as FP, joints, stack
+import floorplan as FP, stack
 HERE = os.path.dirname(os.path.abspath(__file__))
 E = 0.5                                                                      # planes end this far inside the board's edge
 W, H = FP.W, FP.H
@@ -586,9 +586,3 @@ def routes(cu, stages=None):
             cu.track(net, layer, (x0, y0), (x1, y1), w)
         for net, x, y, a, b in d[stage]["vias"]:
             cu.via(net, x, y, (a, b))
-    if stages is None:
-        laid = [s for s in todo if s not in gone]
-        thin = joints.weak([tuple(t) for s in laid for t in d[s]["tracks"]], [tuple(q[:4]) for s in laid for q in d[s]["vias"]])
-        for net, layer, p, q, w, _ in thin:
-            cu.track(net, layer, p, q[:2], w)
-        print("   %d thin joints of the router's bridged" % len(thin))

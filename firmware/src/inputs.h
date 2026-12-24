@@ -1,4 +1,4 @@
-/* inputs.h: the sixteen voltage inputs: two ADS131M08, 1 M over 39.2 k, +-35 V full scale. */
+/* inputs.h: the sixteen voltage inputs: two ADS131M08, 1 M over 37.4 k, +-36 V full scale, 35 at the least. */
 #pragma once
 #include <stdbool.h>
 bool inputs_start(void);

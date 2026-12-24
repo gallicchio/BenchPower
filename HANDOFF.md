@@ -135,7 +135,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **The supplies' plane is three regions on one layer** (12 V, 5 V, 3.3 V). Parts over another supply's region get theirs from tracks, routed as a stage of their own before the signals.
 - **After a change to a net or the plan, `python3 tools/route.py mend NET ...`** lays only those nets and whatever crosses a guard, in about 5 minutes; all the stages take 30. Then `gen/board.py`, `tools/check_board.py`, `tools/drc.py`, `sim/pi/dc.py`, or simply `build.py` (15 minutes).
   With `--pours-stay` it leaves the supplies' tracks between their pours alone. Look at the diff of `gen/routes.json` afterwards: a net that it could not finish is named in its last lines only.
-- **Touching copper is renamed by KiCad, not reported.** A track laid over another net's via gives that via its own net's name, and DRC then finds no short. `gen/board.py` compares every
+- **Touching copper is renamed by KiCad, not reported.** A track laid over another net's via gives that via its own net's name, and DRC then finds nothing: the pours, filled afterwards, keep clear of the via, so it is lost to its own net. `gen/board.py` compares every
   track and via with the net it was laid for and stops at a difference; it also refuses a netlist that is not the model's (a label on a crossing had joined two nets, 2026-12-23).
 - **The supplies' snubber (2.2 ohm, 1 nF, at SW2) and the 4.7 ohm in the upper gate at the input are not decoration:** without them the chip's switch node passes its 25 V and the
   transistor its 30 V (`sim/spice/ring.py`). Not in both gates: then the lower transistor turns on by itself. The bench looks at both nodes (`bringup/BRINGUP.md`).
@@ -151,6 +151,9 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **Three kinds of simulation, for three kinds of fault:** `firmware/test/` (fast, the firmware's logic), `firmware/emu/` (the compiled program, at the chips' pins, by KiCad's netlist),
   `sim/` (the copper and the analogue side). A change of the circuit wants `firmware/build.py --emu` and `--cuts`; a change of the copper wants `sim/test_sim.py`, and `sim/field/` again
   if it touches a USB pair or a converter.
+- **The highest limits a command may set stand once,** `MOST_A` in `gen/design.py`: the fuses are held to them there, and the firmware's table is written from them. Raising one means another
+  fuse resistor and another look at `sim/spice/short.py`.
+- **While the controller is in its USB bootloader nothing is watched.** All three ways in go through one function (`hal_rp2350.c`), which drops the outputs if `:HOST:LOST DROP` is chosen and holds them if not.
 - **The simulator's wiring comes from the schematic's netlist, the firmware's tables from `gen/pins.py`.** They were one source at first, and three planted faults went unseen.
 
 ### Outside this repository

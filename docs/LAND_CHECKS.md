@@ -1,6 +1,6 @@
 # Do the parts fit their footprints?
 
-Written by `tools/check_lands.py`. 111 kinds of part on 53 footprints: 0 errors, 22 notes.
+Written by `tools/check_lands.py`. 110 kinds of part on 53 footprints: 0 errors, 22 notes.
 
 ```
 note  3u3            C42411119  L_Abracon_AOTA-B201610_RPi                     land: worst pad-centre miss 0.299 mm (pad 2) at 0 deg, 2 pad(s) matched by name
@@ -24,5 +24,5 @@ note  TPS2553        C55266     SOT-23-6                                       l
 note  SN74LV1T34     C78541     SOT-353_SC-70-5                                land: worst pad-centre miss 0.316 mm (pad 4) at 180 deg, 5 pad(s) matched by name
 note  BSC014N04LS    C2760081   TDSON-8-1                                      PADS: part has 10 pad position(s), footprint has 5  [JLCPCB draws the drain as four leads and a tab and joins the sources; ours is one drain pad]
 note  BSC014N04LS    C2760081   TDSON-8-1                                      LAND: worst pad-centre miss 2.142 mm (pad 5) at 90 deg, 6 pad(s) matched by name  [the miss is the drain pad's centre, for the same reason; the source and gate leads line up]
-note  931R           C55585686  R_0402_1005Metric                              NET: cannot fetch footprint for C55585686: easyeda said no for C55585686  [EasyEDA has no pattern; an 0402 resistor]
+note  866R           C5203998   R_0402_1005Metric                              NET: cannot fetch footprint for C5203998: easyeda said no for C5203998  [EasyEDA has no pattern; an 0402 resistor]
 ```

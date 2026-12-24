@@ -4,7 +4,12 @@
     python3 bringup/run.py --sim                      every step, on the simulated board (firmware/build.py --host makes it)
     python3 bringup/run.py /dev/serial/by-id/usb-...  every step on a real board: says what to connect, one thing at a time
     python3 bringup/run.py PORT each_alone short      only these
+    python3 bringup/run.py PORT --from each_loaded    this one and all after it
+    python3 bringup/run.py --cold                     the first three, which need no USB
     python3 bringup/run.py --write                    bringup/BRINGUP.md
+
+A step that fails ends the run, with everything off: what comes later puts loads and shorts on outlets that this step was to clear. --go-on, for finding out
+more about a board that is known to be bad, carries on all the same.
 
 The results go to bringup/results/<serial>_<time>.txt. Everything is switched off at the end, whatever happens.
 """
@@ -15,15 +20,21 @@ import steps                                                                    
 from simboard import Board                                                                                 # noqa: E402
 
 
-class Results:
-    def __init__(self):
-        self.lines, self.bad = [], 0
+class Enough(Exception):
+    pass
 
-    def _add(self, ok, text):
+
+class Results:
+    def __init__(self, stop=False):
+        self.lines, self.bad, self.stop = [], 0, stop
+
+    def _add(self, ok, text, stop=True):
         self.bad += not ok
         self.lines.append("  %s %s" % ("ok  " if ok else "FAIL", text))
         if not ok:
             print(self.lines[-1])
+            if self.stop and stop:
+                raise Enough
 
     def near(self, what, v, wanted, tol):
         self._add(abs(v - wanted) <= tol, "%s: %g (%g +- %.2g)" % (what, v, wanted, tol))
@@ -124,8 +135,24 @@ class Simulated:
         self.b.side("button down"); self.b.side("skip 50"); self.b.side("button up")
 
 
-def run(b, bench, names=(), sim=False):
-    """name -> its Results, of the steps named (all of them if none is)."""
+def all_off(b):
+    """Off, and seen to be."""
+    try:
+        b.buf = b""
+        b.errors()
+        b.send(":OFF"); b.errors()
+        on = [n for n in steps.USB + steps.OUT + steps.SUP if steps.state(b, n) == "ON"]
+        if not on:
+            return
+        print("STILL ON: %s" % " ".join(on))
+    except Exception:
+        print("THE BOARD DOES NOT ANSWER")
+    print("SWITCH ITS 12 V OFF")
+
+
+def run(b, bench, names=(), sim=False, go_on=False):
+    """name -> its Results, of the steps named (all of them if none is). It ends with the first step that fails: a load or a short is no test for a board that
+    did not pass what comes before."""
     out = {}
     try:
         for s in steps.STEPS:
@@ -134,22 +161,22 @@ def run(b, bench, names=(), sim=False):
             print("%s (%s)\n    %s" % (s["title"], s["name"], s["connect"]))
             if not sim:
                 input("    Enter when it is so: ")
-            r = out[s["name"]] = Results()
+            r = out[s["name"]] = Results(s["stop"] and not go_on)
             try:
                 s["run"](b, bench, r)
+            except Enough:
+                pass
             except (AssertionError, TimeoutError, ValueError, IndexError, KeyError) as e:
-                r._add(False, "stopped: %s %s" % (type(e).__name__, e))
-                b.buf = b""
-                try:
-                    b.errors()
-                except Exception:
-                    pass
+                r._add(False, "stopped: %s %s" % (type(e).__name__, e), stop=False)
             print("    %d checks, %d failed" % (len(r.lines), r.bad))
+            if r.bad and not go_on:
+                print("STOPPED. Everything goes off now. Find out why first; then go on with\n    python3 bringup/run.py %s" % ("--cold" if b is None else "PORT --from " + s["name"]))
+                break
+            if r.bad:
+                all_off(b)
     finally:
-        try:
-            b.send(":OFF"); b.errors()
-        except Exception:
-            print("THE BOARD DOES NOT ANSWER: switch its 12 V off")
+        if b is not None:
+            all_off(b)
     return out
 
 
@@ -169,13 +196,20 @@ def main():
         sys.exit(__doc__)
     if a[0] == "--write":
         return write()
+    names = [s["name"] for s in steps.STEPS]
+    go_on = "--go-on" in a
+    a = [x for x in a if x != "--go-on"]
+    if "--from" in a:
+        k = a.index("--from")
+        a[k:k + 2] = names[names.index(a[k + 1]):]
+    assert not set(a[1:]) - set(names), "no such step: %s; there are %s" % (" ".join(set(a[1:]) - set(names)), " ".join(names))
     if a[0] == "--cold":
-        out, who = run(None, Hands(None), [s["name"] for s in steps.STEPS if s["meter"]]), "blank"
+        out, who = run(None, Hands(None), a[1:] or [s["name"] for s in steps.STEPS if s["meter"]], go_on=go_on), "blank"
     else:
         sim = a[0] == "--sim"
         b = Board() if sim else Real(a[0])
         who = b.ask("*IDN?").split(",")[2]
-        out = run(b, (Simulated if sim else Hands)(b), a[1:], sim)
+        out = run(b, (Simulated if sim else Hands)(b), a[1:], sim, go_on)
         b.close()
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
     path = os.path.join(HERE, "results", "%s_%s.txt" % (who, datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")))

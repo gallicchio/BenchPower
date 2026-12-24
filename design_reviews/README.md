@@ -38,10 +38,46 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 | 2026-12-23 | an agent of the author's model, given the routed board: [report](2026-12-23_Claude-Opus-5.6_layout/REPORT.md) | the layout | 15 findings, two that could keep the controller from starting; answered below |
 | 2026-12-23 | the author itself, by the brief that other models get: [report](2026-12-23_Claude-Opus-5.6/REPORT.md) | the whole board | ready to order; 17 findings fixed on the way, six of them major; two minor ones left for the bench |
 | 2026-12-23 | GPT-6.3 Astra, in two sittings, started through GitHub's Copilot CLI: [report](2026-12-23_GPT-6.3-Astra/REPORT.md) | commit bb62cd9, then 3ecaaa5 with the first 25 findings fixed: the whole board | do not order, both times; 25 findings and then 36 more, two of them blockers; all answered below. It took 4,741 credits (about $47) |
+| 2026-12-23 | Kimi K3.1 Pro, through OpenRouter, with five helpers of its own: [report](2026-12-23_Kimi-K3.1-Pro/REPORT.md) and [theirs](2026-12-23_Kimi-K3.1-Pro/work) | commit cc9fa95: the whole board | do not order. Stopped by us after 36 minutes, when it had cost $16.77 and passed its limit of $15, so its report is unfinished: 9 findings in it and 33 in its helpers' reports; all answered below |
 
 No person has reviewed it yet.
 
 ## What was found, and what was done
+
+### The whole board, by Kimi K3.1 Pro (2026-12-23)
+
+It rebuilt everything from a clone (27 stages, all passed) and then asked what no check had compared: **a rating of one part with the limit of another.** Three fuses could trip under
+the firmware's own highest limits, one coil could saturate in an overload, and the USB calculation had left out the isolator's 19 pF. Numbers beginning with R are its report's; the others
+are its helpers'.
+
+| # | Its severity | Finding | Done |
+|---|---|---|---|
+| R003, FIR-1 | major | A bus fault while a live port's CC offer changes leaves 9 V on the socket after the board is pulled out | Fixed: the port goes off (`LOST`), and the offer counts as changed only once it has arrived. The same for data. A contact or a Qwiic socket that does not go off takes everything with it. Tested with the fault at each of the 13 transfers |
+| R002, FIR-7 | major | `:HOST:LOST DROP` is dead while the controller is in its USB bootloader | Fixed: every way into the ROM (the command, `picotool`, three hangs) goes through one function, which switches everything off by the wire if `DROP` is chosen. Tested on the emulated chip with the real ROM; two faults of that emulator came out on the way |
+| R004, FIR-2 | major | The bring-up goes on to loads and shorts after a step that failed | Fixed: it ends there, with everything off and seen to be. Steps with a load stop at the first wrong value |
+| R005, FIR-3 | major | The bring-up tries no offer but 0.5 A, no pulled-out board, and the button on two chips of five | Fixed: all three offers on both wires, a new step that pulls a board out at 9 V, and the button with something on at every expander. The firmware used to hide a chip that the wire did not reach, by switching it off itself; now it says so (-240) |
+| R006, FIR-8 | major | No bench step reaches the ratings: 0.8 V, 5 A, 60 W, 8 A + 8 A | Three steps for a person with an electronic load; the hour at the end is now 8 A, 8 A and 60 W together |
+| PWR-1 | major | The 3.3 V converter's coil holds 2.35 A, the converter limits at up to 5.8 A | **True, and TI's sheet asks for more:** another coil, 7 mm, 7.5 A at the least. The converter and its input capacitors did not move |
+| PWR-3, CIR-1, CIR-2 | major | Fuses may open under the highest limits that a command may set (3.47 A for 3.5, 1.95 for 2.0, 3.15 for 3.3) | Fixed: 825 ohm, 1.43 k and 866 ohm. The limits now stand once, in `gen/design.py`, which holds the fuses to them at the low end of their spread |
+| USB-1 | major | The USB calculation assumes 5 pF at every chip, and calls it the worst case | True, and more so: the isolator's sheet says 19 pF. Recalculated, each link against its own template. With usual parts all pass; **with every part at its limit at once three ports are 1 to 4 mV under the 300 mV** at the plug. Said in `sim/README.md`; copper cannot mend it |
+| CIR-3 | major | 5 A at 1.0 V rests on a guessed spread of the converter's limit | True: with its table's it is 4.9 A. We say 5 A from 1.1 V up, and it is checked |
+| CIR-5 | major | At -60 V an input's pin is 2.0 V under ground, 1.6 allowed | The claim is -44 to +60 V now |
+| CIR-6 | minor | +-35 V rests on the ADC's typical input resistance | Fixed: 37.4 k. 35.4 V are left if that resistance is 30 % higher |
+| CIR-10 | minor | The contacts carry 0.8 A only up to 30 C or so | Said: 0.45 A at 85 C |
+| R001 | minor | The key on the back does not explain the yellow light | Fixed |
+| R007, FIR-9 | minor | The examples offer 3 A while the limit stands at 0.5 | Said beside them |
+| R008, FIR-5 | minor | A note says that an INA237 fits as well | Corrected: only the INA226 |
+| R009, FIR-6 | note | An old count of cut wires | Corrected |
+| CIR-11 | minor | The ESD array's data sheet on file was another maker's | ST's is there now: 5.25 V, 3.5 pF at the most |
+| CIR-12, CIR-15 | minor | No evidence for the barrel jack's 5 A and the pin headers | JLCPCB's listing says 5 A and 3 A a pin; noted, with the advice to take the screw terminal for 5 A by the hour |
+| CIR-14 | minor | The 7 W for the unit itself leave out the lights at full white | They cannot be: the firmware's brightest is a quarter of that, for one light. 5.5 W for all of 3.3 V and 0.3 W for the lights |
+| FIR-4 | minor | The simulated monitor lets go of its alarm at a write to its configuration; its sheet says two things | Left: the firmware clears an alarm by reading the register that both passages name, and the simulator calls either a fault while the outlet's line is high |
+| LAY-1 | major | 1810 vias in pads are not marked as filled in KiCad's file | They are ordered so: `FABRICATION_NOTES.txt` and the remark ask for filled and capped vias, a choice for the whole board at JLCPCB |
+| USB-4 | minor | A board on Qwiic may feed the unit for up to 7 ms | Only while the switch is enabled. With the unit off its sheet gives 1 uA |
+| USB-3 | minor | A board on a debug socket feeds 0.6 mA into a unit that is off | True and left: far under what lifts the rail, and a bench step measures it |
+| CIR-4 | minor | A supply set to 20 V may give 20.3, the USB-C socket is rated 20 | Left: 1.5 % over a rating that is for a connector's insulation |
+| PWR-2, PWR-4, USB-2, CIR-7, CIR-8, CIR-9, CIR-13 | | The lock's comparator, a short on the 12 V planes, 20 V on CC, the clamps, the diodes at a short, VCC's capacitors | As before: I1, N10, N3, U2, P1 below, and the bench step that shorts each outlet twenty times. A dead short pulls the input under 8.5 V, where the LM74800 opens |
+| its advice | | A thermistor at each outer supply; a wire from the PC's 5 V to the all-off line | Not in this revision: the heat model has a supply alone at 75 C, and holding the outputs when the PC goes is what this unit is for |
 
 ### The whole board, by GPT-6.3 Astra, second sitting (2026-12-23)
 

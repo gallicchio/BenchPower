@@ -2,7 +2,7 @@
 
 Over USB, as a serial port (any baud rate). A line ends with a newline and is at most 511 characters. **Every example here is run by a test** (`firmware/test/test_docs.py`) on the simulated board: `→` is the reply, `✗` the error that is queued, `...` something that varies, `#` a remark. Each section starts from `*RST`.
 
-- **Only queries (`?`) answer.** A command that fails, and a query that fails, says nothing: ask `:SYSTem:ERRor?`. A command that fails changes nothing.
+- **Only queries (`?`) answer.** A command that fails, and a query that fails, says nothing: ask `:SYSTem:ERRor?`. A command that is refused changes nothing. One that a silent chip breaks off half way (-240, 101) leaves off what it was about, or everything.
 - Capitals are the short form: `:SUPP:VOLT`, `:SUPPly:VOLTage` and `supply:volt` are the same. The first colon may be left out.
 - Parameters are separated by commas, blanks or both. Units may be written: `3.3V`, `500mA`.
 - Several commands in one line are separated by `;`, each written in full. Their answers come in one line. What follows one that fails is not done.
@@ -48,6 +48,8 @@ Power without data, or data exchanged (a board whose D+ and D- are swapped):
 :PORT:CC? 5                     → 3.0,A
 :PORT 5 OFF
 ```
+
+**The offer is only what the port says.** What it lets through is its limit, 0.5 A after `*RST`: a board that is to take 3 A needs `:PORT:LIMit 5,3` as well as `:PORT:CC 5,3`.
 
 A USB-C port can take its power from a programmable supply: 5 from 1, 6 from 2, 7 from 3, 8 from 4. A port gives its 5 V when it is told to, whether a board is attached or not: this is a bench, not a charger. **Above 5.4 V it is locked**, by a comparator in its fuse (5.5 to 5.9 V) and not only here. `UNLock` opens that, until the port goes off or its board is pulled out (`UNPLUGGED`; only a board whose CC resistor was seen can be missed):
 
@@ -104,7 +106,7 @@ The lock's comparator tests itself, with nothing plugged in: the port's own supp
 
 **The ceiling is there so that a wrong number cannot reach a 3.3 V board.** It also chooses the step: 5 mV up to 5.3 V, 10 mV to 10.6, 15 mV to 15.9, 20 mV to 20. If the converter fails to hold the current, its monitor switches it off at 1.2 times the limit and 50 mA.
 
-- **5 A from 1.0 V up.** At 0.8 V the converter's own limit is 5.0 A by its data sheet's equation, 4.3 A at the least (estimate).
+- **5 A from 1.1 V up.** At 0.8 V the converter's own limit is 5.0 A by its data sheet's equation, 4.0 A at the least (estimate from its table).
 - **The voltage is held before a 10 mohm shunt:** at 5 A the jack is 50 mV lower. `:MEASure:VOLTage?` reads the jack.
 - **`OFF` empties it:** the converter pulls its 250 uF under 1 V in 50 ms (at most 125) before the command answers. After the button, or if the chip has died, a resistor does it: 3.5 s from 20 V. Lowering the voltage of a supply that is on waits for the load and that resistor.
 - **Not onto a live wire:** if 0.5 V more than its own voltage already stands on the jack, `ON` fails with -221.
@@ -153,7 +155,7 @@ Every outlet that is on counts with its *limit*, not with what it draws: no boar
 ## Contacts, probes, Qwiic
 
 ```
-:CONTact 4 CLOSE                # a floating contact, 60 V and 0.8 A at the most
+:CONTact 4 CLOSE                # a floating contact, 60 V and 0.8 A at the most (0.45 A where the board is at 85 C)
 :CONTact? 4                     → CLOSED
 :CONTact 4 OPEN
 :CONTact:PULSe 4,150            # presses a button for 150 ms
@@ -219,7 +221,8 @@ When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIP
 :OUTPUTS?; :SUPPLIES?           → 8;4
 ```
 
-`:SYSTem:BOOTloader` restarts into the USB bootloader, for new firmware; so does `picotool reboot -f -u`. The outputs hold.
+`:SYSTem:BOOTloader` restarts into the USB bootloader, for new firmware; so does `picotool reboot -f -u`, and so does the unit itself after three hangs in a row. The outputs hold,
+and nothing watches the PC meanwhile; so with `:HOST:LOST DROP` everything goes off before the bootloader starts.
 
 | Error | |
 |---|---|

@@ -3,6 +3,7 @@
 TPS259474L: opens 0.5 us after the current passes twice the limit or 22.2 A (tSC, tFT, typical). Absolute: IN 28 V; OUT -0.3 V, -0.8 V for less than 1 us.
 The outlet's own capacitor rings with the short's inductance: that current, and not the fuse's, is what the diode has to carry below ground.
     python3 sim/spice/short.py"""
+import os
 import sys
 
 import numpy as np
@@ -10,13 +11,18 @@ import numpy as np
 import deck as DK
 from loops import cap22
 
+sys.path.append(os.path.join(DK.ROOT, "gen"))
+import design                                                           # noqa: E402
+
+LIMIT = {k: 3334 / design.V["R_ILM_" + k] for k in ("12V", "USBA", "USBC", "SUP")}     # the fuses' limits as fitted: gen/design.py
+
 # MDD's typical forward curves at 25 C. SS34: 0.42 V at 1 A, 0.53 at 3, 0.78 at 10, 1.04 at 20. SS54: 0.34, 0.46, 0.70 and 1.0: no better where it counts. Above 20 A the same slope
 DIODES = {"SS34": ".model DS D(Is=6.6e-5 N=1.84 Rs=0.022 Cjo=350p)", "SS54": ".model DS D(Is=3.2e-3 N=2.1 Rs=0.027 Cjo=500p)"}
 # the short: ohm, henry. A pair of 0.5 mm2 wires: 0.7 uH and 70 mohm a metre (estimates); the contacts 10 mohm
 SHORTS = {"at the jack": (5e-3, 10e-9), "0.1 m of wire": (17e-3, 80e-9), "0.5 m": (45e-3, .36e-6), "1 m": (80e-3, .71e-6), "2 m": (150e-3, 1.4e-6)}
 OUTLETS = {  # bus volts, amperes of the limit, shunt, output capacitor 22 uF of its own (derated), bus capacitance behind the planes, plus more output capacitance
-    "12 V outlet": (12.0, 3.95, .020, cap22(12), 400e-6), "USB-A port": (5.1, 2.2, .020, cap22(5), 60e-6), "USB-C port": (5.1, 3.6, .010, cap22(5), 60e-6),
-    "USB-C at 20 V": (20.0, 5.52, .010, cap22(20), 8 * cap22(20) + 20e-6)}
+    "12 V outlet": (12.0, LIMIT["12V"], .020, cap22(12), 400e-6), "USB-A port": (5.1, LIMIT["USBA"], .020, cap22(5), 60e-6), "USB-C port": (5.1, LIMIT["USBC"], .010, cap22(5), 60e-6),
+    "USB-C at 20 V": (20.0, LIMIT["SUP"], .010, cap22(20), 8 * cap22(20) + 20e-6)}
 HELD = {"USB-C at 20 V": cap22(20)}  # 22 uF beside the fuse's input, at the end of that feed (gen/blocks.py, usb_port): without it IN goes to 32 to 46 V
 FEED = {"USB-C at 20 V": 15e-9}     # USB5's supply is 165 mm of B.Cu away, 4 mm wide and 0.21 mm from its plane: 0.058 nH/mm; and 5 nH for the shunt, the vias and the fuse's end
 

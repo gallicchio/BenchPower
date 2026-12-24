@@ -115,6 +115,50 @@ def test_the_watchdog_ends_a_hang_and_the_outputs_stay(b):
     assert 105 in [c for c, _ in b.errors()] and b.state()["fed"] == s["fed"]
 
 
+def into_the_rom(e, how):
+    """The three ways there are: the command, picotool's request to the SDK's reset interface, and three hangs in a row."""
+    if how == "the command":
+        e.send(":SYSTem:BOOTloader")
+    elif how == "picotool":
+        e.lib.emu_usb_control(bytes([0x21, 1, 0, 0, 2, 0, 0, 0]), b"")  # RESET_REQUEST_BOOTSEL to interface 2 (reset_interface.c); the chip is gone before it is answered
+    else:
+        at = e.lib.emu_memory(1) + symbol("outlets_task") - 0x10000000
+        was = ct.string_at(at, 2)
+        for k in range(3):
+            ct.memmove(at, b"\xfe\xe7", 2)
+            assert e.until(lambda: e.lib.emu_usb_state() != 3, 3, 0.002)
+            ct.memmove(at, was, 2)
+            if k < 2:
+                e.boot()
+                e.run(0.1)
+    e.run(0.1)
+
+
+@pytest.mark.parametrize("how", ["the command", "picotool", "three hangs"])
+@pytest.mark.parametrize("drop", [False, True])
+def test_the_rom_keeps_the_outputs_unless_they_are_to_drop(how, drop):
+    """The ROM cannot see the PC go away. From Kimi's review: with :HOST:LOST DROP the outputs stayed on in it for ever."""
+    with Board() as b:
+        b.do(":HOST:LOST " + ("DROP" if drop else "HOLD"))
+        everything_on(b)
+        into_the_rom(b, how)
+        s = json.loads(b.lib.emu_side(b"state").decode())
+        b.boot()
+        assert b.names["product"] == "RP2350 Boot"
+        assert (not any(s["fed"].values()) and s["contacts"] == [0] * 8) if drop else (all(s["fed"].values()) and s["contacts"] == [1] * 8)
+
+
+def test_a_restart_asked_for_over_usb_changes_no_output(b):
+    """picotool reboot -f: request 2 to the SDK's reset interface. (BenchRF's idea.)"""
+    s = everything_on(b)
+    b.lib.emu_usb_control(bytes([0x21, 2, 0, 0, 2, 0, 0, 0]), b"")
+    assert b.until(lambda: b.lib.emu_usb_state() != 3, 1, 0.002)
+    b.boot()
+    b.run(0.2)
+    assert b.names["product"].startswith("BenchPower")
+    assert [c for c, _ in b.errors()] == [105] and b.state()["fed"] == s["fed"]
+
+
 def test_the_watchdog_is_fed_in_time_whatever_the_board_does(b):
     fed = b.variable("chip_fed_gap", ct.c_uint64)
     worst = {}

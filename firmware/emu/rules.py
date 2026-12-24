@@ -415,7 +415,7 @@ class Rules:
         for p, q in ((29, 30), (32, 31), (1, 2), (4, 3), (5, 6), (8, 7), (9, 10), (12, 11)):
             self.gnd(u, q)
             self.cap(u, p, "GND", 0.5 * NF, 100 * NF, "the input's filter")
-            self.ohm(u, p, "GND", 38e3, 41e3, "the input's divider")
+            self.ohm(u, p, "GND", 34e3, 38.6e3, "the input's divider")            # under 1 M: 35 V must stay under the ADC's 1.2 V with its own 338 k 30 % high, and full scale under 40 V
 
     def mux(self, u):                                                   # 74HC4067 (QFN), 16 inputs
         self.rail(u, 24, 2, 6), self.gnd(u, 12, 15)

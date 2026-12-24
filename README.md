@@ -26,11 +26,11 @@ computed or from a data sheet, and the firmware has run on a simulated board onl
 
 | | designed for | measured |
 |---|---|---|
-| USB ports | 480 Mbit/s; 5.1 V, 2 A on USB-A and 3 A on USB-C, 8 A in all | |
-| Programmable supplies | 0.8 to 20 V, 5 A from 1.0 V up, 60 W each | |
+| USB ports | 480 Mbit/s; 5.1 V, 1.5 A on USB-A (limits up to 2 A; the socket is rated 1.5) and 3 A on USB-C, 8 A in all | |
+| Programmable supplies | 0.8 to 20 V, 5 A from 1.1 V up, 60 W each | |
 | 12 V outputs | 3 A each, 8 A in all | |
-| Voltage inputs | +-35 V, 1 Mohm | |
-| Contacts | 60 V, 0.8 A, floating | |
+| Voltage inputs | +-35 V, 1 Mohm; they survive -44 to +60 V | |
+| Contacts | 60 V, 0.8 A, floating (0.45 A at 85 C) | |
 | Isolation | one ADuM3165 across a gap of 5 mm; **we claim 60 V until it is tested** | |
 | Input | 12 V, 20 A, XT60 | |
 | Size | 200 x 150 mm, six layers, 1080 parts, all on the top | |

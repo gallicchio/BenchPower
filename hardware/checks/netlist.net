@@ -19383,7 +19383,7 @@
 		)
 		(comp
 			(ref "R1104")
-			(value "1k5")
+			(value "1k43")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -19983,7 +19983,7 @@
 		)
 		(comp
 			(ref "R1204")
-			(value "1k5")
+			(value "1k43")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -20583,7 +20583,7 @@
 		)
 		(comp
 			(ref "R1304")
-			(value "1k5")
+			(value "1k43")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -21183,7 +21183,7 @@
 		)
 		(comp
 			(ref "R1404")
-			(value "1k5")
+			(value "1k43")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -28263,7 +28263,7 @@
 		)
 		(comp
 			(ref "R1504")
-			(value "931R")
+			(value "866R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -29835,7 +29835,7 @@
 		)
 		(comp
 			(ref "R1604")
-			(value "931R")
+			(value "866R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -31407,7 +31407,7 @@
 		)
 		(comp
 			(ref "R1704")
-			(value "931R")
+			(value "866R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -32979,7 +32979,7 @@
 		)
 		(comp
 			(ref "R1804")
-			(value "931R")
+			(value "866R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -50759,7 +50759,7 @@
 		)
 		(comp
 			(ref "R2102")
-			(value "845R")
+			(value "825R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -51035,7 +51035,7 @@
 		)
 		(comp
 			(ref "R2202")
-			(value "845R")
+			(value "825R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -51311,7 +51311,7 @@
 		)
 		(comp
 			(ref "R2302")
-			(value "845R")
+			(value "825R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -51587,7 +51587,7 @@
 		)
 		(comp
 			(ref "R2402")
-			(value "845R")
+			(value "825R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -51863,7 +51863,7 @@
 		)
 		(comp
 			(ref "R2502")
-			(value "845R")
+			(value "825R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -52139,7 +52139,7 @@
 		)
 		(comp
 			(ref "R2602")
-			(value "845R")
+			(value "825R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -52415,7 +52415,7 @@
 		)
 		(comp
 			(ref "R2702")
-			(value "845R")
+			(value "825R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -52691,7 +52691,7 @@
 		)
 		(comp
 			(ref "R2802")
-			(value "845R")
+			(value "825R")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -56379,7 +56379,7 @@
 		)
 		(comp
 			(ref "R621")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -56487,7 +56487,7 @@
 		)
 		(comp
 			(ref "R623")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -56595,7 +56595,7 @@
 		)
 		(comp
 			(ref "R625")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -56703,7 +56703,7 @@
 		)
 		(comp
 			(ref "R627")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -56811,7 +56811,7 @@
 		)
 		(comp
 			(ref "R629")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -56919,7 +56919,7 @@
 		)
 		(comp
 			(ref "R631")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57027,7 +57027,7 @@
 		)
 		(comp
 			(ref "R633")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57135,7 +57135,7 @@
 		)
 		(comp
 			(ref "R635")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57243,7 +57243,7 @@
 		)
 		(comp
 			(ref "R637")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57351,7 +57351,7 @@
 		)
 		(comp
 			(ref "R639")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57459,7 +57459,7 @@
 		)
 		(comp
 			(ref "R641")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57567,7 +57567,7 @@
 		)
 		(comp
 			(ref "R643")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57675,7 +57675,7 @@
 		)
 		(comp
 			(ref "R645")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57783,7 +57783,7 @@
 		)
 		(comp
 			(ref "R647")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57891,7 +57891,7 @@
 		)
 		(comp
 			(ref "R649")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -57999,7 +57999,7 @@
 		)
 		(comp
 			(ref "R651")
-			(value "39k2")
+			(value "37k4")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -62330,12 +62330,12 @@
 		(comp
 			(ref "L260")
 			(value "4u7")
-			(footprint "Inductor_SMD:L_Changjiang_FNR4020S")
+			(footprint "Inductor_SMD:L_Changjiang_FXL0630")
 			(fields
 				(field
-					(name "LCSC") "C167828")
+					(name "LCSC") "C167220")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Changjiang_FNR4020S")
+					(name "Footprint") "Inductor_SMD:L_Changjiang_FXL0630")
 				(field
 					(name "Datasheet")
 				)
@@ -62350,7 +62350,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C167828")
+				(value "C167220")
 			)
 			(property
 				(name "Sheetname")

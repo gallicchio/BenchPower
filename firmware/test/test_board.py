@@ -425,6 +425,45 @@ def test_a_failed_on_leaves_nothing_on(b):
     assert not b.fed("USB5") and b.ask(":PORT? 5") == "OFF"
 
 
+def on_nine_volts(b):
+    b.side("cc 5 B 5100")
+    for c in (":SUPPly:CEILing 1,20", ":SUPPly:VOLTage 1,9", ":SUPPly 1 ON", ":PORT:SOURce 5,SUPPly", ":PORT:UNLock 5,ON", ":PORT 5 ON"):
+        b.do(c)
+    b.side("skip 200")
+    assert b.fed("USB5") and b.ask(":PORT:ATTached? 5") == "B"
+
+
+@pytest.mark.parametrize("nth", range(1, 14))
+def test_an_offer_that_does_not_arrive_leaves_no_port_on(b, nth):
+    """From Kimi's review: the bus fails while the offer of a port at 9 V changes, and is well again before anybody looks. The port then judged its CC wires by the new offer, did not
+    see its board any more, and would have left 9 V on the open socket when the board was pulled out."""
+    on_nine_volts(b)
+    b.side("deaf A 0x21 %d 6" % nth)                # the nth transfer with that chip from now on, and the five after it, unanswered: more than one line tries again
+    b.send(":PORT:CC 5,3")
+    e = b.errors()
+    b.side("dead ok")
+    if b.fed("USB5"):                               # it had arrived whole by then
+        assert not e and b.ask(":PORT:CC? 5") == "3.0" and b.ask(":PORT:ATTached? 5") == "B"
+        assert nth > 4
+    else:
+        assert e and b.ask(":PORT:CC? 5") == "0.5" and b.ask(":PORT? 5").startswith("TRIPPED,LOST")
+    b.side("cc 5 B 0")
+    b.side("skip 200")
+    assert not b.fed("USB5")
+    b.errors()
+
+
+@pytest.mark.parametrize("close, open_, chip", [(":CONTact 4 CLOSE", ":CONTact 4 OPEN", "B 0x20"), (":QWIic:POWer 1,ON", ":QWIic:POWer 1,OFF", "A 0x20")])
+def test_what_must_open_and_does_not_takes_everything_along(b, close, open_, chip):
+    b.do(close), b.do(":OUTPut 1 ON"), b.side("skip 60")
+    closed = lambda: b.state()["contacts"][3] if "CONT" in close else b.ask(":QWIic:POWer? 1") == "ON"
+    assert closed() and b.fed("OUT1")
+    b.side("deaf %s 1 6" % chip)
+    b.send(open_)
+    assert -240 in [c for c, _ in b.errors()]
+    assert not closed() and not b.fed("OUT1")
+
+
 def test_a_monitor_forgets_its_limit(b):
     some_on(b)
     b.side("forget B 0x42")                         # OUT3's: it reads on, and would stop nothing
@@ -611,7 +650,9 @@ def test_an_expander_that_the_wire_does_not_reach(b):
     b.do(":PORT 5 OFF")                             # so that lines of its chip are driven low
     for x in range(1, 6):
         b.side("noreset %d" % x)
-    b.do(":OFF")
+    b.send(":OFF")
+    said = [e for c, e in b.errors() if c == -240]                      # and says so: with no firmware these would have stayed on
+    assert [x for x in range(1, 6) if any("expander X%d off" % x in e for e in said)] == [int(e.split(" expander X")[1][0]) for e in said] and len(said) >= 4
     assert everything_is_off(b) and b.state()["unlocked"] == [0] * 4
     b.side("noreset ok")
 

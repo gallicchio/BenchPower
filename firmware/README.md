@@ -32,7 +32,7 @@ enable, a locked port above 5.9 V, ...), and every test ends by asking for the c
     python3 firmware/build.py --emu
 
 runs the compiled `benchpower.elf` on a model of the RP2354A, wired pin by pin as KiCad's netlist says ([`emu/README.md`](emu/README.md)): the board's own three files
-as well, the buses' timing, USB, the watchdog and the flash. `--cuts` cuts each of the board's 1500 wires in turn and asks whether it is noticed.
+as well, the buses' timing, USB, the watchdog and the flash. `--cuts` cuts or leaves out each of the board's wires and parts in turn, 1552 of them, and asks whether it is noticed.
 
 ## The two debug probes
 

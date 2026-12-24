@@ -27,10 +27,11 @@ FAULTS = [
     ("a bridge from OUT3 to ground, 40 ohm", ["load OUT3 40"], "each_alone"),
     ("USB6's lock does not open", ["nolock 6"], "lock"),
     ("inputs 5 and 6 are joined by solder", ["bridge 5 6"], "inputs"),
+    *[("the red button's wire does not reach X%d" % n, ["noreset %d" % n], "button") for n in range(1, 6)],
 ]
 
 
-def failed(board, names):
+def failed(board, names=()):
     out = run.run(board, run.Simulated(board), names, sim=True)
     assert out, "no step ran"
     return {n for n, r in out.items() if r.bad}
@@ -58,6 +59,8 @@ MUTANTS = [
     ("a limit ten times too high", "monitor.c", "amps * ohms(m) / SHUNT_LSB", "10 * amps * ohms(m) / SHUNT_LSB", "each_loaded"),
     ("the lock is not asked", "outlet.c", "if (fmaxf(s->volts, s->at) > LOCKED_VOLTS + 1e-3f && !ports[o].unlocked)", "if (0)", "supply_to_port"),
     ("the button goes unnoticed", "outlet.c", "        if (!was_low || fell)\n            line_was_low();\n", "", "button"),
+    ("an offer of 3 A is 1.5 A", "outlet.c", "amps < 2 ? 2 : 3;", "2;", "usb_c"),
+    ("a board that was pulled out is not missed", "outlet.c", "ports[o].missing = there || !ports[o].seen ? 0 : ports[o].missing + 1;", "ports[o].missing = 0;", "pulled_out"),
     ("two inputs crossed", "inputs.c", "sum[8 * c + i] += v[i];", "sum[8 * c + (i == 2 || i == 3 ? 5 - i : i)] += v[i];", "inputs"),
 ]
 
@@ -72,3 +75,31 @@ def test_a_crossed_wire_is_found(tmp_path, what, file, old, new, who):
     open(path, "w").write(text.replace(old, new))
     with Board(sim=build.host(str(tmp_path / "out"), src, quick=True)) as b:
         assert failed(b, [who]) == {who}
+
+
+@pytest.mark.parametrize("what, side, who", FAULTS[:6], ids=[f[0].replace(" ", "_") for f in FAULTS[:6]])
+def test_nothing_comes_after_a_step_that_failed(what, side, who, capsys):
+    """From Kimi's review: a board that had failed "everything off" went on to the loads and the shorts."""
+    names = [s["name"] for s in steps.STEPS if not s["meter"]]
+    with Board() as b:
+        for line in side:
+            b.side(line)
+        b.side("skip 50")
+        out = run.run(b, run.Simulated(b), sim=True)
+        assert list(out) == names[:names.index(list(out)[-1]) + 1] and names.index(list(out)[-1]) <= names.index(who)
+        assert [n for n, r in out.items() if r.bad] == [list(out)[-1]]
+        assert not any(b.state()["fed"].values()) and "STOPPED" in capsys.readouterr().out
+
+
+def test_a_step_with_a_load_stops_at_once():
+    with Board() as b:
+        b.side("back USB3 1.5")                                         # this one first: with it USB3 does not read what it should
+        b.side("dead A 0x42")
+        out = run.run(b, run.Simulated(b), ["each_loaded"], sim=True)["each_loaded"]
+        assert out.bad == 1 and "FAIL" in out.lines[-1] or "stopped" in out.lines[-1]
+
+
+def test_the_meters_steps_need_no_board(monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda *_: "0")               # 0 ohm: a short
+    out = run.run(None, run.Hands(None), ["cold", "first_power"])
+    assert list(out) == ["cold"] and out["cold"].bad and "DOES NOT ANSWER" not in capsys.readouterr().out

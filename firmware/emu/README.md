@@ -28,11 +28,13 @@ It needs gcc, `arm-none-eabi-addr2line`, pytest, a built `firmware/build/benchpo
 
 In the firmware, all mended and each with a test: ADC readings from before a switch taken for new ones; expanders and a supply blamed because the all-off wire
 came down, or was still rising, while they were looked at; a bus set free after a restart with nine clocks, which a chip in the middle of a write took for data
-(of 64 restarts spread over one write, one dropped every outlet).
+(of 64 restarts spread over one write, one dropped every outlet). And what Kimi's review pointed at: in the USB bootloader nothing watches for a PC that goes away.
 
 In the circuit: 24 expander inputs on the USB-C ports' CC lines with nothing to hold them (now 100 k to ground).
 
 **Of 1552 cuts all are noticed but four, which do no harm:** `rules.py` sees most of them, the walk the others. `HARMLESS` in `cuts.py` gives each one's reason.
+
+In the emulator itself, on the way into the real boot ROM: a watchdog reset must leave `PSM_WDSEL` as it is and clear the boot RAM's `WRITE_ONCE` registers, or the ROM starts over for ever.
 
 ## The boot ROM
 

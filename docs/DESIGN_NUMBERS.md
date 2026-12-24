@@ -16,9 +16,10 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 
 | Name | Value | Source |
 |---|---|---|
-| `R_ILM_12V` | a 12 V output: R(ILM) 845R limits at 3.95 A | equation for ILIM: 3334 / R |
-| `R_ILM_USBA` | a USB-A port: R(ILM) 1k5 limits at 2.22 A | equation for ILIM: 3334 / R |
-| `R_ILM_USBC` | a USB-C port from the 5 V rail: R(ILM) 931R limits at 3.58 A | equation for ILIM: 3334 / R |
+| `MOST_A` | the highest limits that a command may set: 2 A at USB-A, 3.3 at USB-C (a cable without a marker is made for 3), 3.5 at a 12 V output, 5 at a supply | decided |
+| `R_ILM_12V` | a 12 V output: R(ILM) 825R limits at 4.04 A | equation for ILIM: 3334 / R |
+| `R_ILM_USBA` | a USB-A port: R(ILM) 1k43 limits at 2.33 A | equation for ILIM: 3334 / R |
+| `R_ILM_USBC` | a USB-C port from the 5 V rail: R(ILM) 866R limits at 3.85 A | equation for ILIM: 3334 / R |
 | `R_ILM_SUP` | a USB-C port from its programmable supply: R(ILM) 604R limits at 5.52 A | equation for ILIM: 3334 / R |
 | `R_OV_TOP` | over-voltage lock-out divider 37k4 over 10k: trips at 5.69 V (5.52 to 5.89 V) | OVLO rising 1.20 V, 0.1 uA into the pin |
 | `C_DVDT` | slew 4.7 nF: 0.43 V/ms, so 12 V in 28 ms and 0.43 A into 1000 uF | 2000 / C(pF) |
@@ -47,7 +48,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | Name | Value | Source |
 |---|---|---|
 | `R_ILIM_SUP` | inductor limit R(ILIM) 31k6: 10.4 A average | 330000 / R above 1.67 V |
-| `I_SUP_LOW` | at 0.8 V the inductor limit allows 5.0 A (4.3 A at least, est), at 1.0 V 6.3 A: the full 5 A are there from 1.0 V up | 330000 x 0.6 V(OUT) / R below 1.67 V |
+| `I_SUP_LOW` | at 0.8 V the inductor limit allows 5.0 A (4.0 A at least, est), at 1.0 V 6.3 A: the full 5 A are there from 1.1 V up | 330000 x 0.6 V(OUT) / R below 1.67 V |
 | `V_SUP_SHUNT` | the converter regulates before its 10 mohm shunt: the jack is 50 mV lower at 5 A | the shunt between VOUT and the jack |
 | `R_BLEED` | bleeder 4k7 and the port's 47k4: 276 uF fall from 20 to 0.8 V in 3.8 s when the enable is simply gone | the capacitors as printed; at 20 V they have less |
 | `T_EMPTY` | the converter's own sink does it in 53 ms (132 at most), but only with its enable high and its output off | I(DISCHG) 40, 100, 170 mA |
@@ -90,21 +91,22 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 |---|---|---|
 | `MCLK_HZ` | the ADCs' clock: the controller's 48 MHz over 6 |  |
 | `Z_ADC` | the ADC's own input resistance at that clock: 337.9 k | equation 4: 330 k x 4.096 MHz / f(MOD) |
-| `R_VIN_BOT` | 1M over 39k2 (and the ADC's own 338 k): full scale +-35.4 V; that is part of the divider, so each channel is calibrated | +-1.2 V at gain 1 |
-| `C_VIN` | 1 nF: 4.7 kHz |  |
+| `R_VIN_BOT` | 1M over 37k4 (and the ADC's own 338 k): full scale +-36.8 V; that is part of the divider, so each channel is calibrated | +-1.2 V at gain 1 |
+| `V_IN_NEG` | down to -44 V: there its pin is 1.6 V under ground, the ADC's absolute maximum, were its own resistance not there | SBAS950B 6.1: AGND - 1.6 V to AVDD + 0.3 |
+| `C_VIN` | 1 nF: 4.9 kHz |  |
 
 ## Checks
 
 | | |
 |---|---|
-| ok | R(ILM) R_ILM_12V in range: 845R, 549 to 6650 ohm |
-| ok | R(ILM) R_ILM_USBA in range: 1k5, 549 to 6650 ohm |
-| ok | R(ILM) R_ILM_USBC in range: 931R, 549 to 6650 ohm |
+| ok | R(ILM) R_ILM_12V in range: 825R, 549 to 6650 ohm |
+| ok | R(ILM) R_ILM_USBA in range: 1k43, 549 to 6650 ohm |
+| ok | R(ILM) R_ILM_USBC in range: 866R, 549 to 6650 ohm |
 | ok | R(ILM) R_ILM_SUP in range: 604R, 549 to 6650 ohm |
 | ok | a locked port never passes 5.9 V: 5.893 V at worst |
 | ok | a port at 5.5 V is not cut off: lowest trip 5.52 V |
 | ok | the OVLO pin with 22 V on a locked supply: 4.64 V; 6.5 V is the pin's absolute maximum, and the 1.5 V recommended is for setting the threshold: the bench tries it at 20 V |
-| ok | every fuse carries its outlet's rated current: 3.51, 1.98, 3.19 and 4.91 A at least, for 3, 1.5, 3 and 3 A |
+| ok | every fuse carries the highest limit that its outlet can be set to: OUT12 3.56 A at least for 3.5, USBA 2.05 A at least for 2.0, USBC 3.39 A at least for 3.3, USBC from its supply 4.86 A at least for 3.3 |
 | ok | the highest limits lie within the monitors' range: 70 mV at a 12 V output's 3.5 A, of 81.92; what is over 4.1 A there reads as 4.1 |
 | ok | 5 V inductor saturation: 11.9 A peak where the rail's monitor trips, MWSA1004S-3R3MT 12.8 A at least (16 typical) |
 | ok | 5 V inductor heating: 8.0 A rms, 9.5 A for a rise of 20 C at the most |
@@ -116,10 +118,10 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | the other two hubs run while hubs A and C are held in reset: PG_3V3 falls to 2.39 V, a USB2514B wants 2.0 V |
 | ok | and hub C runs while A is held in reset, and A while C is: 2.15 V at its pin (with 10k it was 1.91) |
 | ok | a hub's reset goes high through it: 2.49 V with 10 uA into each of four pins |
-| ok | 3.3 V inductor saturation: 2.18 A peak at worst, FNR4020S4R7MT 2.35 A at least |
-| ok | 3.3 V inductor heating: 1.52 A rms at the very most; 40 C at 1.34 A, so 91 C in a room of 40 |
+| ok | 3.3 V inductor saturation, in an overload too: 2.18 A peak at worst; the converter's own limit is 5.8 A at the most, FXL0630-4R7-M has 7.5 A at least (until Kimi's review: a coil of 2.35 A, enough for the load and not for a short) |
+| ok | 3.3 V inductor heating: 1.52 A rms at the very most; 20 C at 5.5 A |
 | ok | a photo-relay's LED gets its maker's 5 mA: 5.45 mA |
-| ok | 5 A from 1.0 V up: 5.33 A at least |
+| ok | 5 A from 1.1 V up: 5.54 A at least |
 | ok | the firmware waits long enough for it: 132 ms of 200 (EMPTY_US in outlet.c) |
 | ok | supply inductor: 7.0 A peak and 5.7 A rms; FXL1040-4R7-M: 10.4 A saturation and 7.5 A for 20 C at the least (15 and 9 typical) |
 | ok | supply inductor limit clears full power: 10.4 A over 5.7 A |
@@ -138,6 +140,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | CC with 100k to ground, 3 A: open 3.12 V (over 2.6), with 5.1 k 1.55 to 1.81 V (0.85 to 2.45) |
 | ok | 2.2 k with 20 V on CC: 116 mW, 169 with the unit off, of 250 (C317266, by JLCPCB's description) |
 | ok | I2C edges: 169 ns of the 300 that 400 kHz allows. The TPS55288's table wants 120 at up to 1 MHz, and its text says that it speaks standard mode, 1000 ns: the bench looks at the edges |
-| ok | voltage input range: +-33.9 V within 0.96 of full scale |
+| ok | voltage input range: +-35.4 V at the least, the ADC's own resistance (330 k typical, no worst given) taken 30 % high (est) and the resistors 1 % off |
+| ok | what an input survives: -44 V and +60 V (2.16 V at the pin). Beyond -44 V no more than 0.06 mA flows into the pin, of the 10 it may; but its voltage is then outside the table |
 | ok | 60 V on an input: 58 V across an 0603 resistor made for 75 (it is the limit, not the 0.06 mA into a pin good for 10) |
 | ok | three of the four groups' typical use fits: 148 W with the supplies idle, leaving 92 W for them |

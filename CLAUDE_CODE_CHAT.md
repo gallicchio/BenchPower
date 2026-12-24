@@ -264,3 +264,54 @@ While fixing these I found two more: one wrong bit on an internal bus could swit
 > As of now, github says that I've used 18,149 / 20,000 AI credits. OpenRouter reports $9 total spend.
 >
 > When all reviews are done, and you've fixed all of the legitimate issues that were brought up, I want you to do two things: Really write and debug all gateware and firmware through accurate simulation. At this stage, it's more important to me that it reveals problems with the design, schematic, and PCB than anything else. Second, go through and do SPICE and 3D field simulations of all of the connections between components and SMA inputs and outputs. Do this at the next level of detail than you did already. Feel free to divide up the cores on bell, but nice your processes and try to keep at least one core free.
+
+## Response 12 2026-12-23 13:33 - 22:18 Claude Opus 5.6
+
+**Kimi's review is in, and what was real in it is fixed. The simulations you asked for are done, and they changed the board.** I think it is ready to order now, with the limits
+named at the end.
+
+### Firmware, on an emulated controller
+
+The compiled program, the same bytes that go into the chip, runs on a model of the RP2354A with Raspberry Pi's real boot ROM. Its pins are wired by KiCad's netlist to models of the board's
+chips. All 195 tests pass there, and 214 on the faster simulator. I also cut each of the board's 1552 wires, or left the part out: all but four are noticed, and those four do no harm.
+There is no gateware on this board.
+
+- **In the circuit:** 24 expander inputs on the USB-C ports' CC wires had nothing to hold them. They have 100 k to ground now.
+- **In the firmware:** ADC readings from before a switch were taken for new ones; expanders and a supply were blamed while the all-off wire was still moving; and a restart in the middle of an I2C write could drop
+  every outlet. All mended, each with a test.
+
+### SPICE and 3D fields
+
+- **The supplies' switches rang past their ratings,** up to 28.4 V on a 25 V pin and 33.8 V on a 30 V transistor. Each supply has a snubber and a gate resistor now: 24.7 V and 29.8 V. That is close, so a bench
+  step measures both.
+- **USB, all 21 links from the solved copper:** every eye is open. With usual parts the ports show 333 mV or more where 300 are needed. With every part at its limit at once, three ports are 1 to 4 mV short.
+  That is the chips' capacitance, not the copper.
+- **Heat:** the hottest chip reaches 110 C in a 25 C room with no fan, 123 C at 40 C.
+- **Short circuits, I2C edges, regulation loops, voltage drops:** inside their limits. There are no SMA connectors on this board, so there were no RF paths to solve.
+
+### Kimi's review
+
+**It cost $16.77 and I stopped it there,** past the $15 I had set, after 36 minutes. Its report is unfinished, but its helpers' reports are complete. It said "do not order", with 42 findings, none a blocker. The ones that mattered:
+
+- **Fuses:** three electronic fuses could trip below the highest limit that a command may set. New resistors.
+- **A coil:** the 3.3 V converter's coil could saturate in an overload. A larger one (7 mm instead of 4), rerouted and checked.
+- **USB:** I had assumed 5 pF for the isolator, its data sheet says 19. The figures above are the corrected ones.
+- **A live socket:** if the bus failed while a port's CC offer changed, 9 V could stay on the socket after the board was pulled out. The port goes off now.
+- **The bootloader:** "everything off when the PC goes away" did nothing while the controller was in its USB bootloader. It does now.
+- **The bring-up:** it went on to loads and shorts after a failed step. It stops now, and tests more: all three CC offers, a board pulled out at 9 V, the button on all five expanders.
+- **Claims that were too wide:** 5 A holds from 1.1 V up, not 1.0; the voltage inputs survive -44 to +60 V, not -60.
+
+Every finding and its answer is in `design_reviews/README.md`.
+
+### My mistakes on the way
+
+- **I joined two nets on all four supplies** while adding the snubbers. A check caught it, but my script went on after the failure. The board's script stops there now.
+- **I called a run clean while three tests on the emulated board had failed,** because I looked at the end of the log only.
+- **Two faults I reported were milder than I said:** the "hidden short" would have cost one of many 5 V vias, and the 18 "thin joints" were not thin.
+- **The USB eyes were not "every part at its worst",** as I had written.
+
+### What is still open
+
+- **Nothing is measured.** The emulator, the heat model and the eyes are computed; the bring-up steps look at each of the close calls.
+- **Grok** may follow after January 1. Resuming Kimi would cost more, and I don't advise it.
+- **For you:** how many boards (5 with 2 assembled, about $1,034 delivered, estimated), the first push to GitHub, the USB ID request, a look at the bench driver in `~/mudd/lab-instrument-control/bench/`, and a 12 V 20 A supply with an XT60.

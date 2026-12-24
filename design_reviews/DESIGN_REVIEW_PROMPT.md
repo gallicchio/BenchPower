@@ -78,7 +78,7 @@ solvers are not there. **Install nothing.** Say what you could not check and wit
 | `python3 build.py --only model` (after `values` and `library`) | `build/model.json`, `docs/MODEL_CHECKS.md`, `docs/LAND_CHECKS.md` | 10 s |
 | `python3 build.py --only schematic` | `hardware/*.kicad_sch`, `hardware/checks/{erc.json,netlist.net}`, the firmware's tables | 20 s |
 | `python3 build.py --only board` | `hardware/BenchPower.kicad_pcb` from `gen/routes.json`; every check of the board, and each check's planted fault; `docs/COPPER.md` | 7 min |
-| `python3 build.py --only firmware` | `firmware/build*/`, 195 tests; the bench's tests on the simulated board | 1 min |
+| `python3 build.py --only firmware` | `firmware/build*/`, 214 tests; the bench's tests on the simulated board | 1 min |
 | `python3 firmware/build.py --emu` | the compiled firmware on an emulated chip and board (`firmware/emu/`) | 5 min |
 | `python3 -m pytest -q sim/test_sim.py` | SPICE and heat, each with a fault planted | 2 min |
 | `python3 build.py --only release` | `mfg/release/`: gerbers, parts list, placements, the checks, the cost. Not in git: make it to review it | 5 min |
@@ -121,7 +121,7 @@ far to read in it).
 4. Every USB port runs at 480 Mbit/s through its data switch, both ways round, at 2 A (USB-A) or 3 A (USB-C).
 5. Each limit trips as set, in hardware, in a few hundred microseconds. A board that shorts an output, puts 20 V on VBUS or CC, or shorts its 5 V to D+ or D-, loses nothing here (what more it can do: `PLAN.md` section 4).
 6. No programmable supply above 5.9 V reaches a USB-C port that was not unlocked by a command that names it.
-7. The four supplies give 1.0 to 20 V at up to 5 A and 60 W, and down to 0.8 V with a little less. All that the input's 20 A allow at once stays inside its temperature in a 25 C room without a fan.
+7. The four supplies give 1.1 to 20 V at up to 5 A and 60 W, and down to 0.8 V with a little less. All that the input's 20 A allow at once stays inside its temperature in a 25 C room without a fan.
 8. Nothing on the bench's side comes within 5 mm of the PC's copper.
 9. JLCPCB can build and assemble it from the files as they are, for about $1,035.
 10. Nothing blocks the order.
@@ -153,9 +153,9 @@ sheets themselves** and put the tables in the report. "The model's check passes"
 | design rules, unconnected items, parity with the schematic | `tools/drc.py --parity --strict` | a rule that is too weak: read `hardware/BenchPower.kicad_dru` and the `.kicad_pro` |
 | barrier, pairs' lengths, bypass capacitors, power nets in one piece, converters' loops, sense lines, the board's edge, the core regulators' switching copper, every pad's net against the model, joints between tracks, tracks under screw heads and under the USB-C shells; the pours in the file are what KiCad fills under the project's rules | `tools/check_board.py`, `gen/board.py` | a capacitor's path to ground |
 | voltage drop and heating of the copper that carries amperes, every outlet and supply (68 rows) | `sim/pi/dc.py`, `docs/COPPER.md` | the parts' own heat, and copper heated by them |
-| the 21 USB links from chip to plug, in three dimensions (15 solves; repeated copper once), with an eye | `sim/field/` | the isolator and hubs as parts: their levels and jitter are their data sheets' limits; a cable other than 2 m of the standard's |
+| the 21 USB links from chip to plug, in three dimensions (15 solves; repeated copper once), with an eye | `sim/field/` | the jitter that the isolator and the hubs add; a hub's own capacitance (its sheet gives none: 5 pF, and 10 at the most); any cable |
 | switching loops and overshoot, control loops, shorts, the 12 V input, both I2C buses, SPI, crosstalk, heat | `sim/spice/`, `sim/thermal.py` | whether the models are right: `sim/README.md` says what each rests on. Nothing is measured |
-| the firmware on a simulated board, 195 tests, 100 of them planted faults | `firmware/build.py --test` | the RP2350's own hardware layer, and all timing |
+| the firmware on a simulated board, 214 tests, 104 of them planted faults | `firmware/build.py --test` | the RP2350's own hardware layer, and all timing |
 | the compiled firmware on an emulated RP2354A, wired from the netlist, with each wire cut in turn | `firmware/build.py --emu`, `--cuts` | what the emulator's models of the chips have wrong; the analog side |
 | the bench's own tests, rehearsed on the simulated board | `bringup/run.py --sim` | what the simulated board does not model |
 | codes, stock, values, packages, rotations | `mfg/make_release.py` | a rotation that JLCPCB's drawing itself has wrong |
@@ -167,7 +167,7 @@ firmware behaves on real silicon. **A model can be wrong in the same way as the 
 
 - **Jason chose:** eight 12 V outputs of 3 A, 8 A in all; four supplies of 60 W; barrel jacks centre positive on all twelve and a screw terminal beside each supply; 16 inputs
   and 8 contacts; 12 V, 20 A in; outputs hold when the PC goes away; two probes.
-- **Everything at once asks 417 W of a 240 W input.** The firmware keeps the sum of its promises inside 20 A and refuses the rest.
+- **Everything at once asks 406 W of a 240 W input.** The firmware keeps the sum of its promises inside 20 A and refuses the rest.
 - **The USB-A sockets are rated 1.5 A** and the ports go to 2 A when asked.
 - **The PC, the isolator and hubs use four of USB's five levels:** BenchPower plugs into the PC, not into a hub.
 - **550 uF stand on the 5 V converter,** more than its table; the bench looks at the load step.
@@ -179,7 +179,7 @@ firmware behaves on real silicon. **A model can be wrong in the same way as the 
 - **A fat barrel plug and the screw terminal's plug of the same supply touch** by 0.4 mm: they are two ways to one output.
 - **20 V on D+ or D- may cost the data switch,** and more than 22 V on an output is not survived: `PLAN.md` section 4.
 - **A USB-C port gives 5 V with nothing attached:** it is a bench. What it offers on CC and its limit are two settings.
-- **5 A only from 1.0 V up,** and the jack is 50 mV under the set voltage at 5 A.
+- **5 A only from 1.1 V up,** and the jack is 50 mV under the set voltage at 5 A.
 - **`*TST?` cannot measure the 3.3 V rail,** which is the ADC's own reference.
 
 You may still challenge any of these, with a number that shows that its cost is higher than the project thinks, or with a cheap fix.

@@ -101,12 +101,14 @@ bool lines_any_on(void)
     return any;
 }
 
-unsigned lines_let_go(void)
+unsigned lines_let_go(unsigned *missed)
 {
     unsigned bad = 0;
+    *missed = 0;
     for (unsigned x = 0; x < N_EXPANDER; x++) {
         uint16_t i, o;
         bool ok = get16(x, R_CONFIG, &i);
+        *missed |= (unsigned)(ok && i != 0xffff) << x;
         if (ok && i != 0xffff)                          /* the wire did not reach it: inputs first, and only then the outputs' levels */
             ok = put16(x, R_CONFIG, 0xffff) && get16(x, R_CONFIG, &i) && i == 0xffff;
         if (ok && get16(x, R_OUT, &o) && o != 0xffff)

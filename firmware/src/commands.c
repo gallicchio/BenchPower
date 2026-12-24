@@ -600,7 +600,7 @@ static void bootloader(args *a)
     (void)a;
     hal_write("\n", began ? 1 : 0);
     board_wait_ms(20);
-    hal_bootloader();                               /* the outputs hold: the expanders keep them */
+    hal_bootloader();                               /* the outputs hold, for the expanders keep them; but not with :HOST:LOST DROP */
 }
 static void lst_q(args *a);
 

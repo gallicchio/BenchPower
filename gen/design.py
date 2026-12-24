@@ -61,9 +61,12 @@ def ilm(name, amps, what):
     put(G, name, r, "%s: R(ILM) %s limits at %.2f A" % (what, fmt_r(r), 3334.0 / r), "equation for ILIM: 3334 / R")
     need("R(ILM) %s in range" % name, 549 <= r <= 6650, "%s, 549 to 6650 ohm" % fmt_r(r))
     return 3334.0 / r
-i12 = ilm("R_ILM_12V", 3.9, "a 12 V output")
-iua = ilm("R_ILM_USBA", 2.2, "a USB-A port")
-iuc = ilm("R_ILM_USBC", 3.6, "a USB-C port from the 5 V rail")
+# The most that a limit may be set to; the firmware's table comes from here (gen/firmware_tables.py). Each fuse has to carry that much, for otherwise it trips before the monitor that
+# is to say why: until Kimi's review of 2026-12-23 the fuses were compared with the outlets' ratings alone, and three of them could open up to 5 % under these.
+MOST = put(G, "MOST_A", dict(USBA=2.0, USBC=3.3, OUT12=3.5, SUP=SUP_A), "the highest limits that a command may set: 2 A at USB-A, 3.3 at USB-C (a cable without a marker is made for 3), 3.5 at a 12 V output, 5 at a supply", "decided")
+i12 = ilm("R_ILM_12V", 4.04, "a 12 V output")
+iua = ilm("R_ILM_USBA", 2.33, "a USB-A port")
+iuc = ilm("R_ILM_USBC", 3.85, "a USB-C port from the 5 V rail")
 isc = ilm("R_ILM_SUP", 5.5, "a USB-C port from its programmable supply")
 OV_T, OV_LO, OV_HI = 1.20, 1.183, 1.223        # VOV(R), the table's minimum, typical and maximum
 r2 = 10e3
@@ -78,9 +81,11 @@ need("the OVLO pin with 22 V on a locked supply", 22 / (1 + r1 / r2) < 6.5 * .8,
 put(G, "C_DVDT", 4.7e-9, "slew 4.7 nF: %.2f V/ms, so 12 V in %.0f ms and %.2f A into 1000 uF" % (2000 / 4700., 12 / (2000 / 4700.), 2000 / 4700.), "2000 / C(pF)")
 # The table for ILIM: 11 % low to 9 % high at 750 and at 1650 ohm. After a short circuit the fuse waits 30 us and conducts again AT this limit (7.3.5.4), which
 # nothing in it latches until it is too hot: its monitor's limit lies lower, and does.
-need("every fuse carries its outlet's rated current", .89 * i12 > OUT12_A and .89 * iua > USBA_A and .89 * iuc > USBC_A and .89 * isc > USBC_A,
-     "%.2f, %.2f, %.2f and %.2f A at least, for %.0f, %.1f, %.0f and %.0f A" % (.89 * i12, .89 * iua, .89 * iuc, .89 * isc, OUT12_A, USBA_A, USBC_A, USBC_A))
-need("the highest limits lie within the monitors' range", max(3.5 * .02, 2 * .02, 3.3 * .01, 6.05 * .01) < .08192 * .98, "70 mV at a 12 V output's 3.5 A, of 81.92; what is over 4.1 A there reads as 4.1")
+LOWEST = 5.4 * 549 / 3334                                                     # the table's lowest against the equation: 0.889 at 549 ohm, 0.891 at 750 and 1650
+LEAST = {k: i * LOWEST / 1.01 for k, i in (("OUT12", i12), ("USBA", iua), ("USBC", iuc), ("USBC from its supply", isc))}      # and the resistor's 1 %
+need("every fuse carries the highest limit that its outlet can be set to", all(LEAST[k] > 1.015 * MOST[k[:5].split(" ")[0]] for k in LEAST),
+     ", ".join("%s %.2f A at least for %.1f" % (k, LEAST[k], MOST[k[:5].split(" ")[0]]) for k in LEAST))
+need("the highest limits lie within the monitors' range", max(MOST["OUT12"] * .02, MOST["USBA"] * .02, MOST["USBC"] * .01, 6.05 * .01) < .08192 * .98, "70 mV at a 12 V output's 3.5 A, of 81.92; what is over 4.1 A there reads as 4.1")
 
 # ---- 5 V rail, TPS56A37 (SLVSHC9) -------------------------------------------------------------------------------------
 G = "5 V rail"
@@ -129,8 +134,9 @@ need("and hub C runs while A is held in reset, and A while C is", v_one > 2.0, "
 need("a hub's reset goes high through it", v33 * .97 - 40e-6 * rpg - 10e-6 * rh > 2.0, "%.2f V with 10 uA into each of four pins" % (v33 * .97 - 40e-6 * rpg - 10e-6 * rh))
 rip33m = 3.3 * (12.6 - 3.3) / (12.6 * 4.7e-6 * .8 * 450e3)                  # a coil 20 % low, the converter at its slowest
 irms = math.hypot(i33, rip33m / 12 ** .5)
-need("3.3 V inductor saturation", i33 + rip33m / 2 < 2.35, "%.2f A peak at worst, FNR4020S4R7MT 2.35 A at least" % (i33 + rip33m / 2))
-need("3.3 V inductor heating", 40 + 40 * (irms / 1.34) ** 2 < 105, "%.2f A rms at the very most; 40 C at 1.34 A, so %.0f C in a room of 40" % (irms, 40 + 40 * (irms / 1.34) ** 2))
+need("3.3 V inductor saturation, in an overload too", 7.5 > 5.8 > i33 + rip33m / 2, "%.2f A peak at worst; the converter's own limit is 5.8 A at the most, FXL0630-4R7-M has 7.5 A at least (until Kimi's review: a coil of 2.35 A, "
+     "enough for the load and not for a short)" % (i33 + rip33m / 2))
+need("3.3 V inductor heating", irms < 5.5, "%.2f A rms at the very most; 20 C at 5.5 A" % irms)
 vled = (2.6 - 1.5) / (200 * 1.01)
 put(G, "R_RELAY", 200., "a photo-relay's LED: %.1f mA at least (an expander's 2.6 V, an LED's 1.5 V), about %.1f" % (vled * 1e3, (3.05 - 1.15) / 200 * 1e3), "TCA6416A 6.5 at 8 mA and 3 V; GAQY212GS: 5 to 30 mA")
 need("a photo-relay's LED gets its maker's 5 mA", vled >= 5e-3, "%.2f mA" % (vled * 1e3))
@@ -139,11 +145,12 @@ need("a photo-relay's LED gets its maker's 5 mA", vled >= 5e-3, "%.2f mA" % (vle
 G = "programmable supplies"
 rl = near(330000 / 10.5)
 put(G, "R_ILIM_SUP", rl, "inductor limit R(ILIM) %s: %.1f A average" % (fmt_r(rl), 330000 / rl), "330000 / R above 1.67 V")
+SPREAD = .85 - (.85 - 4 / 5.5) * (rl - 20e3) / 40e3 - .01                     # the table's least over its typical is 14 / 16.5 A at 20 k and 4 / 5.5 at 60 k; between them a straight line (est), and the resistor's 1 %
 def most_amps(v, r=1.0):
-    """The average inductor limit falls below 1.67 V of output (SLVSF01B 7.3.9, equation 5); in buck the inductor's current is the output's. r: the limit's spread, est."""
+    """The average inductor limit falls below 1.67 V of output (SLVSF01B 7.3.9, equation 5); in buck the inductor's current is the output's. r: the limit's spread."""
     return min(1, 0.6 * v) * 330000 / rl * r
-put(G, "I_SUP_LOW", most_amps(.8), "at 0.8 V the inductor limit allows %.1f A (%.1f A at least, est), at 1.0 V %.1f A: the full 5 A are there from 1.0 V up" % (most_amps(.8), most_amps(.8, .85), most_amps(1.0)), "330000 x 0.6 V(OUT) / R below 1.67 V")
-need("5 A from 1.0 V up", most_amps(1.0, .85) > SUP_A, "%.2f A at least" % most_amps(1.0, .85))
+put(G, "I_SUP_LOW", most_amps(.8), "at 0.8 V the inductor limit allows %.1f A (%.1f A at least, est), at 1.0 V %.1f A: the full 5 A are there from 1.1 V up" % (most_amps(.8), most_amps(.8, SPREAD), most_amps(1.0)), "330000 x 0.6 V(OUT) / R below 1.67 V")
+need("5 A from 1.1 V up", most_amps(1.1, SPREAD) > SUP_A * 1.02, "%.2f A at least" % most_amps(1.1, SPREAD))
 put(G, "V_SUP_SHUNT", SUP_A * 10e-3, "the converter regulates before its 10 mohm shunt: the jack is %.0f mV lower at 5 A" % (SUP_A * 10), "the shunt between VOUT and the jack")
 SUP_C = 6 * 22e-6 + 100e-6 + 22e-6 + 22e-6                                    # the last at its USB-C port's fuse
 rbl = put(G, "R_BLEED", 4.7e3, "bleeder 4k7 and the port's 47k4: %.0f uF fall from 20 to 0.8 V in %.1f s when the enable is simply gone" % (SUP_C * 1e6, par(4.7e3, 47.4e3) * SUP_C * math.log(25)), "the capacitors as printed; at 20 V they have less")
@@ -225,13 +232,19 @@ need("I2C edges", .8473 * rb2 * 200e-12 < 300e-9 and (v33 - .4) / rb2 <= 3e-3, "
 
 # ---- voltage inputs, ADS131M08 (SBAS950B) -----------------------------------------------------------------------------
 G = "voltage inputs"
-rb = 39.2e3
+rb = 37.4e3
 MCLK = put(G, "MCLK_HZ", 8.0e6, "the ADCs' clock: the controller's 48 MHz over 6")
 Z_IN = put(G, "Z_ADC", 330e3 * 4.096e6 / (MCLK / 2), "the ADC's own input resistance at that clock: %.1f k" % (330 * 4.096e6 / (MCLK / 2)), "equation 4: 330 k x 4.096 MHz / f(MOD)")
 eff_b = par(rb, Z_IN)
 fs = 1.2 * (1e6 + eff_b) / eff_b
-put(G, "R_VIN_BOT", rb, "1M over 39k2 (and the ADC's own %.0f k): full scale +-%.1f V; that is part of the divider, so each channel is calibrated" % (Z_IN / 1e3, fs), "+-1.2 V at gain 1")
-need("voltage input range", fs * .96 > 30, "+-%.1f V within 0.96 of full scale" % (fs * .96))
+put(G, "R_VIN_BOT", rb, "1M over 37k4 (and the ADC's own %.0f k): full scale +-%.1f V; that is part of the divider, so each channel is calibrated" % (Z_IN / 1e3, fs), "+-1.2 V at gain 1")
+z_hi = par(rb * 1.01, Z_IN * 1.3)
+fs_lo = 1.2 * (.99e6 + z_hi) / z_hi
+need("voltage input range", fs_lo > 35, "+-%.1f V at the least, the ADC's own resistance (330 k typical, no worst given) taken 30 %% high (est) and the resistors 1 %% off" % fs_lo)
+neg = 1.6 * (1e6 + rb) / rb
+put(G, "V_IN_NEG", neg, "down to -%.0f V: there its pin is 1.6 V under ground, the ADC's absolute maximum, were its own resistance not there" % neg, "SBAS950B 6.1: AGND - 1.6 V to AVDD + 0.3")
+need("what an input survives", neg > 42 and 60 * rb / (1e6 + rb) < 3.2 * .97 + .3, "-%.0f V and +60 V (%.2f V at the pin). Beyond -%.0f V no more than 0.06 mA flows into the pin, of the 10 it may; but its voltage is then outside the table" % (
+    neg, 60 * rb / (1e6 + rb), neg))
 put(G, "C_VIN", 1e-9, "1 nF: %.1f kHz" % (1 / (2 * math.pi * par(1e6, eff_b) * 1e-9) / 1e3))
 need("60 V on an input", 60 * 1e6 / (1e6 + eff_b) < 75 * .8 and 60 / 1e6 < 10e-3, "%.0f V across an 0603 resistor made for 75 (it is the limit, not the 0.06 mA into a pin good for 10)" % (60 * 1e6 / (1e6 + eff_b)))
 

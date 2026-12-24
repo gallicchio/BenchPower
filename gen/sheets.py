@@ -1157,7 +1157,7 @@ def draw_inputs(c):
             tag(p[0] + G, p[1], "ADC_DRDY2_N", up=False, size=0.8)
         finish(ad, stub=2 * G, size=1.0)
         if a == 0:
-            about(ad, "ADS131M08: eight 24-bit converters that sample together. 1M over 39.2k brings plus or minus 35 V into its range.\n- Both "
+            about(ad, "ADS131M08: eight 24-bit converters that sample together. 1M over 37.4k brings plus or minus 35 V into its range.\n- Both "
                       "run from the controller's 8.192 MHz; SYNC starts them together.", cols=52, dx=20.0, dy=10 * G)
     p = (x + 160 * G, y - 6 * G)
     fbx = part("FB", "3V3", "3V3_ADC")

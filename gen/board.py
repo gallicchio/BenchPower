@@ -202,8 +202,8 @@ def pads_of(fps):
 
 
 def renamed(cu):
-    """KiCad gives copper that touches another net's that net's name, and its DRC then finds no short: a 5 V via became a data line's that way.
-    So whatever has another net than it was laid for is a short."""
+    """KiCad gives copper that touches another net's that net's name, and its DRC then finds nothing: a 5 V via became a data line's that way, and the pours, filled
+    afterwards, kept their distance from it. No short, then, but a via that is missing where it was meant to be. So whatever has another net than it was laid for is an error."""
     return sorted({"%s's copper at (%.2f, %.2f) touches %s's" % (net, *B(t.GetPosition()), t.GetNetname()) for t, net in cu.given if t.GetNetname() != net})
 
 

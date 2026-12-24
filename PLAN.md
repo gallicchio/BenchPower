@@ -103,13 +103,13 @@ Everything at once would ask 406 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 | Block | Parts | USD a board | The dearest in it |
 |---|---:|---:|---|
 | Four programmable supplies | 180 | 18.60 | 4 TPS55288 $8.58, 44 22u $2.75, 4 INA226 $2.60, 4 4u7 $1.11 |
-| Eight 12 V outputs | 136 | 17.62 | 8 TPS259474L $8.39, 8 INA226 $5.20, 8 5.5x2.1 $1.81, 8 WS2812B-2020 $0.73 |
+| Eight 12 V outputs | 136 | 17.63 | 8 TPS259474L $8.39, 8 INA226 $5.20, 8 5.5x2.1 $1.81, 8 WS2812B-2020 $0.73 |
 | Eight USB ports | 340 | 28.13 | 12 TPS259474L $12.58, 8 TS5USBC402 $5.25, 8 INA226 $5.20, 4 USB-A $0.83 |
-| Input, 5 V and 3.3 V | 66 | 10.22 | 1 LM74800 $2.56, 1 TPS56A37 $2.18, 2 INA226 $1.30, 16 22u $1.00 |
+| Input, 5 V and 3.3 V | 66 | 10.27 | 1 LM74800 $2.56, 1 TPS56A37 $2.18, 2 INA226 $1.30, 16 22u $1.00 |
 | PC's side, isolator and hubs | 92 | 25.23 | 1 ADuM3165 $16.77, 4 USB2514B $7.19, 5 24MHz $0.48, 36 100n $0.31 |
 | Controller and two debug probes | 126 | 8.63 | 3 RP2354A $3.73, 3 12MHz $1.18, 6 SH 1x3 $1.12, 3 3u3 $1.05 |
-| Voltage inputs, contacts, sensors, lights, expanders | 140 | 20.86 | 2 ADS131M08 $8.70, 8 GAQY212GS $4.13, 4 TCA6416A $3.35, 1 TCA9539 $1.28 |
-| **All** | **1080** | **129.29** | |
+| Voltage inputs, contacts, sensors, lights, expanders | 140 | 20.87 | 2 ADS131M08 $8.70, 8 GAQY212GS $4.13, 4 TCA6416A $3.35, 1 TCA9539 $1.28 |
+| **All** | **1080** | **129.36** | |
 <!-- /parts -->
 
 JLCPCB's prices on the day of the release, for two boards' worth. The rest of an order (boards, stencil, feeders for 74 codes that are not Basic, minimum quantities, duty, shipping) is in `mfg/release/COST.md`: about $723 of goods and $1,034 delivered for 5 boards with 2 assembled; $420 of the goods is the same however many are assembled.
@@ -122,21 +122,21 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 | Design arithmetic (`gen/design.py`) | 44 checks pass |
 | Circuit model and its checks (`gen/build_model.py`) | 0 errors in five power states |
 | Schematic drawn from the model and read back (`gen/draw.py`) | 9 sheets; KiCad's netlist equals the model's; ERC clean |
-| Firmware and simulated board | 0.1.0; 95 tests, and 100 planted faults that must be found |
-| The compiled firmware on an emulated RP2354A, wired by KiCad's netlist ([`firmware/emu/`](firmware/emu/README.md)) | 159 tests; each of 1552 wires cut or parts left out is noticed, or listed with the reason why it does no harm |
+| Firmware and simulated board | 0.1.0; 110 tests, and 104 planted faults that must be found |
+| The compiled firmware on an emulated RP2354A, wired by KiCad's netlist ([`firmware/emu/`](firmware/emu/README.md)) | 195 tests; each of 1552 wires cut or parts left out is noticed, or listed with the reason why it does no harm |
 | Simulations of the laid board ([`sim/`](sim/README.md)): USB and switching loops in three dimensions, heat, and SPICE of buses, loops, shorts and the input | 21 tests, 12 of them planted faults. They changed the supplies' compensation, eight pull-downs, four capacitors and the firmware's heat limits, and gave each supply a snubber, a gate resistor and more ground at its gate drivers |
 | Driver for the bench PC | written, in `lab-instrument-control/bench/`; tested on the simulator |
 | Placement, planned copper, silkscreen | done; drop and heating checked (`sim/pi/dc.py`) |
 | Routing | done, 2026-12-23: 633 nets, none open; KiCad's DRC clean and the board equal to the schematic; barrier, pairs, bypass capacitors, power nets, input loops, sense lines, edge, every pad's net and every joint between tracks pass (`tools/check_board.py`), each with a planted fault that it finds |
 | Release files (`mfg/make_release.py`) | made by `build.py`: gerbers, parts list, placement, notes for the form, cost, what to look at in the preview |
 | Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 13 steps with a runner, 14 for a person; rehearsed on the simulated board, planted faults found |
-| Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; the whole board by the author: 17. By another model, GPT-6.3 Astra, in two sittings: 61 findings, two of them blockers, all fixed or answered. Two more models are to follow. No person yet |
+| Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; the whole board by the author: 17. By two other models: GPT-6.3 Astra, in two sittings, 61 findings, 12 of them called blockers; Kimi K3.1 Pro, stopped at its cost limit, 42, none a blocker. All fixed or answered. Grok 4.7 may follow in January. No person yet |
 | **Stop for Jason before the order** | |
 
 ## 8. Risks, largest first
 
 1. **480 Mbit/s through an isolator, two hubs and a data switch on a first board.** The controller hangs on hub 0 and the probes behind one hub more, neither through a data switch: if they work and a port does not, the fault is in that port's switch or hub.
-2. **Size.** 1080 parts, of 110 order codes. Repeated tiles, laid once, keep it possible.
+2. **Size.** 1080 parts, of 109 order codes. Repeated tiles, laid once, keep it possible.
 3. **Four switching supplies beside USB.** Opposite ends of the board.
 4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
 5. **Cost.** About $723 of goods and $1,034 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $253 of it is duty). The brief guessed $700.

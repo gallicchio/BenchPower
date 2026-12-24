@@ -12,6 +12,7 @@
 /* ---- what is on the bench */
 static struct { double ohms, amps, back; } load[N_OUTLET];      /* a resistor and a constant current; back: a voltage that a board puts on the outlet */
 static double vin[16], cc_rd[4][2], dplus[8], dminus[8], temp_c[4] = {35, 35, 35, 25}, v_in = 12.0;
+static int deaf_at, deaf_after, deaf_times;                /* one chip that misses some transfers and then answers again */
 static bool button, host = true, dead[128 * 2], qwiic_there = true;
 bool flash_broken;
 static char breaches[2000];
@@ -384,6 +385,10 @@ bool chip_start(unsigned bus, uint8_t addr, bool read, bool again)
         t->kind = K_SENSOR;
         return true;
     }
+    if (deaf_times && (int)(bus * 128 + addr) == deaf_at && (deaf_after ? !--deaf_after : 1)) {
+        deaf_times--;
+        return false;
+    }
     if (dead[bus * 128 + addr])
         return false;
     wrong_now = read && wrong.times && (int)bus == wrong.bus && addr == wrong.addr;
@@ -650,6 +655,7 @@ static const char help[] =
     "button down|up; press   the all-off button; press: too short for the firmware to see; press MS: later, for 5 ms; press flash: while the next write to the flash goes on\n"
     "host on|off; host off MS: the cable is pulled then; qwiic on|off; flash broken|good\n"
     "dead A|B ADDR|ok        a chip on a bus that stops answering; dead ADC 1|2\n"
+    "deaf A|B ADDR N TIMES   from its Nth transfer on, that chip misses so many\n"
     "drop N                  expander N loses its registers\n"
     "glitch N; misread N     the next N transfers on a bus are refused; every Nth read has a wrong bit, 0: none\n"
     "unsaid N                the next N writes arrive, and are reported as failed\n"
@@ -726,6 +732,8 @@ bool model_side(char *s)
         flash_broken = !strcmp(a, "broken");
     else if (!strcmp(s, "dead ok"))
         memset(dead, 0, sizeof dead);
+    else if (!strcmp(c, "deaf") && sscanf(s, "%*s %*s %i %d %d", &n, &deaf_after, &deaf_times) == 3 && n >= 0 && n < 128)
+        deaf_at = (*a == 'B') * 128 + n;
     else if (!strcmp(c, "dead") && sscanf(s, "%*s %*s %i", &n) == 1 && n >= 0 && n < 128)
         dead[(*a == 'B') * 128 + (!strcmp(a, "ADC") ? n - 1 : n)] = true;
     else if (!strcmp(c, "forget") && sscanf(s, "%*s %*s %i", &n) == 1) {

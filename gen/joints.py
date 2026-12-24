@@ -1,7 +1,8 @@
 """joints.py - where two tracks of a net only just touch.
 
-The router ends some tracks a step of its grid short of the next: their round ends overlap, so KiCad calls them joined, but the neck between two ends of 0.15 mm that
-are 0.141 mm apart is 0.05 mm wide, and JLCPCB makes no track under 0.09. gen/copper.py bridges them; tools/check_board.py (necks) looks at the finished board."""
+KiCad calls tracks joined when their round ends overlap; two ends of 0.15 mm that are 0.141 mm apart have a neck of 0.05 mm between them, and JLCPCB makes no track under
+0.09. tools/check_board.py (necks) looks for such places on the finished board. None has been found: the 18 that a first version named lay on a pad or a via, full width,
+which it had not counted."""
 import collections
 import math
 

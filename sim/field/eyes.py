@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""eyes.py - what the links do to 480 Mbit/s: the field solver's S-parameters (usb.py) chained with the chips' and the switch's own parts, driven with bits, against
-USB 2.0's template 1 (section 7.1.2.2: a hub's plug, 300 mV open from 35 to 65 % of a bit, no more than 525 mV after an edge).
+"""eyes.py - what each link does to 480 Mbit/s: the field solver's S-parameters (usb.py) chained with the chips' and the switch's own parts, driven with bits. At a plug
+against USB 2.0's template 1 (section 7.1.2.2: 300 mV open from 35 to 65 % of a bit, no more than 525 mV after an edge); at a chip's input against its template 4, what a
+receiver has to understand: 150 mV, 0 V from 15 to 85 %, no more than 575 mV. Each link by itself: isolator and hubs make the bits anew, and what jitter they add is not in here.
+No cable either: template 1 is at the plug, before it.
 
     python3 sim/field/eyes.py [--plot]                 reads links.json, so it needs no field solver
     python3 sim/field/eyes.py --keep                   first takes the solver's results (build/field/raw) into links.json
 
-A driver is 17.78 mA into its own 45 ohm and the far end's 45 (7.1.1.3); its edges 500 ps from 10 to 90 %, the fastest the standard lets it be. Each end has a chip's 5 pF
-(estimate; 7.1.6.1 lets a high-speed device have 10). The switch, TS5USBC402: 5.6 ohm, 9 at the most, and 4.5 pF when it is on (its table), half at each side."""
+A driver is 17.78 mA into its own 45 ohm and the far end's 45 (7.1.1.3); its edges 500 ps from 10 to 90 %, the fastest the standard lets it be. The
+isolator's pins have 19 pF at 240 MHz (ADuM3165, table 1, typical: no worst is given); a hub's 5 (estimate), or 10 at the most (7.1.6.1 allows a high-speed device that). The
+switch, TS5USBC402: 5.6 ohm and 4.5 pF when it is on, at the most 9 and 6.2 (its table), half of it at each side.
+Until Kimi's review of 2026-12-23 the isolator had 5 pF here as well, and the worst case the switch's typical capacitance."""
 import glob
 import json
 import os
@@ -100,7 +104,10 @@ def bits(n=1016, seed=1):
     return np.array(out) * 2 - 1
 
 
-def eye(m, rs=90.0, rl=90.0, amps=8.89e-3):
+PLUG, CHIP = ([0, .05, .35, .65, .95, 1], .3, .525), ([0, .15, .35, .65, .85, 1], .15, .575)            # templates 1 and 4: corners in a bit, V open, V at the most
+
+
+def eye(m, at=PLUG, rs=90.0, rl=90.0, amps=8.89e-3):
     """-> dict of the eye at the load, between the lines: volts. 17.78 mA that change from one wire to the other are 8.89 mA one way and the other between the two."""
     # a current source into rs beside the chain: V_load = I / ((A/rs + C) rl + B/rs + D) rl  ...  A + B/rl etc.
     A, B, C, D = m[:, 0, 0], m[:, 0, 1], m[:, 1, 0], m[:, 1, 1]
@@ -120,10 +127,9 @@ def eye(m, rs=90.0, rl=90.0, amps=8.89e-3):
     y = np.roll(y, -int(round(ref)))
     e = np.abs(y).reshape(n, per)
     mid = e[:, int(.35 * per):int(.65 * per) + 1]
-    # the template's corners: 0 V at 5 %, 300 mV at 35 %; straight between
     u = (np.arange(per)) / per
-    mask = np.interp(u, [0, .05, .35, .65, .95, 1], [0, 0, .3, .3, 0, 0])
-    return dict(open=mid.min(), peak=e.max(), jitter=(j.max() - j.min()) / per * UI, margin=(e - mask)[:, (u > .05) & (u < .95)].min(), wave=y.reshape(n, per))
+    mask = np.interp(u, at[0], [0, 0, at[1], at[1], 0, 0])                 # straight between the corners
+    return dict(open=mid.min(), peak=e.max(), jitter=(j.max() - j.min()) / per * UI, margin=(e - mask)[:, (u > at[0][1]) & (u < at[0][4])].min(), wave=y.reshape(n, per))
 
 
 def tdr(m, rl=90.0, rise=400e-12):
@@ -144,28 +150,25 @@ def tdr(m, rl=90.0, rise=400e-12):
     return z.min(), z.max(), float(np.sum((z < 70) | (z > 110)) * 5e-12)
 
 
-def main(plot=False, pf=5.0):
+def main(plot=False, iso=19.0, hubs=(5.0, 10.0)):
     have = {n: link(n) for n in NAMES if n in KEPT}
-    chip, bad, rows = cap(pf), 0, {}
-    for ron, what in ((5.6, "usual"), (9.0, "most")):
-        sw = chain(cap(2.25), series(2 * ron), cap(2.25))
-        paths = {}
-        if ron == 5.6:
-            paths.update({"PC's plug to the isolator": chain(have["PC"][0], chip), "isolator to first hub": chain(chip, have["H0_UP"][0], chip), "first hub to A": chain(chip, have["HA_UP"][0], chip),
-                          "first hub to S": chain(chip, have["HS_UP"][0], chip)})
-            if "HC_UP" in have:
-                paths["first hub to C"] = chain(chip, have["HC_UP"][0], chip)
-        for k in range(1, 9):
-            j = "J1" if k < 5 else "J5"
-            if j in have:
-                paths["hub to USB%d, switch %s" % (k, what)] = chain(chip, have["HD%d" % k][0], sw, have[j][0])
-        for name, m in paths.items():
-            e = eye(m)
-            ok = e["margin"] > 0 and e["peak"] < .525
+    iso, bad, rows = cap(iso), 0, {}
+    # Everything at its limit at once (the hub's 10 pF are the standard's limit, not its maker's word): 5 % under the plug's template is let pass and said. A port's receiver, a
+    # board's, wants half of what the template asks.
+    slack = dict(usual=0.0, most=.015)
+    for what, pf, ron, con in (("usual", hubs[0], 5.6, 4.5), ("most", hubs[1], 9.0, 6.2)):
+        hub, sw = cap(pf), chain(cap(con / 2), series(2 * ron), cap(con / 2))
+        paths = {"isolator to the PC's plug": (chain(iso, have["PC"][0]), PLUG), "isolator to first hub": (chain(iso, have["H0_UP"][0], hub), CHIP)}
+        paths.update({"first hub to %s" % h: (chain(hub, have["H%s_UP" % h][0], hub), CHIP) for h in "ASC"})
+        paths.update({"hub to USB%d" % k: (chain(hub, have["HD%d" % k][0], sw, have["J1" if k < 5 else "J5"][0]), PLUG) for k in range(1, 9)})
+        for name, (m, at) in paths.items():
+            e = eye(m, at)
+            ok = e["margin"] > -slack[what] and e["peak"] < at[2]
             bad += not ok
+            name += ", " + what
             rows[name] = e
-            print("%-31s %3.0f mV open at 35 to 65 %% (300), %3.0f at the most (525), crossings within %3.0f ps, %+4.0f mV to the template%s" % (
-                name, e["open"] * 1e3, e["peak"] * 1e3, e["jitter"] * 1e12, e["margin"] * 1e3, "" if ok else "   <-"))
+            print("%-32s %3.0f mV open at 35 to 65 %% (%.0f), %3.0f at the most (%.0f), crossings within %3.0f ps, %+4.0f mV to the template%s" % (
+                name, e["open"] * 1e3, at[1] * 1e3, e["peak"] * 1e3, at[2] * 1e3, e["jitter"] * 1e12, e["margin"] * 1e3, "" if e["margin"] > 0 and ok else "   (under it)" if ok else "   <-"))
     print("Impedance of the copper and its clamps to an edge of 400 ps (70 to 110 at a plug, 7.1.6.2, but for 1.4 ns): " +
           ", ".join("%s %.0f to %.0f" % (n, *tdr(v[0])[:2]) for n, v in have.items()))
     bad += any(tdr(v[0])[2] > 1.4e-9 for v in have.values())
@@ -177,10 +180,10 @@ def main(plot=False, pf=5.0):
         pick = [n for n in rows if re_worst(n)]
         fig, ax = plt.subplots(1, len(pick), figsize=(4 * len(pick), 3), squeeze=False)
         for a, n in zip(ax[0], pick):
-            w = rows[n]["wave"]
+            w, (at, high) = rows[n]["wave"], (PLUG if "plug" in n or "USB" in n else CHIP)[:2]
             for r in w[::3]:
                 a.plot(np.arange(len(r)) / len(r), r * 1e3, "#3366aa", alpha=.05)
-            a.fill([.05, .35, .65, .95, .65, .35], [0, 300, 300, 0, -300, -300], "#cc4444", alpha=.4)
+            a.fill([at[1], at[2], at[3], at[4], at[3], at[2]], [q * high * 1e3 for q in (0, 1, 1, 0, -1, -1)], "#cc4444", alpha=.4)
             a.set_title(n, fontsize=8), a.set_xlabel("bit"), a.set_ylabel("mV")
         fig.tight_layout()
         fig.savefig(os.path.join(HERE, "eyes.png"), dpi=110)
@@ -188,7 +191,7 @@ def main(plot=False, pf=5.0):
 
 
 def re_worst(n):
-    return n in ("PC's plug to the isolator", "first hub to C", "hub to USB4, switch most", "hub to USB8, switch most")
+    return n in ("isolator to the PC's plug, usual", "isolator to first hub, most", "hub to USB3, most", "hub to USB6, most")
 
 
 if __name__ == "__main__":

@@ -75,7 +75,7 @@ def test_an_input_that_switches_on_fast():
 
 def test_a_link_with_a_big_clamp_on_it():
     import eyes
-    assert eyes.main(pf=15)
+    assert eyes.main(hubs=(15, 15)) and eyes.main(iso=30)
 
 
 @pytest.mark.skipif(not os.path.exists(EM), reason="needs pyamg")

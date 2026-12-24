@@ -208,7 +208,11 @@ def buck5(c):
 def buck3(c):
     s = [("C261", "1", "U220", "3", 6), ("C261", "2", "U220", "4", 3), ("C260", "1", "U220", "3", 3), ("C260", "2", "U220", "4", 2), ("C262", "1", "U220", "6", 4), ("L260", "1", "U220", "5", 5),
          ("R262", "2", "U220", "8", 3), ("R263", "1", "U220", "8", 3), ("R260", "2", "U220", "2", 2), ("R261", "1", "U220", "2", 2), ("C263", "1", "L260", "2", 1), ("C264", "1", "L260", "2", 1), ("C265", "1", "L260", "2", 1)]
-    return tile(c, (19.5, 19.5), refs(c, 220, 230) + refs(c, 260, 300), {"U220": (11.5, 9.5, 0)}, s, planes=("12V",), weights={"3V3": 0.4, "SW_3V3": 2})
+    # The annealer placed this tile round a coil of 4 mm; when that became one of 7, the converter with its input capacitors, whose loop has been solved, stayed as they were.
+    fixed = {"U220": (11.5, 9.5, 0), "C260": (9.7, 12.05, 180), "C261": (9.6, 9.9, 270), "C262": (13.4, 9.9, 270), "R260": (10.65, 7.15, 270), "R261": (9.6, 7.95, 90), "R262": (12.35, 7.15, 270),
+             "R263": (13.85, 8.4, 0), "R264": (8.55, 9.45, 90), "C264": (9.7, 14.45, 180), "L260": (16.0, 14.4, 270), "C265": (10.0, 16.85, 180), "C263": (5.3, 16.85, 180)}
+    return tile(c, (19.5, 19.5), refs(c, 220, 230) + refs(c, 260, 300), fixed, s, planes=("12V",), weights={"3V3": 0.4, "SW_3V3": 2},
+                court={"L260": (-3.48, -3.55, 3.48, 3.55)})         # its body: the lands stand out of it at both ends, narrower, and DRC judges the true shape
 
 
 def strip(c):

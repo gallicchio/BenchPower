@@ -50,4 +50,4 @@ target_link_libraries(benchpower
 )
 pico_enable_stdio_uart(benchpower 0)
 pico_enable_stdio_usb(benchpower 0)
-target_link_options(benchpower PRIVATE "LINKER:-Map=benchpower.map")
+target_link_options(benchpower PRIVATE "LINKER:-Map=benchpower.map" "LINKER:--wrap=rom_reset_usb_boot_extra")          # hal_rp2350.c: what happens before the ROM

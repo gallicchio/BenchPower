@@ -142,12 +142,17 @@ extern const uint8_t led_of[N_OUTLET];
 #define LED_STATUS 0
 #define N_LED 21
 
-/* the ADCs' clock, and a voltage input: 1 M over 39k2 and the ADC's own resistance at that clock */
+/* the ADCs' clock, and a voltage input: 1 M over 37k4 and the ADC's own resistance at that clock */
 #define ADC_CLOCK_HZ 8000000
-#define INPUT_GAIN 29.46948
-#define INPUT_FULL 35.4
+#define INPUT_GAIN 30.69725
+#define INPUT_FULL 36.8
 /* the electronic fuses' own limits, A: 3334 / R(ILM) */
-#define FUSE_USBA 2.22f
-#define FUSE_USBC 3.58f
-#define FUSE_12V 3.95f
+#define FUSE_USBA 2.33f
+#define FUSE_USBC 3.85f
+#define FUSE_12V 4.04f
 #define FUSE_SUP 5.52f
+/* the highest limits that a command may set, A (gen/design.py holds the fuses to them) */
+#define MOST_USBA 2.00f
+#define MOST_USBC 3.30f
+#define MOST_OUT12 3.50f
+#define MOST_SUP 5.00f

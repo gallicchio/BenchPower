@@ -22,7 +22,7 @@ static bool watched[MAX_NET];
 void emu_watch(int net, int on) { watched[net] = on; if (!on) n_moves = 0; }
 int emu_moves(move_t *out, int most) { int n = (int)n_moves < most ? (int)n_moves : most; memcpy(out, moves, (size_t)n * sizeof *out); n_moves = 0; return n; }
 
-typedef struct { int net, next; part *p; int pin; double il, ih; pin_fn fn; int level; } lis_t;
+typedef struct { int net, next; part *p; int pin; double il, ih; pin_fn fn; int level; u64 dead_since; } lis_t;
 enum { MOST = 64 };
 typedef struct { int n, node[MOST], nd, dev[MOST]; bool dyn, dirty; } cl_t;
 
@@ -333,7 +333,9 @@ static void audit(void)
         if (p->net[l->pin] < 0) continue;
         double vc = vcc_of(p);
         if (!p->on) {
-            if (n->v > vc + 0.5 && l->pin && p->vcc && pin_ohms(p, l->pin) < 1e8) finding("dead part driven", "%s pin %d (%s) is at %.2f V while its supply is at %.2f V, behind %.0f ohm", p->ref, l->pin, n->name, n->v, vc, pin_ohms(p, l->pin));
+            if (!(n->v > vc + 0.5 && l->pin && p->vcc && pin_ohms(p, l->pin) < 1e8)) l->dead_since = 0;
+            else if (!l->dead_since) l->dead_since = now;           /* a supply and the wires that hang on it fall together, but not in one step here */
+            else if (now - l->dead_since > US(250)) finding("dead part driven", "%s pin %d (%s) is at %.2f V while its supply is at %.2f V, behind %.0f ohm", p->ref, l->pin, n->name, n->v, vc, pin_ohms(p, l->pin));
             continue;
         }
         if (p->type == T_CHIP && !chip_listens(l->pin)) continue;

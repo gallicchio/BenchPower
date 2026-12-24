@@ -17,7 +17,7 @@ ratings, the electrical rows quoted here, and the application and layout section
 | **TPS56A37** (5 V, 10 A), SLVSHC9 | 4.5 to 28 V in (32 V absolute), 500 kHz, 3.3 uH, 73.2 k over 10 k for 5 V with 150 pF across the top. MODE **must** have 52.3 k. 30 C/W on TI's board |
 | **TPS62933P** (3.3 V, 3 A), SLUSEA4D | The P version has a power-good output, which holds the hubs in reset until 3.3 V is up. RT open is 500 kHz |
 | **LM74800-Q1** (input ideal diode and cut-off), SNOSD95C | Reverse polarity to -65 V, over-voltage cut-off, slewed turn-on. **Its exposed pad must be left floating, not grounded** |
-| **INA226**, SBOS547C, and **INA237**, SBOSA20A | The same ten pins in the same order, so either can be fitted; their registers differ and the firmware reads the maker's ID to tell them apart. INA226: 40 V absolute, 81.92 mV full scale, 16 addresses. ALERT is open drain and can latch |
+| **INA226**, SBOS547C, and **INA237**, SBOSA20A | **Fit the INA226 only.** The INA237 has the same ten pins, but other registers: the firmware finds no INA226 there and keeps that outlet off. INA226: 40 V absolute, 81.92 mV full scale, 16 addresses. ALERT is open drain and can latch |
 | **TCA6416A**, SCPS194F, and **TCA9539** | 16 lines each, all inputs at power-up **and when RESET is pulled low**. That is the whole "all off" button: one line, and resistors do the rest. TCA6416A: 0x20 and 0x21. TCA9539: 0x74 to 0x77 |
 | **TS5USBC402** and **TS5USBC400** (USB data switch) | A dual 2:1 "cross switch": one part disconnects D+ and D-, exchanges them, and stands 18 V on the connector's side (20 V is the 402's absolute maximum, not a working range). Same pins, so either fits. On 5.6 ohm, 4.5 pF on, 3.5 pF off. 12 balls at 0.4 mm |
 | **USB2514B** (4-port hub), DS00001692C | CFG_SEL = 00 gives a self-powered hub with no memory and no firmware. RBIAS 12.0 k 1 %. 3.3 V must rise within 400 us unless RESET_N is held low. Every ground is the exposed pad. USB pins stand 5.5 V, so the data switch ahead of them earns its place |
@@ -48,12 +48,15 @@ LCSC gives its PDFs to no script; JLCPCB's parts search returns a link of its ow
 | **WS2812B-2020-V6** | 3.3 to 5.3 V: the 5 V rail went from 5.21 to 5.10 V. High is 0.55 VDD, 2.9 V |
 | **XT60PW-M**, Amass 2025V0 | Holes of 2.9 mm (+0.1) and slots of 0.8 x 1.9: KiCad's own pattern has 2.7 and 0.6 x 1.7. Ours follows the drawing. 35 A |
 | **KF2EDGR-5.08** | Holes 1.6; pins 1.3 mm from the back of a 12.2 mm body. 15 A (UL 10 A) |
-| **DC-005-5A-2.0**, barrel jack | Slots 1.0 x 3.5; terminal 1 is the pin, 2 the sleeve's spring, 3 opens with a plug. A 2.0 mm pin, for 5.5 x 2.1 mm plugs |
+| **DC-005-5A-2.0**, barrel jack | Slots 1.0 x 3.5; terminal 1 is the pin, 2 the sleeve's spring, 3 opens with a plug. A 2.0 mm pin, for 5.5 x 2.1 mm plugs. **5 A and 24 V by JLCPCB's listing and by its name;** its drawing gives no rating, so the screw terminal beside it (15 A) is the one for 5 A by the hour |
 | **DS1095**, USB-A | Pattern as KiCad's. **1.5 A, 30 V: the ports go to 2 A when asked** |
 | **SMF20A**, **SMBJ24CA**, **SMBJ15A**, **PESD24VF1BL**, **SRV05-4**, **USBLC6-2** | Breakdown 22.2 to 24.5 V, 26.7 V, 16.7 V, 26 V; the arrays 6 V. USBLC6-2 is ST's own (C7519): it works up to 5.25 V, as USB gives; the copy chosen first stopped at 5.0 |
 | **2N7002**, **BAT54C**, **SS34**, **BZT52C12**, **74HC4067** | Common parts, inside their ratings |
 
+The contacts' and inputs' pin headers (C68234, 2 x 8): 3 A a pin by JLCPCB's listing.
+
 ## Pictures only
 
-The inductors' (FXL1040, MWSA1004S, FNR4020, AOTA-B201610), crystals' and USB-C socket's PDFs hold pictures, not text. Taken from JLCPCB's listing: 9 A of
-heating and 15 A of saturation for the supplies' 4.7 uH, 11 and 16 A for the 5 V converter's 3.3 uH; the board needs 7.3 A and 10.7 A at the peaks.
+The inductors' (MWSA1004S, AOTA-B201610), crystals' and USB-C socket's PDFs hold pictures, not text. From their tables, the column that every piece holds:
+12.8 A of saturation for the 5 V converter's 3.3 uH (MWSA1004S), which needs 11.9 where the rail's monitor trips. The FXL series' sheet is text: 10.4 A for the supplies' 4.7 uH (FXL1040), 7.5 A for the 3.3 V converter's (FXL0630),
+whose chip limits at 5.8 A at the most.

@@ -21,6 +21,7 @@
 #include "pico/bootrom.h"
 #include "pico/stdlib.h"
 #include "pico/unique_id.h"
+#include "settings.h"
 #include "tusb.h"
 
 /* RP2350 data sheet, table of GPIO functions: SPI by fours (RX, CSn, SCK, TX) in blocks of eight, I2C by twos (SDA, SCL) */
@@ -363,6 +364,22 @@ static void open_drain(uint pin)
     gpio_init(pin);                             /* an input, its output low */
     gpio_set_outover(pin, GPIO_OVERRIDE_LOW);   /* and nothing here can ever drive it high */
     gpio_disable_pulls(pin);
+}
+
+/* Every way into the ROM comes through here (CMakeLists.txt wraps the SDK's function): the command, three hangs, and picotool's request, which the SDK answers.
+ * The ROM does not know when the PC goes away. So whoever chose that everything be off then has it off before, by the wire, which needs no bus. */
+extern void __real_rom_reset_usb_boot_extra(int pin, uint32_t mask, bool low);
+void __wrap_rom_reset_usb_boot_extra(int pin, uint32_t mask, bool low);
+void __wrap_rom_reset_usb_boot_extra(int pin, uint32_t mask, bool low)
+{
+    settings_load();                                /* after three hangs nobody has yet */
+    if (kept.drop_with_host) {
+        open_drain(PIN_ALLOFF_N);
+        hal_pull_low(PIN_ALLOFF_N, true);
+        busy_wait_us(1000);
+        hal_pull_low(PIN_ALLOFF_N, false);
+    }
+    __real_rom_reset_usb_boot_extra(pin, mask, low);
 }
 static void output(uint pin, bool level)
 {
