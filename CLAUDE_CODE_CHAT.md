@@ -382,7 +382,7 @@ none unnoticed; the bring-up rehearsed, 39 tests. Committed, not pushed. Eight l
 > They should each simulate and debug.
 
 
-## Response 15 2026-12-24 10:52 - 12:45 Claude Fable 5.2
+## Response 15 2026-12-24 10:52 - 12:57 Claude Fable 5.2
 
 **The firmware is written out and simulated, and the simulation found two faults in the debug probes. One of them would have left both probes unable to debug anything.** Both are fixed. **The order
 files have changed:** use the ones made today at 12:33, not this morning's.
@@ -421,3 +421,12 @@ DRC clean. Committed here, not pushed. Four lessons went into ai-pcb-design, com
   probes have the new firmware; the two buffers' inputs then idle between their levels, which two 0402 resistors by hand would cure.
 - **Raspberry Pi's debugprobe project** may want to hear of the RP2350's inputs. I have sent nothing.
 - **Not done:** the bench driver does not know `:HOST:WATCH` yet. The big-plans session would like this repository to write `bringup/jacks.json` for the bench's route layer; I have not started that.
+
+**Afterwards, until 12:57.** Two things, neither from a prompt of yours:
+
+- **The pad erratum E9** (older RP2350s: an input between its levels feeds about 120 uA from 2.2 V), read again for every pin of the three RP2354As. Nothing to change: no pin has a resistor to
+  ground. Raspberry Pi launched the RP2354 together with the revision that has the fix; which revision JLCPCB holds is still not known. It is P3 in `design_reviews/README.md`.
+- **The bench driver named the wrong word for a port's source.** The big-plans session told me, for information: `usb()` in `~/mudd/lab-instrument-control/bench/benchpower.py` said `RAIL5`, which is
+  the 5 V rail's name for measuring; the firmware wants `RAIL` or `SUPPLY`. The driver now says so and refuses any other word, with a test on its stand-in and one against the firmware's simulator
+  (12 passed). Not committed there. The same session asked whether 16.1 V for a 12 V outlet and 5.19 V for a USB port are the right figures to judge a jack by: they are, for a port fed from the
+  rail. A USB-C port fed from its supply may carry up to 20 V once unlocked.
