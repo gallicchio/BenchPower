@@ -457,3 +457,28 @@ whose files have not changed.
 
 **Afterwards, 14:30.** The big-plans session noticed that the table said 16.2 V for a 12 V output and `docs/DESIGN_NUMBERS.md` 16.1. Both were the same 16.129 V, one rounded up and one to the nearest.
 It is 16.13 V in both now, and `gen/build_model.py` checks the circuit at the unrounded figure. The circuit passes, and so do the route layer's tests with the new table.
+
+
+## Prompt 17 (2026-12-24, Jason's words to the RabbitEars session, which passed them on to this one at 15:15)
+
+> The FABRICATION_NOTES.txt file needs to be in the same order as the JLCPCB web site. ... If it goes line by line, saying what should be selected, I'm less likely to mess it up. ... The Remark can only be 200 characters. Make both of these pass criteria. Tell the other agents to enforce this.
+
+(The gaps are as that session passed it on.)
+
+## Response 17 2026-12-24 15:15 - 15:25 Claude Opus 5.6
+
+**The order notes now follow JLCPCB's form row by row, both remarks fit, and the release stops if either is not so.** The old notes had 11 faults by the shared check.
+
+**The old Assembly remark would have been cut in the middle.** It had 371 characters. The box takes 200, and would have ended at the seventh of the eight data switches' names: nothing about where ball A1
+belongs, no X-ray, and nothing about the three coils, which is what the second review asked for. To paste now, each on one line:
+
+- **PCB Remark** (176): "Fill and cap ALL plated holes of 0.2 and 0.25 mm, also the 63 listed as component holes: 9 under each of U120 U140 U160 U180 U300 U350 U400. Holes of 0.6 mm and more stay open."
+- **Assembly remark** (195): "Ball A1 at silkscreen dot, please X-ray: U1102 U1202 U1302 U1402 U1503 U1603 U1703 U1803. White dot at silkscreen dot: L300 L350 L400. Connectors overhang to 7.8 mm: rails and tabs clear of them."
+
+**The Gerber zip has two new texts.** `IMPEDANCE_TABLE.txt`: choosing "Impedance Control +-10%" asks for one, and we had none, so the order would have waited for an engineer's question. `ASSEMBLY_NOTES.txt`:
+the two remarks at length, with every connector that stands over an edge.
+
+**Nothing else changed.** Parts list and placements are byte for byte those of 12:33, and so are the 16 plot files but for their date. If an order is open: upload the zip again, and set the two remarks.
+
+**How it is held:** `mfg/order_form.py` writes the rows from the board, and `tools/check_order_notes.py`, the shared check, reads the finished file. Its 13 planted cases and a remark of ours made too long are tried
+at every release. The impedance table has a check of its own: it fails if another line has the pairs' width.

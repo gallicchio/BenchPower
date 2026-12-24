@@ -2,23 +2,25 @@
 """Everything JLCPCB takes, in one folder, or nothing:  python3 mfg/make_release.py [--boards 5] [--assembled 2] [--refresh]
 
 Writes mfg/release/:
-    BenchPower_revA_gerbers.zip              gerbers and drill files
+    BenchPower_revA_gerbers.zip              gerbers and drill files, the impedance table, notes for the assembler
     BenchPower_revA_bom.csv                  one line per order code
     BenchPower_revA_cpl_jlcpcb_upload.csv    placements, turned and moved to the zero of JLCPCB's own drawing of each part
     BenchPower_revA_cpl_kicad_native.csv     KiCad's own numbers, for reference: do not upload
-    FABRICATION_NOTES.txt                    the order form, field by field, and what to look at in the preview
+    FABRICATION_NOTES.txt                    the order form, row by row (mfg/order_form.py), and what to look at in the preview
     PLACEMENT_CHECKS.txt, CODE_CHECK.txt, FOOTPRINT_CHECK.txt, COST.md, BenchPower_revA_assembly.pdf
 
 Stops, with the files written for a look, if: the board has no filled zones; DRC is not clean; a part has no order code; a code's record at
 JLCPCB is not the part's value, maker's number or package; a part's land pattern wants a hole the board lacks; or JLCPCB's drawing, placed
-as the list says, misses our pads. The checks and the rotations are CostasLink-FMC's (mfg/release_checks.py, jlc_rotation.py,
+as the list says, misses our pads; or the order notes do not follow JLCPCB's form row by row, or a remark is longer than its box
+(tools/check_order_notes.py). The checks and the rotations are CostasLink-FMC's (mfg/release_checks.py, jlc_rotation.py,
 footprint_check.py). Prices and stock come from JLCPCB's parts API, kept a day (tools/jlc_api.py); --refresh asks again.
 """
 import collections, csv, datetime, json, math, os, re, shutil, subprocess, sys, zipfile
+from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "gen"), os.path.join(ROOT, "tools"), os.path.join(ROOT, "gen", "place")]
-import board_info as BI, floorplan as FP, footprint_check as FC, jlc_api, jlc_rotation, kienv, release_checks as RC, stack   # noqa: E402
+import board_info as BI, floorplan as FP, footprint_check as FC, jlc_api, jlc_rotation, kienv, order_form, release_checks as RC, stack   # noqa: E402
 OUT, TAG = BI.RELEASE, "%s_rev%s" % (BI.NAME, BI.REV)
 LAYERS = ",".join(stack.COPPER) + ",F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 KEY = lambda r: (re.sub(r"\d", "", r), int(re.sub(r"\D", "", r) or 0))                                     # noqa: E731
@@ -41,12 +43,19 @@ def gerbers():
     shutil.rmtree(g, ignore_errors=True); os.makedirs(g)
     kienv.run_cli(["pcb", "export", "gerbers", "--layers", LAYERS, "--no-protel-ext", "--subtract-soldermask", "--use-drill-file-origin", "-o", g + "/", BI.PCB])
     kienv.run_cli(["pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th", "--drill-origin", "plot", "--excellon-units", "mm", "-o", g + "/", BI.PCB])
+    return g
+
+
+def pack(g, texts):
+    """The zip: what gerbers() wrote, and these texts. -> how many files"""
+    for f, t in texts.items():
+        open(os.path.join(g, f), "w").write(t)
     names = sorted(os.listdir(g))
     with zipfile.ZipFile(os.path.join(OUT, TAG + "_gerbers.zip"), "w", zipfile.ZIP_DEFLATED) as z:
         for f in names:
             i = zipfile.ZipInfo(f, (2026, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(i, open(os.path.join(g, f), "rb").read())
-    return names
+    return len(names)
 
 
 def job_file(d):
@@ -139,39 +148,43 @@ def cost(rows, P, boards, assembled, refresh, joints):
     return total, goods, ext, short
 
 
-def notes(names, boards, assembled, rows, P, total, goods, ext, short, over, unchecked, moved):
-    sides = collections.Counter(e for e, _ in over.values())
-    most = {e: max(d for f, d in over.values() if f == e) for e in sides}
-    # Parts whose rotation nothing here can compare with a drawing of JLCPCB's, or rests on one reading of it (second review, 2026-12-24): the assembler is told in words
-    marked = [(c, what) for c, what in (("C2872261", "TS5USBC402YFPR, 12 balls: ball A1 at the silkscreen dot; please X-ray these"),
-                                         ("C42411119", "AOTA-B201610S3R3-101-T: the part's white dot at the silkscreen dot")) if any(k[2] == c for k in rows)]
-    assert len(marked) == 2, "a part that the remark names is no longer on the board"
-    turned = " ".join("%s (%s)." % (" ".join(sorted(next(rs for k, rs in rows.items() if k[2] == c), key=lambda r: int(r[1:]))), what) for c, what in marked)
-    form = [("PCB", [("Base Material", "FR-4", ""), ("Layers", "6 (High Precision PCB)", ">>"), ("Dimensions", "%.0f x %.0f mm" % (FP.W, FP.H), ""), ("PCB Qty", str(boards), ""),
-                     ("Product Type", "Industrial/Consumer electronics", "")]),
-            ("PCB Specifications", [("Different Design", "1", ""), ("Delivery Format", "Single PCB", ""), ("PCB Thickness", "1.6 mm", ""), ("PCB Color", "Green", ""), ("Silkscreen", "White", ""),
-                                    ("Material Type", "the default (TG135 or TG155)", ""), ("Surface Finish", "ENIG, 1 U\"   (NOT the default OSP)", ">>")]),
-            ("High-spec Options", [("Outer Copper Weight", "1 oz", ""), ("Inner Copper Weight", "0.5 oz", ""), ("Specify Stackup", "Yes: JLC06161H-7628   (NOT 'No requirement'); to its reminder that it is 1.55 mm thick: Yes", ">>"),
-                                   ("Impedance Control", "+-10%   (90 ohm pairs, 0.22 mm wide and 0.15 apart, top layer over layer 2; if it adds more than $20: No requirement)", ">>"), ("Via Covering", "Epoxy Filled & Capped   (NOT Plugged or Tented: vias stand in pads; free on six layers)", ">>"),
-                                   ("Min via hole size/diameter", "0.2 mm/(0.3/0.35 mm)" if any(d < 0.25 for d in VIAS) else "0.25 mm/(0.35/0.4 mm)", ">>"), ("Board Outline Tolerance", "the default, +-0.2 mm", ""), ("Confirm Production file", "Yes", ">>"),
-                                   ("Mark on PCB", "Remove Mark", ">>"), ("Electrical Test", "Flying Probe Fully Test", ""), ("Gold Fingers, Castellated, Press-Fit, Edge Plating, Blind Slots, UL, Backdrill", "No", "")]),
-            ("PCB Assembly", [("PCBA Type", "Standard   (NOT Economic: this stack-up is not made there)", ">>"), ("Assembly Side", "Top Side", ""), ("PCBA Qty", str(assembled) + "   (NOT all)", ">>"), ("Edge Rails/Fiducials", "Added by JLCPCB", ""),
-                              ("Confirm Parts Placement", "Yes", ">>"), ("Bake Components, Conformal Coating, Function test", "No", ""), ("Depanel boards & edge rail before delivery", "Yes", ">>"),
-                              ("Assembly remark", "Connectors overhang the board's edges by up to %.1f mm (%s). Please keep the rails and the tabs clear of them. %s" % (max(most.values(), default=0), ", ".join("%s %.1f mm" % x for x in sorted(most.items())), turned), ">>")])]
-    N = ["%s rev %s: ORDERING FROM JLCPCB (written %s)" % (BI.NAME, BI.REV, datetime.date.today().isoformat()), "", "Lines marked >> are not the form's default.", "",
-         "1. Upload %s_gerbers.zip (%d files)." % (TAG, len(names)), "2. Set the form:", ""]
-    for head, fields in form:
-        N += ["   " + head] + ["   %-2s %-34s %s" % (m, f, v) for f, v, m in fields] + [""]
-    N += ["3. Upload %s_bom.csv (%d lines) and %s_cpl_jlcpcb_upload.csv (%d placements). Not the kicad_native one." % (TAG, len(rows), TAG, sum(map(len, rows.values()))),
-          "4. In the parts list every line should be found and in stock. Thin: " + ("; ".join(short) or "none") + ".",
-          "5. In 'Confirm parts placement', look at the %d kinds in PLACEMENT_CHECKS.txt that no earlier preview has shown; %d parts were moved to JLCPCB's own zero and should sit on their pads." % (len(unchecked), len(moved)),
-          "   Look first at the parts that the assembly remark names: their rotation is the one thing no check here could compare with a drawing.",
-          "6. The price should be near $%.0f for the goods, $%.0f delivered (COST.md); a cart far from that means a field above is set differently." % (goods, total), ""]
-    N[-1:-1] = ["7. Every hole of %s mm is to be epoxy-filled and capped flat. %d of them are drilled as COMPONENT holes in the drill file, because a chip's footprint brings them, and" % (
-        " and ".join("%g" % d for d in sorted({d for (_, ds) in HOLED for d in ds})), sum(n for rs in HOLED.values() for _, n in rs)),
-        "   no lead goes into them: " + "; ".join("%d each under %s (%s, %s mm)" % (rs[0][1], " ".join(r for r, _ in rs), fp, "/".join("%g" % d for d in ds)) for (fp, ds), rs in HOLED.items()) + ".",
-        "   Put that in the PCB remark, and look for it in the production file before confirming. Connectors' holes, 0.6 mm and more, stay open."]
-    open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write("\n".join(N) + "\n")
+def pair_copper():
+    """{(layer, width, is it a USB pair's): mm of track}, from the board file."""
+    r = subprocess.run(kienv.python() + ["-c", """
+import pcbnew, sys, json, re
+b = pcbnew.LoadBoard(sys.argv[1]); mm = pcbnew.ToMM; out = {}
+for t in b.GetTracks():
+    if t.GetClass() == 'PCB_TRACK':
+        k = '%s|%.4f|%d' % (t.GetLayerName(), mm(t.GetWidth()), bool(re.search(r'_D[PM]$', t.GetNetname())))
+        out[k] = out.get(k, 0) + mm(t.GetLength())
+print('JSON' + json.dumps(out))""", BI.PCB], capture_output=True, text=True)
+    d = json.loads(next(x for x in r.stdout.splitlines() if x.startswith("JSON"))[4:])
+    return {(k.split("|")[0], float(k.split("|")[1]), k.endswith("|1")): v for k, v in d.items()}
+
+
+def order(B, rows, boards, assembled, placed, over):
+    """What the order form's rows are made from: mfg/order_form.py."""
+    of = lambda code: sorted(next((rs for k, rs in rows.items() if k[2] == code), []), key=KEY)                 # noqa: E731
+    holes = [FC_drill(p) for f in B["fps"] for p in f["pads"] if p["type"] == "thru_hole" and p["drill"] is not None]
+    b = dict(name=BI.NAME, rev=BI.REV, tag=TAG, w=FP.W, h=FP.H, boards=boards, assembled=assembled, placed=len(placed), lines=len(rows), stack=stack.NAME, thick=sum(t for _, _, t in stack.LAYERS), finish=stack.FINISH, pair=stack.PAIR,
+             fine=VIAS, vias=" and ".join("%g/%g" % x for x in sorted({(v[2], v[3]) for v in B["vias"]})), holed=HOLED, open_from=min(h for h in holes if h > 0.3), over=over,
+             # Parts whose rotation nothing here can compare with a drawing of JLCPCB's, or rests on one reading of it (second review, 2026-12-24): the assembler is told in words
+             balls=of("C2872261"), coils=of("C42411119"))
+    assert b["balls"] and b["coils"], "a part that the remark names is no longer on the board"
+    return b
+
+
+def notes(b, short, total, goods, unchecked, moved):
+    N = ["%s rev %s: THE ORDER AT JLCPCB (written %s)" % (BI.NAME, BI.REV, datetime.date.today().isoformat()), ""] + order_form.rows(b)
+    N += ["3. The parts page must find all %d lines, confirmed and in stock. Thin: %s." % (b["lines"], "; ".join(short) or "none"),
+          "4. The page Component Placements: look first at %s, then %s: their rotation is the one thing no check here could compare with a drawing. Then the" % (" ".join(b["balls"]), " ".join(b["coils"])),
+          "   %d kinds in PLACEMENT_CHECKS.txt that no earlier preview has shown. %d parts were moved to JLCPCB's own zero and should sit on their pads." % (len(unchecked), len(moved)),
+          "5. The price should be near $%.0f for the goods, $%.0f delivered (COST.md); a cart far from that means that a row above is set differently." % (goods, total),
+          "6. When the production file comes, before confirming it: the %d holes under the chips that the PCB remark names are among the filled ones; no rail or tab stands at a connector." % (
+              sum(n for rs in b["holed"].values() for _, n in rs))]
+    text = "\n".join(N) + "\n"
+    open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write(text)
+    return order_form.check(text)
 
 
 VIAS, HOLED = [], {}
@@ -187,10 +200,17 @@ def main():
         sys.exit("FAILED: the board has no filled zones")
     VIAS.extend(sorted({v[3] for v in B["vias"]}))
     HOLED.update(lands_with_holes(B))
-    if subprocess.run([sys.executable, os.path.join(ROOT, "tools", "drc.py"), BI.PCB, "--parity", "--strict"], capture_output=True).returncode:
-        fail.append("DRC is not clean (tools/drc.py --parity --strict)")
     shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
-    names = gerbers()
+    pos = os.path.join(ROOT, "build", "pos.csv")
+    with ThreadPoolExecutor(4) as pool:                                                 # each reads the board file and nothing of the others'
+        drc = pool.submit(subprocess.run, [sys.executable, os.path.join(ROOT, "tools", "drc.py"), BI.PCB, "--parity", "--strict"], capture_output=True)
+        plots, over, copper = pool.submit(gerbers), pool.submit(overhang, B), pool.submit(pair_copper)
+        spots = pool.submit(kienv.run_cli, ["pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both", "--use-drill-file-origin", "-o", pos, BI.PCB])
+        pdf = pool.submit(kienv.run_cli, ["pcb", "export", "pdf", "-o", os.path.join(OUT, TAG + "_assembly.pdf"), "--layers", "F.Fab,F.Silkscreen,Edge.Cuts", "--mode-single", "--exclude-value", BI.PCB])
+        spots.result(); pdf.result()
+        plots, over, copper = plots.result(), over.result(), copper.result()
+    if drc.result().returncode:
+        fail.append("DRC is not clean (tools/drc.py --parity --strict)")
     fail += job_check()
     P, fps = parts(), {f["ref"]: f for f in B["fps"]}
     fitted = [r for r in sorted(P, key=KEY) if not P[r]["dnp"]]
@@ -217,8 +237,6 @@ def main():
     fail += [x.strip() for x in text if x.startswith("       HOLE")]
     coded = [(r, P[r]["lcsc"]) for r in fitted if P[r]["lcsc"] and r in fps]
     preds = RC.predictions(coded, fps, FC.FITS)
-    pos = os.path.join(ROOT, "build", "pos.csv")
-    kienv.run_cli(["pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both", "--use-drill-file-origin", "-o", pos, BI.PCB])
     unchecked, moved, placed = collections.OrderedDict(), [], {}
     with open(os.path.join(OUT, TAG + "_cpl_jlcpcb_upload.csv"), "w", newline="") as f1, open(os.path.join(OUT, TAG + "_cpl_kicad_native.csv"), "w", newline="") as f2:
         w1, w2 = csv.writer(f1), csv.writer(f2)
@@ -256,9 +274,11 @@ def main():
         for p in fps[r]["pads"] if r in fps else []:
             joints[0] += p["type"] == "smd" and any(l.endswith("Paste") or l == "*.Paste" for l in p["layers"]); joints[1] += p["type"] == "thru_hole" and p["drill"] is not None and FC_drill(p) > 0.5
     total, goods, ext, short = cost(rows, P, boards, assembled, refresh, joints)
-    over = overhang(B)
-    notes(names, boards, assembled, rows, P, total, goods, ext, short, over, unchecked, moved)
-    kienv.run_cli(["pcb", "export", "pdf", "-o", os.path.join(OUT, TAG + "_assembly.pdf"), "--layers", "F.Fab,F.Silkscreen,Edge.Cuts", "--mode-single", "--exclude-value", BI.PCB])
+    b = order(B, rows, boards, assembled, placed, over)
+    table, bad = order_form.impedance(b, copper)
+    fail += bad
+    b["files"] = pack(plots, {"IMPEDANCE_TABLE.txt": table, "ASSEMBLY_NOTES.txt": order_form.assembly(b)})
+    fail += notes(b, short, total, goods, unchecked, moved)
     FC._cache_save(); jlc_api.flush()
     print("release: %d parts, %d codes (%d Extended), %d placements, %d parts land on their pads, %d moved, %d kinds to look at; $%.0f of goods, $%.0f delivered" % (len(fitted), len(rows), ext, len(placed), len(hit), len(moved), len(unchecked), goods, total))
     for x in short:
