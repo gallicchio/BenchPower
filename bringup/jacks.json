@@ -354,7 +354,7 @@
    "impedance_ohm": null,
    "dc_v": [
     0,
-    16.2
+    16.13
    ],
    "max_in_dbm": null,
    "max_in_v": [
@@ -364,7 +364,7 @@
    "max_out_dbm": "none",
    "max_out_v": [
     0,
-    16.2
+    16.13
    ],
    "open_ok": true,
    "sources": {
@@ -384,7 +384,7 @@
    "impedance_ohm": null,
    "dc_v": [
     0,
-    16.2
+    16.13
    ],
    "max_in_dbm": null,
    "max_in_v": [
@@ -394,7 +394,7 @@
    "max_out_dbm": "none",
    "max_out_v": [
     0,
-    16.2
+    16.13
    ],
    "open_ok": true,
    "sources": {
@@ -414,7 +414,7 @@
    "impedance_ohm": null,
    "dc_v": [
     0,
-    16.2
+    16.13
    ],
    "max_in_dbm": null,
    "max_in_v": [
@@ -424,7 +424,7 @@
    "max_out_dbm": "none",
    "max_out_v": [
     0,
-    16.2
+    16.13
    ],
    "open_ok": true,
    "sources": {
@@ -444,7 +444,7 @@
    "impedance_ohm": null,
    "dc_v": [
     0,
-    16.2
+    16.13
    ],
    "max_in_dbm": null,
    "max_in_v": [
@@ -454,7 +454,7 @@
    "max_out_dbm": "none",
    "max_out_v": [
     0,
-    16.2
+    16.13
    ],
    "open_ok": true,
    "sources": {
@@ -474,7 +474,7 @@
    "impedance_ohm": null,
    "dc_v": [
     0,
-    16.2
+    16.13
    ],
    "max_in_dbm": null,
    "max_in_v": [
@@ -484,7 +484,7 @@
    "max_out_dbm": "none",
    "max_out_v": [
     0,
-    16.2
+    16.13
    ],
    "open_ok": true,
    "sources": {
@@ -504,7 +504,7 @@
    "impedance_ohm": null,
    "dc_v": [
     0,
-    16.2
+    16.13
    ],
    "max_in_dbm": null,
    "max_in_v": [
@@ -514,7 +514,7 @@
    "max_out_dbm": "none",
    "max_out_v": [
     0,
-    16.2
+    16.13
    ],
    "open_ok": true,
    "sources": {
@@ -534,7 +534,7 @@
    "impedance_ohm": null,
    "dc_v": [
     0,
-    16.2
+    16.13
    ],
    "max_in_dbm": null,
    "max_in_v": [
@@ -544,7 +544,7 @@
    "max_out_dbm": "none",
    "max_out_v": [
     0,
-    16.2
+    16.13
    ],
    "open_ok": true,
    "sources": {
@@ -564,7 +564,7 @@
    "impedance_ohm": null,
    "dc_v": [
     0,
-    16.2
+    16.13
    ],
    "max_in_dbm": null,
    "max_in_v": [
@@ -574,7 +574,7 @@
    "max_out_dbm": "none",
    "max_out_v": [
     0,
-    16.2
+    16.13
    ],
    "open_ok": true,
    "sources": {

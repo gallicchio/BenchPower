@@ -454,3 +454,6 @@ DRC clean. Committed here, not pushed. Four lessons went into ai-pcb-design, com
 whose files have not changed.
 
 **Yours:** nothing is committed in lab-instrument-control, and nothing is pushed anywhere. The generated table is not copied there; I told the big-plans session that it exists.
+
+**Afterwards, 14:30.** The big-plans session noticed that the table said 16.2 V for a 12 V output and `docs/DESIGN_NUMBERS.md` 16.1. Both were the same 16.129 V, one rounded up and one to the nearest.
+It is 16.13 V in both now, and `gen/build_model.py` checks the circuit at the unrounded figure. The circuit passes, and so do the route layer's tests with the new table.

@@ -131,7 +131,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | the snubber's resistor bears it: 0.17 W of 0.25 in a 1206 |
 | ok | 5 A at low voltage: 5.8 A peak in buck |
 | ok | a 12 V supply 10 % high is not cut off: lowest cut-off 14.7 V |
-| ok | the 12 V outputs never pass 16.5 V: highest cut-off 16.1 V |
+| ok | the 12 V outputs never pass 16.5 V: highest cut-off 16.13 V |
 | ok | switch-on stays inside 0.6 of the MOSFET's continuous operating area at 13.2 V: 0.22 A of 0.42 A, for a quarter of a second |
 | ok | and with the converters' 1.5 A from 7.9 V on, 5.3 V across it: 1.7 A of 2.6 A |
 | ok | CC pull-up for 0.5 A: 0.56 % off |

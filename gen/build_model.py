@@ -13,7 +13,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import blocks, design, lib, model, pins                                                                                 # noqa: E402
 
-CUT = round(design.out12_most, 1)                        # V: the most that the input lets through before it cuts off
+CUT = design.out12_most                                  # V: the most that the input lets through before it cuts off
 STATES = [dict(name="12 V and the PC both on"),
           dict(name="the PC away", off=("PC_5V",)),
           dict(name="the PC on, no 12 V", off=("12V_IN", "12V", "5V", "3V3")),

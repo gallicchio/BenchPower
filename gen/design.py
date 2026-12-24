@@ -186,7 +186,7 @@ rov = near((15.5 / 1.231 - 1) * 10e3)
 put(G, "R_OVIN_TOP", rov, "cut-off divider %s over 10k: %.1f V" % (fmt_r(rov), 1.231 * (1 + rov / 10e3)), "V(OVR) 1.195, 1.231, 1.267 V")
 need("a 12 V supply 10 % high is not cut off", 1.195 * (1 + rov * .98 / 10e3) > 13.2, "lowest cut-off %.1f V" % (1.195 * (1 + rov * .98 / 10e3)))
 out12_most = 1.267 * (1 + rov * 1.02 / 10e3)            # gen/build_model.py checks the circuit at it, gen/jacks.py tells the bench
-need("the 12 V outputs never pass 16.5 V", out12_most < 16.5, "highest cut-off %.1f V" % out12_most)
+need("the 12 V outputs never pass 16.5 V", out12_most < 16.5, "highest cut-off %.2f V" % out12_most)
 ruv = near((9.8 / 1.23 - 1) * 10e3)
 put(G, "R_UVIN_TOP", ruv, "turn-on divider %s over 10k: %.1f V" % (fmt_r(ruv), 1.231 * (1 + ruv / 10e3)), "V(UVLOR) 1.231 V, falling 1.132 V")
 put(G, "P_INFET", IN_A ** 2 * 1.4e-3 * 1.4, "%.2f W in each input FET at 20 A, hot" % (IN_A ** 2 * 1.4e-3 * 1.4), "BSC014N04LS 1.4 mohm, x1.4 hot, est")

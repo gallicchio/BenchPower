@@ -31,7 +31,7 @@ SAID = [
     ("docs/COMMANDS.md", "**Not onto a live wire:**"),
     ("docs/COMMANDS.md", "5 from 1, 6 from 2, 7 from 3, 8 from 4"),
     ("docs/DESIGN_NUMBERS.md", "the LEDs stand the 5 V rail: %.2f V at most" % UP(design.v5_most, 2)),
-    ("docs/DESIGN_NUMBERS.md", "highest cut-off %.1f V" % design.out12_most),
+    ("docs/DESIGN_NUMBERS.md", "highest cut-off %.2f V" % UP(design.out12_most, 2)),
     ("docs/DESIGN_NUMBERS.md", "19.7 to %.1f V" % design.sup_most),
 ]
 
@@ -87,8 +87,8 @@ def table(refs):
                 % (refs["USB%d" % n], n, n - 4, n, UP(design.OV_HIGH, 1), UP(design.sup_most, 1)),
     }
     out = lambda n: {
-        "direction": "out", "coupling": "DC", "impedance_ohm": None, "dc_v": [0, UP(design.out12_most, 1)], "max_in_dbm": None, "max_in_v": [0, STANDS],
-        "max_out_dbm": "none", "max_out_v": [0, UP(design.out12_most, 1)], "open_ok": True,
+        "direction": "out", "coupling": "DC", "impedance_ohm": None, "dc_v": [0, UP(design.out12_most, 2)], "max_in_dbm": None, "max_in_v": [0, STANDS],
+        "max_out_dbm": "none", "max_out_v": [0, UP(design.out12_most, 2)], "open_ok": True,
         "sources": {
             "direction": "gen/blocks.py, output12(): an outlet", "coupling": "gen/blocks.py, output12(): no capacitor in series",
             "dc_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
