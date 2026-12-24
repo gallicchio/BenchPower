@@ -14,9 +14,11 @@
 #include "hardware/flash.h"
 #include "hardware/gpio.h"
 #include "hardware/i2c.h"
+#include "hardware/irq.h"
 #include "hardware/pio.h"
 #include "hardware/spi.h"
 #include "hardware/sync.h"
+#include "hardware/uart.h"
 #include "hardware/watchdog.h"
 #include "pico/bootrom.h"
 #include "pico/stdlib.h"
@@ -31,11 +33,14 @@ _Static_assert(PIN_I2CA_SDA % 4 == 0 && PIN_I2CA_SCL == PIN_I2CA_SDA + 1, "bus A
 _Static_assert(PIN_I2CB_SDA % 4 == 2 && PIN_I2CB_SCL == PIN_I2CB_SDA + 1, "bus B is not I2C 1");
 _Static_assert(PIN_MUX1_OUT == 26 && PIN_MUX2_OUT == 27, "the multiplexers are not at ADC inputs 0 and 1");
 _Static_assert(PIN_ADC_MCLK == 21, "GPIO 21 is clock output GPOUT0");
+_Static_assert(PIN_DBG_TX % 4 == 0 && PIN_DBG_RX == PIN_DBG_TX + 1, "the debug pins have no UART function there");     /* TX at every fourth pin, RX one above */
 _Static_assert(PIN_MUX_S1 == PIN_MUX_S0 + 1 && PIN_MUX_S2 == PIN_MUX_S0 + 2 && PIN_MUX_S3 == PIN_MUX_S0 + 3, "the select pins are four in a row");
 #define ADC_SPI SPI_INSTANCE(PIN_ADC_SCK / 8 % 2)
 #define SPI_HZ 8000000              /* ADS131M08: a clock of 64 ns or more at 2.7 V */
 #define MCLK_HZ ADC_CLOCK_HZ        /* 48 MHz / 6: exact, and with no jitter from the system's PLL. The inputs' gain hangs on it: gen/design.py */
 _Static_assert(48000000 % MCLK_HZ == 0, "the ADCs' clock is no whole fraction of 48 MHz");
+#define DBG_UART UART_INSTANCE((PIN_DBG_TX + 4) / 8 % 2)   /* UART0 at 0, 12, 16, 28; UART1 at 4, 8, 20, 24 */
+#define DBG_BAUD 115200
 #define I2C_HZ 400000
 #define I2C_PATIENCE_US 2000
 #define I2C_STOP_US 50              /* from an address that nobody answers to the end of the STOP: 5 us at 400 kHz */
@@ -342,6 +347,69 @@ void hal_write(const char *s, size_t n)
     }
 }
 
+/* ---- the debug UART: the same commands, for a board whose USB does not come up (second review, 2026-12-24). The block's 32 places would be full after
+ * 2.8 ms, and the loop does not always come round that fast: an interrupt takes the characters out. */
+static volatile uint8_t dbg_ring[256], dbg_head, dbg_tail;      /* the two counts go round by themselves */
+static volatile bool dbg_lost;                  /* something is missing or damaged before whatever comes next */
+#define DBG_MARK 0xff                           /* in the ring: here it was. The commands are ASCII: a character above 127 is damage too */
+
+static void dbg_put(uint8_t c)
+{
+    if ((uint8_t)(dbg_head + 1) == dbg_tail) {  /* full: the line that this belongs to is spoilt */
+        dbg_lost = true;
+        return;
+    }
+    dbg_ring[dbg_head] = c;
+    dbg_head++;
+}
+
+static void dbg_irq(void)
+{
+    uart_hw_t *u = uart_get_hw(DBG_UART);
+    while (!(u->fr & UART_UARTFR_RXFE_BITS)) {
+        const uint32_t d = u->dr;
+        if (d & UART_UARTDR_OE_BITS) {          /* the block's own 32 places ran over before this one: it stays set until it is written away */
+            dbg_lost = true;
+            u->rsr = 0;
+        }
+        if (d & (UART_UARTDR_BE_BITS | UART_UARTDR_PE_BITS | UART_UARTDR_FE_BITS | 0x80)) {
+            dbg_lost = true;
+            continue;
+        }
+        if (dbg_lost) {                         /* the mark goes where the gap is, between what came before it and what comes after */
+            dbg_lost = false;
+            dbg_put(DBG_MARK);
+        }
+        dbg_put((uint8_t)d);
+    }
+}
+
+int hal_debug_get(void)
+{
+    if (dbg_tail == dbg_head) {
+        if (!dbg_lost)
+            return -1;
+        dbg_lost = false;                       /* damage with nothing after it yet */
+        return -2;
+    }
+    const uint8_t c = dbg_ring[dbg_tail];
+    dbg_tail++;
+    return c == DBG_MARK ? -2 : c;
+}
+
+void hal_debug_write(const char *s, size_t n)
+{
+    uart_hw_t *u = uart_get_hw(DBG_UART);
+    while (n) {
+        if (u->fr & UART_UARTFR_TXFF_BITS) {
+            hal_poll();
+            continue;
+        }
+        u->dr = (uint8_t)*s++;
+        n--;
+    }
+}
+
 const char *hal_serial(void)
 {
     static char id[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
@@ -373,7 +441,7 @@ void __wrap_rom_reset_usb_boot_extra(int pin, uint32_t mask, bool low);
 void __wrap_rom_reset_usb_boot_extra(int pin, uint32_t mask, bool low)
 {
     settings_load();                                /* after three hangs nobody has yet */
-    if (kept.drop_with_host) {
+    if (kept.drop_with_host || kept.watch_s) {
         open_drain(PIN_ALLOFF_N);
         hal_pull_low(PIN_ALLOFF_N, true);
         busy_wait_us(1000);
@@ -394,6 +462,16 @@ void hal_init(void)
     for (unsigned k = 0; k < sizeof drains; k++)
         open_drain(drains[k]);
     gpio_init(PIN_HOST_PRESENT);
+    /* The debug UART. With nothing in the socket the pad's own pull-up holds RX high, so that no start bit ever comes. The pull-up works from the moment the pin
+     * has its function, and the receiver takes a line that is low when it is switched on for a start bit: so the pins first, then a millisecond, then the UART. */
+    gpio_pull_up(PIN_DBG_RX);
+    gpio_set_function(PIN_DBG_RX, GPIO_FUNC_UART);
+    gpio_set_function(PIN_DBG_TX, GPIO_FUNC_UART);
+    busy_wait_us(1000);
+    uart_init(DBG_UART, DBG_BAUD);
+    irq_set_exclusive_handler(UART_IRQ_NUM(DBG_UART), dbg_irq);
+    irq_set_enabled(UART_IRQ_NUM(DBG_UART), true);
+    uart_set_irq_enables(DBG_UART, true, false);
     gpio_init(PIN_ADC_DRDY_N);
     i2c_init(i2c0, I2C_HZ);
     i2c_init(i2c1, I2C_HZ);

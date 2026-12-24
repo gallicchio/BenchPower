@@ -312,12 +312,37 @@ def button(b, bench, r):
     b.do(":PORT 1 OFF")
 
 
+@step("A PC that hangs", "Nothing on any outlet. Half a minute.",
+      "A PC that hangs or sleeps keeps its 5 V on the cable, so that going by the cable alone the outputs would stay on for ever. With `:HOST:WATCH` so many seconds of silence switch everything off, "
+      "and every line holds that off.", stop=True)
+def hangs(b, bench, r):
+    fresh(b)
+    b.do(":HOST:WATCH 5; :OUTPut 1 ON; :CONTact 1 CLOSE")
+    for _ in range(3):
+        bench.wait(3)
+        r.true("3 s of silence, then a question: OUT1 is " + state(b, "OUT1"), state(b, "OUT1") == "ON")
+    bench.wait(6.5)
+    r.true("6.5 s of silence: OUT1 is " + state(b, "OUT1"), state(b, "OUT1") == "TRIPPED,HOST")
+    r.true("contact 1: " + b.ask(":CONTact? 1"), b.ask(":CONTact? 1") == "OPEN")
+    r.inside("V left at OUT1", abs(measure(b, "OUT1")[0]), 0, 1.0)
+    said = [e for _, e in b.errors()]
+    r.true("the error says why: " + "; ".join(said), len(said) == 1 and "no command for 5 s" in said[0])
+    b.do(":STOP:CLEar " + b.ask(":STOP?").split(",")[0])
+    bench.wait(6.5)
+    r.true("with nothing on, silence stops nothing: " + b.ask(":STOP?"), b.ask(":STOP?").endswith(",NONE"))
+    b.do(":HOST:WATCH 0")
+
+
 # ---- what the simulator has nothing to say about: a person, the PC and other instruments
 BY_HAND = [
     ("Every USB port at 480 Mbit/s", "A USB 2.0 flash drive, moved from port to port, each USB-C port both ways round. `bringup/usb_walk.py` watches Linux and says which port it saw. Then two drives at once, one in USB 1 and one in USB 5, each read whole while the other is.",
      "The drive appears at the hub port it is in, at 480 Mbit/s, and 64 MB read back without an error, alone and beside the other. With `:PORT:SWAP` on it must not appear.",
      "The isolator, two hubs, the data switch and the pairs between them (`tools/check_board.py` says how long). A port that only comes up at 12 Mbit/s is a fault of the pair."),
-    ("The probes", "`:PROBe:BOOT 1`, load `firmware/build-probe/debugprobe.uf2` (`python3 firmware/build.py --probe`; not the file Raspberry Pi offers, which is for an RP2040), then a Pico on the SWD and UART sockets.", "openocd reads the Pico's ID; text goes both ways.", "Raspberry Pi's own firmware and pinout."),
+    ("The same commands without USB", "A three-pin cable from probe 1's `UART` socket (J351) to the controller's (J301), after the step \"The probes\" below has loaded the probe; its serial port on the PC, 115200 baud. "
+     "`*IDN?` there; `:OUTPut 1 ON` there and `:OUTPut? 1` over USB; then the cable pulled out and put back, an empty line, and `:SYSTem:ERRor?`. If a Debug Probe or a USB adapter is at hand: the same in J301 with the unit's own USB cable out.",
+     "The same `*IDN?` as over USB; what one side switches the other reads; after the plug at most errors -360 or -113, and the next line is answered.",
+     "UART0 on GPIO 28 and 29, each behind 4.7 k; the firmware's second way in, for a unit whose isolator or first hub does not come up. It shows the probe's UART in both directions as well."),
+    ("The probes", "A new board's probes are drives already (`RP2350`); later `:PROBe:BOOT 1` makes one a drive again. Copy `firmware/build-probe/debugprobe.uf2` onto it (`python3 firmware/build.py --probe`; **not the file Raspberry Pi offers:** that is for an RP2040, and on this chip it hears no board), then a Pico on the SWD and UART sockets. A meter on pin 3 of the SWD socket before openocd is started.", "It appears as `Debug Probe (CMSIS-DAP)`; pin 3 stands above 2.5 V; openocd reads the Pico's ID; text goes both ways.", "Raspberry Pi's debugprobe and pinout, with this board's `firmware/boards/benchpower_probe.c`; all of it has run only on the emulated chip, and there with one processor of the two. 10 k (R359, R409) against the pad's pull-down of 36 k or more."),
     ("The 5 V rail under a step", "An electronic load on USB5 (`:PORT:LIMit 5,3.3; :PORT 5 ON`), 0.3 to 3 A at 100 Hz, edges of 1 A/us; then the same on USB5 and USB6 at once. A scope, AC coupled, on C238 (the converter's side of its shunt) and on the can C243.",
      "Under 0.15 V down and up at either, and at most one ring after an edge. The same ring grows with the load: stop.",
      "The converter has 550 uF behind its shunt, and its data sheet's table ends at 220. A port switched on by its fuse rises in milliseconds and would show none of this. If it rings on, take C243 or C244 out. `sim/` has what it should look like."),

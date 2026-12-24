@@ -108,6 +108,7 @@ def walk(b, out):
             b.run(0.0005)
             low.append([b.lib.emu_part_level(NL.HUB, k, 26) for k in range(4)])
         out.append((c, "pulled: %s; it stays so: %s" % ([0 in x for x in zip(*low)], b.ask(":SYSTem:ERRor?"))))
+    out.append(("the debug UART", b.uart_ask(":PORTS?; :SYSTem:ERRor:COUNt?")))
     say(b, out, ":QWIic:SCAN? 1")
     b.send(":QWIic:POWer 1,ON")
     say(b, out, ":QWIic:SCAN? 1", ":QWIic:SCAN? 2")

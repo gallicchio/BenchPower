@@ -58,6 +58,7 @@ MUTANTS = [
     ("two enables crossed", "board_tables.c", "L_EN_USB2, L_EN_USB3", "L_EN_USB3, L_EN_USB2", "each_alone"),
     ("a limit ten times too high", "monitor.c", "amps * ohms(m) / SHUNT_LSB", "10 * amps * ohms(m) / SHUNT_LSB", "each_loaded"),
     ("the lock is not asked", "outlet.c", "if (fmaxf(s->volts, s->at) > LOCKED_VOLTS + 1e-3f && !ports[o].unlocked)", "if (0)", "supply_to_port"),
+    ("the watch never runs out", "board.c", "if (kept.watch_s && !busy && !silent", "if (0 && !busy && !silent", "hangs"),
     ("the button goes unnoticed", "outlet.c", "        if (!was_low || fell)\n            line_was_low();\n", "", "button"),
     ("an offer of 3 A is 1.5 A", "outlet.c", "amps < 2 ? 2 : 3;", "2;", "usb_c"),
     ("a board that was pulled out is not missed", "outlet.c", "ports[o].missing = there || !ports[o].seen ? 0 : ports[o].missing + 1;", "ports[o].missing = 0;", "pulled_out"),

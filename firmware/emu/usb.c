@@ -80,6 +80,8 @@ static struct {
     bool tog[16][2];
     int bulk_in, bulk_out, irq_in;  /* the CDC interface's end points; 0: not configured */
     bytes out, in;
+    int in2, out2;                  /* a second interface's bulk pair (a probe's CMSIS-DAP), each transfer one packet */
+    bytes o2, i2;
     bool halted, refuse;            /* refuse: a PC program that does not read: the host stops asking once its buffer is full */
     u64 naks, packets, last_in;
     u32 frame_used;
@@ -188,7 +190,7 @@ static void frame_step(void *x)
     if (host.state == 2) {
         host.state = 3;
         host.addr = 0;
-        host.bulk_in = host.bulk_out = host.irq_in = 0;
+        host.bulk_in = host.bulk_out = host.irq_in = host.in2 = host.out2 = 0;
         memset(host.tog, 0, sizeof host.tog);
         memset(sel, 0, sizeof sel);
         sie_status = (sie_status & ~S_SUSPENDED) | S_BUS_RESET | S_CONNECTED;
@@ -224,6 +226,20 @@ static void frame_step(void *x)
         if (r >= 0) { take(&host.out, (size_t)n); host.tog[host.bulk_out][1] ^= 1; }
         else { host.naks++; spent += US(20); }
     }
+    if (host.in2) {
+        u8 b[64];
+        int r = packet(host.in2, 0, b, 0, host.tog[host.in2][0]);
+        spent += wire(r > 0 ? r : 0);
+        if (r >= 0) { put(&host.i2, b, (size_t)r); host.tog[host.in2][0] ^= 1; }
+        else spent += US(12);
+    }
+    if (host.out2 && host.o2.n) {
+        int n = host.o2.p[0];                                                           /* a length before each packet */
+        int r = packet(host.out2, 1, host.o2.p + 1, n, host.tog[host.out2][1]);
+        spent += wire(n);
+        if (r >= 0) { take(&host.o2, (size_t)n + 1); host.tog[host.out2][1] ^= 1; }
+        else spent += US(20);
+    }
     again(spent ? spent : left);
 }
 static void again(u64 t) { event_at(&host.ev, now + (t ? t : 1), frame_step, NULL); }
@@ -240,7 +256,7 @@ static void attach_check(void)
         host.state = 0;
         event_off(&host.ev);
         host.stage = 0;
-        host.bulk_in = host.bulk_out = host.irq_in = 0;
+        host.bulk_in = host.bulk_out = host.irq_in = host.in2 = host.out2 = 0;
     }
 }
 void usb_replug(void) { attach_check(); }
@@ -272,6 +288,10 @@ void emu_usb_send(const u8 *p, int n) { put(&host.out, p, (size_t)n); }
 int emu_usb_unsent(void) { return (int)host.out.n; }
 int emu_usb_got(void) { return (int)host.in.n; }
 void emu_usb_refuse(int on) { host.refuse = on; }
+void emu_usb_second(int in, int out) { host.in2 = in; host.out2 = out; host.o2.n = host.i2.n = 0; }
+void emu_usb_send2(const u8 *p, int n) { u8 l = (u8)n; put(&host.o2, &l, 1); put(&host.o2, p, (size_t)n); }      /* one packet, 64 bytes at the most */
+int emu_usb_got2(void) { return (int)host.i2.n; }
+int emu_usb_take2(u8 *p, int n) { if (n > (int)host.i2.n) n = (int)host.i2.n; memcpy(p, host.i2.p, (size_t)n); take(&host.i2, (size_t)n); return n; }
 int emu_usb_take(u8 *p, int n) { if (n > (int)host.in.n) n = (int)host.in.n; memcpy(p, host.in.p, (size_t)n); take(&host.in, (size_t)n); return n; }
 /* the host goes to sleep, or wakes the device up again */
 void emu_usb_suspend(int on)

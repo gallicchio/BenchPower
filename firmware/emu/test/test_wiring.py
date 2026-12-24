@@ -29,6 +29,9 @@ FAULTS = {
     "a probe's reset with the other's": lambda n: n.swap("U300.34", "U300.35"),
     "a Type-C offer": lambda n: n.change("R1520", "34k"),
     "a crystal's load": lambda n: n.change("C315", "150p"),
+    "the debug UART's two wires": lambda n: n.swap("U300.42", "U300.43"),
+    "the debug UART behind 47 k": lambda n: n.change("R308", "47k"),
+    "a probe's SWDIO held up by 100 k against its pad": lambda n: n.change("R409", "100k"),
 }
 good = []
 
@@ -41,3 +44,18 @@ def test_fault_is_seen(what):
     seen = rule[0] if rule else walk.differ(good, walk.answers(nl))
     print("%s: %s" % (what, seen))
     assert (seen is None) == (what == "nothing"), seen
+
+
+def test_an_emulator_that_does_not_build_is_not_a_cut_that_was_noticed(monkeypatch):
+    """cuts.py took every error for the board's. On 2026-12-24 a source was changed while it ran, its workers' builds failed, and it said: all noticed."""
+    import subprocess
+    import cuts
+    import emu
+
+    def build():
+        raise subprocess.CalledProcessError(1, "gcc")
+    monkeypatch.setattr(emu, "build", build)
+    monkeypatch.setattr(cuts, "good", [])
+    monkeypatch.setattr(cuts, "walk_all", True)
+    with pytest.raises(subprocess.CalledProcessError):
+        cuts.one(("open", "U300.42", "DBG_TX"))

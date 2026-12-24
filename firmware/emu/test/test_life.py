@@ -135,11 +135,13 @@ def into_the_rom(e, how):
 
 
 @pytest.mark.parametrize("how", ["the command", "picotool", "three hangs"])
-@pytest.mark.parametrize("drop", [False, True])
+@pytest.mark.parametrize("drop", [False, True, "a watch"])
 def test_the_rom_keeps_the_outputs_unless_they_are_to_drop(how, drop):
-    """The ROM cannot see the PC go away. From Kimi's review: with :HOST:LOST DROP the outputs stayed on in it for ever."""
+    """The ROM cannot see the PC go away, and it does not count the seconds since the last line. From Kimi's review: with :HOST:LOST DROP the outputs stayed on
+    in it for ever."""
     with Board() as b:
-        b.do(":HOST:LOST " + ("DROP" if drop else "HOLD"))
+        b.do(":HOST:LOST " + ("DROP" if drop is True else "HOLD"))
+        b.do(":HOST:WATCH %d" % (600 if drop == "a watch" else 0))
         everything_on(b)
         into_the_rom(b, how)
         s = json.loads(b.lib.emu_side(b"state").decode())
@@ -242,3 +244,44 @@ def test_restart_in_the_middle_of_a_write(b, part):
         b.side("skip 60")
         assert [c for c, _ in b.errors()] == [105] and not b.breaches()
         assert b.ask(":PORT? 1") == b.ask(":OUTPut? 4") == "ON", "restarted %.0f us before the enable" % (120 - 2.3 * k)
+
+
+# ---- the debug UART, at its pins
+@pytest.mark.parametrize("pull, baud", [(50e3, 115200), (32e3, 118700), (113e3, 111700)])
+def test_the_debug_uart_at_its_pins(pull, baud):
+    """115200 baud within the half per cent that the chip's divider allows, heard through 4.7 k by a terminal that is 3 % fast or slow, with the pad's pull-up
+    at either end of its range."""
+    with Board(options={"pull": pull}) as b:
+        b.term = b.terminal(baud=float(baud))
+        b.run(0.001)
+        assert b.uart_ask("*IDN?") == b.ask("*IDN?")
+        assert abs(b.lib.chip_uart_baud(0) / 115200 - 1) < 0.005
+        assert abs(1e9 / b.lib.emu_term_bit_ns(b.term.encode()) / 115200 - 1) < 0.02      # its shortest bit, as the terminal sees it
+        b.uart_send(":OUTPut 3 ON")
+        assert b.uart_ask(":OUTPut? 3") == "ON" and not b.errors()
+        assert not b.breaches()
+
+
+@pytest.mark.parametrize("pull", [32e3, 113e3])
+def test_an_empty_debug_socket_says_nothing(pull):
+    """Nothing holds the wire but the pad's own pull-up: no character may ever come of that, at the start or later."""
+    with Board(options={"pull": pull}) as b:
+        b.run(1.5)
+        taken = (ct.c_uint64 * 4).in_dll(b.lib, "chip_uart_chars")
+        assert taken[1] == 0 and not b.errors() and not b.breaches()
+        assert b.volts("DBG_RX") > 3.0
+        assert b.uart_ask("*OPC?") == "1" and not b.errors()             # and a terminal that is plugged in while it idles disturbs nothing
+
+
+def test_more_than_the_board_can_keep(b):
+    """360 characters while a pulse of 300 ms runs: the first 255 are kept, and the lines among them done; the line that was cut short is not, and that is said."""
+    assert b.uart_ask("*OPC?") == "1"
+    b.uart_send(":CONTact:PULSe 1,300")
+    b.run(0.02)
+    for _ in range(45):
+        b.uart_send(":PORTS?")
+    b.run(1.6)
+    got = b.term_take(b.term).decode().split()
+    assert got == ["8"] * 31, got
+    assert [c for c, _ in b.errors()] == [-360]
+    assert b.uart_ask(":OUTPUTS?") == "8" and not b.errors()

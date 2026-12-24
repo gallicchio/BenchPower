@@ -20,28 +20,36 @@ runner are BenchRF's.
 
 ## The simulated board
 
-    firmware/build-host/benchpower-sim       its first line names a pseudo-terminal: open it as the board's serial port
+    firmware/build-host/benchpower-sim       its first line names two pseudo-terminals: `pty` is the board's USB serial port, `uart` its debug UART
 
 It models each chip from its data sheet at the ends of the controller's buses, wired as the schematic's netlist says: the expanders with their reset, the
 monitors with alarms that latch and pull an enable low, fuses that rise, limit and latch, converters that forget their registers when disabled. `help` on its
 standard input lists what can be connected and broken. It counts what must never happen (a CC pull-up driven low, an alarm cleared under a live
-enable, a locked port above 5.9 V, ...), and every test ends by asking for the count. `test/test_mutants.py` breaks the firmware in 100 places and checks that a test notices each.
+enable, a locked port above 5.9 V, ...), and every test ends by asking for the count. `test/test_mutants.py` breaks the firmware in 119 places and checks that a test notices each.
 
 ## The emulated board
 
     python3 firmware/build.py --emu
 
 runs the compiled `benchpower.elf` on a model of the RP2354A, wired pin by pin as KiCad's netlist says ([`emu/README.md`](emu/README.md)): the board's own three files
-as well, the buses' timing, USB, the watchdog and the flash. `--cuts` cuts or leaves out each of the board's wires and parts in turn, 1552 of them, and asks whether it is noticed.
+as well, the buses' timing, USB, the watchdog and the flash. `--cuts` cuts or leaves out each of the board's wires and parts in turn, 1576 of them, and asks whether it is noticed.
 
 ## The two debug probes
 
     python3 firmware/build.py --probe        writes build-probe/debugprobe.uf2
 
-They run Raspberry Pi's own [debugprobe](https://github.com/raspberrypi/debugprobe), unchanged and pinned to one commit. The files they offer are for an RP2040,
-or for a Pico 2 with other pins; `boards/benchpower_probe.h` describes this board's RP2354A as a Debug Probe, and the build stops if the pins differ from
-`gen/pins.py`. **It has run on nothing yet.** `:PROBe:BOOT 1` makes a probe a drive to copy the file to. It keeps Raspberry Pi's USB IDs, which is what openocd
+They run Raspberry Pi's own [debugprobe](https://github.com/raspberrypi/debugprobe), its files unchanged and pinned to one commit, with two files of this
+board's beside them: `boards/benchpower_probe.h` describes the RP2354A as a Debug Probe (the build stops if its pins differ from `gen/pins.py`), and
+`boards/benchpower_probe.c` switches on the input of the pin that reads SWDIO back. **Without that file no board ever answers:** debugprobe was written for
+an RP2040, whose pads have their inputs on after a reset; an RP2350's are off, and debugprobe never asks for that one. So the files that Raspberry Pi offers
+are of no use here: they are for an RP2040, or for a Pico 2 with other pins.
+
+`:PROBe:BOOT 1` makes a probe a drive to copy the file to; a new board's probes are that already. It keeps Raspberry Pi's USB IDs, which is what openocd
 looks for.
+
+**It has run on the emulated chip, not on a board** (`emu/probe.py`, `emu/test/test_probe.py`): from an empty probe behind both hubs to a debugger's
+session with a board in the SWD socket, and the UART both ways. The emulated chip has one processor and debugprobe uses two, so what ran is a copy with
+FreeRTOS told of one; the file for the board is the one above, for two.
 
 ## What no test has run
 

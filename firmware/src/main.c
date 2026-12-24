@@ -36,7 +36,13 @@ int main(void)
         board_task();
         for (char c = 0; c != '\n' && tud_cdc_available();) {      /* a line at a time: the rest has its turn between them */
             c = (char)tud_cdc_read_char();
-            commands_char(c);
+            commands_char(FROM_PC, c);
+        }
+        for (int c = 0; c != '\n' && (c = hal_debug_get()) != -1;) {       /* and of the debug UART */
+            if (c == -2)
+                commands_spoilt(FROM_DEBUG);
+            else
+                commands_char(FROM_DEBUG, (char)c);
         }
         if (hal_reboot_asked()) {
             watchdog_reboot(0, 0, 10);

@@ -1074,3 +1074,110 @@ def test_a_stop_blames_no_chip(b):
         b.clear()
     some_on(b)
     b.do(":OFF")
+
+
+# ---- a second way in, and a PC that hangs (second review, 2026-12-24: findings 18 and 9)
+
+def test_the_debug_uart_takes_the_same_commands(b):
+    assert b.uart_ask("*IDN?") == b.ask("*IDN?")
+    b.uart_send(":PORT 2 ON")
+    assert b.uart_ask(":PORT? 2") == "ON" and b.ask(":PORT? 2") == "ON" and b.fed("USB2")
+    b.uart_send(":PORT 9 ON")                       # the errors of both are in the one queue
+    assert b.uart_ask(":SYSTem:ERRor:COUNt?") == "1" and [c for c, _ in b.errors()] == [-222]
+    assert b.uart_ask(":SYSTem:ERRor?").startswith("0,")
+
+
+def test_an_answer_goes_to_who_asked(b):
+    """The PC is in the middle of a line when the debug UART sends a whole one: each line stays its own, and each answer goes back where its question came from."""
+    b.send(":PORTS", end="")
+    b.side("skip 20")
+    assert b.uart_ask(":SUPPLIES?") == "4"
+    b.send("?")
+    assert b.line() == "8"
+    b.uart_send(":OUTPUTS", end="")                 # and the other way round
+    b.side("skip 20")
+    assert b.ask("*OPC?") == "1"
+    b.uart_send("?")
+    assert b.uart_line() == "8"
+    assert b.ask("*OPC?") == "1" and b.uart_ask("*OPC?") == "1"     # and nothing else has come to either
+
+
+def test_a_damaged_line_on_the_debug_uart_is_not_done(b):
+    """Nothing holds a UART's sender back, and a wire can be touched: a line with a character lost or damaged is not done, and the queue says so."""
+    assert b.uart_ask("*OPC?") == "1"
+    b.uart_send(":OUTPut 1", end="")
+    b.side("skip 20")
+    b.side("uart damage")
+    b.uart_send(" ON")
+    b.side("skip 60")
+    assert not b.fed("OUT1") and [c for c, _ in b.errors()] == [-360]
+    b.uart_send(":OUTPut 2 ON")                     # the next line is whole
+    b.side("skip 60")
+    assert b.fed("OUT2") and not b.errors()
+    b.side("uart damage")                           # a plug going in: no line is on its way, and none is to be lost to it
+    b.side("skip 1200")
+    assert [c for c, _ in b.errors()] == [-360]
+    b.uart_send(":OUTPut 3 ON")
+    b.side("skip 60")
+    assert b.fed("OUT3") and not b.errors()
+
+
+def test_a_pc_that_hangs(b):
+    """It keeps its 5 V on the cable, so :HOST:LOST never acts. With :HOST:WATCH n, n seconds without a line switch everything off; a line from the debug
+    UART counts as well. With nothing on it does nothing."""
+    assert b.ask(":HOST:WATCH?") == "0"
+    b.do(":HOST:WATCH 8"), b.do(":OUTPut 1 ON"), b.do(":CONTact 2 CLOSE")
+    b.side("skip 4000")
+    assert b.uart_ask(":OUTPut? 1") == "ON"         # a line: it counts from here
+    b.side("skip 5000")
+    assert b.volts("OUT1") == 12
+    b.side("skip 4000")
+    assert everything_is_off(b) and b.state()["contacts"] == [0] * 8
+    e = b.errors()
+    assert [c for c, _ in e] == [102] and "no command for 8 s" in e[0][1]
+    assert b.ask(":STOP?") == "1,HOST" and b.fails(":OUTPut 1 ON") == 102
+    b.clear()
+    b.side("skip 9000")                             # a unit left alone over night has no stop to clear in the morning
+    assert b.ask(":STOP?") == "1,NONE" and not b.errors()
+    b.do(":HOST:WATCH 0")
+
+
+def test_a_contact_alone_is_something_on(b):
+    b.do(":HOST:WATCH 8"), b.do(":CONTact 2 CLOSE")
+    b.side("skip 9000")
+    assert b.state()["contacts"] == [0] * 8 and b.ask(":STOP?") == "1,HOST"
+    b.errors()
+    b.do(":HOST:WATCH 0")
+
+
+def test_the_watch_waits_for_a_command_that_takes_long(b):
+    """It counts from the end of the last line: a cycle of six seconds is not a PC that has gone."""
+    b.do(":HOST:WATCH 4"), b.do(":OUTPut 1 ON"), b.do(":OUTPut 2 ON")
+    assert b.ask(":OUTPut:CYCLe 1,6000; *OPC?") == "1"
+    b.side("skip 60")
+    assert b.volts("OUT1") == 12 and b.volts("OUT2") == 12 and not b.errors() and b.ask(":STOP?") == "0,NONE"
+    b.do(":HOST:WATCH 0")
+
+
+def test_the_watch_goes_on_after_a_restart(b):
+    b.do(":HOST:WATCH 8"), b.do(":OUTPut 1 ON")
+    b.side("skip 60")
+    b.side("restart")
+    b.side("skip 100")
+    assert [c for c, _ in b.errors()] == [105] and b.ask(":HOST:WATCH?") == "8" and b.volts("OUT1") == 12
+    b.side("skip 9000")
+    assert everything_is_off(b) and b.ask(":STOP?") == "1,HOST"
+    b.errors()
+    b.do(":HOST:WATCH 0")
+
+
+def test_the_watch_is_kept(b):
+    assert b.fails(":HOST:WATCH 3601") == -222 and b.fails(":HOST:WATCH soon") == -222 and b.fails(":HOST:WATCH -1") == -222
+    b.do(":HOST:WATCH 600"), b.do(":CALibrate:CLEar"), b.do(":CALibrate:SAVE")
+    b.side("restart")
+    assert b.ask(":HOST:WATCH?") == "600"
+    n = b.state()["flash_writes"]
+    b.do(":HOST:WATCH 600")                         # the same again: a program that sets it at every start writes nothing
+    assert b.state()["flash_writes"] == n
+    b.do(":HOST:WATCH 0")
+    assert b.state()["flash_writes"] == n + 1

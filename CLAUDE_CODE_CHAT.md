@@ -373,3 +373,51 @@ to measure and what to change. And the data switches' rotation, above.
 
 **After the fixes:** 46 design checks; the board's 15 checks and KiCad's DRC clean, only R313's value changed in it; 220 firmware tests, 107 of them planted faults; 199 on the emulated board; 1552 cut wires,
 none unnoticed; the bring-up rehearsed, 39 tests. Committed, not pushed. Eight lessons went into ai-pcb-design (committed there, not pushed).
+
+
+## Prompt 15 (2026-12-24, 10:50, Jason's words to the big-plans session, which passed them on to this one at 10:52)
+
+> Tell all of the active claude agents that they should write gateware and firmware today before 11:30pm before tokens expire. Simulate and debug it.
+
+> They should each simulate and debug.
+
+
+## Response 15 2026-12-24 10:52 - 12:55 Claude Fable 5.2
+
+**The firmware is written out and simulated, and the simulation found two faults in the debug probes. One of them would have left both probes unable to debug anything.** Both are fixed. **The order
+files have changed:** use the ones made today at 12:33, not this morning's.
+
+BenchPower has no FPGA, so there is no gateware.
+
+**What running the probes' program showed.** Until today Raspberry Pi's debugprobe had only been built for our probes, never run. I ran it on the emulated RP2354A at U350's and U400's pins, with
+Raspberry Pi's real boot ROM, the board's netlist around it and a model of a board in the SWD socket.
+
+1. **It could not read SWD.** debugprobe reads SWDIO back on GPIO 13, behind the buffer, and never switches that pin's input on. An RP2040, which it was written for, has its inputs on after a reset; an
+   RP2350 has them off. Every answer from a board read as zeros. The fix is one small file of ours added to the build, `firmware/boards/benchpower_probe.c`; debugprobe's own files stay untouched. A test
+   builds the program without the file and asks that the session fails.
+2. **SWDIO stood at 0.9 to 1.75 V whenever no debugger was connected.** The probe's own pad pulls it down against our 100 k pull-up, and that is neither low nor high for the buffers U351 and U401.
+   R359 and R409 are 10 k now: values only, nothing moved, the copper is as it was.
+
+With both fixed the whole path works in the emulation: an empty probe appears as a drive behind both hubs and takes its firmware; a debug session reads and writes a board's memory at 100 kHz to 10 MHz;
+the UART goes both ways; `:PROBe:BOOT` and `:PROBe:RESet` do what they say. **Its limits:** the emulated chip has one processor and debugprobe uses two, so what ran is a copy with FreeRTOS told of one.
+The file for the board, `firmware/build-probe/debugprobe.uf2`, is the two-processor one with the fix in it. Nothing is measured.
+
+**Two features that you had not decided on are in the firmware.** They are the two that the last review left to you, and I took "write the firmware" to cover them. Nothing changes unless they are used.
+
+- **`:HOST:WATCH seconds`:** a PC that hangs keeps its 5 V on the cable, so `:HOST:LOST DROP` never acts. With a watch set, so many seconds without a line switch everything off. It is off as delivered.
+- **The same commands on the debug UART** (J301, 115200 baud), for a board whose isolator or first hub is dead. A cable from one of the board's own probes fits, and keeps the PC isolated.
+
+To drop either, say so: each is a few lines in `commands.c` and `main.c`.
+
+**Also found:** the sweep that cuts every wire counted a build that failed as "noticed". I had changed the emulator while it ran and it reported all well. It now runs on a copy of the library that stays as
+it is, and a failed build stops it.
+
+**The checks, on the final files:** 240 firmware tests, 119 of them planted faults; 255 on the emulated board; 1576 cut wires, none unnoticed; the bring-up rehearsed, 41 tests; the board's checks and KiCad's
+DRC clean. Committed here, not pushed. Four lessons went into ai-pcb-design, committed there, not pushed.
+
+**Yours:**
+
+- **The order files** in `mfg/release/` are from 12:33. Against this morning's only the BOM differs, by R359 and R409. If the morning's files are already ordered, the boards work all the same once the
+  probes have the new firmware; the two buffers' inputs then idle between their levels, which two 0402 resistors by hand would cure.
+- **Raspberry Pi's debugprobe project** may want to hear of the RP2350's inputs. I have sent nothing.
+- **Not done:** the bench driver does not know `:HOST:WATCH` yet. The big-plans session would like this repository to write `bringup/jacks.json` for the bench's route layer; I have not started that.

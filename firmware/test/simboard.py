@@ -23,10 +23,10 @@ class Board:
         self.p = subprocess.Popen([sim or SIM, *options], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
         first = self.p.stdout.readline()
         assert first, "the simulator did not start"
-        self.port = json.loads(first)["pty"]
+        self.port, self.uart_port = json.loads(first)["pty"], json.loads(first)["uart"]
         self.fd = os.open(self.port, os.O_RDWR | os.O_NOCTTY)
         tty.setraw(self.fd, termios.TCSANOW)
-        self.buf = b""
+        self.buf, self.ufd, self.ubuf = b"", None, b""
 
     def __enter__(self):
         return self
@@ -42,14 +42,15 @@ class Board:
             except subprocess.TimeoutExpired:
                 self.p.kill()
                 self.p.wait()
-        if self.fd is not None:
-            os.close(self.fd)
-            self.fd = None
+        for fd in (self.fd, self.ufd):
+            if fd is not None:
+                os.close(fd)
+        self.fd = self.ufd = None
         self.p.stdout.close()
 
     # ---- the serial port
-    def send(self, line):
-        os.write(self.fd, line.encode() + b"\n")
+    def send(self, line, end="\n"):
+        os.write(self.fd, (line + end).encode())
 
     def _more(self, end):
         left = end - time.monotonic()
@@ -112,6 +113,27 @@ class Board:
         n = self.ask(":SYSTem:ERRor:COUNt?")        # a reply here would show up in place of the count
         assert n == "1", "%s: %s, %s" % (line, n, self.errors())
         return self.errors()[0][0]
+
+    # ---- the debug UART: the same commands, and their answers come back there
+    def uart_send(self, line, end="\n"):
+        if self.ufd is None:
+            self.ufd = os.open(self.uart_port, os.O_RDWR | os.O_NOCTTY)
+            tty.setraw(self.ufd, termios.TCSANOW)
+        os.write(self.ufd, (line + end).encode())
+
+    def uart_line(self, timeout=20):
+        end = time.monotonic() + timeout
+        while b"\n" not in self.ubuf:
+            left = end - time.monotonic()
+            if left <= 0 or not select.select([self.ufd], [], [], left)[0]:
+                raise TimeoutError("no answer on the debug UART; the board has: %r" % self.ubuf)
+            self.ubuf += os.read(self.ufd, 65536)
+        out, self.ubuf = self.ubuf.split(b"\n", 1)
+        return out.decode()
+
+    def uart_ask(self, line):
+        self.uart_send(line)
+        return self.uart_line()
 
     # ---- the side channel
     def side(self, line):

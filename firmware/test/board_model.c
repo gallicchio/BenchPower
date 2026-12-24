@@ -20,7 +20,8 @@ static unsigned n_breach;
 static unsigned long resets;
 static uint64_t press_at, gone_at;  /* a finger that comes while a command waits; the cable pulled then */
 static bool press_in_flash, press_in_status;
-void model_flash_writes(void) { if (press_in_flash) press_at = model_us() + 10000, press_in_flash = false; }
+static unsigned flash_writes;
+void model_flash_writes(void) { flash_writes++; if (press_in_flash) press_at = model_us() + 10000, press_in_flash = false; }
 
 void breach(const char *what)
 {
@@ -681,7 +682,7 @@ static const char help[] =
     "supply VOLTS            the 12 V input\n"
     "bounce N                the button goes down and up N times, 2 ms each\n"
     "button down|up; press   the all-off button; press: too short for the firmware to see; press MS: later, for 5 ms; press status: while a converter next answers for its status; press flash: while the next write to the flash goes on\n"
-    "host on|off; host off MS: the cable is pulled then; qwiic on|off; flash broken|good\n"
+    "host on|off; host off MS: the cable is pulled then; qwiic on|off; flash broken|good; uart damage: characters lost or damaged on the debug UART\n"
     "dead A|B ADDR|ok        a chip on a bus that stops answering; dead ADC 1|2\n"
     "deaf A|B ADDR N TIMES   from its Nth transfer on, that chip misses so many\n"
     "drop N                  expander N loses its registers\n"
@@ -837,7 +838,7 @@ bool model_side(char *s)
         for (n = 0; n < 4; n++)
             fprintf(model_says, "%s%d", n ? ", " : "", conv[n].alive && conv[n].r[6] & 0x80 ? 1 : 0);
         fprintf(model_says, "], \"unlocked\": [%d, %d, %d, %d]", line(w_unlock[0]), line(w_unlock[1]), line(w_unlock[2]), line(w_unlock[3]));
-        fprintf(model_says, ", \"adc\": [%u, %u]", adc[0].reg[3], adc[1].reg[3]);
+        fprintf(model_says, ", \"adc\": [%u, %u], \"flash_writes\": %u", adc[0].reg[3], adc[1].reg[3], flash_writes);
         fprintf(model_says, ", \"data\": [");
         for (n = 0; n < 8; n++)
             fprintf(model_says, "%s%d", n ? ", " : "", wires.apart((unsigned)n) ? 0 : line(w_swap[n]) ? 2 : 1);

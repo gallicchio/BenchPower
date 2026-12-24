@@ -128,6 +128,18 @@ MUTANTS = [     # what is broken, the file, what stands there, what stands there
     ("a calibration that was not written is said to be", "settings.c", "return !memcmp(&back, &kept, sizeof kept);", "return true;", "test_calibration_that_is_not_kept"),
     ("two contacts exchanged", "board_tables.c", "{L_CONT1, L_CONT2,", "{L_CONT2, L_CONT1,", "test_contacts"),
     ("a probe goes to its bootloader at every restart", "board.c", "    if (to_bootloader)\n        hal_pull_low(PIN_PRB_BOOT_N, true);", "    hal_pull_low(PIN_PRB_BOOT_N, true);", "test_probes"),
+    ("the watch never runs out", "board.c", "if (kept.watch_s && !busy && !silent", "if (0 && !busy && !silent", "test_a_pc_that_hangs"),
+    ("the watch counts while a command runs", "board.c", "kept.watch_s && !busy &&", "kept.watch_s &&", "test_the_watch_waits"),
+    ("a line does not hold the watch off", "commands.c", "    if (!empty)\n        board_heard(true);\n", "", "test_a_pc_that_hangs", "    if (!empty)\n        board_heard(false);\n", ""),
+    ("the watch stops a unit with nothing on", "board.c", "        if (anything_on()) {", "        if (1) {", "test_a_pc_that_hangs"),
+    ("a closed contact does not count as something on", "board.c", "        if (line_state(contact_line[n]) != 0) ", "        if (0) ", "test_a_contact_alone"),
+    ("the watch is forgotten when the calibration is cleared", "commands.c", "    kept.watch_s = watch;\n", "", "test_the_watch_is_kept"),
+    ("the watch is written to the flash though it is the same", "commands.c", "    if (kept.watch_s == s) ", "    if (0) ", "test_the_watch_is_kept"),
+    ("a watch of more than an hour is taken", "commands.c", "parse_int(a->v[0], 0, 3600, &s)", "parse_int(a->v[0], 0, 65535, &s)", "test_the_watch_is_kept"),
+    ("an answer goes to the PC, whoever asked", "commands.c", "    if (to == FROM_DEBUG)", "    if (0)", "test_the_debug_uart_takes"),
+    ("the debug UART's characters go into the PC's line", "commands.c", "            in[from].line[in[from].n++] = c;", "            in[0].line[in[0].n++] = c;", "test_an_answer_goes_to_who_asked"),
+    ("a damaged line is done", "commands.c", "    if (in[from].spoilt)\n        spoilt(from);\n    else if", "    if (0)\n        spoilt(from);\n    else if", "test_a_damaged_line"),
+    ("damage with no line behind it spoils the next one", "commands.c", "        if (in[from].spoilt && hal_us() - in[from].at > SPOILT_US)", "        if (0)", "test_a_damaged_line"),
 ]
 
 

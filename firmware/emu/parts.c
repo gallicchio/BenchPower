@@ -21,11 +21,12 @@ static void needs(part *p, int pin, double lo, double hi, const char *what)    /
     if (v < lo || v > hi) finding("supply", "%s pin %d (%s) is at %.2f V, not %.2f to %.2f", p->ref, pin, what, v, lo, hi);
 }
 
-/* ---- the RP2354A in QFN-60: data sheet 1.2.1.1. U300 is the one whose program runs; the two debug probes are only looked at from outside */
+/* ---- the RP2354A in QFN-60: data sheet 1.2.1.1. U300 is the one whose program runs; the two debug probes are only looked at from outside.
+ * Or the other way round (emu.py's runs=): then a probe is `chip`, and the controller is a chip with nothing in it, T_BLANK. `ctrl` is the controller either way. */
 static const u8 gpio_pin[30] = {2, 3, 4, 5, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 40, 41, 42, 43};
 enum { P_XIN = 21, P_XOUT = 22, P_RUN = 26, P_LX = 48, P_USB_DM = 51, P_USB_DP = 52, P_SS = 60 };
 static u8 pin_gpio[64];
-static part *chip;
+static part *chip, *ctrl;
 static const double gpio_ohms[4] = {120, 60, 40, 30};           /* 2, 4, 8, 12 mA: estimates; the sheet only bounds VOL at 0.5 V */
 static void chip_pin(part *p, int pin, int level) { (void)p; (void)level; chip_pad_changed(pin_gpio[pin]); }
 void board_gpio(int g, int drive, int pull)
@@ -83,6 +84,18 @@ bool board_crystal(void)            /* 12 MHz from XOUT through its resistor and
     return false;
 }
 
+/* a controller with nothing in it, or held in reset: every pad pulled down, as after a reset (data sheet 9.6), and RUN pulled up. A test may take the
+ * place of its program at a pin (emu_blank_pin). */
+static void blank_power(part *p, bool on)
+{
+    pin_drive(p, P_RUN, vcc_of(p), on ? corner_pull : 0);
+    for (int g = 0; g < 30; g++) pin_drive(p, gpio_pin[g], 0, on ? corner_pull : 0);
+}
+void emu_blank_pin(int gpio, int low)       /* low: driven low, as hal_pull_low() does it; otherwise the pad as after a reset */
+{
+    if (ctrl && ctrl != chip) pin_drive(ctrl, gpio_pin[gpio], 0, low ? gpio_ohms[1] : ctrl->on ? corner_pull : 0);
+}
+
 /* the probes: what the controller does to their RUN and BOOTSEL */
 static void probe_pin(part *p, int pin, int level)
 {
@@ -113,7 +126,7 @@ static int near_net(int a, int b) { extern int net_near(int a, int b, int hops);
 static int bus_of(part *p, i2c *s)
 {
     static const int first[4] = {0, 2, 4, 6};
-    for (int k = 0; k < 4; k++) if (near_net(p->net[s->sda], chip->net[gpio_pin[first[k]]]) && near_net(p->net[s->scl], chip->net[gpio_pin[first[k] + 1]])) return k;
+    for (int k = 0; k < 4; k++) if (near_net(p->net[s->sda], ctrl->net[gpio_pin[first[k]]]) && near_net(p->net[s->scl], ctrl->net[gpio_pin[first[k] + 1]])) return k;
     return -1;
 }
 static struct { u64 scl_high_min, scl_low_min, period_min, rise_max; } bus_seen[4];
@@ -241,7 +254,7 @@ typedef struct { u8 answer[30], got[32]; int bit; bool sel; u64 up, down, cs, di
 static double clock_at(part *p, int pin)       /* what the controller's clock output brings to a pin */
 {
     extern double chip_clock_out(void);
-    return net_joined(p->net[pin], chip->net[gpio_pin[21]]) && chip_powered ? chip_clock_out() : 0;
+    return chip == ctrl && net_joined(p->net[pin], chip->net[gpio_pin[21]]) && chip_powered ? chip_clock_out() : 0;
 }
 static void ads_put(void *x) { part *p = x; ads *s = p->s; pin_drive(p, 20, s->next > 0 ? vcc_of(p) : 0, s->next < 0 || !p->on ? 0 : 50); }
 static void ads_out(part *p, int v, u64 after) { ads *s = p->s; s->next = v; event_at(&s->out, now + after, ads_put, p); }
@@ -367,6 +380,239 @@ static void led_power(part *p, bool on) { led_t *s = p->s; s->n = 0; s->out = fa
 static void buf_pin(part *p, int pin, int level) { (void)pin; (void)level; bool on = p->on && pin_level(p, 1) == 0; pin_drive(p, 4, pin_level(p, 2) == 1 ? vcc_of(p) : 0, on ? 40 : 0); }
 static void buf_power(part *p, bool on) { (void)on; buf_pin(p, 2, 0); }
 
+/* ---- SN74LV1T34 (SCLS743): A to Y, and its input may stand above its supply. At 3.3 V a high is 1.36 V and a low 0.8 V; 8 ns from A to Y at the
+ * most, into 15 pF (6.6) */
+static void lvbuf_do(void *x) { part *p = x; pin_drive(p, 4, pin_level(p, 2) == 1 ? vcc_of(p) : 0, p->on ? 40 : 0); }
+static void lvbuf_pin(part *p, int pin, int level) { (void)pin; (void)level; event_at(p->s, now + NS(8), lvbuf_do, p); }
+static void lvbuf_power(part *p, bool on) { (void)on; lvbuf_do(p); }
+
+/* ---- what is plugged into a three-pin socket. Nothing, until a test says so: then a serial terminal (a USB adapter, or a Debug Probe's UART port),
+ * 3.3 V behind 50 ohm (est), that sends on one of the socket's pins and hears on another, eight bits and one stop bit. */
+typedef struct {
+    int out, in, tbit, rbit, nt, at, nr;
+    u64 bit, edge, bit_min;
+    u32 tsh, rsh;
+    bool sending, receiving;
+    event tev, rev;
+    u8 tx[2048], rx[1 << 16];
+} term_t;
+static part *socket_of(const char *ref) { for (int i = 0; i < n_parts; i++) if (parts[i]->type == T_SOCKET3 && !strcmp(parts[i]->ref, ref)) return parts[i]; return NULL; }
+static void term_tx(void *x)
+{
+    part *p = x;
+    term_t *s = p->s;
+    if (s->tbit == 10) {
+        s->sending = false;
+        if (s->at == s->nt) { s->at = s->nt = 0; return; }
+        s->tsh = (u32)s->tx[s->at++] << 1 | 1u << 9;
+        s->tbit = 0;
+        s->sending = true;
+    }
+    pin_drive(p, s->out, s->tsh >> s->tbit & 1 ? 3.3 : 0, 50);
+    s->tbit++;
+    event_at(&s->tev, now + s->bit, term_tx, p);
+}
+static void term_rx(void *x)
+{
+    part *p = x;
+    term_t *s = p->s;
+    int v = pin_level(p, s->in) == 1;
+    if (s->rbit == 0) {
+        if (v) { s->receiving = false; return; }
+        s->rsh = 0;
+    } else s->rsh |= (u32)v << s->rbit;
+    if (++s->rbit < 10) { event_at(&s->rev, now + s->bit, term_rx, p); return; }
+    s->receiving = false;
+    if (!(s->rsh >> 9)) finding("UART", "%s: a character from the board has no stop bit (bits %03x)", p->ref, s->rsh);
+    else if (s->nr < (int)sizeof s->rx) s->rx[s->nr++] = (u8)(s->rsh >> 1);
+}
+/* ---- a board on a probe's SWD socket: an ARM serial-wire debug port (ADIv5.2, chapter B4) with one memory access port, as a Cortex-M has it.
+ * 3.3 V behind 50 ohm (est), a pull-up of 40 k on SWDIO and a pull-down on SWCLK (est: what an STM32 has). It samples at SWCLK's rise, and changes what
+ * it drives so long after it as the test says (20 ns, est, if it says nothing). What is written to 0x20000000 and the 255 words after it can be read back; everything else reads as 0, but the CPUID at 0xe000ed00. */
+enum { W_LOST, W_RESET, W_IDLE, W_REQUEST, W_ANSWER, W_TURN, W_DATA };
+typedef struct {
+    part *p;
+    int clk, dio, was, state, n, ones, since, out_n, next;
+    u64 delay;
+    event ev;
+    bool swd, fresh, driving, write;
+    u32 sh16, req, in, ctrl, select, rdbuff, csw, tar, mem[256];
+    u64 out, edge, high_min, low_min;
+    u32 good, bad;
+} swd_t;
+static swd_t swds[2];
+static swd_t *swd_at(part *p) { for (int k = 0; k < 2; k++) if (swds[k].p == p) return &swds[k]; return NULL; }
+static void swd_let_go(swd_t *w) { w->driving = false; pin_drive(w->p, w->dio, 3.3, 40e3); }
+static void swd_out(void *x) { swd_t *w = x; if (w->next == 2) swd_let_go(w); else pin_drive(w->p, w->dio, w->next ? 3.3 : 0, 50); }
+static u32 swd_word(swd_t *w, bool write, u32 v)
+{
+    u32 a = w->tar, r = 0;
+    if (a >= 0x20000000 && a < 0x20000400) { if (write) w->mem[(a & 0x3ff) >> 2] = v; else r = w->mem[(a & 0x3ff) >> 2]; }
+    else if (a == 0xe000ed00) r = 0x410fc241;
+    if ((w->csw >> 4 & 3) == 1) w->tar += 4;
+    return r;
+}
+static u32 swd_ap_read(swd_t *w, u32 a)
+{
+    if (w->select >> 24) return 0;                                      /* there is one access port */
+    switch ((w->select & 0xf0) | a) {
+    case 0x00: return w->csw | 0x40;
+    case 0x04: return w->tar;
+    case 0x0c: return swd_word(w, false, 0);
+    case 0xf8: return 0xe00ff003;
+    case 0xfc: return 0x24770011;
+    }
+    return 0;
+}
+static void swd_written(swd_t *w)                                       /* 32 bits and their parity have come */
+{
+    u32 a = w->req >> 1 & 0xc, v = w->in;
+    if (!(w->req >> 1 & 1)) {
+        if (a == 0) w->ctrl &= ~((v & 4 ? 1u << 5 : 0) | (v & 8 ? 1u << 7 : 0) | (v & 16 ? 2u : 0));
+        else if (a == 4) w->ctrl = (w->ctrl & 0xa2) | (v & 0x50000f00);
+        else if (a == 8) w->select = v;
+        return;
+    }
+    if (w->select >> 24) return;
+    switch ((w->select & 0xf0) | a) {
+    case 0x00: w->csw = v & 0x37; break;
+    case 0x04: w->tar = v; break;
+    case 0x0c: swd_word(w, true, v); break;
+    }
+}
+static int swd_request(swd_t *w, u32 *data)                             /* the three bits of the answer: 1 OK, 4 FAULT; 0: none at all */
+{
+    bool ap = w->req >> 1 & 1, read = w->req >> 2 & 1;
+    u32 a = w->req >> 1 & 0xc;
+    if (!w->swd) return 0;
+    if (w->fresh && (ap || !read || a)) return 0;                       /* after a line reset the identification is read first, or nothing is answered */
+    w->fresh = false;
+    w->write = !read;
+    if (!ap) {
+        if (read) *data = a == 0 ? 0x2ba01477 : a == 4 ? w->ctrl | (w->ctrl >> 28 & 1) << 29 | (w->ctrl >> 30 & 1) << 31 : w->rdbuff;
+        return 1;
+    }
+    if (w->ctrl & 0xa0) return 4;                                       /* a sticky error: nothing of an access port until it is cleared */
+    if (!(w->ctrl >> 28 & 1)) { w->ctrl |= 1u << 5; return 4; }         /* the debug domain was not asked to power up */
+    if (read) { *data = w->rdbuff; w->rdbuff = swd_ap_read(w, a); }     /* posted: this answer is the last read's */
+    return 1;
+}
+static void swd_clock(swd_t *w, int level)
+{
+    if (level < 0 || level == w->was) return;
+    if (w->edge) { u64 d = now - w->edge; if (level) { if (d < w->low_min) w->low_min = d; } else if (d < w->high_min) w->high_min = d; }
+    w->edge = now;
+    w->was = level;
+    if (!level) return;
+    int v = pin_level(w->p, w->dio) == 1;
+    if (w->state == W_ANSWER) {
+        if (w->n < w->out_n) { w->next = w->out >> w->n++ & 1; event_at(&w->ev, now + w->delay, swd_out, w); return; }
+        w->next = 2; event_at(&w->ev, now + w->delay, swd_out, w);
+        w->good++;
+        w->state = W_TURN;                                              /* one clock in which nobody drives */
+        return;
+    }
+    if (w->state == W_TURN) { w->state = w->write && w->out_n == 3 && (w->out & 7) == 1 ? W_DATA : W_IDLE; w->n = 0; w->in = 0; w->ones = 0; return; }
+    w->ones = v ? w->ones + 1 : 0;
+    w->sh16 = w->sh16 >> 1 | (u32)v << 15;
+    if (w->ones >= 50) { w->state = W_RESET; w->fresh = true; w->since = 0; w->ctrl = 0; w->select = 0; return; }
+    if (++w->since == 16 && w->sh16 == 0xe79e) w->swd = true;           /* JTAG to SWD */
+    switch (w->state) {
+    case W_RESET: if (!v) w->state = W_IDLE; break;
+    case W_IDLE: if (v) { w->state = W_REQUEST; w->req = 1; w->n = 1; } break;
+    case W_REQUEST:
+        w->req |= (u32)v << w->n;
+        if (++w->n < 8) break;
+        if ((w->req & 0xc1) != 0x81 || (__builtin_popcount(w->req >> 1 & 15) & 1) != (int)(w->req >> 5 & 1)) { w->state = W_LOST; w->bad++; break; }
+        { u32 data = 0; int ack = swd_request(w, &data);
+          if (!ack) { w->state = W_LOST; w->bad++; break; }
+          w->out = (u64)ack; w->out_n = 3;
+          if (ack == 1 && !w->write) { w->out |= (u64)data << 3 | (u64)(__builtin_popcount(data) & 1) << 35; w->out_n = 36; }
+          w->state = W_ANSWER; w->n = 0; w->driving = true; }
+        break;
+    case W_DATA:
+        if (w->n < 32) { w->in |= (u32)v << w->n++; break; }
+        if ((__builtin_popcount(w->in) & 1) != v) { w->ctrl |= 1u << 7; w->bad++; } else swd_written(w);
+        w->state = W_IDLE;
+        break;
+    }
+}
+int emu_swd(const char *ref, int clk, int dio, double ns)               /* a board goes into the socket, that answers so long after the clock; under 0: out of it */
+{
+    part *p = socket_of(ref);
+    swd_t *w = p ? swd_at(p) : NULL;
+    if (!p) return 0;
+    if (w) { event_off(&w->ev); pin_drive(p, w->dio, 0, 0); pin_drive(p, w->clk, 0, 0); w->p = NULL; }
+    if (ns < 0) return 1;
+    w = swd_at(NULL);
+    if (!w) return 0;
+    *w = (swd_t){.p = p, .clk = clk, .dio = dio, .was = -1, .high_min = NEVER, .low_min = NEVER, .delay = (u64)(ns * 12)};
+    pin_drive(p, clk, 0, 40e3);
+    swd_let_go(w);
+    return 1;
+}
+double emu_swd_seen(const char *ref, int what)      /* 0: answers given; 1: requests that were not understood, and data with a wrong parity; 2, 3: SWCLK's shortest high and low, ns; 4: it is in SWD */
+{
+    part *p = socket_of(ref);
+    swd_t *w = p ? swd_at(p) : NULL;
+    if (!w) return -1;
+    return what == 0 ? w->good : what == 1 ? w->bad : what == 2 ? (double)w->high_min / 12 : what == 3 ? (double)w->low_min / 12 : w->swd;
+}
+u32 emu_swd_word(const char *ref, int k) { part *p = socket_of(ref); swd_t *w = p ? swd_at(p) : NULL; return w ? w->mem[k & 255] : 0; }
+
+static void socket_pin(part *p, int pin, int level)
+{
+    swd_t *w = swd_at(p);
+    if (w) { if (pin == w->clk) swd_clock(w, level); return; }
+    term_t *s = p->s;
+    if (!s || pin != s->in) return;
+    if (s->edge && now - s->edge < s->bit_min) s->bit_min = now - s->edge;
+    s->edge = now;
+    if (!level && !s->receiving) { s->receiving = true; s->rbit = 0; event_at(&s->rev, now + s->bit / 2, term_rx, p); }
+}
+int emu_term(const char *ref, int out, int in, double baud)        /* baud 0: pulled out again */
+{
+    part *p = socket_of(ref);
+    if (!p) return 0;
+    term_t *s = p->s;
+    if (s) { event_off(&s->tev); event_off(&s->rev); pin_drive(p, s->out, 0, 0); free(s); p->s = NULL; }
+    if (baud <= 0) return 1;
+    s = p->s = calloc(1, sizeof *s);
+    s->out = out; s->in = in; s->bit = (u64)(12e9 / baud + 0.5); s->bit_min = NEVER; s->tbit = 10;
+    pin_drive(p, out, 3.3, 50);
+    return 1;
+}
+void emu_term_send(const char *ref, const char *data, int n)
+{
+    part *p = socket_of(ref);
+    term_t *s = p ? p->s : NULL;
+    if (!s) return;
+    for (int i = 0; i < n && s->nt < (int)sizeof s->tx; i++) s->tx[s->nt++] = (u8)data[i];
+    if (!s->sending) term_tx(p);
+}
+int emu_term_take(const char *ref, u8 *buf, int most)
+{
+    part *p = socket_of(ref);
+    term_t *s = p ? p->s : NULL;
+    if (!s) return 0;
+    int n = s->nr < most ? s->nr : most;
+    memcpy(buf, s->rx, (size_t)n);
+    memmove(s->rx, s->rx + n, (size_t)(s->nr - n));
+    s->nr -= n;
+    return n;
+}
+static void term_high(void *x) { part *p = x; term_t *s = p->s; if (s && !s->sending) pin_drive(p, s->out, 3.3, 50); }
+void emu_term_low(const char *ref, double us)      /* its line low for so long, between two characters: a break, or a plug on its way in */
+{
+    static event ev;
+    part *p = socket_of(ref);
+    term_t *s = p ? p->s : NULL;
+    if (!s) return;
+    pin_drive(p, s->out, 0, 50);
+    event_at(&ev, now + (u64)(us * 12000), term_high, p);
+}
+double emu_term_bit_ns(const char *ref) { part *p = socket_of(ref); term_t *s = p ? p->s : NULL; return s && s->bit_min != NEVER ? (double)s->bit_min / 12 : 0; }
+
 /* ---- the supplies */
 static double ramp(double from, double to, double *v) { return *v = to > *v ? fmin(to, *v + from) : to; }
 typedef struct { double v, mid; u64 since; } supply_t;
@@ -411,28 +657,41 @@ static void iso_tick(part *p)       /* ADuM3165: PGOOD on side 2 */
 /* ---- the USB from the PC to the controller: is the way there, wire by wire? */
 static part *plug;                  /* the PC's receptacle: 1-4 VBUS (A4 A9 B4 B9), 5 6 CC (A5 B5), 7 8 D+ (A6 B6), 9 10 D- (A7 B7) */
 static int cable;
-static const char *usb_way(void)    /* NULL: all well; otherwise what is wrong */
+static part *hub_at(int dp, int dm, int *port, bool *crossed)       /* the hub, and its port, that this pair comes to */
 {
     static const u8 dn_m[4] = {1, 3, 6, 8}, dn_p[4] = {2, 4, 7, 9};     /* USB2514B, QFN-36 */
-    static char say[120];
-    part *iso = only(T_ISO, 0), *hub = NULL;
-    int port = -1;
-    if (!plug || !iso) return "there is no receptacle or no isolator";
-    if (!cable) return "no cable";
-    for (int k = 0; k < 4 && !hub; k++) {
+    for (int k = 0; k < 4; k++) {
         part *h = only(T_HUB, k);
         for (int i = 0; h && i < 4; i++) {
-            if (net_joined(h->net[dn_p[i]], chip->net[P_USB_DP]) && net_joined(h->net[dn_m[i]], chip->net[P_USB_DM])) { hub = h; port = i; }
-            if (net_joined(h->net[dn_p[i]], chip->net[P_USB_DM]) && net_joined(h->net[dn_m[i]], chip->net[P_USB_DP])) return "D+ and D- are crossed between the controller and its hub";
+            if (net_joined(h->net[dn_p[i]], dp) && net_joined(h->net[dn_m[i]], dm)) { *port = i; return h; }
+            if (net_joined(h->net[dn_p[i]], dm) && net_joined(h->net[dn_m[i]], dp)) *crossed = true;
         }
     }
+    return NULL;
+}
+static const char *usb_way(void)    /* NULL: all well; otherwise what is wrong */
+{
+    static char say[120];
+    part *iso = only(T_ISO, 0), *hub;
+    int port = -1, first = -1;
+    bool crossed = false;
+    if (!plug || !iso) return "there is no receptacle or no isolator";
+    if (!cable) return "no cable";
+    hub = hub_at(chip->net[P_USB_DP], chip->net[P_USB_DM], &port, &crossed);
+    if (crossed) return "D+ and D- are crossed between the controller and its hub";
     if (!hub) return "the controller's data wires come to no hub's port";
-    (void)port;
+    first = port;
     static const u8 v33[] = {5, 10, 15, 23, 29, 36};
-    for (unsigned i = 0; i < sizeof v33; i++) if (pin_volts(hub, v33[i]) < 3.0) return "the hub has no supply";
-    if (goal_of(hub, 26) < 2.0) return "the hub is held in reset";
-    if (goal_of(hub, 27) < 2.0) return "the hub sees no PC (VBUS_DET)";
-    if (hub->net[31] != iso->net[12] || hub->net[30] != iso->net[13]) return "the hub's upstream wires do not go to the isolator, or crossed";
+    for (int level = 0; ; level++) {                                    /* the controller: one hub; a probe: one more */
+        for (unsigned i = 0; i < sizeof v33; i++) if (pin_volts(hub, v33[i]) < 3.0) return "the hub has no supply";
+        if (goal_of(hub, 26) < 2.0) return "the hub is held in reset";
+        if (goal_of(hub, 27) < 2.0) return "the hub sees no PC (VBUS_DET)";
+        if (hub->net[31] == iso->net[12] && hub->net[30] == iso->net[13]) break;
+        part *up = level ? NULL : hub_at(hub->net[31], hub->net[30], &port, &crossed);
+        if (!up || crossed) return "the hub's upstream wires do not go to the isolator, or crossed";
+        hub = up;
+    }
+    port = first;
     if (iso->net[8] != plug->net[7] || iso->net[8] != plug->net[8] || iso->net[9] != plug->net[9] || iso->net[9] != plug->net[10]) return "the isolator's wires do not go to the receptacle's D+ and D-, both rows";
     if (goal_of(iso, 14) < 2.0) return "the isolator has not both its supplies";
     snprintf(say, sizeof say, "%s port %d", hub->ref, port + 1);
@@ -549,12 +808,13 @@ void parts_tick(void)
 void parts_make(part *p)
 {
     switch (p->type) {
+    case T_BLANK: ctrl = p; p->vcc = 1; p->vmin = 2.5; p->power = blank_power; break;
     case T_CHIP:
-        chip = p; p->vcc = 1; p->vmin = 2.5; p->power = chip_power;
+        chip = ctrl = p; p->vcc = 1; p->vmin = 2.5; p->power = chip_power;
         for (int g = 0; g < 30; g++) { pin_gpio[gpio_pin[g]] = (u8)g; pin_listen(p, gpio_pin[g], 0.8 / 3.3, 2.0, chip_pin); }
         pin_listen(p, P_RUN, 0.8 / 3.3, 2.0, chip_run);
         break;
-    case T_PROBE: p->vcc = 1; p->vmin = 2.5; pin_listen(p, P_RUN, 0.8 / 3.3, 2.0, probe_pin); break;
+    case T_PROBE: p->vcc = 1; p->vmin = 2.5; p->power = blank_power; pin_listen(p, P_RUN, 0.8 / 3.3, 2.0, probe_pin); break;       /* its pads as after a reset: so they are with nothing in it, and so debugprobe leaves them until a debugger connects */
     case T_EXP: case T_EXP9539: {
         NEW(i2c);
         bool a = p->type == T_EXP;
@@ -579,6 +839,8 @@ void parts_make(part *p)
     case T_HOTSWAP: case T_BUCK5: case T_BUCK3: case T_LIMIT: { NEW(supply_t); (void)s; if (p->type == T_LIMIT) { p->vcc = 1; p->vmin = 2.5; pin_listen(p, 3, 0.66 / 3.3, 1.1, NULL); } break; }
     case T_HUB: p->vcc = 5; p->vmin = 3.0; pin_listen(p, 26, 0.8 / 3.3, 2.0, NULL); pin_listen(p, 27, 0.8 / 3.3, 2.0, NULL); break;
     case T_USBC: if (p->index == 0) plug = p; break;
+    case T_SOCKET3: for (int k = 1; k <= 3; k += 2) pin_listen(p, k, 0.8 / 3.3, 2.0, socket_pin); break;
+    case T_LVBUF: p->vcc = 5; p->vmin = 1.6; p->power = lvbuf_power; p->s = calloc(1, sizeof(event)); pin_listen(p, 2, 0.8 / 3.3, 1.36, lvbuf_pin); break;
     case T_QWIIC: if (p->index == 0) { NEW(i2c); p->vcc = 2; p->vmin = 1.7; p->power = sensor_power; s->addr = 0x44; i2c_listen(p, s, 3, 4, 0.3, 0.7, sensor_pin); } break;
     }
 }

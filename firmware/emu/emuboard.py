@@ -23,7 +23,7 @@ class Board(Emu):
     options = {}
 
     def __init__(self, *_, sim=None, options=None):
-        self.away, self.gone = False, None
+        self.away, self.gone, self.term, self.ubuf = False, None, None, b""
         self.excused = set()
         super().__init__(self.netlist() if self.netlist else None, start=False, boot_rom=True, **(options or self.options))
         self.boot()
@@ -32,9 +32,9 @@ class Board(Emu):
         self.lib.emu_findings_clear()
 
     # ---- as simboard.py has them
-    def send(self, line):
+    def send(self, line, end="\n"):
         self.lib.emu_in_command(1)
-        super().send(line)
+        super().send(line, end)
 
     def line(self, seconds=20):
         out = super().line(seconds)
@@ -73,6 +73,31 @@ class Board(Emu):
         assert n == "1", "%s: %s, %s" % (line, n, self.errors())
         return self.errors()[0][0]
 
+    # ---- the debug UART: a terminal in its socket, at the pins
+    def uart_send(self, line, end="\n"):
+        if not self.term:
+            self.term = self.terminal()
+            self.run(0.001)
+        self.lib.emu_in_command(1)
+        self.term_send(self.term, (line + end).encode())
+
+    def uart_line(self, seconds=20):
+        end = self.us + seconds * 1e6
+        while b"\n" not in self.ubuf:
+            got = self.term_take(self.term)
+            self.ubuf += got
+            if not got:
+                if self.us > end:
+                    raise TimeoutError("no answer on the debug UART in %g s; the board has sent %r%s" % (seconds, self.ubuf, self.where()))
+                self.run(0.0005)
+        self.lib.emu_in_command(0)
+        out, self.ubuf = self.ubuf.split(b"\n", 1)
+        return out.decode()
+
+    def uart_ask(self, line):
+        self.uart_send(line)
+        return self.uart_line()
+
     def volts(self, outlet):
         return self.state()["outlets"][outlet][0] if re.match(r"(USB|OUT|SUP)\d", outlet) else super().volts(outlet)
 
@@ -90,6 +115,13 @@ class Board(Emu):
     # ---- the side channel
     def side(self, line):
         self.run(0.001)                                                 # what was sent is on its way: a person's hand comes later
+        if line == "uart damage":                                       # the terminal's wire low for two characters' time: a break, or a plug on its way in
+            if not self.term:
+                self.term = self.terminal()
+                self.run(0.001)
+            self.lib.emu_term_low(self.term.encode(), 200.0)
+            self.run(0.001)
+            return {}
         if re.match(r"host off \d", line):
             self.gone = self.us + float(line.split()[2]) * 1e3          # the next one waits for it
             return {}

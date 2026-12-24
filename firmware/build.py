@@ -141,8 +141,12 @@ def fetch(name):
     return d
 
 
-def probe():
-    """Raspberry Pi's debugprobe, unchanged, for this board's two probes: boards/benchpower_probe.h says it is their Debug Probe."""
+def probe(one_core=False, board_file=True):
+    """Raspberry Pi's debugprobe for this board's two probes: its own files unchanged, boards/benchpower_probe.h to say that this is their Debug Probe, and
+    boards/benchpower_probe.c for what it leaves undone on an RP2350.
+
+    one_core: the same for emu/, whose chip has one processor: a copy with one line of FreeRTOSConfig.h changed, never for a board.
+    board_file=False: without benchpower_probe.c, as a planted fault for emu/test/test_probe.py."""
     src, kit, out = fetch("debugprobe"), fetch("pico-sdk-2.3.0"), os.path.join(HERE, "build-probe")
     text = open(os.path.join(src, "include", "board_debug_probe_config.h")).read()
     theirs = {k: eval(v, {"PROBE_PIN_OFFSET": 12}) for k, v in re.findall(r"#define PROBE_(PIN_SW\w+|UART_[TR]X) (.+)", text)}
@@ -151,9 +155,29 @@ def probe():
     ours = {("UART_" if s in ("TX", "RX") else "PIN_") + s: g for g, s in pins.PROBE.items()}
     if theirs != ours:
         sys.exit("debugprobe's pins %s are not this board's %s" % (theirs, ours))
+    if one_core:
+        out = os.path.join(HERE, "build-probe-emu")
+        copy, two, one = os.path.join(out, "debugprobe"), "#define configNUMBER_OF_CORES                   2", "#define configNUMBER_OF_CORES                   1"
+        if not os.path.exists(os.path.join(copy, "CMakeLists.txt")):
+            shutil.rmtree(copy, ignore_errors=True)
+            os.makedirs(copy)
+            for name in os.listdir(src):
+                if name in ("freertos", "CMSIS_DAP"):
+                    os.symlink(os.path.join(src, name), os.path.join(copy, name))
+                elif name not in (".git", ".complete", ".gitmodules", ".github"):
+                    (shutil.copytree if os.path.isdir(os.path.join(src, name)) else shutil.copy)(os.path.join(src, name), os.path.join(copy, name))
+        config = open(os.path.join(src, "src", "FreeRTOSConfig.h")).read()
+        if config.count(two) != 1:
+            sys.exit("debugprobe's FreeRTOSConfig.h has changed: the line that makes it one core has to follow")
+        if open(os.path.join(copy, "src", "FreeRTOSConfig.h")).read() != config.replace(two, one):
+            open(os.path.join(copy, "src", "FreeRTOSConfig.h"), "w").write(config.replace(two, one))
+        src, out = copy, os.path.join(out, "build" if board_file else "plain")
     run(["cmake", "-S", src, "-B", out, "-DPICO_SDK_PATH=" + kit, "-DPICO_TOOLCHAIN_PATH=/usr", "-DPICO_BOARD=benchpower_probe",
-         "-DPICO_BOARD_HEADER_DIRS=" + os.path.join(HERE, "boards"), "-DPICO_NO_PICOTOOL=1", "-DPICO_NO_UF2=1"], env=dict(ENV, PICO_SDK_PATH=kit))
-    run(["cmake", "--build", out, "-j", str(os.cpu_count() or 4)])
+         "-DPICO_BOARD_HEADER_DIRS=" + os.path.join(HERE, "boards"), "-DPICO_NO_PICOTOOL=1", "-DPICO_NO_UF2=1",
+         *(["-DCMAKE_PROJECT_debugprobe_INCLUDE=" + os.path.join(HERE, "boards", "benchpower_probe.cmake")] if board_file else [])], env=dict(ENV, PICO_SDK_PATH=kit))
+    run(["cmake", "--build", out, "-j", str(min(os.cpu_count() or 4, 8))])
+    if one_core:
+        return os.path.join(out, "debugprobe_on_benchpower_probe.elf")
     data = open(os.path.join(out, "debugprobe_on_benchpower_probe.bin"), "rb").read()
     with open(os.path.join(out, "debugprobe.uf2"), "wb") as f:
         f.write(uf2(data))
@@ -180,7 +204,9 @@ def emulated(cuts, jobs=8):
         return 1
     if cuts:
         return subprocess.run([sys.executable, "-B", os.path.join(EMU, "cuts.py"), "--jobs", str(jobs)]).returncode
-    subprocess.run([sys.executable, "-B", "-c", "import sys; sys.path.insert(0, %r); import emu; emu.build()" % EMU], check=True)      # once, before eight ask for it
+    sys.path.insert(0, EMU)
+    import emu
+    os.environ["BENCHPOWER_EMU_SO"] = emu.frozen()                     # built once, and a copy that stays as it is: a source changed meanwhile must not reach half of the tests
     ps = [subprocess.Popen([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short", "--part", "%d/%d" % (k + 1, jobs), os.path.join(EMU, "test")],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for k in range(jobs)]
     bad = 0

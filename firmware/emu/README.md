@@ -5,10 +5,11 @@
 cannot see a swapped pin, a missing pull-up, a wrong start of the chip or a pulse that is too short. This one can. The chip, the USB host and the nets are
 [BenchRF](https://github.com/gallicchio/BenchRF)'s; `parts.c`, `rules.py`, `walk.py` and `cuts.py` are this board's. All of it is computed: **nothing here has been measured.**
 
-    python3 firmware/build.py --emu                     the whole suite in 8 processes, about two minutes
+    python3 firmware/build.py --emu                     the whole suite in 8 processes, about six minutes
     python3 firmware/emu/rules.py                       only what the data sheets ask around each part: a second
-    python3 firmware/emu/cuts.py --jobs 8               every wire cut and every part left out, one at a time: six minutes
+    python3 firmware/emu/cuts.py --jobs 8               every wire cut and every part left out, one at a time: seven minutes
     python3 firmware/emu/emu.py                         one board, some questions, and what the emulator found
+    python3 firmware/emu/probe.py                       a debug probe as the emulated chip, with Raspberry Pi's debugprobe in it, and a board on it
 
 It needs gcc, `arm-none-eabi-addr2line`, pytest, a built `firmware/build/benchpower.elf`, and the chip's boot ROM (below).
 
@@ -21,7 +22,9 @@ It needs gcc, `arm-none-eabi-addr2line`, pytest, a built `firmware/build/benchpo
 | `rules.py` | for each kind of chip, what its data sheet asks of the parts around it, looked up in the netlist |
 | `walk.py`, `cuts.py` | a walk through everything the board can do, on a board with one wire cut |
 | `test/test_life.py` | from an empty chip to a program; the boot button; USB; hangs; a restart in the middle of a write; timing at the corners |
-| `test/test_wiring.py` | 22 faults in the netlist (swapped, joined, missing, wrong value): each has to be noticed |
+| `test/test_wiring.py` | 25 faults in the netlist (swapped, joined, missing, wrong value): each has to be noticed |
+| `test/test_target_mutants.py` | `hal_rp2350.c` and `main.c` broken in six places, built again and run here: each has to be noticed |
+| `probe.py`, `test/test_probe.py` | a probe (U350 or U400) as the emulated chip, the controller empty beside it; a CMSIS-DAP host; nine planted faults |
 | `test/test_*_as_simulated.py` | the tests of `firmware/test`, the examples of `docs/COMMANDS.md` and the bench's steps, on this board |
 
 ## What it has found (2026-12-23)
@@ -32,9 +35,30 @@ came down, or was still rising, while they were looked at; a bus set free after 
 
 In the circuit: 24 expander inputs on the USB-C ports' CC lines with nothing to hold them (now 100 k to ground).
 
-**Of 1552 cuts all are noticed but four, which do no harm:** `rules.py` sees most of them, the walk the others. `HARMLESS` in `cuts.py` gives each one's reason.
+**Of 1576 cuts all are noticed but four, which do no harm:** `rules.py` sees most of them, the walk the others. `HARMLESS` in `cuts.py` gives each one's reason.
 
 In the emulator itself, on the way into the real boot ROM: a watchdog reset must leave `PSM_WDSEL` as it is and clear the boot RAM's `WRITE_ONCE` registers, or the ROM starts over for ever.
+
+## What it has found (2026-12-24)
+
+**The probes' program reads nothing over SWD.** SWDIO comes back on a pin of its own, behind a buffer, as in Raspberry Pi's Debug Probe. debugprobe never
+makes that pin an input: on the RP2040 it was written for, a pad's input is on after a reset. On an RP2350 it is off (`PADS_BANK0`, `IE` resets to 0), so the
+pin reads 0 and every board's answer is lost. `firmware/boards/benchpower_probe.c` switches it on; `test_debugprobe_as_raspberry_pi_has_it_reads_nothing`
+builds the program without that file and asks that the session fails.
+
+**SWDIO stood between low and high whenever no debugger was connected.** The probe's pad pulls it down (36 to 113 k) in reset, in the boot ROM, and under
+debugprobe until a debugger first connects; the board's pull-up was 100 k. That left 0.9 to 1.75 V at the buffer's input, which is low under 0.8 V and high
+above 1.37. R359 and R409 are 10 k now: 2.5 V at the least. The probes' pads were not modelled before, so no test could see it; they are now, in every test.
+
+What else ran, and was right: an empty probe appears as the ROM's drive behind both hubs, takes the program, and starts as a Debug Probe; a session reads
+and writes a board's memory at 100 kHz to 10 MHz (20 MHz with the delays estimated here, not 37.5); the UART goes both ways at 9600 to 1000000 baud; the
+controller's way into a probe's bootloader works, and the ROM looks at the boot pin 1 to 3 ms after RUN, of the 20 ms it is held.
+
+Seen and left: after a debugger has gone, with no board in the socket, SWCLK is held by nothing (`KNOWN` in `probe.py`): debugprobe lets every wire go, as on
+Raspberry Pi's own probe, and nothing reads that pin.
+
+In the firmware, while the debug UART was written: a plug going into its socket is a start bit, and what follows it is not a line of anybody's. Such
+characters are forgotten after a second, with error -360.
 
 ## The boot ROM
 
@@ -57,5 +81,5 @@ picoem's repository, which says that it is Raspberry Pi's; it was not compared w
 
 ## What no test in here runs
 
-The debug probes' own program (Raspberry Pi's debugprobe); a real USB host; the hubs, beyond their straps, resets and supplies; the chip's true serial number, since the
+Raspberry Pi's debugprobe on two processors (the emulated chip has one: `probe.py`), its guessing of a baud rate, and a real debugger: openocd's part is played by 150 lines of Python; a real USB host; the hubs, beyond their straps, resets and supplies; the chip's true serial number, since the
 OTP here is empty.

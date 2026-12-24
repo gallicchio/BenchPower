@@ -122,16 +122,16 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 | Design arithmetic (`gen/design.py`) | 46 checks pass |
 | Circuit model and its checks (`gen/build_model.py`) | 0 errors in five power states |
 | Schematic drawn from the model and read back (`gen/draw.py`) | 9 sheets; KiCad's netlist equals the model's; ERC clean |
-| Firmware and simulated board | 0.1.0; 113 tests, and 107 planted faults that must be found |
-| The compiled firmware on an emulated RP2354A, wired by KiCad's netlist ([`firmware/emu/`](firmware/emu/README.md)) | 199 tests; each of 1552 wires cut or parts left out is noticed, or listed with the reason why it does no harm |
+| Firmware and simulated board | 0.1.0; 121 tests, and 119 planted faults that must be found. Since 2026-12-24 with a timer that the PC must feed (`:HOST:WATCH`, off as delivered) and the same commands on the debug UART |
+| The compiled firmware on an emulated RP2354A, wired by KiCad's netlist ([`firmware/emu/`](firmware/emu/README.md)) | 255 tests; each of 1576 wires cut or parts left out is noticed, or listed with the reason why it does no harm. **The probes' program too** (Raspberry Pi's debugprobe, at U350's and U400's pins, with one processor of its two): it could not read SWD on this chip, and has a file of ours now that mends it |
 | Simulations of the laid board ([`sim/`](sim/README.md)): USB and switching loops in three dimensions, heat, and SPICE of buses, loops, shorts and the input | 21 tests, 12 of them planted faults. They changed the supplies' compensation, eight pull-downs, four capacitors and the firmware's heat limits, and gave each supply a snubber, a gate resistor and more ground at its gate drivers |
 | Driver for the bench PC | written, in `lab-instrument-control/bench/`; tested on the simulator |
 | Placement, planned copper, silkscreen | done; drop and heating checked (`sim/pi/dc.py`) |
 | Routing | done, 2026-12-23: 633 nets, none open; KiCad's DRC clean and the board equal to the schematic; barrier, pairs, bypass capacitors, power nets, input loops, sense lines, edge, every pad's net and every joint between tracks pass (`tools/check_board.py`), each with a planted fault that it finds |
 | Release files (`mfg/make_release.py`) | made by `build.py`: gerbers, parts list, placement, notes for the form, cost, what to look at in the preview |
-| Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 14 steps with a runner, 18 for a person; rehearsed on the simulated board, planted faults found |
+| Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 15 steps with a runner, 19 for a person; rehearsed on the simulated board, planted faults found |
 | Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; the whole board by the author: 17. By two other models: GPT-6.3 Astra, in two sittings, 61 findings, 12 of them called blockers; Kimi K3.1 Pro, stopped at its cost limit, 42, none a blocker. All fixed or answered. Jason did not want to wait for Grok (2026-12-24), and asked for one more, of the concept and the whole board, by Claude Fable 5.2: order it; no blocker, no major finding; 13 minor ones, fixed or said, two left to him (a timer that the PC must feed, and commands on the debug UART). No person yet |
-| **The order** | Jason, 2026-12-24: 5 boards, 2 of them assembled. He uploads `mfg/release/` himself, by `FABRICATION_NOTES.txt`. He has 12 V supplies with XT60 plugs. **The files are those made after the last review** (2026-12-24, after 05:50): the gerbers and the placements as before it, the BOM with one resistor's value changed (R313), and a longer assembly remark |
+| **The order** | Jason, 2026-12-24: 5 boards, 2 of them assembled. He uploads `mfg/release/` himself, by `FABRICATION_NOTES.txt`. He has 12 V supplies with XT60 plugs. **The files are those made on 2026-12-24 at 12:33,** after the probes' program had run on the emulated chip: copper and placements as at the last review, and in the BOM two more resistors' values (R359 and R409, 100 k to 10 k) beside R313's. Files made before that noon are out of date |
 
 ## 8. Risks, largest first
 

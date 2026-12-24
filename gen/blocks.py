@@ -350,7 +350,10 @@ def probe(c, n):
     k.add(lib.LEVEL, A=p + "J_SWDIO", GND=G, Y=p + "SWDI", VCC="3V3"); k.C("100n", "3V3", G)
     k.R("100R", p + "TX", p + "J_TX")
     k.add(lib.LEVEL, A=p + "J_RX", GND=G, Y=p + "RX", VCC="3V3"); k.C("100n", "3V3", G)
-    k.R("100k", "3V3", p + "J_RX"); k.R("100k", "3V3", p + "J_SWDIO")
+    k.R("100k", "3V3", p + "J_RX")
+    # 10 k, not 100 k: the probe's own pad pulls SWDIO down with 36 to 113 k (RP2350, pad table) in reset, in the boot ROM, and under debugprobe until a
+    # debugger first connects. Against 100 k that left the buffer's input at 0.9 to 1.75 V, where it is neither low nor high; against 10 k it is 2.5 V or more
+    k.R("10k", "3V3", p + "J_SWDIO")
     # a host's socket mirrors a target's: pin 1 is SC or the host's TX, pin 3 is SD or the host's RX
     k.add(lib.SH3, P1=p + "J_SWCLK", GND=G, P3=p + "J_SWDIO", MP=G)
     k.add(lib.SH3, P1=p + "J_TX", GND=G, P3=p + "J_RX", MP=G)

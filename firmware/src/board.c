@@ -18,6 +18,8 @@
 
 static uint64_t seen;               /* when the PC was last there */
 static bool ever, dropped;          /* it has been, or outputs were on already: so it was before a restart */
+static uint64_t heard;              /* when the last line was done */
+static bool busy, silent;           /* a line is being done; the watch has run out and nothing has come since */
 
 void board_start(void)
 {
@@ -25,12 +27,43 @@ void board_start(void)
     ever = outlets_start();
     dropped = false;
     seen = hal_us();
+    board_heard(false);                 /* after a restart the watch starts again: what is kept is kept in the flash */
     inputs_start();
 }
 
-/* The PC is there while its 5 V reaches the isolator. A PC asleep may keep that up: then the outputs hold, whatever is chosen. */
+void board_heard(bool begins)
+{
+    heard = hal_us();
+    busy = begins;
+    silent = false;
+}
+
+static bool anything_on(void)
+{
+    for (unsigned o = 0; o < N_OUTLET; o++)
+        if (outlets[o].on)
+            return true;
+    for (int n = 0; n < 8; n++)
+        if (line_state(contact_line[n]) != 0)       /* one that cannot be told counts as closed */
+            return true;
+    for (int n = 0; n < 2; n++)
+        if (line_state(qwiic_line[n]) != 0)
+            return true;
+    return false;
+}
+
+/* The PC is there while its 5 V reaches the isolator. A PC asleep, or one that hangs, keeps that up: then the outputs hold, whatever is chosen there.
+ * For that there is the watch (second review, 2026-12-24): with :HOST:WATCH n, n seconds without a line from anybody switch everything off. With nothing on
+ * it does nothing, so that a unit left alone does not collect stops. */
 static void host_watch(void)
 {
+    if (kept.watch_s && !busy && !silent && hal_us() - heard > 1000000ull * kept.watch_s) {
+        silent = true;
+        if (anything_on()) {
+            everything_off(WHY_HOST);
+            err(E_ALL_OFF, "no command for %u s (:HOST:WATCH)", (unsigned)kept.watch_s);
+        }
+    }
     if (hal_get(PIN_HOST_PRESENT)) {
         seen = hal_us();
         ever = true;
@@ -47,6 +80,7 @@ void board_task(void)
     hal_poll();
     outlets_task();
     host_watch();
+    commands_task();
     panel_task();
 }
 

@@ -441,6 +441,11 @@ class Rules:
                 n = self.net(b[0], 2) if b else None
                 if not n or not any(self.nl.value[r].startswith("SH 1x3") and q == "3" for r, q in self.nl.at.get(n, ())):
                     self.say(u, p, "nothing from the socket")
+                elif any(x <= 1e3 and o in self.nl.pins[u].values() for x, o, _ in self.r.get(n, [])):
+                    # SWDIO: the chip's own pad is on this wire, and pulls it down with as little as 36 k (pad table) in reset, in the boot ROM and until
+                    # debugprobe is asked for a session. 15 k leaves 2.1 V of 3.0, where the buffer asks 1.48 at the most; a board must still pull it low
+                    if not any(o == "3V3" and 2.2e3 <= x <= 15e3 for x, o, _ in self.r.get(n, [])):
+                        self.say(u, p, "nothing holds the socket's wire high against the chip's own pad, which pulls down with 36 k")
                 elif not any(o == "3V3" and 47e3 <= x <= 220e3 for x, o, _ in self.r.get(n, [])):
                     self.say(u, p, "nothing holds the socket's wire high")
         for p, q, ohm in ways:
@@ -451,6 +456,10 @@ class Rules:
             else:
                 self.gnd(j[0], 2)
 
+    def lvbuf(self, u):                                                 # SN74LV1T34 (SCLS743): at 3.3 V it takes 1.36 V for a high, which is what a 1.8 V target gives; at 5 V it wants 2 V
+        self.rail(u, 5, 3.0, 3.6, "its supply sets what counts as a high")
+        self.gnd(u, 3)
+
     def all(self):
         self.seen = {}
         for u in self.nl.of(NL.CHIP):
@@ -458,7 +467,7 @@ class Rules:
         for j in self.nl.of(NL.USBC):
             self.offers(j)
         f = {NL.MON: self.monitor, NL.EXP: self.expander, NL.EXP9539: self.expander, NL.DATA: self.swap, NL.ADC: self.adc, NL.MUX: self.mux, NL.HUB: self.hub, NL.CHIP: self.chip, NL.ISO: self.iso, NL.FUSE: self.fuse, NL.CONV: self.conv, NL.BUCK5: self.buck5, NL.BUCK3: self.buck3,
-             NL.HOTSWAP: self.hotswap, NL.LIMIT: self.limit, NL.CONTACT: self.contact, NL.USBC: self.usbc, NL.USBA: self.usba, NL.QWIIC: self.qwiic, NL.BUTTON: self.button}
+             NL.HOTSWAP: self.hotswap, NL.LIMIT: self.limit, NL.CONTACT: self.contact, NL.USBC: self.usbc, NL.USBA: self.usba, NL.QWIIC: self.qwiic, NL.BUTTON: self.button, NL.LVBUF: self.lvbuf}
         for k, rule in f.items():
             for u in self.nl.of(k):
                 rule(u)

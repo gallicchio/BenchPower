@@ -1,5 +1,5 @@
-/* chip.c: the RP2354A around the processor: address map, resets, clocks, timers, watchdog, pads, SIO, SPI, I2C, ADC, PIO. BenchRF's, with
- * both I2Cs and both SPIs (modes 0 and 1), the ADC and the clock output at GPIO 21 for this board. From the RP2350
+/* chip.c: the RP2354A around the processor: address map, resets, clocks, timers, watchdog, pads, SIO, SPI, I2C, ADC, PIO, UART. BenchRF's, with
+ * both I2Cs and both SPIs (modes 0 and 1), the ADC, the clock output at GPIO 21 and the two UARTs for this board. From the RP2350
  * data sheet and the register descriptions in the Pico SDK. What is not modelled is stored, given back, and listed (chip_unmodelled). */
 #include <stdlib.h>
 #include <string.h>
@@ -30,7 +30,7 @@ static void note(u32 a, char rw)
 int chip_unmodelled(int i, u32 *a, u32 *n) { if (i >= n_odd) return 0; *a = odd[i].a; *n = odd[i].n; return odd[i].rw; }
 
 /* ---- resets */
-enum { RST_ADC = 0, RST_I2C0 = 4, RST_I2C1 = 5, RST_IO = 6, RST_PADS = 9, RST_PIO0 = 11, RST_PLL_SYS = 14, RST_PLL_USB = 15, RST_SPI0 = 18, RST_SPI1 = 19, RST_TIMER0 = 23, RST_TIMER1 = 24, RST_USB = 28 };
+enum { RST_ADC = 0, RST_I2C0 = 4, RST_I2C1 = 5, RST_IO = 6, RST_PADS = 9, RST_PIO0 = 11, RST_PLL_SYS = 14, RST_PLL_USB = 15, RST_SPI0 = 18, RST_SPI1 = 19, RST_TIMER0 = 23, RST_TIMER1 = 24, RST_UART0 = 26, RST_UART1 = 27, RST_USB = 28 };
 static u32 resets;
 static bool in_reset(int b) { return resets >> b & 1; }
 static void block_reset(int b);
@@ -170,7 +170,7 @@ bool chip_pad_listens(int g) { return pad[g] >> 6 & 1; }
 static bool pin_in[30], level_was[30];
 static struct { u8 out, oe; } per[30][12];      /* what each function wants of a pin */
 u32 sio_out, sio_oe;
-enum { F_SPI = 1, F_I2C = 3, F_SIO = 5, F_PIO0 = 6, F_CLOCK = 9 };
+enum { F_SPI = 1, F_UART = 2, F_I2C = 3, F_SIO = 5, F_PIO0 = 6, F_CLOCK = 9 };
 double chip_clock_out(void) { return (io_ctrl[21] & 31) == F_CLOCK && !(pad[21] >> 7 & 3) ? gpout_hz() : 0; }     /* GPOUT0 at GPIO 21, hertz: its edges are not played one by one */
 
 static void io_irq(void)
@@ -202,12 +202,16 @@ static bool pad_input(int p)
     return io == 1 ? !v : io == 2 ? false : io == 3 ? true : v;
 }
 static void pio_input(void);
+static void uart_edge(int p, bool v);
+static u64 pin_since[32];           /* when a pad's input last changed */
 void chip_pad_changed(int p)
 {
     bool v = pad_input(p);
     pin_in[p] = v;
     if (v == level_was[p]) return;
     level_was[p] = v;
+    pin_since[p] = now;
+    uart_edge(p, v);
     u32 sh = (u32)(p & 7) * 4;
     intr[p >> 3] = (intr[p >> 3] & ~(3u << sh)) | (v ? 2u : 1u) << sh;
     intr[p >> 3] |= (v ? 8u : 4u) << sh;
@@ -554,17 +558,186 @@ static void iic_write(iic_t *q, u32 r, u32 v)
     *cell(0x40090000 + 0x8000u * (u32)q->k + r) = v;
 }
 
+/* ---- UART0 and UART1: PL011 (ARM DDI 0183G; RP2350 data sheet 12.1), bit by bit at their pins. TX is at GPIO 0, 12, 16, 28 (UART0) and
+ * 4, 8, 20, 24 (UART1), RX one above each; CTS and RTS are not modelled. A line that is low when the receiver is switched on, or whose
+ * function is given to the UART while it is low, is taken for a start bit, as the block does. */
+typedef struct {
+    int k;
+    u32 ibrd, fbrd, lcr, cr, ifls, imsc, ris, rsr, dmacr;
+    u16 rx[32];
+    u8 tx[32];
+    int nr, nt, tbit, tn, rbit, rn, level;
+    u32 tsh, rsh;
+    bool sending, receiving, wait_high;
+    event tev, rev, idle;
+} uart_t;
+static uart_t uarts[2];
+u64 chip_uart_chars[2][2];          /* [uart][0 sent, 1 taken] */
+static void uart_out(uart_t *u) { for (int p = 0; p < 30; p += 4) if ((p + 4) / 8 % 2 == u->k) per_set(p, F_UART, u->lcr & 1 ? 0 : u->level, 1); }
+static int uart_rx_pin(uart_t *u) { for (int p = 1; p < 30; p += 4) if ((p + 3) / 8 % 2 == u->k && (io_ctrl[p] & 31) == F_UART) return p; return -1; }
+static u64 uart_bit(uart_t *u) { u64 d = (u64)u->ibrd * 64 + u->fbrd; return d ? (u64)t_peri * d / 4 : (u64)t_peri * 16; }        /* 16 clocks a bit, and the divisor has six bits behind the point */
+double chip_uart_baud(int k) { u64 b = uart_bit(&uarts[k]); return b ? 12e9 / (double)b : 0; }
+static int uart_depth(uart_t *u) { return u->lcr >> 4 & 1 ? 32 : 1; }
+static int uart_mark(u32 sel) { static const u8 l[8] = {4, 8, 16, 24, 28, 28, 28, 28}; return l[sel & 7]; }
+static void uart_irq(uart_t *u)
+{
+    u32 s = u->ris & ~0x10u;
+    if (u->nr >= (uart_depth(u) == 1 ? 1 : uart_mark(u->ifls >> 3))) s |= 0x10;         /* the receive interrupt is a level: at the mark or above */
+    if (!u->nr) s &= ~0x40u;
+    u->ris = s;
+    cpu_irq(33 + u->k, (s & u->imsc) != 0 && !in_reset(RST_UART0 + u->k));
+}
+static u32 uart_frame(uart_t *u, u32 c, int *n)         /* the bits in the order they go: the start bit is bit 0 */
+{
+    int w = 5 + (int)(u->lcr >> 5 & 3), k = 1;
+    c &= (1u << w) - 1;
+    u32 f = c << k;
+    k += w;
+    if (u->lcr >> 1 & 1) {
+        u32 odd = (u32)__builtin_parity(c), even = u->lcr >> 2 & 1;
+        f |= (u->lcr >> 7 & 1 ? !even : even ? odd : !odd) << k++;
+    }
+    for (int i = 0; i < (u->lcr >> 3 & 1 ? 2 : 1); i++) f |= 1u << k++;
+    *n = k;
+    return f;
+}
+static void uart_tx_next(uart_t *u);
+static void uart_tx_step(void *x)
+{
+    uart_t *u = x;
+    if (u->tbit == u->tn) {                             /* its last stop bit is over */
+        u->sending = false;
+        chip_uart_chars[u->k][0]++;
+        if (u->nt && (u->cr & 0x101) == 0x101) uart_tx_next(u);
+        return;
+    }
+    u->level = (int)(u->tsh >> u->tbit & 1);
+    uart_out(u);
+    u->tbit++;
+    event_at(&u->tev, now + uart_bit(u), uart_tx_step, u);
+}
+static void uart_tx_next(uart_t *u)
+{
+    u8 c = u->tx[0];
+    memmove(u->tx, u->tx + 1, sizeof u->tx - 1);
+    u->nt--;
+    if (u->nt <= (uart_depth(u) == 1 ? 0 : uart_mark(u->ifls))) u->ris |= 0x20;
+    u->tsh = uart_frame(u, c, &u->tn);
+    u->tbit = 0;
+    u->sending = true;
+    uart_irq(u);
+    uart_tx_step(u);
+}
+static void uart_idle(void *x) { uart_t *u = x; if (u->nr) { u->ris |= 0x40; uart_irq(u); } }      /* 32 bit times with something in the FIFO and nothing new */
+static void uart_rx_step(void *x)
+{
+    uart_t *u = x;
+    int p = uart_rx_pin(u), v = p >= 0 ? pin_in[p] : 1;
+    if (u->rbit == 0) {
+        if (v) { u->receiving = false; return; }        /* half a bit later it is high again: no start bit */
+        u->rsh = 0;
+    } else u->rsh |= (u32)v << u->rbit;
+    if (++u->rbit < u->rn) { event_at(&u->rev, now + uart_bit(u), uart_rx_step, u); return; }
+    int w = 5 + (int)(u->lcr >> 5 & 3);
+    u32 c = u->rsh >> 1 & ((1u << w) - 1), flags = 0;
+    bool stop = u->rsh >> (u->rn - 1) & 1;
+    if (!stop) flags |= u->rsh ? 1 : 5;                 /* a framing error; with nothing but zeros a break as well */
+    if (u->lcr >> 1 & 1) {
+        u32 odd = (u32)__builtin_parity(c), even = u->lcr >> 2 & 1, want = u->lcr >> 7 & 1 ? !even : even ? odd : !odd;
+        if ((u->rsh >> (1 + w) & 1) != want) flags |= 2;
+    }
+    u->receiving = false;
+    u->wait_high = !stop;                               /* after a break it waits for the line to go up */
+    if (u->nr >= uart_depth(u)) { u->ris |= 1u << 10; u->rsr |= 8; }       /* overrun: this one is lost */
+    else { u->rx[u->nr++] = (u16)(c | flags << 8); chip_uart_chars[u->k][1]++; }
+    u->ris |= (flags & 1) << 7 | (flags >> 1 & 1) << 8 | (flags >> 2 & 1) << 9;
+    event_at(&u->idle, now + 32 * uart_bit(u), uart_idle, u);
+    uart_irq(u);
+}
+static void uart_look(uart_t *u)
+{
+    int p = uart_rx_pin(u);
+    if (p < 0 || pin_in[p] || u->receiving || u->wait_high || (u->cr & 0x201) != 0x201 || in_reset(RST_UART0 + u->k)) return;
+    u->receiving = true;
+    u->rbit = 0;
+    u->rn = 1 + 5 + (int)(u->lcr >> 5 & 3) + (int)(u->lcr >> 1 & 1) + 1;
+    event_at(&u->rev, now + uart_bit(u) / 2, uart_rx_step, u);
+}
+static void uart_edge(int p, bool v)
+{
+    if ((p & 3) != 1) return;
+    uart_t *u = &uarts[(p + 3) / 8 % 2];
+    if (uart_rx_pin(u) != p) return;
+    if (v) u->wait_high = false; else uart_look(u);
+}
+static u32 uart_read(uart_t *u, u32 r)
+{
+    switch (r) {
+    case 0x00: {
+        if (!u->nr) return 0;
+        u32 v = u->rx[0];
+        memmove(u->rx, u->rx + 1, sizeof u->rx - 2);
+        u->nr--;
+        u->rsr = (u->rsr & 8) | (v >> 8 & 7);
+        uart_irq(u);
+        return v | (u->rsr & 8) << 8; }
+    case 0x04: return u->rsr;
+    case 0x18: return (u32)(u->sending || u->nt) << 3 | (u32)!u->nr << 4 | (u32)(u->nt >= uart_depth(u)) << 5 | (u32)(u->nr >= uart_depth(u)) << 6 | (u32)!u->nt << 7;
+    case 0x24: return u->ibrd; case 0x28: return u->fbrd; case 0x2c: return u->lcr; case 0x30: return u->cr; case 0x34: return u->ifls; case 0x38: return u->imsc;
+    case 0x3c: uart_irq(u); return u->ris;
+    case 0x40: uart_irq(u); return u->ris & u->imsc;
+    case 0x48: return u->dmacr;
+    }
+    return *cell(0x40070000 + 0x8000u * (u32)u->k + r);
+}
+static void uart_write(uart_t *u, u32 r, u32 v)
+{
+    switch (r) {
+    case 0x00:
+        if (u->nt >= uart_depth(u)) { finding("chip", "UART%d: a character written to a full transmit FIFO is lost", u->k); return; }
+        u->tx[u->nt++] = (u8)v;
+        if (u->nt > (uart_depth(u) == 1 ? 0 : uart_mark(u->ifls))) u->ris &= ~0x20u;
+        if (!u->sending && (u->cr & 0x101) == 0x101) uart_tx_next(u);
+        uart_irq(u);
+        return;
+    case 0x04: u->rsr = 0; return;
+    case 0x24: u->ibrd = v & 0xffff; return;
+    case 0x28: u->fbrd = v & 63; return;
+    case 0x2c:
+        if (!(v >> 4 & 1) && u->lcr >> 4 & 1) { u->nt = 0; u->nr = u->nr > 1 ? 1 : u->nr; }        /* the FIFOs are switched off: they are emptied */
+        u->lcr = v & 0xff;
+        uart_out(u);
+        uart_irq(u);
+        return;
+    case 0x30:
+        u->cr = v & 0xffff;
+        if (!u->sending && u->nt && (v & 0x101) == 0x101) uart_tx_next(u);
+        uart_look(u);
+        return;
+    case 0x34: u->ifls = v & 63; uart_irq(u); return;
+    case 0x38: u->imsc = v & 0x7ff; uart_irq(u); return;
+    case 0x44: u->ris &= ~(v & 0x7e0); if (v >> 10 & 1) u->rsr &= ~8u; uart_irq(u); return;
+    case 0x48: u->dmacr = v & 7; return;
+    }
+    *cell(0x40070000 + 0x8000u * (u32)u->k + r) = v;
+}
+
 /* ---- PIO0, instruction by instruction; the other two are only stored */
 typedef struct {
     u32 clkdiv, execctrl, shiftctrl, pinctrl, tx[8], rx[8], x, y, osr, isr;
     int nt, nr, osr_n, isr_n, pc;
-    bool on, stalled, extra;
+    bool on, stalled, extra, jumped, starved;       /* starved: it waits for the transmit FIFO */
     u32 exec;
     u64 next, frac;
     event ev;
 } sm_t;
 static struct { u32 ctrl, fdebug, irq, mem[32], bypass; sm_t sm[4]; } pio;
 static void sm_step(void *arg);
+static bool pio_pin(int p)          /* through the two flip-flops at every input: the level of two system clocks ago, unless they are bypassed */
+{
+    if (p >= 30) return false;
+    return !(pio.bypass >> p & 1) && now - pin_since[p] < 2ull * t_sys ? !pin_in[p] : pin_in[p];
+}
 static u64 sm_len(sm_t *s, u32 cycles)
 {
     u64 d = (u64)(s->clkdiv >> 16 ? s->clkdiv >> 16 : 65536) * 256 + (s->clkdiv >> 8 & 255), t = s->frac + d * cycles;
@@ -598,15 +771,15 @@ static bool sm_exec(int k, u32 in)      /* false: it stalls */
         case 3: go = !s->y; break;
         case 4: go = s->y--; break;
         case 5: go = s->x != s->y; break;
-        case 6: go = pin_in[s->execctrl >> 24 & 31]; break;
+        case 6: go = pio_pin((int)(s->execctrl >> 24 & 31)); break;
         default: go = s->osr_n < (int)((s->shiftctrl >> 25 & 31) ? s->shiftctrl >> 25 & 31 : 32); break;
         }
-        if (go) s->pc = (int)arg - 1;
+        if (go) { s->pc = (int)arg; s->jumped = true; }
         return true; }
     case 3: {
         u32 n = arg ? arg : 32, th = s->shiftctrl >> 25 & 31, v;
         if (s->shiftctrl >> 17 & 1 && s->osr_n >= (int)(th ? th : 32)) {
-            if (!s->nt) { pio.fdebug |= 1u << (24 + k); return false; }
+            if (!s->nt) { pio.fdebug |= 1u << (24 + k); s->starved = true; return false; }
             s->osr = s->tx[0]; memmove(s->tx, s->tx + 1, sizeof s->tx - 4); s->nt--; s->osr_n = 0;
         }
         if (s->shiftctrl >> 19 & 1) { v = n == 32 ? s->osr : s->osr & ((1u << n) - 1); s->osr = n == 32 ? 0 : s->osr >> n; }
@@ -618,18 +791,39 @@ static bool sm_exec(int k, u32 in)      /* false: it stalls */
         case 2: s->y = v; break;
         case 3: break;
         case 4: sm_pins(s->pinctrl & 31, s->pinctrl >> 20 & 63, v, 1); break;
-        case 5: s->pc = (int)(v & 31) - 1; break;
+        case 5: s->pc = (int)(v & 31); s->jumped = true; break;
         default: stop("PIO: OUT to %u is not modelled", in >> 5 & 7);
         }
         return true; }
+    case 2: {                                                           /* IN */
+        u32 n = arg ? arg : 32, v = 0;
+        switch (in >> 5 & 7) {
+        case 0: for (u32 i = 0; i < n; i++) v |= (u32)pio_pin((int)((s->pinctrl >> 15 & 31) + i) & 31) << i; break;
+        case 1: v = s->x; break;
+        case 2: v = s->y; break;
+        case 3: break;
+        case 6: v = s->isr; break;
+        case 7: v = s->osr; break;
+        default: stop("PIO: IN from %u is not modelled", in >> 5 & 7);
+        }
+        if (n < 32) v &= (1u << n) - 1;
+        if (s->shiftctrl >> 18 & 1) s->isr = n == 32 ? v : s->isr >> n | v << (32 - n);
+        else s->isr = n == 32 ? v : s->isr << n | v;
+        s->isr_n += (int)n; if (s->isr_n > 32) s->isr_n = 32;
+        if (s->shiftctrl >> 16 & 1) stop("PIO: an IN that pushes by itself is not modelled");
+        return true; }
     case 4:
         if (in & 0x80) {                                                /* PULL */
-            if (!s->nt) { if (in & 0x20) return false; s->osr = s->x; }
+            if (!s->nt) { if (in & 0x20) { pio.fdebug |= 1u << (24 + k); s->starved = true; return false; } s->osr = s->x; }
             else { s->osr = s->tx[0]; memmove(s->tx, s->tx + 1, sizeof s->tx - 4); s->nt--; }
             s->osr_n = 0;
             return true;
         }
-        break;
+        if (in & 0x40) stop("PIO: PUSH IFFULL is not modelled");
+        if (s->nr >= sm_depth(s, false)) { if (in & 0x20) return false; pio.fdebug |= 1u << k; }
+        else s->rx[s->nr++] = s->isr;
+        s->isr = 0; s->isr_n = 0;
+        return true;
     case 5: {
         u32 v; bool ok = true;
         switch (in & 7) { case 1: v = s->x; break; case 2: v = s->y; break; case 3: v = 0; break; case 6: v = s->isr; break; case 7: v = s->osr; break; default: v = 0; ok = false; }
@@ -657,7 +851,9 @@ static void sm_step(void *arg)
     sm_t *s = &pio.sm[k];
     u32 in = pio.mem[s->pc & 31];
     if (!sm_exec(k, in)) { s->stalled = true; s->next = now; return; }
-    if (s->pc == (int)(s->execctrl >> 12 & 31)) s->pc = (int)(s->execctrl >> 7 & 31); else s->pc = (s->pc + 1) & 31;
+    if (s->jumped) s->jumped = false;
+    else if (s->pc == (int)(s->execctrl >> 12 & 31)) s->pc = (int)(s->execctrl >> 7 & 31);
+    else s->pc = (s->pc + 1) & 31;
     u32 side_n = s->pinctrl >> 29, delay = in >> 8 & 31 & ((1u << (5 - side_n)) - 1);
     s->next = now + sm_len(s, 1 + delay);
     sm_run(k);
@@ -666,7 +862,7 @@ static void sm_wake(int k)              /* something may have ended its stall: i
 {
     sm_t *s = &pio.sm[k];
     if (!s->stalled || !s->on) return;
-    s->stalled = false;
+    s->stalled = s->starved = false;
     u64 l = sm_len(s, 1);
     s->next = s->next + ((now - s->next) / l + 1) * l;
     sm_run(k);
@@ -675,7 +871,13 @@ static u32 pio_read(u32 r)
 {
     if (r == 0) return pio.ctrl & 15;
     if (r == 4) { u32 v = 0; for (int k = 0; k < 4; k++) { sm_t *s = &pio.sm[k]; v |= (u32)(s->nr >= sm_depth(s, false)) << k | (u32)!s->nr << (8 + k) | (u32)(s->nt >= sm_depth(s, true)) << (16 + k) | (u32)!s->nt << (24 + k); } return v; }
-    if (r == 8) return pio.fdebug;
+    if (r == 8) { u32 v = pio.fdebug; for (int k = 0; k < 4; k++) if (pio.sm[k].on && pio.sm[k].stalled && pio.sm[k].starved) v |= 1u << (24 + k); return v; }      /* it says so at every clock that it waits */
+    if (r >= 0x20 && r < 0x30) {
+        int k = (int)(r - 0x20) / 4; sm_t *s = &pio.sm[k];
+        if (!s->nr) { pio.fdebug |= 1u << (8 + k); return 0; }
+        u32 v = s->rx[0]; memmove(s->rx, s->rx + 1, sizeof s->rx - 4); s->nr--; sm_wake(k);
+        return v;
+    }
     if (r == 0xc) { u32 v = 0; for (int k = 0; k < 4; k++) v |= ((u32)pio.sm[k].nt | (u32)pio.sm[k].nr << 4) << 8 * k; return v; }
     if (r == 0x30) return pio.irq;
     if (r == 0x38) return pio.bypass;
@@ -693,10 +895,10 @@ static void pio_write(u32 r, u32 v)
         pio.ctrl = v & 15;
         for (int k = 0; k < 4; k++) {
             sm_t *s = &pio.sm[k];
-            if (v >> (4 + k) & 1) { s->osr_n = 32; s->isr_n = 0; s->isr = 0; s->stalled = false; }
+            if (v >> (4 + k) & 1) { s->osr_n = 32; s->isr_n = 0; s->isr = 0; s->stalled = s->starved = false; }
             if (v >> (8 + k) & 1) s->frac = 0;
             bool on = v >> k & 1;
-            if (on && !s->on) { s->next = now + t_sys; s->stalled = false; }
+            if (on && !s->on) { s->next = now + t_sys; s->stalled = s->starved = false; }
             s->on = on;
             sm_run(k);
         }
@@ -717,7 +919,7 @@ static void pio_write(u32 r, u32 v)
         case 0: s->clkdiv = v; return;
         case 4: s->execctrl = v & 0x7fffffff; return;
         case 8: if ((v ^ s->shiftctrl) >> 30) s->nt = s->nr = 0; s->shiftctrl = v; return;
-        case 16: { int pc = s->pc; if (!sm_exec(k, v)) finding("chip", "a PIO instruction by hand stalls"); if (s->pc != pc) s->pc++; return; }
+        case 16: if (!sm_exec(k, v)) finding("chip", "a PIO instruction by hand stalls"); if (s->jumped) { s->jumped = false; if (s->stalled) { s->stalled = s->starved = false; s->next = now + t_sys; sm_run(k); } } return;
         case 20: s->pinctrl = v; return;
         }
         return;
@@ -744,6 +946,14 @@ static void block_reset(int b)
         q->k = b - RST_I2C0;
         q->con = 0x65; q->tar = 0x55; q->hcnt[0] = 0x28; q->lcnt[0] = 0x2f; q->hcnt[1] = 6; q->lcnt[1] = 0xd; q->hold = 1; q->spk = 7; q->mask = 0x8ff;
         iic_pin(q, 0, 0); iic_pin(q, 1, 0); cpu_irq(36 + q->k, false);
+        break; }
+    case RST_UART0: case RST_UART1: {
+        uart_t *u = &uarts[b - RST_UART0];
+        event_off(&u->tev); event_off(&u->rev); event_off(&u->idle);
+        memset(u, 0, sizeof *u);
+        u->k = b - RST_UART0; u->ifls = 0x12; u->level = 1;
+        uart_out(u);
+        cpu_irq(33 + u->k, false);
         break; }
     case RST_PIO0:
         for (int k = 0; k < 4; k++) event_off(&pio.sm[k].ev);
@@ -806,6 +1016,7 @@ static u32 per_read(u32 a)
     case 0x40050000 >> 15: case 0x40058000 >> 15: {
         int k = a >> 15 & 1;
         return r == 0 ? pll[k].cs | (u32)(pll[k].lock && now >= pll[k].lock) << 31 : r == 4 ? pll[k].pwr : r == 8 ? pll[k].fb : r == 12 ? pll[k].prim : 0; }
+    case 0x40070000 >> 15: case 0x40078000 >> 15: return uart_read(&uarts[a >> 15 & 1], r);
     case 0x40080000 >> 15: case 0x40088000 >> 15: return spi_read(&spis[a >> 15 & 1], r);
     case 0x40090000 >> 15: case 0x40098000 >> 15: return iic_read(&iics[a >> 15 & 1], r);
     case 0x400a0000 >> 15: return sar_read(r);
@@ -841,7 +1052,7 @@ static void per_write(u32 a, u32 v, int op)
     case 0x40018000 >> 15: if (r == 8) psm_wdsel = v; else { *cell(a) = v; if (v) note(a, 'w'); } return;
     case 0x40020000 >> 15: if (r == 0) resets_write(v); else *cell(a) = v; return;
     case 0x40028000 >> 15:
-        if (r < 0xf0) { if (r & 4) { io_ctrl[r >> 3] = v; pad_drive((int)(r >> 3)); chip_pad_changed((int)(r >> 3)); } return; }
+        if (r < 0xf0) { if (r & 4) { io_ctrl[r >> 3] = v; pad_drive((int)(r >> 3)); chip_pad_changed((int)(r >> 3)); if ((r >> 3 & 3) == 1) uart_look(&uarts[((r >> 3) + 3) / 8 % 2]); } return; }
         if (r >= 0x230 && r < 0x240) { intr[(r - 0x230) / 4] &= ~(v & 0xcccccccc); io_irq(); return; }
         if (r >= 0x248 && r < 0x258) { inte[(r - 0x248) / 4] = v; io_irq(); return; }
         if (r >= 0x260 && r < 0x270) { intf[(r - 0x260) / 4] = v; io_irq(); return; }
@@ -866,6 +1077,7 @@ static void per_write(u32 a, u32 v, int op)
         if (r == 0) pll[k].cs = v & 0x1ff; else if (r == 4) { bool was = pll[k].lock != 0; pll[k].pwr = v; pll[k].lock = v & 0x21 ? 0 : was ? pll[k].lock : now + US(60); } else if (r == 8) pll[k].fb = v; else if (r == 12) pll[k].prim = v;
         if (now >= pll[k].lock) clocks();
         return; }
+    case 0x40070000 >> 15: case 0x40078000 >> 15: uart_write(&uarts[a >> 15 & 1], r, v); return;
     case 0x40080000 >> 15: case 0x40088000 >> 15: spi_write(&spis[a >> 15 & 1], r, v); return;
     case 0x40090000 >> 15: case 0x40098000 >> 15: iic_write(&iics[a >> 15 & 1], r, v); return;
     case 0x400a0000 >> 15: sar_write(r, v); return;

@@ -25,13 +25,21 @@ typedef struct { const char *name; void (*run)(args *a); int least, most; } comm
 /* ---- answers */
 
 static bool answered, began;        /* this command has said something; this line has */
+static unsigned to;                 /* who sent the line that is being done, and gets its answer */
 
+static void say(const char *s, size_t n)
+{
+    if (to == FROM_DEBUG)
+        hal_debug_write(s, n);
+    else
+        hal_write(s, n);
+}
 static void put(const char *s)
 {
     if (!answered && began)
-        hal_write(";", 1);
+        say(";", 1);
     answered = began = true;
-    hal_write(s, strlen(s));
+    say(s, strlen(s));
 }
 static void item(const char *s, bool first)
 {
@@ -551,6 +559,20 @@ static void host_lost_c(args *a)
         err(E_STORAGE, "the setting is in use but not kept");
 }
 static void host_lost_q(args *a) { (void)a; put(kept.drop_with_host ? "DROP" : "HOLD"); }
+static void host_watch_c(args *a)
+{
+    int s;
+    if (!parse_int(a->v[0], 0, 3600, &s)) {
+        err(E_RANGE, "0 (no watch) or 1 to 3600 s, not %s", a->v[0]);
+        return;
+    }
+    if (kept.watch_s == s)              /* a program that sets it at every start does not wear the flash */
+        return;
+    kept.watch_s = (uint16_t)s;
+    if (!settings_save())
+        err(E_STORAGE, "the setting is in use but not kept");
+}
+static void host_watch_q(args *a) { (void)a; put_int(kept.watch_s); }
 
 static void find_c(args *a)
 {
@@ -574,9 +596,11 @@ static void calibrate_save_c(args *a) { (void)a; if (!settings_save()) err(E_STO
 static void calibrate_clear_c(args *a)
 {
     uint8_t drop = kept.drop_with_host;
+    uint16_t watch = kept.watch_s;
     (void)a;
     settings_defaults();
     kept.drop_with_host = drop;
+    kept.watch_s = watch;
 }
 
 static void idn_q(args *a) { (void)a; put(FW_MAKER "," FW_MODEL ","); put(hal_serial()); put("," FW_VERSION); }
@@ -598,9 +622,9 @@ static void error_count_q(args *a) { (void)a; put_int((long)err_count()); }
 static void bootloader(args *a)
 {
     (void)a;
-    hal_write("\n", began ? 1 : 0);
+    say("\n", began ? 1 : 0);
     board_wait_ms(20);
-    hal_bootloader();                               /* the outputs hold, for the expanders keep them; but not with :HOST:LOST DROP */
+    hal_bootloader();                               /* the outputs hold, for the expanders keep them; but not with :HOST:LOST DROP or a watch */
 }
 static void lst_q(args *a);
 
@@ -638,7 +662,7 @@ static const command commands[] = {
     {":QWIic:POWer", qwiic_power_c, 2, 2}, {":QWIic:POWer?", qwiic_power_q, 1, 1}, {":QWIic:SCAN?", qwiic_scan_q, 1, 1},
     {":QWIic:WRITe", qwiic_write_c, 3, MOST}, {":QWIic:READ?", qwiic_read_q, 3, MOST},
     {":PROBe:RESet", probe_reset_c, 1, 1}, {":PROBe:BOOT", probe_boot_c, 1, 1}, {":HUB:RESet", hub_reset_c, 1, 1},
-    {":HOST:LOST", host_lost_c, 1, 1}, {":HOST:LOST?", host_lost_q, 0, 0},
+    {":HOST:LOST", host_lost_c, 1, 1}, {":HOST:LOST?", host_lost_q, 0, 0}, {":HOST:WATCH", host_watch_c, 1, 1}, {":HOST:WATCH?", host_watch_q, 0, 0},
     {":LIGHt:FIND", find_c, 1, 1},
     {":CALibrate:INput", calibrate_c, 2, 2}, {":CALibrate:SAVE", calibrate_save_c, 0, 0}, {":CALibrate:CLEar", calibrate_clear_c, 0, 0},
     {":SYSTem:ERRor?", error_q, 0, 0}, {":SYSTem:ERRor:COUNt?", error_count_q, 0, 0}, {":SYSTem:VERSion?", version_q, 0, 0},
@@ -759,26 +783,56 @@ void commands_run(char *line)
         line = next;
     }
     if (began)
-        hal_write("\n", 1);
+        say("\n", 1);
 }
 
-void commands_char(char c)
+/* A line from each of the two who may send them; they are done one at a time, in the order in which they end. */
+static struct { char line[512]; unsigned n; bool too_long, spoilt; uint64_t at; } in[2];
+#define SPOILT_US 1000000           /* a plug that goes in, or a wire that is touched, damages no line: after a second of silence the next one is taken whole */
+
+static void spoilt(unsigned from)
 {
-    static char line[512];
-    static unsigned n;
-    static bool too_long;
+    in[from].n = 0;
+    in[from].too_long = in[from].spoilt = false;
+    err(E_COMM, "characters were lost or damaged on the debug UART: a line of theirs was not done");
+}
+
+void commands_spoilt(unsigned from)
+{
+    in[from].spoilt = true;
+    in[from].at = hal_us();
+}
+
+void commands_task(void)
+{
+    for (unsigned from = 0; from < 2; from++)
+        if (in[from].spoilt && hal_us() - in[from].at > SPOILT_US)
+            spoilt(from);
+}
+
+void commands_char(unsigned from, char c)
+{
+    in[from].at = hal_us();
     if (c != '\n' && c != '\r') {
-        if (n < sizeof line - 1)
-            line[n++] = c;
+        if (in[from].n < sizeof in[from].line - 1)
+            in[from].line[in[from].n++] = c;
         else
-            too_long = true;
+            in[from].too_long = true;
         return;
     }
-    line[n] = 0;
-    n = 0;
-    if (too_long)
-        err(E_OVERRUN, "%d characters at the most: the line was not done", (int)sizeof line - 1);
+    const bool empty = !in[from].n && !in[from].too_long && !in[from].spoilt;
+    in[from].line[in[from].n] = 0;
+    in[from].n = 0;
+    to = from;
+    if (!empty)
+        board_heard(true);
+    if (in[from].spoilt)
+        spoilt(from);
+    else if (in[from].too_long)
+        err(E_OVERRUN, "%d characters at the most: the line was not done", (int)sizeof in[from].line - 1);
     else
-        commands_run(line);
-    too_long = false;
+        commands_run(in[from].line);
+    in[from].too_long = in[from].spoilt = false;
+    if (!empty)
+        board_heard(false);
 }

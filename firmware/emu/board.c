@@ -340,13 +340,14 @@ static void audit(void)
         }
         if (p->type == T_CHIP && !chip_listens(l->pin)) continue;
         if (p->type == T_FUSE || (p->type == T_CONV && l->pin == 4)) continue;      /* comparators: any voltage is defined */
+        if (p->type == T_SOCKET3 || p->type == T_BLANK) continue;                                         /* what is plugged in is not this board's */
         if (n->floating) { if (now - n->float_since > US(250)) finding("no driver", "%s pin %d (%s): nothing drives this input", p->ref, l->pin, n->name); continue; }
         double il = l->il > 1 ? l->il : l->il * vc, ih = l->ih > 1 ? l->ih : l->ih * vc;
         if (!n->moving && n->v > il + 1e-3 && n->v < ih - 1e-3) {
             if (!n->bad_since) n->bad_since = now;
             else if (now - n->bad_since > US(250)) finding("undefined level", "%s pin %d (%s) stands at %.2f V, between %.2f and %.2f", p->ref, l->pin, n->name, n->v, il, ih);
         } else n->bad_since = 0;
-        if (n->v > vc + 0.35 && !(l->ih == 2.0 && n->v < 5.6)) finding("above the supply", "%s pin %d (%s) is at %.2f V, its supply at %.2f V", p->ref, l->pin, n->name, n->v, vc);
+        if (n->v > vc + 0.35 && !((l->ih == 2.0 || p->type == T_LVBUF) && n->v < 5.6)) finding("above the supply", "%s pin %d (%s) is at %.2f V, its supply at %.2f V", p->ref, l->pin, n->name, n->v, vc);
     }
 }
 static u64 last_step;

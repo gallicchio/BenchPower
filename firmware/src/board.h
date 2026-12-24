@@ -7,6 +7,7 @@ void board_start(void);
 void board_task(void);
 void board_reset(void);                             /* *RST */
 void board_wait_ms(uint32_t ms);                    /* everything goes on meanwhile */
+void board_heard(bool begins);                      /* a line has come, or has been done: :HOST:WATCH counts from the end of the last one */
 
 bool contact_set(int n, bool closed);               /* n: 0 to 7 */
 int contact_state(int n);

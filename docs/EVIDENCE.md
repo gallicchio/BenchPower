@@ -59,6 +59,6 @@ The table is in `PLAN.md` section 7. How it was made:
 - **The trip time of a monitor's alarm,** "about a millisecond": an estimate.
 - **The current a barrel connector carries,** "about 5 A": from memory.
 - **How many I2C addresses a TPS55288 or an INA226 offers:** from memory.
-- **Whether Raspberry Pi's `debugprobe` firmware builds for an RP2350:** from memory. *It does: built on 2026-12-23, `firmware/build.py --probe`.*
+- **Whether Raspberry Pi's `debugprobe` firmware builds for an RP2350:** from memory. *It builds (2026-12-23, `firmware/build.py --probe`), and as built it would have heard no board: run on the emulated chip on 2026-12-24 it read nothing over SWD, because an RP2350's pads have their inputs off after a reset. `firmware/boards/benchpower_probe.c` mends that; `firmware/emu/README.md`.*
 - **All costs:** estimates from the listed prices with assumed assembly fees and an assumed 35% duty, which is the figure Jason's earlier orders used.
 - **Nothing was tried on a bench.** The planning session ran on a computer that cannot reach the lab's network.

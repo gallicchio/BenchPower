@@ -25,6 +25,7 @@ bool hal_keep(const void *data, size_t n);      /* the settings' page of the fla
 void hal_kept(void *data, size_t n);
 
 void hal_write(const char *s, size_t n);        /* to the host; waits while the host is slow, gives up when it is gone */
+void hal_debug_write(const char *s, size_t n);  /* to the debug UART: 87 us a character, and nobody has to listen */
 bool hal_host(void);                            /* a PC has this board configured */
 const char *hal_serial(void);
 void hal_bootloader(void);                      /* does not return */

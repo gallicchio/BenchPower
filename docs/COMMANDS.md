@@ -1,6 +1,6 @@
 # BenchPower: the commands
 
-Over USB, as a serial port (any baud rate). A line ends with a newline and is at most 511 characters. **Every example here is run by a test** (`firmware/test/test_docs.py`) on the simulated board: `→` is the reply, `✗` the error that is queued, `...` something that varies, `#` a remark. Each section starts from `*RST`.
+Over USB, as a serial port (any baud rate), and on the debug UART ("The same commands without USB", below). A line ends with a newline and is at most 511 characters. **Every example here is run by a test** (`firmware/test/test_docs.py`) on the simulated board: `→` is the reply, `✗` the error that is queued, `...` something that varies, `#` a remark. Each section starts from `*RST`.
 
 - **Only queries (`?`) answer.** A command that fails, and a query that fails, says nothing: ask `:SYSTem:ERRor?`. A command that is refused changes nothing. One that a silent chip breaks off half way (-240, 101) leaves off what it was about, or everything.
 - Capitals are the short form: `:SUPP:VOLT`, `:SUPPly:VOLTage` and `supply:volt` are the same. The first colon may be left out.
@@ -202,7 +202,7 @@ When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIP
 | `BUTTON` | the all-off button |
 | `INPUT`, `RAIL5` | the whole unit over 21 A, or the 5 V rail over 10 A: everything goes off, in hardware |
 | `HOT` | the 5 V converter's thermistor over 90 C, the supplies' over 85 or the input's over 95: everything, contacts and Qwiic too, and nothing goes on until it is 10 C cooler. A thermistor that is broken counts as hot for what it watches. With all that the budget allows, in a room of 40 C, a model of the board stays under all three ([`sim/thermal.py`](../sim/thermal.py)); a fan can run from `OUT8` |
-| `HOST` | the PC went away, with `:HOST:LOST DROP` |
+| `HOST` | the PC went away, with `:HOST:LOST DROP`; or nobody sent a line for as long as `:HOST:WATCH` allows |
 | `UNPLUGGED` | a USB-C port was unlocked and its board was pulled out |
 | `LOST` | a chip stopped answering, or an outlet could not be read back whole after a restart. If it is one that holds an output, or an "off" that does not reach it, everything goes off by the hardware wire |
 
@@ -210,9 +210,36 @@ When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIP
 :HOST:LOST DROP                 # when the PC's 5 V is gone for 5 s: everything off. Kept without power
 :HOST:LOST?                     → DROP
 :HOST:LOST HOLD                 # as delivered: the outputs stay as they are
+:HOST:WATCH 30                  # 30 s without a line from anybody, and something on: everything off. 1 to 3600 s; kept without power
+:HOST:WATCH?                    → 30
+:HOST:WATCH 0                   # as delivered: no watch
 ```
 
+**A PC that hangs or sleeps keeps its 5 V on the cable,** so `:HOST:LOST DROP` never acts on it. The watch does. A program that sends any line (`*OPC?`) more often than the watch's time keeps
+the outputs; when it stops, they go off (`HOST`, error 102, and the stop holds).
+- It counts from the end of the last line, from the PC or the debug UART. A `CYCLe` of a minute does not run it out.
+- With nothing on (no outlet, no contact, no Qwiic power) it does nothing: a unit left alone has no stop to clear in the morning.
+- It goes on after a restart of the controller, and counts from there.
+
 **A restart of the controller changes no output.** The expanders keep them, and the firmware reads back what is on, with its limits, and says so (105). What it cannot read back goes off (`LOST`). It reads each converter twice and holds it against the voltage at the jack. The ceiling of a supply that is on is then the voltage it has, a USB-C port that was unlocked but off is locked, and the budget is the default. `*RST` switches everything off and sets the defaults.
+
+## The same commands without USB
+
+The three-pin socket marked `UART` beside the controller (J301: pin 1 into the board, pin 2 ground, pin 3 out of it, as Raspberry Pi's debug connector has them; 3.3 V, behind 4.7 k) takes the same lines
+at **115200 baud, 8 bits, no parity, 1 stop bit**, and answers there. It is for a board whose USB does not come up (the isolator, the first hub), and for a second program beside the PC's.
+The cable of a Raspberry Pi Debug Probe's `U` socket fits as it is. So does a cable from one of this board's own probes' `UART` sockets, and that way the PC stays isolated from the bench;
+a USB adapter in J301 joins the PC's ground to the bench's.
+
+```
+*IDN?                           → Gallicchio,BenchPower,...,...
+:SYSTem:ERRor?                  → 0,"No error"
+```
+
+- **Each side gets the answers to its own lines.** Everything else is one: the outlets, the stop, and the error queue, where `:SYSTem:ERRor?` from either side takes the oldest error away.
+- **Nothing holds the sender back** as USB does. The board does a line at a time and keeps 255 characters meanwhile: while a `CYCLe` or a `PULSe` runs, wait for its line's answer (end the line with `*OPC?`)
+  before sending more than that. Characters that are lost or damaged spoil their line: it is not done, and -360 says so.
+- **A plug that goes in may look like a character.** A second later that is forgotten, with a -360; a line sent after that is taken whole.
+- Nothing is echoed. An answer takes 87 us a character, and the other side waits meanwhile.
 
 ## The rest
 
@@ -230,7 +257,7 @@ When something goes off by itself, `:PORT?`, `:OUTPut?` and `:SUPPly?` say `TRIP
 ```
 
 `:SYSTem:BOOTloader` restarts into the USB bootloader, for new firmware; so does `picotool reboot -f -u`, and so does the unit itself after three hangs in a row. The outputs hold,
-and nothing watches the PC meanwhile; so with `:HOST:LOST DROP` everything goes off before the bootloader starts.
+and nothing watches the PC meanwhile; so with `:HOST:LOST DROP`, or with a watch, everything goes off before the bootloader starts.
 
 | Error | |
 |---|---|
@@ -239,4 +266,4 @@ and nothing watches the PC meanwhile; so with `:HOST:LOST DROP` everything goes 
 | 103 | more than the input, a rail or a supply can promise |
 | 104 | the interlock of a USB-C port |
 | 105 | the controller started again under outputs that were on |
-| -102 to -363 | SCPI's own: `-113` no such command, `-222` out of range, `-221` not now, `-240` a chip does not answer |
+| -102 to -363 | SCPI's own: `-113` no such command, `-222` out of range, `-221` not now, `-240` a chip does not answer, `-360` characters lost on the debug UART |

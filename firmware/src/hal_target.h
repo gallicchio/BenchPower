@@ -5,3 +5,4 @@
 void hal_init(void);
 void hal_watch(void);               /* from here on hal_poll() has to come round within HAL_WATCHDOG_MS */
 bool hal_reboot_asked(void);        /* over USB, by the reset interface */
+int hal_debug_get(void);            /* from the debug UART: a character; -1: none; -2, once: characters were lost or damaged on the way */

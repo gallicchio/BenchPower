@@ -23,6 +23,7 @@ TEST, FSRC = os.path.join(ROOT, "firmware", "test"), os.path.join(ROOT, "firmwar
 SRC = ["cpu.c", "chip.c", "usb.c", "board.c", "parts.c", "core.c", os.path.join(TEST, "board_model.c"), os.path.join(FSRC, "board_tables.c")]
 ELF = os.environ.get("BENCHPOWER_ELF", os.path.join(ROOT, "firmware", "build", "benchpower.elf"))
 TICKS = 12_000_000_000
+GPIO_PIN = [2, 3, 4, 5, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 40, 41, 42, 43]     # RP2354A in QFN-60, data sheet 1.2.1.1
 
 
 class Stopped(Exception):
@@ -41,6 +42,19 @@ def build():
     return so
 
 
+def frozen():
+    """A copy of the library as it is now, for a run of many processes: none of them builds it again, or meets it half built, when a source changes. Give
+    its name to them as BENCHPOWER_EMU_SO."""
+    import atexit
+    import shutil
+    import tempfile
+    f = tempfile.NamedTemporaryFile(suffix=".so", delete=False)
+    f.close()
+    shutil.copyfile(build(), f.name)
+    atexit.register(lambda: os.path.exists(f.name) and os.unlink(f.name))
+    return f.name
+
+
 def load():
     """A library of its own for every board: its state is in its variables."""
     import shutil
@@ -55,7 +69,8 @@ def load():
             ("emu_stiff", None, [i]), ("emu_run", i, [u64]), ("emu_now", u64, []), ("emu_volts", d, [i]), ("emu_find_net", i, [s]), ("emu_reg", ct.c_uint32, [i]), ("emu_instructions", u64, []),
             ("emu_finding", i, [i, s, s, p, p]), ("emu_usb_control", None, [s, s]), ("emu_usb_control_data", i, [p]), ("emu_usb_send", None, [s, i]), ("emu_usb_take", i, [p, i]), ("emu_usb_way", s, []),
             ("emu_part_level", i, [i, i, i]), ("emu_part_volts", d, [i, i, i]), ("emu_led_ns", d, [i]), ("chip_unmodelled", i, [i, p, p]), ("chip_hz", ct.c_uint32, [i]), ("chip_spi_hz", ct.c_uint32, [i]), ("chip_clock_out", d, []),
-            ("emu_push", None, [i, i]), ("emu_plug", None, [i, i]), ("emu_side", s, [s]), ("emu_bus_time", u64, [i, i]), ("emu_rd32", ct.c_uint32, [ct.c_uint32]), ("emu_wr32", None, [ct.c_uint32, ct.c_uint32])]:
+            ("emu_push", None, [i, i]), ("emu_plug", None, [i, i]), ("emu_term", i, [s, i, i, d]), ("emu_term_send", None, [s, s, i]), ("emu_term_take", i, [s, p, i]), ("emu_term_bit_ns", d, [s]), ("emu_term_low", None, [s, d]), ("chip_uart_baud", d, [i]), ("emu_usb_second", None, [i, i]), ("emu_usb_send2", None, [s, i]), ("emu_usb_got2", i, []), ("emu_usb_take2", i, [p, i]),
+            ("emu_swd", i, [s, i, i, d]), ("emu_swd_seen", d, [s, i]), ("emu_swd_word", ct.c_uint32, [s, i]), ("emu_blank_pin", None, [i, i]), ("emu_side", s, [s]), ("emu_bus_time", u64, [i, i]), ("emu_rd32", ct.c_uint32, [ct.c_uint32]), ("emu_wr32", None, [ct.c_uint32, ct.c_uint32])]:
         f = getattr(lib, name)
         f.restype, f.argtypes = res, args
     return lib
@@ -72,8 +87,10 @@ def elf_segments(path):
 
 
 class Emu:
-    def __init__(self, netlist=None, elf=ELF, boot_rom=False, blank=False, flip=0, start=True, pull=None):
+    def __init__(self, netlist=None, elf=ELF, boot_rom=False, blank=False, flip=0, start=True, pull=None, runs=None):
+        """runs: the RP2354A whose program this is, if not the controller's: a probe. The controller is then a chip with nothing in it."""
         self.nl = netlist or NL.Netlist()
+        self.runs, self.elf = runs, elf
         self.lib = load()
         self.lib.emu_init()
         ct.c_int.in_dll(self.lib, "chip_boot_rom").value = int(boot_rom)
@@ -132,7 +149,9 @@ class Emu:
         self.stiff(nl.pins[nl.of(NL.USBC)[0]].get("A4"), res, set())
         self.parts, n_parts = {}, 0
         chips = nl.of(NL.CHIP)
-        order = [(k, r) for k in range(1, 27) if k not in (NL.PROBE,) for r in (chips[:1] if k == NL.CHIP else self.leds() if k == NL.LED else nl.of(k))] + [(NL.PROBE, r) for r in chips[1:]]
+        me = self.runs or chips[0]
+        order = [(k, r) for k in range(1, 29) if k not in (NL.PROBE,) for r in ([me] if k == NL.CHIP else self.leds() if k == NL.LED else nl.of(k))]
+        order += [(NL.PROBE, r) for r in chips[1:] if r != me] + [(NL.BLANK, r) for r in chips[:1] if r != me]
         for kind, r in order:
             n = nl.kind(r)[1]
             names = n if isinstance(n, list) else [str(k) for k in range(n + 1)]
@@ -207,7 +226,7 @@ class Emu:
 
     def where(self):
         pcs = [self.lib.emu_reg(15), self.lib.emu_reg(14)]
-        r = subprocess.run(["/usr/bin/arm-none-eabi-addr2line", "-f", "-s", "-p", "-e", ELF, *("%x" % p for p in pcs)], capture_output=True, text=True)
+        r = subprocess.run(["/usr/bin/arm-none-eabi-addr2line", "-f", "-s", "-p", "-e", self.elf, *("%x" % p for p in pcs)], capture_output=True, text=True)
         return " [%s]" % "; called from ".join(r.stdout.split("\n")[:2])
 
     def until(self, what, seconds, step=0.0002):
@@ -271,6 +290,8 @@ class Emu:
             self.tag = 0
             return
         cdc = next(i for i in self.interfaces if i["class"][0] == 10)
+        for dap in (i for i in self.interfaces if i["class"][0] == 255 and i["in"] and i["out"]):      # a probe's CMSIS-DAP, version 2
+            self.lib.emu_usb_second(dap["in"][0][0], dap["out"][0][0])
         ctl = next(i for i in self.interfaces if i["class"][:2] == (2, 2))
         self.cdc = ctl["number"]
         self.lib.emu_usb_endpoints(cdc["in"][0][0], cdc["out"][0][0], ctl["in"][0][0])
@@ -323,8 +344,8 @@ class Emu:
         self.lib.emu_plug(1, flip)
 
     # ---- the serial port
-    def send(self, line):
-        data = line.encode() + b"\n"
+    def send(self, line, end="\n"):
+        data = (line + end).encode()
         self.lib.emu_usb_send(data, len(data))
 
     def more(self):
@@ -358,6 +379,37 @@ class Emu:
     def ask(self, line, seconds=20):
         self.send(line)
         return self.line(seconds)
+
+    # ---- what is plugged into a three-pin socket
+    def socket_at(self, chip, gpio):
+        """The socket, and its pin, that a GPIO of a chip comes to: on the same net, or through one resistor or one buffer."""
+        nl, net = self.nl, self.nl.pins[chip][str(GPIO_PIN[gpio])]
+        nets = {net}
+        for r, p in nl.at.get(net, ()):
+            if re.match(r"R\d", r):
+                nets.add(nl.pins[r]["2" if p == "1" else "1"])
+            elif nl.kind(r)[0] == NL.LVBUF and p == "4":
+                nets.add(nl.pins[r]["2"])
+        for n in nets:
+            for r, p in nl.at.get(n, ()):
+                if nl.kind(r)[0] == NL.SOCKET3 and p in "123":
+                    return r, int(p)
+        raise AssertionError("GPIO %d of %s comes to no socket" % (gpio, chip))
+
+    def terminal(self, baud=115200.0, chip=None, tx=28, rx=29):
+        """A serial terminal in the socket of a chip's UART (the controller's debug UART, if nothing else is said). Returns the socket."""
+        chip = chip or self.nl.of(NL.CHIP)[0]
+        (a, hears), (b, sends) = self.socket_at(chip, tx), self.socket_at(chip, rx)
+        assert a == b, "the UART's two wires come to two sockets, %s and %s" % (a, b)
+        assert self.lib.emu_term(a.encode(), sends, hears, baud)
+        return a
+
+    def term_send(self, ref, data):
+        self.lib.emu_term_send(ref.encode(), data, len(data))
+
+    def term_take(self, ref):
+        b = (ct.c_ubyte * 65536)()
+        return bytes(b[:self.lib.emu_term_take(ref.encode(), b, 65536)])
 
     # ---- looking
     def volts(self, net):

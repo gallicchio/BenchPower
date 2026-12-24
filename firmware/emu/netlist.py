@@ -11,15 +11,15 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from sexp import kid, kids, parse, val                                  # noqa: E402
 
-CHIP, PROBE, EXP, EXP9539, MON, FUSE, CONV, DATA, ADC, MUX, BUFFER, LED, BUCK5, BUCK3, HOTSWAP, LIMIT, ISO, HUB, CONTACT, NTC, BUTTON, USBC, USBA, INPUTS, QWIIC, XTAL = range(1, 27)
+CHIP, PROBE, EXP, EXP9539, MON, FUSE, CONV, DATA, ADC, MUX, BUFFER, LED, BUCK5, BUCK3, HOTSWAP, LIMIT, ISO, HUB, CONTACT, NTC, BUTTON, USBC, USBA, INPUTS, QWIIC, XTAL, SOCKET3, LVBUF, BLANK = range(1, 30)
 USB_PINS = ["", "A4", "A9", "B4", "B9", "A5", "B5", "A6", "B6", "A7", "B7"]
 BALLS = ["", "A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"]
 KIND = [(r"RP2354A", CHIP, 61), (r"TCA6416A", EXP, 25), (r"TCA9539", EXP9539, 24), (r"INA226", MON, 10), (r"TPS259474L", FUSE, 10), (r"TPS55288", CONV, 26), (r"TS5USBC402", DATA, BALLS),
         (r"ADS131M08", ADC, 32), (r"74HC4067", MUX, 24), (r"SN74AHCT1G125", BUFFER, 5), (r"WS2812B-2020", LED, 4), (r"TPS56A37", BUCK5, 10), (r"TPS62933P", BUCK3, 8), (r"LM74800", HOTSWAP, 13),
         (r"TPS2553", LIMIT, 6), (r"ADuM3165", ISO, 20), (r"USB2514B", HUB, 37), (r"GAQY212GS", CONTACT, 4), (r"10k NTC", NTC, 2), (r"button", BUTTON, 2), (r"USB-C", USBC, USB_PINS), (r"USB-A", USBA, 5),
-        (r"2x8", INPUTS, 16), (r"Qwiic", QWIIC, 4), (r"\d+MHz", XTAL, 4)]
-# known, and nothing that a level at a pin depends on: clamps, the power stages' transistors, plain sockets, and what is only on the probes
-PLAIN = r"PESD24VF1BL|SMBJ15A|SMBJ24CA|SMF20A|SRV05-4|SS34|USBLC6-2SC6|BZT52C12|AON7544|BSC014N04LS|5\.08 2P|5\.5x2\.1|SH 1x3|XT60|SN74LV1T34"
+        (r"2x8", INPUTS, 16), (r"Qwiic", QWIIC, 4), (r"\d+MHz", XTAL, 4), (r"SH 1x3", SOCKET3, ["", "1", "2", "3", "MP"]), (r"SN74LV1T34", LVBUF, 5)]
+# known, and nothing that a level at a pin depends on: clamps, the power stages' transistors, plain sockets
+PLAIN = r"PESD24VF1BL|SMBJ15A|SMBJ24CA|SMF20A|SRV05-4|SS34|USBLC6-2SC6|BZT52C12|AON7544|BSC014N04LS|5\.08 2P|5\.5x2\.1|XT60"
 SUPPLY_OUT = {HOTSWAP: (2, 9, 10), BUCK5: (6,), BUCK3: (5,), LIMIT: (6,), ISO: (3,), CONV: (13, 19), FUSE: (6,), CHIP: (48,)}      # the pins that make a supply
 
 

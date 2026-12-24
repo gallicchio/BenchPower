@@ -24,6 +24,7 @@ enum {
     E_PROTECTED = -258,
     E_SELFTEST = -330,
     E_QUEUE = -350,
+    E_COMM = -360,            /* characters of a line were lost or damaged on the debug UART */
     E_OVERRUN = -363,         /* a line too long */
     /* the board's own refusals are positive, as SCPI asks of device-specific errors */
     E_TRIPPED = 101,          /* an outlet was switched off by its own current limit */

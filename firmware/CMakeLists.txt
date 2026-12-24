@@ -45,6 +45,7 @@ target_link_libraries(benchpower
     hardware_i2c
     hardware_pio
     hardware_spi
+    hardware_uart
     hardware_watchdog
     tinyusb_device
 )

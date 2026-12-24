@@ -14135,7 +14135,7 @@
 		)
 		(comp
 			(ref "R359")
-			(value "100k")
+			(value "10k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -14783,7 +14783,7 @@
 		)
 		(comp
 			(ref "R409")
-			(value "100k")
+			(value "10k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field

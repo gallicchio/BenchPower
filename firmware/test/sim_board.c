@@ -1,7 +1,7 @@
 /* sim_board.c: hal.h on a PC, and board_model.c behind it. The firmware's core runs here as a program of this computer: quick, and good for what it decides.
  * What it does with the RP2350 itself is proved in ../emu.
  *
- *     benchpower-sim          the first line names a pseudo-terminal: the board's serial port. Commands on standard input
+ *     benchpower-sim          the first line names two pseudo-terminals: the board's serial port, and its debug UART. Commands on standard input
  *                             change what is connected and what is broken: `help` */
 #define _GNU_SOURCE
 #include <fcntl.h>
@@ -56,7 +56,13 @@ void front_run(uint32_t us, bool firmware)
 }
 void front_restart(void) { board_start(); }
 void front_host(bool there) { (void)there; }
-int front_side(const char *line) { (void)line; return 0; }
+int front_side(const char *line)
+{
+    if (strcmp(line, "uart damage"))
+        return 0;
+    commands_spoilt(FROM_DEBUG);                        /* what hal_rp2350.c says when a character has no stop bit, or more came than it could keep */
+    return 1;
+}
 
 /* ---- the buses */
 bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
@@ -141,16 +147,23 @@ bool hal_keep(const void *d, size_t n)
 }
 void hal_kept(void *d, size_t n) { memcpy(d, page, n); }
 void hal_poll(void) { hal_delay_us(50); }
-static int tty = -1;
-void hal_write(const char *s, size_t n)
+static int tty = -1, uart = -1;
+static void to_port(int fd, const char *s, size_t n)
 {
     while (n) {
-        ssize_t k = write(tty, s, n);
+        ssize_t k = write(fd, s, n);
         if (k > 0)
             s += k, n -= (size_t)k;
         else
             usleep(500);
     }
+}
+void hal_write(const char *s, size_t n) { to_port(tty, s, n); }
+void hal_debug_write(const char *s, size_t n)
+{
+    skipped += 87 * n;                                  /* 115200 baud */
+    look();
+    to_port(uart, s, n);
 }
 bool hal_host(void) { return model_host(); }
 const char *hal_serial(void) { return "SIM0000000000001"; }
@@ -158,8 +171,8 @@ void hal_bootloader(void) { printf("{\"bootloader\": true}\n"); exit(0); }
 
 int main(int argc, char **argv)
 {
-    int slave;
-    char name[64], text[300];
+    int slave, slave2;
+    char name[64], name2[64], text[300];
     struct termios raw;
     (void)argv;
     if (argc > 1) {
@@ -170,24 +183,26 @@ int main(int argc, char **argv)
     model_start();
     adc_clock(ADC_CLOCK_HZ);
     cfmakeraw(memset(&raw, 0, sizeof raw));
-    if (openpty(&tty, &slave, name, &raw, NULL))
+    if (openpty(&tty, &slave, name, &raw, NULL) || openpty(&uart, &slave2, name2, &raw, NULL))
         return 2;
     fcntl(tty, F_SETFL, fcntl(tty, F_GETFL) | O_NONBLOCK);
+    fcntl(uart, F_SETFL, fcntl(uart, F_GETFL) | O_NONBLOCK);
     board_start();
-    printf("{\"pty\": \"%s\"}\n", name);
+    printf("{\"pty\": \"%s\", \"uart\": \"%s\"}\n", name, name2);
     fflush(stdout);
     unsigned have = 0;
     for (;;) {
-        struct pollfd p[2] = {{tty, POLLIN, 0}, {0, POLLIN, 0}};
-        poll(p, 2, 1);
-        if (p[0].revents & POLLIN) {
-            char b[256];
-            ssize_t k = read(tty, b, sizeof b);
-            in_command = true;
-            for (ssize_t i = 0; i < k; i++)
-                commands_char(b[i]);
-            in_command = false;
-        }
+        struct pollfd p[3] = {{tty, POLLIN, 0}, {0, POLLIN, 0}, {uart, POLLIN, 0}};
+        poll(p, 3, 1);
+        for (int from = 0; from < 2; from++)
+            if (p[from ? 2 : 0].revents & POLLIN) {
+                char b[256];
+                ssize_t k = read(from ? uart : tty, b, sizeof b);
+                in_command = true;
+                for (ssize_t i = 0; i < k; i++)
+                    commands_char((unsigned)from, b[i]);
+                in_command = false;
+            }
         while (p[1].revents) {
             char c;
             if (read(0, &c, 1) != 1)

@@ -18,7 +18,7 @@ struct part {
     void *s;
 };
 enum { T_CHIP = 1, T_PROBE, T_EXP, T_EXP9539, T_MON, T_FUSE, T_CONV, T_DATA, T_ADC, T_MUX, T_BUFFER, T_LED, T_BUCK5, T_BUCK3, T_HOTSWAP, T_LIMIT, T_ISO, T_HUB, T_CONTACT, T_NTC,
-       T_BUTTON, T_USBC, T_USBA, T_INPUTS, T_QWIIC, T_XTAL, N_KIND };
+       T_BUTTON, T_USBC, T_USBA, T_INPUTS, T_QWIIC, T_XTAL, T_SOCKET3, T_LVBUF, T_BLANK, N_KIND };
 
 void pin_drive(part *p, int pin, double v, double r);   /* r <= 0: lets go */
 void pin_listen(part *p, int pin, double il, double ih, pin_fn fn);     /* thresholds as fractions of its supply, or volts if above 1 */

@@ -63,7 +63,7 @@ BOM changed in one resistor's value.
 | F6 | minor | With the controller in reset, blank or in its boot ROM, its pad's pull-down left the all-off wire at 0.78 of the supply at the worst; the expanders ask 0.7 | R313 is 3.4 k: 0.91. A value already on the board; nothing moved |
 | F7 | minor | The controller's low level on I2C was guaranteed to 0.41 V, the TPS55288 asks 0.4 | The four pads drive 12 mA: 0.14 V at the most |
 | F8 | minor | `:HUB:RESet` let a hub wake with boards on its data lines, which it reads as straps: both high switches that port off | The hub's four switches are open round its reset. The simulated board counts ports that were connected as a hub woke; two planted faults |
-| F9 | minor | Nothing watches a PC that hangs or sleeps with its 5 V still there | **Open, for the owner:** a timer that the PC must feed (`:HOST:WATCH seconds`). Not added without being asked: it is a feature |
+| F9 | minor | Nothing watches a PC that hangs or sleeps with its 5 V still there | Added 2026-12-24, when the owner asked for the firmware to be written out: `:HOST:WATCH seconds`, a timer that every line feeds. **Off as delivered,** so nothing changes for a program that does not set it |
 | F10 | minor | `*TST?` took the 5 V rail from 4.9 V; a good board can read 4.79 V, because the ADC's reference is the 3.3 V rail | 4.7 V |
 | F11 | minor | A probe's three wires stay at 3.3 V on a board that is switched off | Said in `docs/COMMANDS.md` |
 | F12 | minor | Every monitor reads its own bleeder, 1 to 4 mA | Said in `docs/COMMANDS.md`, with the figure to take off |
@@ -72,8 +72,18 @@ BOM changed in one resistor's value.
 | F15 | note | `gen/design.py` took the ceramics at half for the inrush where they are whole, and gave the buck's crossover for the boost | Corrected: 0.22 A at the most of the 0.42 A that the MOSFET bears for ever, for a quarter of a second; the check asks for 0.6 of it now; the comment says which mode |
 | F16 | note | The isolator's crystal runs 25 to 150 ppm fast, by its sheet's own recipe | Left; the bring-up says where to measure it and what to change |
 | F17 | note | 12 V for the outputs passes one 9.5 mm corridor of the inner plane | Left: 0.15 W there at 20 A |
-| F18 | note | One way in: with the isolator or hub 0 dead a good board cannot be talked to | **Open, for the owner:** the same commands on the debug UART. The bring-up now says how to tell, and that J300 loads the controller regardless |
+| F18 | note | One way in: with the isolator or hub 0 dead a good board cannot be talked to | Added 2026-12-24: the same commands on the debug UART (J301, 115200 baud), tested at the emulated chip's pins. The bring-up says how to tell, and that J300 loads the controller regardless |
 | after it | minor | **Found while fixing F6,** by the button sweep on the emulated board at another step: the button coming down in the middle of a converter's status byte takes its enable away, the rest of the byte reads as ones, and the firmware said "SUP1: more than 22 V stood on its output" beside the button's own error. One press in 160 | Fixed: nothing of a converter's answer is believed if the stop is down after it. The simulator can press the button inside that read (`press status`), with a test and its planted fault. And F6's faster wire needed the simulated board's step made finer and the firmware's wait tried on a slower wire, or two planted faults went unnoticed |
+
+### After the reviews: found by running the probes' program (2026-12-24)
+
+No reviewer's findings, but they changed the circuit, so they are listed here. Raspberry Pi's debugprobe had run on nothing; on the emulated chip at U350's
+pins (`firmware/emu/README.md`) it showed two faults that every review had passed, mine included.
+
+| # | Severity | Finding | Done |
+|---|---|---|---|
+| P1 | major | The probes could not debug anything. debugprobe never switches on the input of the pin that reads SWDIO back; an RP2040's pads have it on after a reset, an RP2350's do not | `firmware/boards/benchpower_probe.c`, added to debugprobe's build. A test builds the program without it and asks that the session fails |
+| P2 | minor | SWDIO stood at 0.9 to 1.75 V at the buffers U351 and U401 whenever no debugger was connected: the probe's own pad pulls down with 36 to 113 k, against a pull-up of 100 k | R359 and R409 are 10 k: values only, nothing moved. The emulated board now has the probes' pads, and the suite fails with 100 k |
 
 ### The whole board, by Kimi K3.1 Pro (2026-12-23)
 

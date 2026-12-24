@@ -3,6 +3,7 @@ left out, one a board. First rules.py looks at the netlist; what it does not see
 listed, and has to be made visible or put into HARMLESS with its reason.
 
     python3 cuts.py [--jobs 10] [--part K/N] [NAME ...]     NAME: only cuts whose name holds it. Results go to ../../build/emu/cuts.json"""
+import subprocess
 import argparse
 import json
 import multiprocessing as mp
@@ -55,6 +56,8 @@ def one(c):
         return "%s %s" % (kind, what), c[2], "rule: " + r[0], round(time.time() - t, 1)
     try:
         d = differ(good, answers(nl))
+    except (subprocess.CalledProcessError, OSError):                    # the emulator was not built, or a file is gone: that says nothing about the cut
+        raise
     except Exception as e:                                              # noqa: BLE001  the emulator itself gives up: noticed, and worth a look
         d = "the emulator: %s: %s" % (type(e).__name__, str(e)[:200])
     return "%s %s" % (kind, what), c[2], d, round(time.time() - t, 1)
@@ -76,7 +79,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     from walk import answers, differ
     import emu
-    emu.build()
+    os.environ["BENCHPOWER_EMU_SO"] = emu.frozen()                     # the workers' library stays as it is while the sources are worked on
     g = answers()
     assert differ(g, answers()) is None, "two good boards answer differently: " + differ(g, answers())
     assert "it stopped" not in dict(g), g[-1]
