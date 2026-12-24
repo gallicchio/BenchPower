@@ -499,3 +499,15 @@ at every release. The impedance table has a check of its own: it fails if anothe
 
 **Both are mended, and the mended files are not committed.** The driver now drops late replies before it asks again, and what switches off is sent before that, even if the unit no longer answers. 18 tests pass on the
 firmware's simulator, 15 of them on a stand-in, and each of six planted faults is caught. The commit and the push wait for Jason.
+
+
+## Prompt 19 (2026-12-24, about 15:47)
+
+(To the question whether to commit the three corrected driver files in lab-instrument-control and push them to GitHub.)
+
+> Yes
+
+## Response 19 2026-12-24 15:47 - 15:51 Claude Opus 5.6
+
+**The mended driver is committed in lab-instrument-control (f80cdff), but not pushed.** GitHub asks for the SSH key, and the agent that held it for this session is gone, so the push needs Jason's own terminal:
+`git -C ~/mudd/lab-instrument-control push`. Until then GitHub has the version with the two faults. The tests passed again on the files just before the commit: 18 on the firmware's simulator, 15 of them on a stand-in.
