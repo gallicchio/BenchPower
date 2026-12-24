@@ -1,0 +1,14 @@
+copper: ['F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu']
+layers (name, type, thickness mm):
+('F.Cu', 'copper', 0.035)
+('dielectric 1', 'prepreg', 0.2104)
+('In1.Cu', 'copper', 0.0152)
+('dielectric 2', 'core', 0.4)
+('In2.Cu', 'copper', 0.0152)
+('dielectric 3', 'prepreg', 0.2028)
+('In3.Cu', 'copper', 0.0152)
+('dielectric 4', 'core', 0.4)
+('In4.Cu', 'copper', 0.0152)
+('dielectric 5', 'prepreg', 0.2104)
+('B.Cu', 'copper', 0.035)
+finish: ENIG

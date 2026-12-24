@@ -1,0 +1,28 @@
+0.5 A: Rp including series = 36.2000 kohm
+  rail 3.2010 V, Rd 4.59 kohm: CC 0.3409 V; open 2.3888 V
+  rail 3.3990 V, Rd 4.59 kohm: CC 0.3620 V; open 2.5366 V
+  rail 3.3000 V, Rd 5.10 kohm: CC 0.3844 V; open 2.4627 V
+  rail 3.2010 V, Rd 5.61 kohm: CC 0.4039 V; open 2.3888 V
+  rail 3.3990 V, Rd 5.61 kohm: CC 0.4288 V; open 2.5366 V
+  Ra 0.8 kohm: CC 0.0694 V
+  Ra 1.0 kohm: CC 0.0862 V
+  Ra 1.2 kohm: CC 0.1027 V
+1.5 A: Rp including series = 11.9652 kohm
+  rail 3.2010 V, Rd 4.59 kohm: CC 0.8533 V; open 2.9162 V
+  rail 3.3990 V, Rd 4.59 kohm: CC 0.9061 V; open 3.0966 V
+  rail 3.3000 V, Rd 5.10 kohm: CC 0.9467 V; open 3.0064 V
+  rail 3.2010 V, Rd 5.61 kohm: CC 0.9793 V; open 2.9162 V
+  rail 3.3990 V, Rd 5.61 kohm: CC 1.0398 V; open 3.0966 V
+  Ra 0.8 kohm: CC 0.2022 V
+  Ra 1.0 kohm: CC 0.2485 V
+  Ra 1.2 kohm: CC 0.2934 V
+3 A: Rp including series = 4.7219 kohm
+  rail 3.2010 V, Rd 4.59 kohm: CC 1.5493 V; open 3.1223 V
+  rail 3.3990 V, Rd 4.59 kohm: CC 1.6452 V; open 3.3154 V
+  rail 3.3000 V, Rd 5.10 kohm: CC 1.6820 V; open 3.2188 V
+  rail 3.2010 V, Rd 5.61 kohm: CC 1.7056 V; open 3.1223 V
+  rail 3.3990 V, Rd 5.61 kohm: CC 1.8111 V; open 3.3154 V
+  Ra 0.8 kohm: CC 0.4716 V
+  Ra 1.0 kohm: CC 0.5687 V
+  Ra 1.2 kohm: CC 0.6592 V
+Jack RC: tau=0.103400 s; 20 V after 0.4 s=0.4178 V; to 5.52 V=0.1331 s

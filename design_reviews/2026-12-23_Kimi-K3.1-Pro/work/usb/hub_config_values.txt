@@ -1,0 +1,74 @@
+
+ H0 U120
+RBIAS H0_RB [('R120', '12k'), ('U120', 'USB2514B')]
+NON_REM0 H0_NR0 [('R121', '47k'), ('U120', 'USB2514B')]
+NON_REM1 H0_NR1 [('R122', '47k'), ('U120', 'USB2514B')]
+CFG_SEL0 H0_CS0 [('R123', '47k'), ('U120', 'USB2514B')]
+CFG_SEL1 H0_CS1 [('R124', '47k'), ('U120', 'USB2514B')]
+CRFILT H0_CR [('C120', '100n'), ('U120', 'USB2514B')]
+PLLFILT H0_PLL [('C121', '100n'), ('U120', 'USB2514B')]
+XTALIN H0_XI [('C129', '15p'), ('U120', 'USB2514B'), ('Y120', '24MHz')]
+XTALOUT H0_XO [('C130', '15p'), ('U120', 'USB2514B'), ('Y120', '24MHz')]
+reset {'net': 'PG_3V3', 'function': 'RESET_N'} vbus_det {'net': 'HOST_PRESENT', 'function': 'VBUS_DET'}
+3V3 capacitors [('C1203', '100n'), ('C1205', '100n')]
+
+ HS U140
+RBIAS HS_RB [('R144', '12k'), ('U140', 'USB2514B')]
+NON_REM0 HS_NR0 [('R145', '47k'), ('U140', 'USB2514B')]
+NON_REM1 HS_NR1 [('R146', '47k'), ('U140', 'USB2514B')]
+CFG_SEL0 HS_CS0 [('R147', '47k'), ('U140', 'USB2514B')]
+CFG_SEL1 HS_CS1 [('R148', '47k'), ('U140', 'USB2514B')]
+CRFILT HS_CR [('C140', '100n'), ('U140', 'USB2514B')]
+PLLFILT HS_PLL [('C141', '100n'), ('U140', 'USB2514B')]
+XTALIN HS_XI [('C149', '15p'), ('U140', 'USB2514B'), ('Y140', '24MHz')]
+XTALOUT HS_XO [('C150', '15p'), ('U140', 'USB2514B'), ('Y140', '24MHz')]
+reset {'net': 'PG_3V3', 'function': 'RESET_N'} vbus_det {'net': '3V3', 'function': 'VBUS_DET'}
+3V3 capacitors [('C1403', '100n'), ('C1405', '100n')]
+
+ HA U160
+RBIAS HA_RB [('R160', '12k'), ('U160', 'USB2514B')]
+NON_REM0 HA_NR0 [('R161', '47k'), ('U160', 'USB2514B')]
+NON_REM1 HA_NR1 [('R162', '47k'), ('U160', 'USB2514B')]
+CFG_SEL0 HA_CS0 [('R163', '47k'), ('U160', 'USB2514B')]
+CFG_SEL1 HA_CS1 [('R164', '47k'), ('U160', 'USB2514B')]
+CRFILT HA_CR [('C160', '100n'), ('U160', 'USB2514B')]
+PLLFILT HA_PLL [('C161', '100n'), ('U160', 'USB2514B')]
+XTALIN HA_XI [('C169', '15p'), ('U160', 'USB2514B'), ('Y160', '24MHz')]
+XTALOUT HA_XO [('C170', '15p'), ('U160', 'USB2514B'), ('Y160', '24MHz')]
+reset {'net': 'HUBA_RST_N', 'function': 'RESET_N'} vbus_det {'net': '3V3', 'function': 'VBUS_DET'}
+3V3 capacitors [('C1606', '100n'), ('C1608', '100n')]
+
+ HC U180
+RBIAS HC_RB [('R180', '12k'), ('U180', 'USB2514B')]
+NON_REM0 HC_NR0 [('R181', '47k'), ('U180', 'USB2514B')]
+NON_REM1 HC_NR1 [('R182', '47k'), ('U180', 'USB2514B')]
+CFG_SEL0 HC_CS0 [('R183', '47k'), ('U180', 'USB2514B')]
+CFG_SEL1 HC_CS1 [('R184', '47k'), ('U180', 'USB2514B')]
+CRFILT HC_CR [('C180', '100n'), ('U180', 'USB2514B')]
+PLLFILT HC_PLL [('C181', '100n'), ('U180', 'USB2514B')]
+XTALIN HC_XI [('C189', '15p'), ('U180', 'USB2514B'), ('Y180', '24MHz')]
+XTALOUT HC_XO [('C190', '15p'), ('U180', 'USB2514B'), ('Y180', '24MHz')]
+reset {'net': 'HUBC_RST_N', 'function': 'RESET_N'} vbus_det {'net': '3V3', 'function': 'VBUS_DET'}
+3V3 capacitors [('C1806', '100n'), ('C1808', '100n')]
+
+ PG_3V3 [('R198', '1', '47k'), ('R199', '1', '47k'), ('R264', '2', '6k8'), ('U120', '26', 'USB2514B'), ('U140', '26', 'USB2514B'), ('U220', '7', 'TPS62933P')]
+
+ HUBA_RST_N [('R198', '2', '47k'), ('U160', '26', 'USB2514B'), ('U500', '16', 'TCA6416A')]
+
+ HUBC_RST_N [('R199', '2', '47k'), ('U180', '26', 'USB2514B'), ('U500', '17', 'TCA6416A')]
+
+ HOST_PRESENT [('U100', '14', 'ADuM3165'), ('U120', '27', 'USB2514B'), ('U300', '32', 'RP2354A')]
+
+ PC_VDD1 [('C102', '1', '100n'), ('U100', '3', 'ADuM3165')]
+
+ PC_XI [('C103', '1', '8p2'), ('U100', '5', 'ADuM3165'), ('Y100', '1', '24MHz')]
+
+ PC_XO [('C104', '1', '8p2'), ('U100', '6', 'ADuM3165'), ('Y100', '3', '24MHz')]
+
+ HS_OFF3P [('R140', '2', '10k'), ('U140', '7', 'USB2514B')]
+
+ HS_OFF3N [('R141', '2', '10k'), ('U140', '6', 'USB2514B')]
+
+ HS_OFF4P [('R142', '2', '10k'), ('U140', '9', 'USB2514B')]
+
+ HS_OFF4N [('R143', '2', '10k'), ('U140', '8', 'USB2514B')]

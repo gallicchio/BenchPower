@@ -1,0 +1,104 @@
+
+===== FIR-1: failed live CC write, restored before audit, then detach =====
+HOST > :SUPPly:CEILing 1,20
+HOST > :SUPPly:VOLTage 1,9
+HOST > :SUPPly:CURRent 1,1
+HOST > :SUPPly 1 ON
+HOST > :PORT:SOURce 5,SUPPly
+FAULT> cc 5 B 5100
+HOST > :PORT:UNLock 5,ON
+HOST > :PORT 5 ON
+FAULT> skip 200
+HOST > :PORT:UNLock? 5
+SIM  < ON
+HOST > :PORT:ATTached? 5
+SIM  < B
+STATE  attached before fault: USB5=[9.005, 0.0] fed=1 unlock=ON attached=B
+HOST > :PORT:CC? 5
+SIM  < 0.5
+HOST > :PORT:LEVels? 5
+SIM  < 0.00,0.00,2.46,0.38
+EVIDENCE actual CC voltage with 0.5 A offer: 0.00,0.00,2.46,0.38
+FAULT> dead A 0x21
+HOST > :PORT:CC 5,3   (expected to fail with no reply)
+HOST > :SYSTem:ERRor?
+SIM  < -240,"Hardware error; USB5: the expander does not answer"
+FAULT> dead ok
+FAULT> bus restored immediately, before the next expander audit
+HOST > :PORT:CC? 5
+SIM  < 3.0
+HOST > :PORT:UNLock? 5
+SIM  < ON
+HOST > :PORT:ATTached? 5
+SIM  < A
+STATE  same Rd after failed write and bus restore: USB5=[9.005, 0.0] fed=1 unlock=ON attached=A
+HOST > :PORT:LEVels? 5
+SIM  < 0.00,0.00,2.46,0.38
+EVIDENCE software says 3 A; actual CC voltage is still the 0.5 A level: 0.00,0.00,2.46,0.38
+FAULT> cc 5 B 0
+FAULT> skip 150
+STATE  after Rd removal: USB5=[9.005, 0.0] fed=1
+HOST > :PORT? 5
+SIM  < ON
+HOST > :PORT:UNLock? 5
+SIM  < ON
+HOST > :PORT:CC? 5
+SIM  < 3.0
+FIR-1 REPRODUCED: high VBUS remains ON after Rd removal; software offer/state diverged from hardware
+HOST > :OFF
+
+===== FIR-2: full simulated bring-up with an early all_off failure =====
+FAULT> back OUT6 1.5
+Who it is, and its own rails (itself)
+    The PC's USB cable; the firmware loaded (picotool, or the BOOT button held while RUN is pressed).
+    9 checks, 0 failed
+Everything off is off (all_off)
+    The same.
+  FAIL OUT6: 1.500 V, 0.0000 A
+    20 checks, 1 failed
+Each outlet alone (each_alone)
+    The same: nothing on any outlet.
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL V at OUT6 0.6 s after (its capacitors empty through 4.7 k): 1.5 (0 to 0.5)
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+  FAIL nothing else is on: OUT6
+    80 checks, 20 failed
+Each outlet with a load (each_loaded)
+    The 10 ohm load, moved from outlet to outlet: every light is white where it is wanted next. No key to press.
+    60 checks, 0 failed
+A short circuit (short)
+    A plug with its two wires joined: on USB1, USB5, OUT1 and OUT8 in turn.
+    8 checks, 0 failed
+USB-C: which way round, and what is offered (usb_c)
+    A USB-C cable with a board or a 5.1 k plug on USB5 to USB8, each way round.
+    12 checks, 0 failed
+A supply on a USB-C port, and its lock (supply_to_port)
+    Nothing on USB5 to USB8, or on the supplies' jacks.
+    16 checks, 0 failed
+The lock itself (lock)
+    The same: nothing on USB5 to USB8, or on the supplies' jacks.
+    8 checks, 0 failed
+The voltage inputs (inputs)
+    One wire on SUP1's screw terminal (15 V, 0.1 A). It goes from input 1 to input 16 in turn, half a second on each; the others stay open. No key to press.
+    49 checks, 0 failed
+The button (button)
+    A finger on the red button.
+    6 checks, 0 failed
+BRINGUP failed steps: all_off,each_alone
+FIR-2 REPRODUCED: all_off failed, then each_alone and subsequent steps still ran

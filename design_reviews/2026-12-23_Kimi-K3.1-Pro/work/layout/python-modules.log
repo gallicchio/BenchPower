@@ -1,0 +1,5 @@
+pcbnew ModuleNotFoundError No module named 'pcbnew'
+sexpdata ModuleNotFoundError No module named 'sexpdata'
+shapely ModuleNotFoundError No module named 'shapely'
+fitz ModuleNotFoundError No module named 'fitz'
+PIL OK 12.1.1

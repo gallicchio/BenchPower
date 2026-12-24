@@ -1,0 +1,1484 @@
+{
+  "checks": {
+    "BOM and upload CPL designator sets": true,
+    "Native and upload CPL designator sets": true,
+    "Assembly side": true,
+    "CPL numeric positions sane": true,
+    "Every BOM code has a cached manufacturer record": true,
+    "ZIP exactly matches newly exported gerbers": true,
+    "Required fabrication files": true,
+    "Gerber job board identity": true,
+    "Release artifact present: CODE_CHECK.txt": true,
+    "Release artifact present: FOOTPRINT_CHECK.txt": true,
+    "Release artifact present: PLACEMENT_CHECKS.txt": true,
+    "Release artifact present: FABRICATION_NOTES.txt": true,
+    "Release artifact present: COST.md": true,
+    "Order notes contain critical non-default instructions": true,
+    "Release's own code check reports no problem": true
+  },
+  "details": {
+    "BOM and upload CPL designator sets": {
+      "bom_parts": 1080,
+      "cpl_parts": 1080,
+      "bom_lines": 110
+    },
+    "Native and upload CPL designator sets": {
+      "native_parts": 1080
+    },
+    "Assembly side": [
+      "Top"
+    ],
+    "CPL numeric positions sane": {
+      "outside": [],
+      "position_moves": 29,
+      "rotation_corrections": 88,
+      "max_position_move_mm": 8.89
+    },
+    "position_moves": {
+      "J100": [
+        1.5717,
+        0.0003
+      ],
+      "J200": [
+        3.6,
+        3.0008
+      ],
+      "J600": [
+        1.27,
+        -8.89
+      ],
+      "J601": [
+        1.27,
+        -8.89
+      ],
+      "J700": [
+        1.27,
+        -8.89
+      ],
+      "J1100": [
+        3.4999,
+        -1.355
+      ],
+      "J1200": [
+        3.4999,
+        -1.355
+      ],
+      "J1300": [
+        3.4999,
+        -1.355
+      ],
+      "J1400": [
+        3.4999,
+        -1.355
+      ],
+      "J1500": [
+        -0.0003,
+        1.5717
+      ],
+      "J1600": [
+        -0.0003,
+        1.5717
+      ],
+      "J1700": [
+        -0.0003,
+        1.5717
+      ],
+      "J1800": [
+        -0.0003,
+        1.5717
+      ],
+      "J2100": [
+        -2.3503,
+        0.0169
+      ],
+      "J2200": [
+        -2.3503,
+        0.0169
+      ],
+      "J2300": [
+        -2.3503,
+        0.0169
+      ],
+      "J2400": [
+        -2.3503,
+        0.0169
+      ],
+      "J2500": [
+        -2.3503,
+        0.0169
+      ],
+      "J2600": [
+        -2.3503,
+        0.0169
+      ],
+      "J2700": [
+        -2.3503,
+        0.0169
+      ],
+      "J2800": [
+        -2.3503,
+        0.0169
+      ],
+      "J3100": [
+        0.0169,
+        2.3503
+      ],
+      "J3101": [
+        0.0,
+        2.54
+      ],
+      "J3200": [
+        0.0169,
+        2.3503
+      ],
+      "J3201": [
+        0.0,
+        2.54
+      ],
+      "J3300": [
+        0.0169,
+        2.3503
+      ],
+      "J3301": [
+        0.0,
+        2.54
+      ],
+      "J3400": [
+        0.0169,
+        2.3503
+      ],
+      "J3401": [
+        0.0,
+        2.54
+      ]
+    },
+    "Every BOM code has a cached manufacturer record": {
+      "missing": [],
+      "codes": 110,
+      "extended_billable": 74,
+      "preferred_no_feeder_fee": 6
+    },
+    "parts": [
+      {
+        "code": "C19666",
+        "comment": "4u7",
+        "footprint": "C_0603_1608Metric",
+        "mpn": "CL10A475KO8NNNC",
+        "package": "0603",
+        "stock": 2963431,
+        "library": "base",
+        "preferred": false,
+        "brand": "Samsung Electro-Mechanics"
+      },
+      {
+        "code": "C307331",
+        "comment": "100n",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "CL05B104KB54PNC",
+        "package": "0402",
+        "stock": 20922498,
+        "library": "base",
+        "preferred": false,
+        "brand": "Samsung Electro-Mechanics"
+      },
+      {
+        "code": "C327205",
+        "comment": "8p2",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "CC0402BRNPO9BN8R2",
+        "package": "0402",
+        "stock": 328231,
+        "library": "expand",
+        "preferred": false,
+        "brand": "YAGEO"
+      },
+      {
+        "code": "C19702",
+        "comment": "10u",
+        "footprint": "C_0603_1608Metric",
+        "mpn": "CL10A106KP8NNNC",
+        "package": "0603",
+        "stock": 8048304,
+        "library": "base",
+        "preferred": false,
+        "brand": "Samsung Electro-Mechanics"
+      },
+      {
+        "code": "C1548",
+        "comment": "15p",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "0402CG150J500NT",
+        "package": "0402",
+        "stock": 931615,
+        "library": "base",
+        "preferred": false,
+        "brand": "FH (Guangdong Fenghua Advanced Tech)"
+      },
+      {
+        "code": "C5159775",
+        "comment": "220n",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "GRM155R61H224KE01D",
+        "package": "0402",
+        "stock": 333429,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Murata Electronics"
+      },
+      {
+        "code": "C15849",
+        "comment": "1u",
+        "footprint": "C_0603_1608Metric",
+        "mpn": "CL10A105KB8NNNC",
+        "package": "0603",
+        "stock": 11864572,
+        "library": "base",
+        "preferred": false,
+        "brand": "Samsung Electro-Mechanics"
+      },
+      {
+        "code": "C72497",
+        "comment": "220u",
+        "footprint": "CP_Elec_8x10",
+        "mpn": "RVT1E221M0810",
+        "package": "SMD,D8xL10.2mm",
+        "stock": 71310,
+        "library": "expand",
+        "preferred": false,
+        "brand": "ROQANG"
+      },
+      {
+        "code": "C12891",
+        "comment": "22u",
+        "footprint": "C_1206_3216Metric",
+        "mpn": "CL31A226KAHNNNE",
+        "package": "1206",
+        "stock": 1812139,
+        "library": "base",
+        "preferred": false,
+        "brand": "Samsung Electro-Mechanics"
+      },
+      {
+        "code": "C880605",
+        "comment": "47n",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "TCC0402X7R473K500AT",
+        "package": "0402",
+        "stock": 577728,
+        "library": "expand",
+        "preferred": false,
+        "brand": "CCTC"
+      },
+      {
+        "code": "C106998",
+        "comment": "150p",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "CC0402JRNPO9BN151",
+        "package": "0402",
+        "stock": 321577,
+        "library": "expand",
+        "preferred": false,
+        "brand": "YAGEO"
+      },
+      {
+        "code": "C23733",
+        "comment": "4u7",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "CL05A475MP5NRNC",
+        "package": "0402",
+        "stock": 3870726,
+        "library": "base",
+        "preferred": false,
+        "brand": "Samsung Electro-Mechanics"
+      },
+      {
+        "code": "C1546",
+        "comment": "100p",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "0402CG101J500NT",
+        "package": "0402",
+        "stock": 3318181,
+        "library": "base",
+        "preferred": false,
+        "brand": "FH (Guangdong Fenghua Advanced Tech)"
+      },
+      {
+        "code": "C52923",
+        "comment": "1u",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "CL05A105KA5NQNC",
+        "package": "0402",
+        "stock": 12273109,
+        "library": "base",
+        "preferred": false,
+        "brand": "Samsung Electro-Mechanics"
+      },
+      {
+        "code": "C1523",
+        "comment": "1n",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "0402B102K500NT",
+        "package": "0402",
+        "stock": 4220616,
+        "library": "base",
+        "preferred": false,
+        "brand": "FH (Guangdong Fenghua Advanced Tech)"
+      },
+      {
+        "code": "C1538",
+        "comment": "4n7",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "0402B472K500NT",
+        "package": "0402",
+        "stock": 614024,
+        "library": "base",
+        "preferred": false,
+        "brand": "FH (Guangdong Fenghua Advanced Tech)"
+      },
+      {
+        "code": "C1531",
+        "comment": "2n2",
+        "footprint": "C_0402_1005Metric",
+        "mpn": "0402B222K500NT",
+        "package": "0402",
+        "stock": 476319,
+        "library": "expand",
+        "preferred": true,
+        "brand": "FH (Guangdong Fenghua Advanced Tech)"
+      },
+      {
+        "code": "C2836437",
+        "comment": "100u",
+        "footprint": "CP_Elec_6.3x7.7",
+        "mpn": "RVE100UF35V67RV0072",
+        "package": "SMD,D6.3xL7.7mm",
+        "stock": 275048,
+        "library": "expand",
+        "preferred": false,
+        "brand": "KNSCHA"
+      },
+      {
+        "code": "C7519",
+        "comment": "USBLC6-2SC6",
+        "footprint": "SOT-23-6",
+        "mpn": "USBLC6-2SC6",
+        "package": "SOT-23-6L",
+        "stock": 40725,
+        "library": "expand",
+        "preferred": false,
+        "brand": "STMicroelectronics"
+      },
+      {
+        "code": "C908853",
+        "comment": "SMBJ24CA",
+        "footprint": "D_SMB",
+        "mpn": "SMBJ24CA",
+        "package": "DO-214AA(SMB)",
+        "stock": 81328,
+        "library": "expand",
+        "preferred": false,
+        "brand": "GOODWORK"
+      },
+      {
+        "code": "C188412",
+        "comment": "SMBJ15A",
+        "footprint": "D_SMB",
+        "mpn": "SMBJ15A",
+        "package": "SMB",
+        "stock": 52096,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Shandong Jingdao Microelectronics"
+      },
+      {
+        "code": "C173429",
+        "comment": "BZT52C12",
+        "footprint": "D_SOD-123",
+        "mpn": "BZT52C12",
+        "package": "SOD-123",
+        "stock": 178981,
+        "library": "expand",
+        "preferred": false,
+        "brand": "MDD(Microdiode Semiconductor)"
+      },
+      {
+        "code": "C52917434",
+        "comment": "WS2812B-2020",
+        "footprint": "LED_WS2812B-2020_PLCC4_2.0x2.0mm",
+        "mpn": "WS2812B-2020-V6",
+        "package": "SMD2020-4P",
+        "stock": 963352,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Worldsemi"
+      },
+      {
+        "code": "C7420376",
+        "comment": "SRV05-4",
+        "footprint": "SOT-23-6",
+        "mpn": "SRV05-4",
+        "package": "SOT-23-6L",
+        "stock": 486407,
+        "library": "expand",
+        "preferred": true,
+        "brand": "hongjiacheng"
+      },
+      {
+        "code": "C37704",
+        "comment": "BAT54C",
+        "footprint": "SOT-23",
+        "mpn": "BAT54C,215",
+        "package": "SOT-23",
+        "stock": 255586,
+        "library": "expand",
+        "preferred": true,
+        "brand": "Nexperia"
+      },
+      {
+        "code": "C353298",
+        "comment": "SMF20A",
+        "footprint": "D_SOD-123F",
+        "mpn": "SMF20A",
+        "package": "SOD-123FL",
+        "stock": 17985,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Shandong Jingdao Microelectronics"
+      },
+      {
+        "code": "C8678",
+        "comment": "SS34",
+        "footprint": "D_SMA",
+        "mpn": "SS34",
+        "package": "SMA(DO-214AC)",
+        "stock": 3572267,
+        "library": "base",
+        "preferred": false,
+        "brand": "MDD(Microdiode Semiconductor)"
+      },
+      {
+        "code": "C2443373",
+        "comment": "PESD24VF1BL",
+        "footprint": "D_SOD-882",
+        "mpn": "PESD24VF1BLYL",
+        "package": "DFN1006-2",
+        "stock": 455905,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Nexperia"
+      },
+      {
+        "code": "C49305069",
+        "comment": "25A",
+        "footprint": "Fuse_2410_6125Metric",
+        "mpn": "BSMD2410C-2250T",
+        "package": "2410",
+        "stock": 22367,
+        "library": "expand",
+        "preferred": false,
+        "brand": "BHFUSE"
+      },
+      {
+        "code": "C1002",
+        "comment": "600R",
+        "footprint": "L_0603_1608Metric",
+        "mpn": "GZ1608D601TF",
+        "package": "0603",
+        "stock": 729091,
+        "library": "base",
+        "preferred": false,
+        "brand": "Sunlord"
+      },
+      {
+        "code": "C165948",
+        "comment": "USB-C",
+        "footprint": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+        "mpn": "TYPE-C-31-M-12",
+        "package": "SMD",
+        "stock": 192434,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Korean Hroparts Elec"
+      },
+      {
+        "code": "C98732",
+        "comment": "XT60",
+        "footprint": "XT60PW-M_Amass2025",
+        "mpn": "XT60PW-M",
+        "package": "-",
+        "stock": 116070,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Changzhou Amass Elec"
+      },
+      {
+        "code": "C160403",
+        "comment": "SH 1x3",
+        "footprint": "JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal",
+        "mpn": "SM03B-SRSS-TB(LF)(SN)",
+        "package": "SMD,P=1mm,Surface Mount\uff0cRight Angle",
+        "stock": 30195,
+        "library": "expand",
+        "preferred": false,
+        "brand": "JST"
+      },
+      {
+        "code": "C68234",
+        "comment": "2x8",
+        "footprint": "PinHeader_2x08_P2.54mm_Vertical",
+        "mpn": "2.54-2*8PPin",
+        "package": "Plugin,P=2.54mm",
+        "stock": 27751,
+        "library": "expand",
+        "preferred": false,
+        "brand": "BOOMELE(Boom Precision Elec)"
+      },
+      {
+        "code": "C160404",
+        "comment": "Qwiic",
+        "footprint": "JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
+        "mpn": "SM04B-SRSS-TB(LF)(SN)",
+        "package": "SMD,P=1mm,Surface Mount\uff0cRight Angle",
+        "stock": 56841,
+        "library": "expand",
+        "preferred": false,
+        "brand": "JST"
+      },
+      {
+        "code": "C19944603",
+        "comment": "USB-A",
+        "footprint": "USB_A_Connfly_DS1095",
+        "mpn": "DS1095-WNR0",
+        "package": "Push-Pull",
+        "stock": 1260,
+        "library": "expand",
+        "preferred": false,
+        "brand": "CONNFLY Elec"
+      },
+      {
+        "code": "C381116",
+        "comment": "5.5x2.1",
+        "footprint": "BarrelJack_XKB_DC-005-5A-2.0_Horizontal",
+        "mpn": "DC-005-5A-2.0",
+        "package": "Plugin",
+        "stock": 40530,
+        "library": "expand",
+        "preferred": false,
+        "brand": "XKB Connection"
+      },
+      {
+        "code": "C441204",
+        "comment": "5.08 2P",
+        "footprint": "Terminal_KF2EDGR_1x02_P5.08mm_Horizontal",
+        "mpn": "KF2EDGR-5.08-2P",
+        "package": "Push-Pull,P=5.08mm",
+        "stock": 16288,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Cixi Kefa Elec"
+      },
+      {
+        "code": "C408483",
+        "comment": "3u3",
+        "footprint": "L_Sunlord_MWSA1004S",
+        "mpn": "MWSA1004S-3R3MT",
+        "package": "SMD,11x10mm",
+        "stock": 1337,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Sunlord"
+      },
+      {
+        "code": "C167828",
+        "comment": "4u7",
+        "footprint": "L_Changjiang_FNR4020S",
+        "mpn": "FNR4020S4R7MT",
+        "package": "SMD,4x4mm",
+        "stock": 42607,
+        "library": "expand",
+        "preferred": false,
+        "brand": "cjiang (Changjiang Microelectronics Tech)"
+      },
+      {
+        "code": "C42411119",
+        "comment": "3u3",
+        "footprint": "L_Abracon_AOTA-B201610_RPi",
+        "mpn": "AOTA-B201610S3R3-101-T",
+        "package": "0806",
+        "stock": 7034,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Abracon LLC"
+      },
+      {
+        "code": "C167230",
+        "comment": "4u7",
+        "footprint": "L_Changjiang_FXL1040",
+        "mpn": "FXL1040-4R7-M",
+        "package": "SMD,11.5x10mm",
+        "stock": 16373,
+        "library": "expand",
+        "preferred": false,
+        "brand": "cjiang (Changjiang Microelectronics Tech)"
+      },
+      {
+        "code": "C2760081",
+        "comment": "BSC014N04LS",
+        "footprint": "TDSON-8-1",
+        "mpn": "BSC014N04LS",
+        "package": "TDSON-8FL",
+        "stock": 14373,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Infineon Technologies"
+      },
+      {
+        "code": "C8545",
+        "comment": "2N7002",
+        "footprint": "SOT-23",
+        "mpn": "2N7002",
+        "package": "SOT-23",
+        "stock": 4540808,
+        "library": "base",
+        "preferred": false,
+        "brand": "Jiangsu Changjing Electronics Technology Co., Ltd."
+      },
+      {
+        "code": "C315567",
+        "comment": "AON7544",
+        "footprint": "VSON-8_3.3x3.3mm_P0.65mm_NexFET",
+        "mpn": "AON7544",
+        "package": "DFN-8(3x3)",
+        "stock": 22336,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Alpha & Omega Semicon"
+      },
+      {
+        "code": "C25905",
+        "comment": "5k1",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF5101TCE",
+        "package": "0402",
+        "stock": 8655712,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C25752",
+        "comment": "12k",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF1202TCE",
+        "package": "0402",
+        "stock": 912896,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C25792",
+        "comment": "47k",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF4702TCE",
+        "package": "0402",
+        "stock": 3796298,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C25744",
+        "comment": "10k",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF1002TCE",
+        "package": "0402",
+        "stock": 37960747,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C273341",
+        "comment": "115k",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "RC0402FR-07115KL",
+        "package": "0402",
+        "stock": 80638,
+        "library": "expand",
+        "preferred": false,
+        "brand": "YAGEO"
+      },
+      {
+        "code": "C5126210",
+        "comment": "69k8",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "FRC0402F6982TS",
+        "package": "0402",
+        "stock": 74708,
+        "library": "expand",
+        "preferred": false,
+        "brand": "FOJAN"
+      },
+      {
+        "code": "C25076",
+        "comment": "100R",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF1000TCE",
+        "package": "0402",
+        "stock": 8010489,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C2903470",
+        "comment": "1m",
+        "footprint": "R_2512_6332Metric",
+        "mpn": "HoJLR2512-3W-1mR-1%",
+        "package": "2512",
+        "stock": 241941,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Milliohm"
+      },
+      {
+        "code": "C25741",
+        "comment": "100k",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF1003TCE",
+        "package": "0402",
+        "stock": 11055142,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C25762",
+        "comment": "18k",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF1802TCE",
+        "package": "0402",
+        "stock": 369908,
+        "library": "expand",
+        "preferred": true,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C26982",
+        "comment": "52k3",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF5232TCE",
+        "package": "0402",
+        "stock": 510488,
+        "library": "expand",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C728563",
+        "comment": "75k 0.1%",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "RT0402BRD0775KL",
+        "package": "0402",
+        "stock": 32557,
+        "library": "expand",
+        "preferred": false,
+        "brand": "YAGEO"
+      },
+      {
+        "code": "C190095",
+        "comment": "10k 0.1%",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "RT0402BRD0710KL",
+        "package": "0402",
+        "stock": 1282316,
+        "library": "expand",
+        "preferred": false,
+        "brand": "YAGEO"
+      },
+      {
+        "code": "C393074",
+        "comment": "5m",
+        "footprint": "R_2512_6332Metric",
+        "mpn": "RLP25FEGMR005",
+        "package": "2512",
+        "stock": 170829,
+        "library": "expand",
+        "preferred": false,
+        "brand": "TA-I Tech"
+      },
+      {
+        "code": "C11463",
+        "comment": "31k6",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF3162TCE",
+        "package": "0402",
+        "stock": 636413,
+        "library": "expand",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C25917",
+        "comment": "6k8",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF6801TCE",
+        "package": "0402",
+        "stock": 737497,
+        "library": "expand",
+        "preferred": true,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C25105",
+        "comment": "33R",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF330JTCE",
+        "package": "0402",
+        "stock": 3869062,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C25100",
+        "comment": "27R",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF270JTCE",
+        "package": "0402",
+        "stock": 325053,
+        "library": "expand",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C11702",
+        "comment": "1k",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF1001TCE",
+        "package": "0402",
+        "stock": 20225062,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C25900",
+        "comment": "4k7",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF4701TCE",
+        "package": "0402",
+        "stock": 13819798,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C25104",
+        "comment": "330R",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF3300TCE",
+        "package": "0402",
+        "stock": 2074400,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C22935",
+        "comment": "1M",
+        "footprint": "R_0603_1608Metric",
+        "mpn": "0603WAF1004T5E",
+        "package": "0603",
+        "stock": 4846321,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C7467415",
+        "comment": "39k2",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "FRC0402F3922TS",
+        "package": "0402",
+        "stock": 96348,
+        "library": "expand",
+        "preferred": false,
+        "brand": "FOJAN"
+      },
+      {
+        "code": "C25087",
+        "comment": "200R",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF2000TCE",
+        "package": "0402",
+        "stock": 1800098,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C2998147",
+        "comment": "80k6",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "FRC0402F8062TS",
+        "package": "0402",
+        "stock": 88850,
+        "library": "expand",
+        "preferred": false,
+        "brand": "FOJAN"
+      },
+      {
+        "code": "C185422",
+        "comment": "37k4",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "RC0402FR-0737K4L",
+        "package": "0402",
+        "stock": 150667,
+        "library": "expand",
+        "preferred": false,
+        "brand": "YAGEO"
+      },
+      {
+        "code": "C25867",
+        "comment": "1k5",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF1501TCE",
+        "package": "0402",
+        "stock": 1365928,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C5375397",
+        "comment": "20m",
+        "footprint": "R_1206_3216Metric",
+        "mpn": "HoYLR1206-1W-20mR-1%",
+        "package": "1206",
+        "stock": 95414,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Milliohm"
+      },
+      {
+        "code": "C17673",
+        "comment": "4k7",
+        "footprint": "R_0805_2012Metric",
+        "mpn": "0805W8F4701T5E",
+        "package": "0805",
+        "stock": 4906967,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C55585686",
+        "comment": "931R",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "RI0402L9310FT",
+        "package": "0402",
+        "stock": 19000,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Guangdong Hottech"
+      },
+      {
+        "code": "C8369",
+        "comment": "604R",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF6040TCE",
+        "package": "0402",
+        "stock": 38521,
+        "library": "expand",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C188070",
+        "comment": "10m",
+        "footprint": "R_1206_3216Metric",
+        "mpn": "RLM12FTCMR010",
+        "package": "1206",
+        "stock": 289063,
+        "library": "expand",
+        "preferred": false,
+        "brand": "TA-I Tech"
+      },
+      {
+        "code": "C317266",
+        "comment": "2k2",
+        "footprint": "R_0805_2012Metric",
+        "mpn": "RK73H2ATTD2201F",
+        "package": "0805",
+        "stock": 15578,
+        "library": "expand",
+        "preferred": false,
+        "brand": "KOA Speer Elec"
+      },
+      {
+        "code": "C2933089",
+        "comment": "34k",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "FRC0402F3402TS",
+        "package": "0402",
+        "stock": 116056,
+        "library": "expand",
+        "preferred": false,
+        "brand": "FOJAN"
+      },
+      {
+        "code": "C2933072",
+        "comment": "13k7",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "FRC0402F1372TS",
+        "package": "0402",
+        "stock": 294906,
+        "library": "expand",
+        "preferred": false,
+        "brand": "FOJAN"
+      },
+      {
+        "code": "C4940",
+        "comment": "3k4",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF3401TCE",
+        "package": "0402",
+        "stock": 167222,
+        "library": "expand",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C20627046",
+        "comment": "845R",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "RC-02K8450FT",
+        "package": "0402",
+        "stock": 10018,
+        "library": "expand",
+        "preferred": false,
+        "brand": "FH (Guangdong Fenghua Advanced Tech)"
+      },
+      {
+        "code": "C25897",
+        "comment": "49k9",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF4992TCE",
+        "package": "0402",
+        "stock": 621174,
+        "library": "expand",
+        "preferred": true,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C2998088",
+        "comment": "6k19",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "FRC0402F6191TS",
+        "package": "0402",
+        "stock": 137608,
+        "library": "expand",
+        "preferred": false,
+        "brand": "FOJAN"
+      },
+      {
+        "code": "C25765",
+        "comment": "20k",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "0402WGF2002TCE",
+        "package": "0402",
+        "stock": 2815856,
+        "library": "base",
+        "preferred": false,
+        "brand": "UNI-ROYAL(Uniroyal Elec)"
+      },
+      {
+        "code": "C54102264",
+        "comment": "4R7",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "FRQ0402F4R70TS",
+        "package": "0402",
+        "stock": 910220,
+        "library": "expand",
+        "preferred": false,
+        "brand": "FOJAN"
+      },
+      {
+        "code": "C2907376",
+        "comment": "2R2",
+        "footprint": "R_1206_3216Metric",
+        "mpn": "FRC1206F2R20TS",
+        "package": "1206",
+        "stock": 2706406,
+        "library": "expand",
+        "preferred": false,
+        "brand": "FOJAN"
+      },
+      {
+        "code": "C138027",
+        "comment": "24k9",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "RC0402FR-0724K9L",
+        "package": "0402",
+        "stock": 913934,
+        "library": "expand",
+        "preferred": false,
+        "brand": "YAGEO"
+      },
+      {
+        "code": "C720477",
+        "comment": "button",
+        "footprint": "SW_SPST_TS-1088-xR020",
+        "mpn": "TS-1088-AR02016",
+        "package": "SMD,4x3mm",
+        "stock": 1214753,
+        "library": "base",
+        "preferred": false,
+        "brand": "XUNPU"
+      },
+      {
+        "code": "C77131",
+        "comment": "10k NTC",
+        "footprint": "R_0402_1005Metric",
+        "mpn": "NCP15XH103F03RC",
+        "package": "0402",
+        "stock": 1504714,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Murata Electronics"
+      },
+      {
+        "code": "C7457605",
+        "comment": "ADuM3165",
+        "footprint": "SSOP-20_5.3x7.2mm_P0.65mm",
+        "mpn": "ADUM3165BRSZ-RL",
+        "package": "SSOP-20",
+        "stock": 1428,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Analog Devices"
+      },
+      {
+        "code": "C16251",
+        "comment": "USB2514B",
+        "footprint": "QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias",
+        "mpn": "USB2514B-AEZC-TR",
+        "package": "VQFN-36-EP(6x6)",
+        "stock": 7934,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Microchip Tech"
+      },
+      {
+        "code": "C3215600",
+        "comment": "LM74800",
+        "footprint": "WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm",
+        "mpn": "LM74800QDRRRQ1",
+        "package": "SON-12(3x3)",
+        "stock": 4859,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C2653870",
+        "comment": "INA226",
+        "footprint": "MSOP-10_3x3mm_P0.5mm",
+        "mpn": "INA226AIDGST",
+        "package": "VSSOP-10-0.5mm",
+        "stock": 359,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C22392669",
+        "comment": "TPS56A37",
+        "footprint": "Texas_RPA0010A_VQFN-HR-10_3x3mm",
+        "mpn": "TPS56A37RPAR",
+        "package": "VQFN-HR-10(3x3)",
+        "stock": 7241,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C5219254",
+        "comment": "TPS62933P",
+        "footprint": "SOT-583-8",
+        "mpn": "TPS62933PDRLR",
+        "package": "SOT-583",
+        "stock": 5023,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C41378174",
+        "comment": "RP2354A",
+        "footprint": "RP2350A_QFN-60_7x7mm_P0.4mm_RPi",
+        "mpn": "RP2354A",
+        "package": "QFN-60(7x7)",
+        "stock": 3839,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Raspberry Pi"
+      },
+      {
+        "code": "C7484",
+        "comment": "SN74AHCT1G125",
+        "footprint": "SOT-23-5",
+        "mpn": "SN74AHCT1G125DBVR",
+        "package": "SOT-23-5",
+        "stock": 6069,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C78541",
+        "comment": "SN74LV1T34",
+        "footprint": "SOT-353_SC-70-5",
+        "mpn": "SN74LV1T34DCKR",
+        "package": "SC-70-5",
+        "stock": 13901,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C182336",
+        "comment": "TCA6416A",
+        "footprint": "WQFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm",
+        "mpn": "TCA6416ARTWR",
+        "package": "WQFN-24-EP(4x4)",
+        "stock": 24290,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C131972",
+        "comment": "TCA9539",
+        "footprint": "TSSOP-24_4.4x7.8mm_P0.65mm",
+        "mpn": "TCA9539PWR",
+        "package": "TSSOP-24",
+        "stock": 3377,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C179326",
+        "comment": "74HC4067",
+        "footprint": "TSSOP-24_4.4x7.8mm_P0.65mm",
+        "mpn": "74HC4067PW,118",
+        "package": "TSSOP-24",
+        "stock": 13039,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Nexperia"
+      },
+      {
+        "code": "C2862610",
+        "comment": "ADS131M08",
+        "footprint": "TQFP-32_5x5mm_P0.5mm",
+        "mpn": "ADS131M08IPBSR",
+        "package": "TQFP-32(5x5)",
+        "stock": 7281,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C7435107",
+        "comment": "GAQY212GS",
+        "footprint": "SO-4_4.4x4.3mm_P2.54mm",
+        "mpn": "GAQY212GS",
+        "package": "SOP-4",
+        "stock": 80442,
+        "library": "expand",
+        "preferred": false,
+        "brand": "SUPSiC"
+      },
+      {
+        "code": "C55266",
+        "comment": "TPS2553",
+        "footprint": "SOT-23-6",
+        "mpn": "TPS2553DBVR",
+        "package": "SOT-23-6",
+        "stock": 28941,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C2864845",
+        "comment": "TPS259474L",
+        "footprint": "Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm",
+        "mpn": "TPS259474LRPWR",
+        "package": "VQFN-10-HR(2x2)",
+        "stock": 8989,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C2872261",
+        "comment": "TS5USBC402",
+        "footprint": "Texas_YFP0012_DSBGA-12_1.2x1.6mm_P0.4mm",
+        "mpn": "TS5USBC402YFPR",
+        "package": "DSBGA-12",
+        "stock": 117,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C2864583",
+        "comment": "TPS55288",
+        "footprint": "Texas_RPM0026A_VQFN-HR-26_3.5x4mm_P0.5mm",
+        "mpn": "TPS55288RPMR",
+        "package": "VQFN-26-HR(3.5x4)",
+        "stock": 3160,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Texas Instruments"
+      },
+      {
+        "code": "C70583",
+        "comment": "24MHz",
+        "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm",
+        "mpn": "X322524MMB4SI",
+        "package": "SMD3225-4P",
+        "stock": 28229,
+        "library": "expand",
+        "preferred": false,
+        "brand": "YXC Crystal Oscillators"
+      },
+      {
+        "code": "C20625731",
+        "comment": "12MHz",
+        "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm",
+        "mpn": "ABM8-272-T3",
+        "package": "SMD3225-4P",
+        "stock": 5326,
+        "library": "expand",
+        "preferred": false,
+        "brand": "Abracon LLC"
+      }
+    ],
+    "ZIP exactly matches newly exported gerbers": {
+      "files": [
+        "BenchPower-B_Cu.gbr",
+        "BenchPower-B_Mask.gbr",
+        "BenchPower-B_Paste.gbr",
+        "BenchPower-B_Silkscreen.gbr",
+        "BenchPower-Edge_Cuts.gbr",
+        "BenchPower-F_Cu.gbr",
+        "BenchPower-F_Mask.gbr",
+        "BenchPower-F_Paste.gbr",
+        "BenchPower-F_Silkscreen.gbr",
+        "BenchPower-In1_Cu.gbr",
+        "BenchPower-In2_Cu.gbr",
+        "BenchPower-In3_Cu.gbr",
+        "BenchPower-In4_Cu.gbr",
+        "BenchPower-NPTH.drl",
+        "BenchPower-PTH.drl",
+        "BenchPower-job.gbrjob"
+      ],
+      "mismatch": []
+    },
+    "Required fabrication files": [
+      "BenchPower-B_Cu.gbr",
+      "BenchPower-B_Mask.gbr",
+      "BenchPower-B_Paste.gbr",
+      "BenchPower-B_Silkscreen.gbr",
+      "BenchPower-Edge_Cuts.gbr",
+      "BenchPower-F_Cu.gbr",
+      "BenchPower-F_Mask.gbr",
+      "BenchPower-F_Paste.gbr",
+      "BenchPower-F_Silkscreen.gbr",
+      "BenchPower-In1_Cu.gbr",
+      "BenchPower-In2_Cu.gbr",
+      "BenchPower-In3_Cu.gbr",
+      "BenchPower-In4_Cu.gbr",
+      "BenchPower-NPTH.drl",
+      "BenchPower-PTH.drl",
+      "BenchPower-job.gbrjob"
+    ],
+    "Gerber job board identity": {
+      "Name": "BenchPower",
+      "GUID": "42656e63-6850-46f7-9765-722e6b696361",
+      "Revision": "A"
+    },
+    "gerber_stack": [
+      [
+        "F.Cu",
+        "Copper",
+        0.035
+      ],
+      [
+        "F.Cu/In1.Cu",
+        "Dielectric",
+        0.2104
+      ],
+      [
+        "In1.Cu",
+        "Copper",
+        0.0152
+      ],
+      [
+        "In1.Cu/In2.Cu",
+        "Dielectric",
+        0.4
+      ],
+      [
+        "In2.Cu",
+        "Copper",
+        0.0152
+      ],
+      [
+        "In2.Cu/In3.Cu",
+        "Dielectric",
+        0.2028
+      ],
+      [
+        "In3.Cu",
+        "Copper",
+        0.0152
+      ],
+      [
+        "In3.Cu/In4.Cu",
+        "Dielectric",
+        0.4
+      ],
+      [
+        "In4.Cu",
+        "Copper",
+        0.0152
+      ],
+      [
+        "In4.Cu/B.Cu",
+        "Dielectric",
+        0.2104
+      ],
+      [
+        "B.Cu",
+        "Copper",
+        0.035
+      ]
+    ],
+    "gerber_finish": "ENIG",
+    "Release artifact present: CODE_CHECK.txt": 10143,
+    "Release artifact present: FOOTPRINT_CHECK.txt": 14683,
+    "Release artifact present: PLACEMENT_CHECKS.txt": 9369,
+    "Release artifact present: FABRICATION_NOTES.txt": 3450,
+    "Release artifact present: COST.md": 3640,
+    "Order notes contain critical non-default instructions": [],
+    "Release's own code check reports no problem": " (2026-12-23T04:33)  ok\nC2864845    TPS259474L             Extend   20 placed  stock    6888 (2026-12-23T04:33)  ok\nC2872261    TS5USBC402             Extend    8 placed  stock     117 (2026-12-23T04:33)  ok\nC2864583    TPS55288               Extend    4 placed  stock    3160 (2026-12-23T04:33)  ok\nC70583      24MHz                  Extend    5 placed  stock   28223 (2026-12-23T05:06)  ok\nC20625731   12MHz                  Extend    3 placed  stock    5151 (2026-12-23T05:06)  ok\n\nproblems:\nnone\n"
+  },
+  "ok": true
+}

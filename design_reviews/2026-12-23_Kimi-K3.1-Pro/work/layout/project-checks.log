@@ -1,0 +1,15 @@
+barrier    ok   5.05 mm between the two sides, through all layers
+pairs      ok   27 pairs, the least equal, PRB2, differs by 4.2 mm; the longest, HC_UP, is 132 mm
+bypass     ok   196 capacitors, the farthest 3.7 mm (C162 to U160.5)
+power      ok   55 nets
+loops      ok   12 ends of the converters' input loops
+sense      ok   52 pins at their shunts
+edge       ok
+regulators ok   3 switching nodes
+screws     ok   5 mounting holes
+shells     ok   5 USB-C sockets
+heat       ok   22 lands
+values     ok   1080 parts
+nets       ok   3672 pads
+necks      ok   9233 tracks
+fills      ok   145 fills

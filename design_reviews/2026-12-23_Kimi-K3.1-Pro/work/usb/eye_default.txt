@@ -1,0 +1,23 @@
+PC's plug to the isolator       377 mV open at 35 to 65 % (300), 398 at the most (525), crossings within   3 ps,  +80 mV to the template
+isolator to first hub           353 mV open at 35 to 65 % (300), 399 at the most (525), crossings within   2 ps,  +57 mV to the template
+first hub to A                  365 mV open at 35 to 65 % (300), 418 at the most (525), crossings within   8 ps,  +65 mV to the template
+first hub to S                  357 mV open at 35 to 65 % (300), 402 at the most (525), crossings within   3 ps,  +57 mV to the template
+first hub to C                  371 mV open at 35 to 65 % (300), 417 at the most (525), crossings within  29 ps,  +71 mV to the template
+hub to USB1, switch usual       337 mV open at 35 to 65 % (300), 373 at the most (525), crossings within   8 ps,  +37 mV to the template
+hub to USB2, switch usual       333 mV open at 35 to 65 % (300), 372 at the most (525), crossings within   7 ps,  +33 mV to the template
+hub to USB3, switch usual       334 mV open at 35 to 65 % (300), 372 at the most (525), crossings within   7 ps,  +34 mV to the template
+hub to USB4, switch usual       337 mV open at 35 to 65 % (300), 374 at the most (525), crossings within   7 ps,  +37 mV to the template
+hub to USB5, switch usual       338 mV open at 35 to 65 % (300), 381 at the most (525), crossings within   7 ps,  +38 mV to the template
+hub to USB6, switch usual       335 mV open at 35 to 65 % (300), 374 at the most (525), crossings within   7 ps,  +35 mV to the template
+hub to USB7, switch usual       336 mV open at 35 to 65 % (300), 374 at the most (525), crossings within   7 ps,  +36 mV to the template
+hub to USB8, switch usual       337 mV open at 35 to 65 % (300), 383 at the most (525), crossings within   9 ps,  +37 mV to the template
+hub to USB1, switch most        325 mV open at 35 to 65 % (300), 360 at the most (525), crossings within   7 ps,  +25 mV to the template
+hub to USB2, switch most        320 mV open at 35 to 65 % (300), 359 at the most (525), crossings within   7 ps,  +20 mV to the template
+hub to USB3, switch most        320 mV open at 35 to 65 % (300), 359 at the most (525), crossings within   7 ps,  +20 mV to the template
+hub to USB4, switch most        324 mV open at 35 to 65 % (300), 359 at the most (525), crossings within   7 ps,  +24 mV to the template
+hub to USB5, switch most        325 mV open at 35 to 65 % (300), 365 at the most (525), crossings within   7 ps,  +25 mV to the template
+hub to USB6, switch most        322 mV open at 35 to 65 % (300), 361 at the most (525), crossings within   7 ps,  +22 mV to the template
+hub to USB7, switch most        323 mV open at 35 to 65 % (300), 361 at the most (525), crossings within   7 ps,  +23 mV to the template
+hub to USB8, switch most        324 mV open at 35 to 65 % (300), 367 at the most (525), crossings within   9 ps,  +24 mV to the template
+Impedance of the copper and its clamps to an edge of 400 ps (70 to 110 at a plug, 7.1.6.2, but for 1.4 ns): PC 68 to 90, H0_UP 88 to 90, HA_UP 84 to 90, HC_UP 83 to 90, HS_UP 88 to 92, J1 75 to 90, J5 85 to 90, HD1 87 to 90, HD2 88 to 90, HD3 88 to 90, HD4 87 to 90, HD5 86 to 90, HD6 88 to 90, HD7 88 to 90, HD8 86 to 90
+Between D+ and D-, from what arrives as common mode: PC 43 ps, H0_UP 2 ps, HA_UP 12 ps, HC_UP 18 ps, HS_UP 13 ps, J1 1 ps, J5 11 ps, HD1 38 ps, HD2 40 ps, HD3 40 ps, HD4 36 ps, HD5 45 ps, HD6 39 ps, HD7 39 ps, HD8 42 ps (100 for the cable)

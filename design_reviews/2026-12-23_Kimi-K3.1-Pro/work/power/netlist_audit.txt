@@ -1,0 +1,102 @@
+MONITORS FROM GENERATED NETLIST
+measurement | INA | bus/address | shunt | IN+ | IN- | ALERT | A1/A0 straps
+12V     | U201  | B/0x4A | [('R205', '1m')] | 12V_SW   | 12V      | ALLOFF_N   | I2CB_SDA/I2CB_SDA
+5V      | U230  | A/0x4A | [('R235', '5m')] | 5V_L     | 5V       | ALLOFF_N   | I2CA_SDA/I2CA_SDA
+OUT1    | U2101 | B/0x40 | [('R2103', '20m')] | P1_SW    | OUT1     | ENA_P1     | GND/GND
+OUT2    | U2201 | B/0x41 | [('R2203', '20m')] | P2_SW    | OUT2     | ENA_P2     | GND/3V3
+OUT3    | U2301 | B/0x42 | [('R2303', '20m')] | P3_SW    | OUT3     | ENA_P3     | GND/I2CB_SDA
+OUT4    | U2401 | B/0x43 | [('R2403', '20m')] | P4_SW    | OUT4     | ENA_P4     | GND/I2CB_SCL
+OUT5    | U2501 | B/0x44 | [('R2503', '20m')] | P5_SW    | OUT5     | ENA_P5     | 3V3/GND
+OUT6    | U2601 | B/0x45 | [('R2603', '20m')] | P6_SW    | OUT6     | ENA_P6     | 3V3/3V3
+OUT7    | U2701 | B/0x46 | [('R2703', '20m')] | P7_SW    | OUT7     | ENA_P7     | 3V3/I2CB_SDA
+OUT8    | U2801 | B/0x47 | [('R2803', '20m')] | P8_SW    | OUT8     | ENA_P8     | 3V3/I2CB_SCL
+SUP1    | U3101 | B/0x48 | [('R3106', '10m')] | S1_VO    | SUP1     | ENA_S1     | I2CB_SDA/GND
+SUP2    | U3201 | B/0x49 | [('R3206', '10m')] | S2_VO    | SUP2     | ENA_S2     | I2CB_SDA/3V3
+SUP3    | U3301 | A/0x48 | [('R3306', '10m')] | S3_VO    | SUP3     | ENA_S3     | I2CA_SDA/GND
+SUP4    | U3401 | A/0x49 | [('R3406', '10m')] | S4_VO    | SUP4     | ENA_S4     | I2CA_SDA/3V3
+VBUS1   | U1101 | A/0x40 | [('R1105', '20m')] | VBSW1    | VBUS1    | ENA_U1     | GND/GND
+VBUS2   | U1201 | A/0x41 | [('R1205', '20m')] | VBSW2    | VBUS2    | ENA_U2     | GND/3V3
+VBUS3   | U1301 | A/0x42 | [('R1305', '20m')] | VBSW3    | VBUS3    | ENA_U3     | GND/I2CA_SDA
+VBUS4   | U1401 | A/0x43 | [('R1405', '20m')] | VBSW4    | VBUS4    | ENA_U4     | GND/I2CA_SCL
+VBUS5   | U1502 | A/0x44 | [('R1511', '10m')] | VBSW5    | VBUS5    | TRIP5      | 3V3/GND
+VBUS6   | U1602 | A/0x45 | [('R1611', '10m')] | VBSW6    | VBUS6    | TRIP6      | 3V3/3V3
+VBUS7   | U1702 | A/0x46 | [('R1711', '10m')] | VBSW7    | VBUS7    | TRIP7      | 3V3/I2CA_SDA
+VBUS8   | U1802 | A/0x47 | [('R1811', '10m')] | VBSW8    | VBUS8    | TRIP8      | 3V3/I2CA_SCL
+
+EXPANDERS
+U500 TCA6416A bus A addr 0x20, RESET=ALLOFF_N, SDA=I2CA_SDA, SCL=I2CA_SCL
+U501 TCA6416A bus A addr 0x21, RESET=ALLOFF_N, SDA=I2CA_SDA, SCL=I2CA_SCL
+U502 TCA6416A bus B addr 0x20, RESET=ALLOFF_N, SDA=I2CB_SDA, SCL=I2CB_SCL
+U503 TCA6416A bus B addr 0x21, RESET=ALLOFF_N, SDA=I2CB_SDA, SCL=I2CB_SCL
+U504 TCA9539  bus A addr 0x76, RESET=ALLOFF_N, SDA=I2CA_SDA, SCL=I2CA_SCL
+
+TPS55288 MODE STRAPS AND I2C ISOLATION
+U3100: MODE=[('R3101', '6k19')], address=0x74, local SDA/SCL=S1_SDA/S1_SCL, VCC=S1_VCC
+  SDA isolation candidates (Q,gate,drain): [('Q3103', 'S1_VCC', 'I2CB_SDA')]
+  SCL isolation candidates (Q,gate,drain): [('Q3102', 'S1_VCC', 'I2CB_SCL')]
+U3200: MODE=[('R3201', '24k9')], address=0x75, local SDA/SCL=S2_SDA/S2_SCL, VCC=S2_VCC
+  SDA isolation candidates (Q,gate,drain): [('Q3203', 'S2_VCC', 'I2CB_SDA')]
+  SCL isolation candidates (Q,gate,drain): [('Q3202', 'S2_VCC', 'I2CB_SCL')]
+U3300: MODE=[('R3301', '6k19')], address=0x74, local SDA/SCL=S3_SDA/S3_SCL, VCC=S3_VCC
+  SDA isolation candidates (Q,gate,drain): [('Q3303', 'S3_VCC', 'I2CA_SDA')]
+  SCL isolation candidates (Q,gate,drain): [('Q3302', 'S3_VCC', 'I2CA_SCL')]
+U3400: MODE=[('R3401', '24k9')], address=0x75, local SDA/SCL=S4_SDA/S4_SCL, VCC=S4_VCC
+  SDA isolation candidates (Q,gate,drain): [('Q3403', 'S4_VCC', 'I2CA_SDA')]
+  SCL isolation candidates (Q,gate,drain): [('Q3402', 'S4_VCC', 'I2CA_SCL')]
+
+EFUSE ENABLE PULL-DOWNS
+U1100 IN=5V       OUT=VBSW1    EN=ENA_U1     toGND=[('R1103', '100k')] resistor nodes=[('R1102', '2'), ('R1103', '1')] OVLO=OV_U1
+U1200 IN=5V       OUT=VBSW2    EN=ENA_U2     toGND=[('R1203', '100k')] resistor nodes=[('R1202', '2'), ('R1203', '1')] OVLO=OV_U2
+U1300 IN=5V       OUT=VBSW3    EN=ENA_U3     toGND=[('R1303', '100k')] resistor nodes=[('R1302', '2'), ('R1303', '1')] OVLO=OV_U3
+U1400 IN=5V       OUT=VBSW4    EN=ENA_U4     toGND=[('R1403', '100k')] resistor nodes=[('R1402', '2'), ('R1403', '1')] OVLO=OV_U4
+U1500 IN=5V       OUT=VBSW5    EN=ENA_U5     toGND=[('R1503', '100k')] resistor nodes=[('R1502', '2'), ('R1503', '1')] OVLO=OV_U5
+U1501 IN=SUP1     OUT=VBSW5    EN=ENA_V5     toGND=[('R1508', '100k')] resistor nodes=[('R1507', '2'), ('R1508', '1')] OVLO=OV_V5
+U1600 IN=5V       OUT=VBSW6    EN=ENA_U6     toGND=[('R1603', '100k')] resistor nodes=[('R1602', '2'), ('R1603', '1')] OVLO=OV_U6
+U1601 IN=SUP2     OUT=VBSW6    EN=ENA_V6     toGND=[('R1608', '100k')] resistor nodes=[('R1607', '2'), ('R1608', '1')] OVLO=OV_V6
+U1700 IN=5V       OUT=VBSW7    EN=ENA_U7     toGND=[('R1703', '100k')] resistor nodes=[('R1702', '2'), ('R1703', '1')] OVLO=OV_U7
+U1701 IN=SUP3     OUT=VBSW7    EN=ENA_V7     toGND=[('R1708', '100k')] resistor nodes=[('R1707', '2'), ('R1708', '1')] OVLO=OV_V7
+U1800 IN=5V       OUT=VBSW8    EN=ENA_U8     toGND=[('R1803', '100k')] resistor nodes=[('R1802', '2'), ('R1803', '1')] OVLO=OV_U8
+U1801 IN=SUP4     OUT=VBSW8    EN=ENA_V8     toGND=[('R1808', '100k')] resistor nodes=[('R1807', '2'), ('R1808', '1')] OVLO=OV_V8
+U2100 IN=12V      OUT=P1_SW    EN=ENA_P1     toGND=[('R2101', '100k')] resistor nodes=[('R2100', '2'), ('R2101', '1')] OVLO=GND
+U2200 IN=12V      OUT=P2_SW    EN=ENA_P2     toGND=[('R2201', '100k')] resistor nodes=[('R2200', '2'), ('R2201', '1')] OVLO=GND
+U2300 IN=12V      OUT=P3_SW    EN=ENA_P3     toGND=[('R2301', '100k')] resistor nodes=[('R2300', '2'), ('R2301', '1')] OVLO=GND
+U2400 IN=12V      OUT=P4_SW    EN=ENA_P4     toGND=[('R2401', '100k')] resistor nodes=[('R2400', '2'), ('R2401', '1')] OVLO=GND
+U2500 IN=12V      OUT=P5_SW    EN=ENA_P5     toGND=[('R2501', '100k')] resistor nodes=[('R2500', '2'), ('R2501', '1')] OVLO=GND
+U2600 IN=12V      OUT=P6_SW    EN=ENA_P6     toGND=[('R2601', '100k')] resistor nodes=[('R2600', '2'), ('R2601', '1')] OVLO=GND
+U2700 IN=12V      OUT=P7_SW    EN=ENA_P7     toGND=[('R2701', '100k')] resistor nodes=[('R2700', '2'), ('R2701', '1')] OVLO=GND
+U2800 IN=12V      OUT=P8_SW    EN=ENA_P8     toGND=[('R2801', '100k')] resistor nodes=[('R2800', '2'), ('R2801', '1')] OVLO=GND
+
+BUS ADDRESS DUPLICATES
+('A', 32) ['U500']
+('A', 33) ['U501']
+('A', 64) ['U1101']
+('A', 65) ['U1201']
+('A', 66) ['U1301']
+('A', 67) ['U1401']
+('A', 68) ['U1502']
+('A', 69) ['U1602']
+('A', 70) ['U1702']
+('A', 71) ['U1802']
+('A', 72) ['U3301']
+('A', 73) ['U3401']
+('A', 74) ['U230']
+('A', 116) ['U3300']
+('A', 117) ['U3400']
+('A', 118) ['U504']
+('B', 32) ['U502']
+('B', 33) ['U503']
+('B', 64) ['U2101']
+('B', 65) ['U2201']
+('B', 66) ['U2301']
+('B', 67) ['U2401']
+('B', 68) ['U2501']
+('B', 69) ['U2601']
+('B', 70) ['U2701']
+('B', 71) ['U2801']
+('B', 72) ['U3101']
+('B', 73) ['U3201']
+('B', 74) ['U201']
+('B', 116) ['U3100']
+('B', 117) ['U3200']
+
+ERRORS []

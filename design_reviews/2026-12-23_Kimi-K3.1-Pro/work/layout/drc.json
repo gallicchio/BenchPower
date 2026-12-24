@@ -1,0 +1,668 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-23T20:54:49",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint attributes don't match symbol",
+            "key": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "key": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "key": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "key": "silk_edge_clearance"
+        },
+        {
+            "description": "Text height out of range",
+            "key": "text_height"
+        },
+        {
+            "description": "Text thickness out of range",
+            "key": "text_thickness"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        },
+        {
+            "description": "Footprint not found in libraries",
+            "key": "lib_footprint_issues"
+        },
+        {
+            "description": "Footprint doesn't match copy in library",
+            "key": "lib_footprint_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.7",
+    "schematic_parity": [],
+    "source": "BenchPower.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4986 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'github.com/gallicchio/' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 128.4
+                    },
+                    "uuid": "3b4dcb21-905d-4418-a7b5-f05076f9b21e"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Via [DBG_RX] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 90.9,
+                        "y": 116.4
+                    },
+                    "uuid": "1d4323ee-60ba-4bac-9311-2648b2d22388"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4950 mm)",
+            "items": [
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 94.65,
+                        "y": 107.28
+                    },
+                    "uuid": "e5b10068-bd9b-4732-a244-ca74abf1edcf"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0509 mm)",
+            "items": [
+                {
+                    "description": "Via [QW1_SCL_M] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 90.9,
+                        "y": 117.2
+                    },
+                    "uuid": "87dcc080-3944-42af-9102-1c9b57d1aa42"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.5750 mm)",
+            "items": [
+                {
+                    "description": "Via [QW2_SCL_M] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 101.3,
+                        "y": 113.05
+                    },
+                    "uuid": "56b8af8e-909c-4fb9-b1a6-bfa22b9adea6"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.5750 mm)",
+            "items": [
+                {
+                    "description": "Via [SWCLK_M] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 101.3,
+                        "y": 109.75
+                    },
+                    "uuid": "2f61b335-a6fa-4124-884b-2ba933df90da"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.5750 mm)",
+            "items": [
+                {
+                    "description": "Via [SWDIO_M] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 101.3,
+                        "y": 112.35
+                    },
+                    "uuid": "c7110e09-df0e-4287-8f41-e5b2572d223e"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.3750 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 101.1,
+                        "y": 120.39
+                    },
+                    "uuid": "042e525e-866e-4c2e-9c72-94b81bacbb69"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.5780 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 101.303,
+                        "y": 119.023
+                    },
+                    "uuid": "cbcd3d1e-33e7-4037-83ad-5a4acb020b54"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.9365 mm)",
+            "items": [
+                {
+                    "description": "Via [HA_UP_DM] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 101.661499,
+                        "y": 119.6
+                    },
+                    "uuid": "979b9ad9-3f8e-45e9-b040-84541e2fafc6"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4250 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 101.15,
+                        "y": 122.37
+                    },
+                    "uuid": "7605822b-17c1-46c9-89d4-334247bcd54f"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 98.0,
+                        "y": 120.47
+                    },
+                    "uuid": "aaed5287-4acb-4a42-a78c-28d3310fc5d4"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 99.7,
+                        "y": 122.95
+                    },
+                    "uuid": "ef75048d-79e2-4bd8-8282-34547cb9764f"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Via [PRB2_DM] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 81.8,
+                        "y": 125.1967
+                    },
+                    "uuid": "198bafb7-78c4-4c8b-a448-1670d2470d06"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Via [PRB2_DP] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 82.5,
+                        "y": 125.1967
+                    },
+                    "uuid": "101ed40b-624c-4b4f-ad53-c08558355c37"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4865 mm)",
+            "items": [
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                },
+                {
+                    "description": "Via [PRB2_DP] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 80.7885,
+                        "y": 123.35
+                    },
+                    "uuid": "f874929a-1c11-40df-bbed-cdea7b365c08"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4250 mm)",
+            "items": [
+                {
+                    "description": "Via [3V3] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 101.15,
+                        "y": 123.33
+                    },
+                    "uuid": "094c6a9c-c936-479c-a69a-e8a57ae9bb03"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4250 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 101.15,
+                        "y": 124.77
+                    },
+                    "uuid": "a84b187b-9cd5-4578-8ac8-973f43a3421c"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.7418 mm)",
+            "items": [
+                {
+                    "description": "Via [3V3] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 101.15,
+                        "y": 127.77
+                    },
+                    "uuid": "3f66fc8a-26f6-407f-9e14-af5507722c79"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4050 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 99.15,
+                        "y": 127.63
+                    },
+                    "uuid": "20a47171-991e-435c-8e61-23220b077300"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0767 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 98.0,
+                        "y": 125.15
+                    },
+                    "uuid": "97deb2cf-9b4b-4300-b8e0-5fd16648ff86"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 100.14,
+                        "y": 126.75
+                    },
+                    "uuid": "fa03e059-e0b5-42b2-a036-d228696bcbc5"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                },
+                {
+                    "description": "Via [DBG_RX] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 88.85,
+                        "y": 116.7
+                    },
+                    "uuid": "e2eb9a48-ca4d-4c3b-9e4f-1e1b80c09115"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Via [QW1_SCL_M] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 88.5,
+                        "y": 117.2
+                    },
+                    "uuid": "461c34d7-5a3c-4408-b014-a1e6ccd530b7"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.1060 mm)",
+            "items": [
+                {
+                    "description": "Via [QW2_SDA_M] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 89.3,
+                        "y": 116.2
+                    },
+                    "uuid": "55e06b30-f8f5-41b6-a49c-bc51e8880749"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Via [QW2_SDA_M] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 90.6,
+                        "y": 113.9
+                    },
+                    "uuid": "abe620d6-fcc8-4eec-a972-8ea35da74e94"
+                },
+                {
+                    "description": "Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen",
+                    "pos": {
+                        "x": 91.0,
+                        "y": 117.5
+                    },
+                    "uuid": "e03a8485-df94-4780-98d5-4b60bdd5f632"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        }
+    ]
+}

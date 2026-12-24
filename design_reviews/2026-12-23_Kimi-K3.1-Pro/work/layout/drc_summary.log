@@ -1,0 +1,107 @@
+dict_keys(['$schema', 'coordinate_units', 'date', 'ignored_checks', 'included_severities', 'kicad_version', 'schematic_parity', 'source', 'unconnected_items', 'violations'])
+violations 26 Counter({('clearance', 'error'): 26})
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4986 mm)
+  PCB text 'github.com/gallicchio/' on B.Silkscreen {'x': 91.0, 'y': 128.4}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)
+  Via [DBG_RX] on F.Cu - B.Cu {'x': 90.9, 'y': 116.4}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4950 mm)
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+  Via [GND] on F.Cu - B.Cu {'x': 94.65, 'y': 107.28}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0509 mm)
+  Via [QW1_SCL_M] on F.Cu - B.Cu {'x': 90.9, 'y': 117.2}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.5750 mm)
+  Via [QW2_SCL_M] on F.Cu - B.Cu {'x': 101.3, 'y': 113.05}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.5750 mm)
+  Via [SWCLK_M] on F.Cu - B.Cu {'x': 101.3, 'y': 109.75}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.5750 mm)
+  Via [SWDIO_M] on F.Cu - B.Cu {'x': 101.3, 'y': 112.35}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.3750 mm)
+  Via [GND] on F.Cu - B.Cu {'x': 101.1, 'y': 120.39}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.5780 mm)
+  Via [GND] on F.Cu - B.Cu {'x': 101.303, 'y': 119.023}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.9365 mm)
+  Via [HA_UP_DM] on F.Cu - B.Cu {'x': 101.661499, 'y': 119.6}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4250 mm)
+  Via [GND] on F.Cu - B.Cu {'x': 101.15, 'y': 122.37}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)
+  Via [GND] on F.Cu - B.Cu {'x': 98.0, 'y': 120.47}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+  Via [GND] on F.Cu - B.Cu {'x': 99.7, 'y': 122.95}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)
+  Via [PRB2_DM] on F.Cu - B.Cu {'x': 81.8, 'y': 125.1967}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)
+  Via [PRB2_DP] on F.Cu - B.Cu {'x': 82.5, 'y': 125.1967}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4865 mm)
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+  Via [PRB2_DP] on F.Cu - B.Cu {'x': 80.7885, 'y': 123.35}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4250 mm)
+  Via [3V3] on F.Cu - B.Cu {'x': 101.15, 'y': 123.33}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4250 mm)
+  Via [GND] on F.Cu - B.Cu {'x': 101.15, 'y': 124.77}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.7418 mm)
+  Via [3V3] on F.Cu - B.Cu {'x': 101.15, 'y': 127.77}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.4050 mm)
+  Via [GND] on F.Cu - B.Cu {'x': 99.15, 'y': 127.63}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0767 mm)
+  Via [GND] on F.Cu - B.Cu {'x': 98.0, 'y': 125.15}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+  Via [GND] on F.Cu - B.Cu {'x': 100.14, 'y': 126.75}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+  Via [DBG_RX] on F.Cu - B.Cu {'x': 88.85, 'y': 116.7}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)
+  Via [QW1_SCL_M] on F.Cu - B.Cu {'x': 88.5, 'y': 117.2}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.1060 mm)
+  Via [QW2_SDA_M] on F.Cu - B.Cu {'x': 89.3, 'y': 116.2}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+
+ error clearance Clearance violation (barcode visual separation default clearance 1.0000 mm; actual 0.0000 mm)
+  Via [QW2_SDA_M] on F.Cu - B.Cu {'x': 90.6, 'y': 113.9}
+  Barcode 'https://github.com/gallicchio/BenchPower' on B.Silkscreen {'x': 91.0, 'y': 117.5}
+unconnected 0

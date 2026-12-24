@@ -1,0 +1,13 @@
+diff --git a/gen/silk.py b/gen/silk.py
+index 5e49a0e..e1e6df3 100644
+--- a/gen/silk.py
++++ b/gen/silk.py
+@@ -260,7 +260,7 @@ BACK = [
+                               "OUT 1-8: 12 V, up to 3 A each, 8 A in all.", "SUP1 to SUP4: 0.8 to 20 V, up to 5 A and 60 W each.", "Volts in: +-35 V against ground, 1 Mohm.", "Contacts: a floating pair each, 60 V, 0.8 A."]),
+     ("Commands", 1.6, [":PORT 3 ON      :PORT 3 OFF      :PORT:CYCLe 3      :PORT:LIMit 3,0.5", ":OUTPut 1 ON      :OUTPut:LIMit 1,2.5",
+                        ":SUPPly:VOLTage 2,3.3      :SUPPly:CURRent 2,0.25      :SUPPly 2 ON", ":MEASure? USB3      :MEASure:INput? 5      :CONTact 4 CLOSE", ":OFF      :SYSTem:ERRor?      *RST"]),
+-    ("Lights", 1.6, ["Green: on.   Dark: told to be off.   Blue: a supply holding its current.", "Red: it switched itself off. Ask  :PORT? 3  why.", "White, blinking: the one asked for with  :LIGHt:FIND USB3"]),
++    ("Lights", 1.6, ["Green: on.   Dark: told to be off.   Blue: a supply holding its current.", "Yellow: off, but voltage remains.", "Red: it switched itself off. Ask  :PORT? 3  why.", "White, blinking: the one asked for with  :LIGHt:FIND USB3"]),
+     ("ALL OFF", 1.6, ["The button, one wire to every switch, works without the firmware.", "Everything stays as it is when the PC goes away, unless  :HOST:LOST DROP  was sent."]),
+ ]
+ 

@@ -1,0 +1,581 @@
+== values: gen/design.py, 0 s
+electronic fuses       R_ILM_12V   a 12 V output: R(ILM) 845R limits at 3.95 A
+checks                 ok          R(ILM) R_ILM_12V in range: 845R, 549 to 6650 ohm
+electronic fuses       R_ILM_USBA  a USB-A port: R(ILM) 1k5 limits at 2.22 A
+checks                 ok          R(ILM) R_ILM_USBA in range: 1k5, 549 to 6650 ohm
+electronic fuses       R_ILM_USBC  a USB-C port from the 5 V rail: R(ILM) 931R limits at 3.58 A
+checks                 ok          R(ILM) R_ILM_USBC in range: 931R, 549 to 6650 ohm
+electronic fuses       R_ILM_SUP   a USB-C port from its programmable supply: R(ILM) 604R limits at 5.52 A
+checks                 ok          R(ILM) R_ILM_SUP in range: 604R, 549 to 6650 ohm
+electronic fuses       R_OV_TOP    over-voltage lock-out divider 37k4 over 10k: trips at 5.69 V (5.52 to 5.89 V)
+checks                 ok          a locked port never passes 5.9 V: 5.893 V at worst
+checks                 ok          a port at 5.5 V is not cut off: lowest trip 5.52 V
+checks                 ok          the OVLO pin with 22 V on a locked supply: 4.64 V; 6.5 V is the pin's absolute maximum, and the 1.5 V recommended is for setting the threshold: the bench tries it at 20 V
+electronic fuses       C_DVDT      slew 4.7 nF: 0.43 V/ms, so 12 V in 28 ms and 0.43 A into 1000 uF
+checks                 ok          every fuse carries its outlet's rated current: 3.51, 1.98, 3.19 and 4.91 A at least, for 3, 1.5, 3 and 3 A
+checks                 ok          the highest limits lie within the monitors' range: 70 mV at a 12 V output's 3.5 A, of 81.92; what is over 4.1 A there reads as 4.1
+5 V rail               R_FB_5V     feedback 75k over 10k: 5.10 V
+5 V rail               L_5V        3.3 uH: ripple 1.78 A, peak 8.9 A at 8 A
+checks                 ok          5 V inductor saturation: 11.9 A peak where the rail's monitor trips, MWSA1004S-3R3MT 12.8 A at least (16 typical)
+checks                 ok          5 V inductor heating: 8.0 A rms, 9.5 A for a rise of 20 C at the most
+checks                 ok          5 V at a USB-C port at 3 A, the rail at 8 A: 4.762 V at worst (USB-C asks 4.75 V): 5.015 V at the converter, less 165 mV in the fuse and the port's shunt, 40 in the rail's, 47 in copper
+checks                 ok          the LEDs stand the 5 V rail: 5.19 V at most; WS2812B-2020-V6 5.3 V
+5 V rail               P_5V        loss in the chip 1.8 W at 8 A (53 C rise at 30 C/W)
+5 V rail               RAIL5_CONT  the firmware shares out 8 A: with more, a USB-C port at 3 A would have less than 4.75 V
+checks                 ok          5 V converter at 8 A in a 40 C room: junction about 93 C
+3.3 V rail             R_FB_3V3    feedback 31k6 over 10k: 3.328 V
+checks                 ok          3.3 V stays under the isolator's 3.5 V: 3.43 V at most
+3.3 V rail             I_3V3       load 1.46 A at most, of 3 A
+3.3 V rail             R_PG        PG's pull-up 6k8: 0.49 mA for an output good to 0.5
+checks                 ok          PG pulls low: 0.51 mA, 0.3 V at 0.5 mA
+3.3 V rail             R_HUBRST    each of hubs A's and C's resets hangs on PG_3V3 by 47k; the expander pulls it down
+checks                 ok          the other two hubs run while hubs A and C are held in reset: PG_3V3 falls to 2.39 V, a USB2514B wants 2.0 V
+checks                 ok          and hub C runs while A is held in reset, and A while C is: 2.15 V at its pin (with 10k it was 1.91)
+checks                 ok          a hub's reset goes high through it: 2.49 V with 10 uA into each of four pins
+checks                 ok          3.3 V inductor saturation: 2.18 A peak at worst, FNR4020S4R7MT 2.35 A at least
+checks                 ok          3.3 V inductor heating: 1.52 A rms at the very most; 40 C at 1.34 A, so 91 C in a room of 40
+3.3 V rail             R_RELAY     a photo-relay's LED: 5.4 mA at least (an expander's 2.6 V, an LED's 1.5 V), about 9.5
+checks                 ok          a photo-relay's LED gets its maker's 5 mA: 5.45 mA
+programmable supplies  R_ILIM_SUP  inductor limit R(ILIM) 31k6: 10.4 A average
+programmable supplies  I_SUP_LOW   at 0.8 V the inductor limit allows 5.0 A (4.3 A at least, est), at 1.0 V 6.3 A: the full 5 A are there from 1.0 V up
+checks                 ok          5 A from 1.0 V up: 5.33 A at least
+programmable supplies  V_SUP_SHUNT the converter regulates before its 10 mohm shunt: the jack is 50 mV lower at 5 A
+programmable supplies  R_BLEED     bleeder 4k7 and the port's 47k4: 276 uF fall from 20 to 0.8 V in 3.8 s when the enable is simply gone
+programmable supplies  T_EMPTY     the converter's own sink does it in 53 ms (132 at most), but only with its enable high and its output off
+checks                 ok          the firmware waits long enough for it: 132 ms of 200 (EMPTY_US in outlet.c)
+programmable supplies  IL_SUP      60 W at 20 V from 11.4 V: inductor 5.7 A average, 2.6 A ripple, 7.0 A peak
+checks                 ok          supply inductor: 7.0 A peak and 5.7 A rms; FXL1040-4R7-M: 10.4 A saturation and 7.5 A for 20 C at the least (15 and 9 typical)
+programmable supplies  IL_SUP_LIMIT in an overload the chip limits the coil at 10.4 A average, 11.7 A peak: over the 10.4 A at which the worst piece has lost 30 % of its inductance, under the typical 15; a pressed-powder coil loses it gently
+checks                 ok          supply inductor limit clears full power: 10.4 A over 5.7 A
+programmable supplies  R_COMP      compensation: 20 k, 47 nF and 100 pF: a zero at 169 Hz, a pole at 80 kHz, and up to 11 kHz of bandwidth into the ceramics alone
+checks                 ok          compensation zero with 2200 uF on the jack: 169 Hz; the loop crosses at 264 Hz and more
+programmable supplies  R_GATE_SUP  4.7 ohm in the upper gate: up to 29.8 V across the lower transistor as it takes the current from its diode, 33.8 without (30 V, 36 for 100 ns); some 5 ns slower, 0.15 W more at 5 A
+programmable supplies  C_SNUB      snubber at the output's switching node, 2.2 ohm and 1 nF: 0.17 W at 20 V; without it the node reaches 24.0 to 28.4 V of the 25 the chip bears, by the transistor's guessed speed
+checks                 ok          the snubber's resistor bears it: 0.17 W of 0.25 in a 1206
+checks                 ok          5 A at low voltage: 5.8 A peak in buck
+programmable supplies  P_SUP       loss 4.5 W a channel at 60 W, spread over the chip, two FETs and the inductor
+12 V input             R_OVIN_TOP  cut-off divider 115k over 10k: 15.4 V
+checks                 ok          a 12 V supply 10 % high is not cut off: lowest cut-off 14.7 V
+checks                 ok          the 12 V outputs never pass 16.5 V: highest cut-off 16.1 V
+12 V input             R_UVIN_TOP  turn-on divider 69k8 over 10k: 9.8 V
+12 V input             P_INFET     0.78 W in each input FET at 20 A, hot
+12 V input             P_INSH      0.40 W in the 1 mohm input shunt; 20 mV of 81.92
+12 V input             I_INRUSH    inrush 0.13 A (0.20 A at the most) for 218 ms into 2.4 mF; 1.6 W in the cut-off MOSFET at the start, 0.17 J in all
+checks                 ok          switch-on stays inside half the MOSFET's continuous operating area at 13.2 V: 0.20 A of 0.42 A
+checks                 ok          and with the converters' 1.5 A from 7.9 V on, 5.3 V across it: 1.7 A of 2.6 A
+USB-C CC               R_CC1       line 1: 34k; lines 1 to 1 high give 36.20 k (0.5 A wants 36.0 k +-20 %)
+checks                 ok          CC pull-up for 0.5 A: 0.56 % off
+USB-C CC               R_CC2       line 2: 13k7; lines 1 to 2 high give 11.97 k (1.5 A wants 12.0 k +-5 %)
+checks                 ok          CC pull-up for 1.5 A: -0.29 % off
+USB-C CC               R_CC3       line 3: 3k4; lines 1 to 3 high give 4.72 k (3 A wants 4.7 k +-5 %)
+checks                 ok          CC pull-up for 3 A: 0.47 % off
+USB-C CC               R_CC_DOWN   100k to ground behind the 2.2 k: a line with nothing on it is at 0 V when the port offers nothing
+checks                 ok          CC with 100k to ground, 0.5 A: open 2.39 V (over 1.6), with 5.1 k 0.34 to 0.43 V (0.25 to 1.50)
+checks                 ok          CC with 100k to ground, 1.5 A: open 2.92 V (over 1.6), with 5.1 k 0.85 to 1.04 V (0.45 to 1.50)
+checks                 ok          CC with 100k to ground, 3 A: open 3.12 V (over 2.6), with 5.1 k 1.55 to 1.81 V (0.85 to 2.45)
+USB-C CC               R_CC_SER    20 V on a CC wire: 7.3 mA into the clamp, 116 mW in the 2.2 k (0805, a 250 mW part)
+checks                 ok          2.2 k with 20 V on CC: 116 mW, 169 with the unit off, of 250 (C317266, by JLCPCB's description)
+I2C buses              R_I2C       1k: 2.93 mA for chips that are specified to 3 mA at 0.4 V; with 200 pF (est) edges of 169 ns
+checks                 ok          I2C edges: 169 ns of the 300 that 400 kHz allows. The TPS55288's table wants 120 at up to 1 MHz, and its text says that it speaks standard mode, 1000 ns: the bench looks at the edges
+voltage inputs         MCLK_HZ     the ADCs' clock: the controller's 48 MHz over 6
+voltage inputs         Z_ADC       the ADC's own input resistance at that clock: 337.9 k
+voltage inputs         R_VIN_BOT   1M over 39k2 (and the ADC's own 338 k): full scale +-35.4 V; that is part of the divider, so each channel is calibrated
+checks                 ok          voltage input range: +-33.9 V within 0.96 of full scale
+voltage inputs         C_VIN       1 nF: 4.7 kHz
+checks                 ok          60 V on an input: 58 V across an 0603 resistor made for 75 (it is the limit, not the 0.06 mA into a pin good for 10)
+power budget           P_ALL       everything at once would ask 406 W of a 240 W input: the firmware shares it out
+checks                 ok          three of the four groups' typical use fits: 148 W with the supplies idle, leaving 92 W for them
+
+44 checks, 0 failed
+== library: gen/project.py, 0 s
+~/pcbs/BenchPower/design_reviews/2026-12-23_Kimi-K3.1-Pro/project/hardware/BenchPower.kicad_pro
+== library: gen/library.py, 0 s
+wrote Texas_RPM0026A_VQFN-HR-26_3.5x4mm_P0.5mm
+wrote Texas_RPA0010A_VQFN-HR-10_3x3mm
+wrote Texas_YFP0012_DSBGA-12_1.2x1.6mm_P0.4mm
+wrote Fuse_2410_6125Metric
+wrote 15 plain 3D bodies
+== model: gen/build_model.py, 0 s
+1080 parts of 104 types, 633 nets; 0 errors, 0 notes
+== model: tools/check_pins.py, 0 s
+74HC4067       against CD74HC4067M      24 pins, 0 differ
+INA226         against INA226           10 pins, 0 differ
+RP2354A        against RP2350A          61 pins, 0 differ
+SN74LV1T34     against SN74LV1T34DCK     5 pins, 0 differ
+SRV05-4        against SRV05-4           6 pins, 0 differ
+TPS62933P      against TPS62933P         8 pins, 0 differ
+USB2514B       against USB2514B_Bi      37 pins, 0 differ
+USBLC6-2SC6    against USBLC6-2SC6       6 pins, 0 differ
+WS2812B-2020   against WS2812B-2020      4 pins, 0 differ
+one witness only (the data sheet): 12MHz, 24MHz, 2N7002, 2x8, 5.5x2.1, ADS131M08, ADuM3165, AON7544, BAT54C, BSC014N04LS, GAQY212GS, LM74800, Qwiic, SH 1x3, SN74AHCT1G125, TCA6416A, TCA9539, TPS2553, TPS259474L, TPS55288, TPS56A37, TS5USBC402, USB-A, USB-C
+== board: sim/spice/loops.py, 1 s
+TPS55288, a programmable supply: crossover, phase margin, gain margin (at least 45 degrees, 10 dB)
+  nothing                    worst  18.6 kHz   62 deg  12 dB, at 5.3 V 0.05 A, ESR 0.60
+  100 uF ceramic             worst  10.5 kHz   76 deg  19 dB, at 5.3 V 0.05 A, ESR 0.60
+  470 uF polymer, 10 mohm    worst   0.6 kHz   74 deg  32 dB, at 20.0 V 0.05 A, ESR 0.05
+  2200 uF, 20 mohm           worst   0.2 kHz   51 deg  33 dB, at 20.0 V 0.05 A, ESR 0.05
+  10 mF, 10 mohm             worst   0.1 kHz   28 deg  31 dB, at 20.0 V 0.05 A, ESR 0.05   <- under
+TPS56A37, the 5 V rail with 5 x 22 uF, 2 x 220 uF behind 5 mohm and 12 uF at the ports:
+  zero at 40 kHz: on TI's board 155 kHz, 90 deg
+    as built, ESR 0.15                          22 kHz  104 deg  99 dB
+    as built, ESR 0.5                           31 kHz   93 deg  99 dB
+    as built, ESR 1                             32 kHz   88 deg  99 dB
+    ESR 0.02 (polymers in their place)          10 kHz   45 deg  99 dB   <- under
+    ceramics 20 % low                           39 kHz  100 deg  99 dB
+    ports full: 8 x 150 uF behind 40 mohm        7 kHz   44 deg  99 dB   <- under
+    without the 150 pF                          20 kHz   38 deg  99 dB   <- under
+  zero at 84 kHz: on TI's board 155 kHz, 76 deg
+    as built, ESR 0.15                          42 kHz   94 deg  99 dB
+    as built, ESR 0.5                           48 kHz   80 deg  99 dB
+    as built, ESR 1                             48 kHz   77 deg  99 dB
+    ESR 0.02 (polymers in their place)          14 kHz   58 deg  99 dB
+    ceramics 20 % low                           58 kHz   83 deg  99 dB
+    ports full: 8 x 150 uF behind 40 mohm        9 kHz   61 deg  99 dB
+    without the 150 pF                          26 kHz   23 deg  99 dB   <- under
+  zero at 106 kHz: on TI's board 155 kHz, 70 deg
+    as built, ESR 0.15                          48 kHz   89 deg  99 dB
+    as built, ESR 0.5                           53 kHz   76 deg  99 dB
+    as built, ESR 1                             54 kHz   73 deg  99 dB
+    ESR 0.02 (polymers in their place)          16 kHz   63 deg  99 dB
+    ceramics 20 % low                           64 kHz   78 deg  99 dB
+    ports full: 8 x 150 uF behind 40 mohm       11 kHz   68 deg  99 dB
+    without the 150 pF                          28 kHz   20 deg  99 dB   <- under
+TPS62933P, the 3.3 V rail with 108 uF (TI: 40 is usual, 15 the least):
+  zero at 16.3 kHz, delay 1.0 us,  76 uF:  37 kHz,  53 deg
+  zero at 16.3 kHz, delay 1.0 us, 108 uF:  28 kHz,  50 deg
+  zero at 16.3 kHz, delay 1.0 us, 130 uF:  24 kHz,  47 deg
+  zero at 16.3 kHz, delay 1.0 us, 208 uF:  17 kHz,  40 deg (100 uF on a Qwiic board)
+  zero at 35.9 kHz, delay 0.0 us,  76 uF:  39 kHz,  48 deg
+  zero at 35.9 kHz, delay 0.0 us, 108 uF:  31 kHz,  41 deg
+  zero at 35.9 kHz, delay 0.0 us, 130 uF:  28 kHz,  38 deg
+  zero at 35.9 kHz, delay 0.0 us, 208 uF:  21 kHz,  30 deg (100 uF on a Qwiic board)
+== board: sim/spice/ring.py, 2 s
+supply out 20.4 V, 6.5 A (60 W), 4 nF and 45 ns                                          22.7 V across the low transistor, 22.8 across the high one, 19.8 to 22.3 V at the pads (25)
+supply out 20.4 V, 6.5 A (60 W), 2 nF and 45 ns                                          23.1 V across the low transistor, 22.7 across the high one, 19.6 to 22.2 V at the pads (25)
+supply out 20.4 V, 6.5 A (60 W), 2 nF and 20 ns                                          23.2 V across the low transistor, 23.5 across the high one, 19.0 to 22.8 V at the pads (25)
+supply out 20.4 V, 6.5 A (60 W), 1 nF and 45 ns                                          23.6 V across the low transistor, 22.5 across the high one, 19.6 to 22.4 V at the pads (25)
+supply out 20.4 V, 6.5 A (60 W), 1 nF and 20 ns                                          23.4 V across the low transistor, 23.3 across the high one, 18.9 to 22.6 V at the pads (25)
+supply out 20.4 V, 9.5 A (the coil's limit), 4 nF and 45 ns                              23.5 V across the low transistor, 23.2 across the high one, 19.6 to 22.7 V at the pads (25)
+supply out 20.4 V, 9.5 A (the coil's limit), 2 nF and 45 ns                              24.7 V across the low transistor, 23.2 across the high one, 19.5 to 23.2 V at the pads (25)
+supply out 20.4 V, 9.5 A (the coil's limit), 2 nF and 20 ns                              24.1 V across the low transistor, 24.1 across the high one, 18.5 to 23.2 V at the pads (25)
+supply out 20.4 V, 9.5 A (the coil's limit), 1 nF and 45 ns                              24.3 V across the low transistor, 22.8 across the high one, 19.4 to 22.9 V at the pads (25)
+supply out 20.4 V, 9.5 A (the coil's limit), 1 nF and 20 ns                              24.6 V across the low transistor, 23.5 across the high one, 18.5 to 23.2 V at the pads (25)
+supply in  12.6 V, 6.5 A, 4.7 ohm in the upper gate                                      27.9 V across the low transistor, 16.2 across the high one,  7.2 to 21.4 V at the pads (30)
+supply in  12.6 V, 9.5 A, 4.7 ohm in the upper gate                                      29.8 V across the low transistor, 18.3 across the high one,  6.8 to 22.3 V at the pads (30)
+5 V in     12.6 V, 12.0 A, edges of 3.0 ns                                               16.7 V across the low transistor, 27.9 across the high one,  3.9 to 23.0 V at the pads (32)
+5 V in     12.6 V, 12.0 A, edges of 1.5 ns                                               16.3 V across the low transistor, 28.0 across the high one,  3.8 to 23.1 V at the pads (32)
+3.3 V in   12.6 V, 2.4 A, edges of 3.0 ns                                                16.8 V across the low transistor, 14.6 across the high one,  9.9 to 15.5 V at the pads (32)
+3.3 V in   12.6 V, 2.4 A, edges of 1.5 ns                                                17.2 V across the low transistor, 23.9 across the high one,  7.1 to 20.1 V at the pads (32)
+== model: tools/fp_dump.py, 6 s
+53 footprints measured
+== model: tools/check_lands.py, 24 s
+111 kinds of part on 53 footprints: 0 errors, 22 notes
+note  3u3            C42411119  L_Abracon_AOTA-B201610_RPi                     land: worst pad-centre miss 0.299 mm (pad 2) at 0 deg, 2 pad(s) matched by name
+note  RP2354A        C41378174  RP2350A_QFN-60_7x7mm_P0.4mm_RPi                PADS: part has 61 pad position(s), footprint has 69  [the extra positions are the thermal vias in our ground pad]
+note  TS5USBC402     C2872261   Texas_YFP0012_DSBGA-12_1.2x1.6mm_P0.4mm        NET: cannot fetch footprint for C2872261: <urlopen error [Errno -3] Temporary failure in name resolution>  [EasyEDA has no pattern; ours is TI's own (SCDS375A page 23)]
+note  220u           C72497     CP_Elec_8x10                                   land: worst pad-centre miss 0.474 mm (pad 1) at 0 deg, 2 pad(s) matched by name
+note  SS34           C8678      D_SMA                                          land: worst pad-centre miss 0.200 mm (pad 2) at 0 deg, 2 pad(s) matched by name
+note  SMBJ15A        C188412    D_SMB                                          land: worst pad-centre miss 0.210 mm (pad 2) at 0 deg, 2 pad(s) matched by name
+note  SMBJ24CA       C908853    D_SMB                                          land: worst pad-centre miss 0.390 mm (pad 1) at 0 deg, 2 pad(s) matched by name
+note  SMF20A         C353298    D_SOD-123F                                     land: worst pad-centre miss 0.236 mm (pad 2) at 0 deg, 2 pad(s) matched by name
+note  4u7            C167230    L_Changjiang_FXL1040                           land: worst pad-centre miss 0.250 mm (pad 1) at 0 deg, 2 pad(s) matched by name
+note  3u3            C408483    L_Sunlord_MWSA1004S                            land: worst pad-centre miss 0.250 mm (pad 1) at 0 deg, 2 pad(s) matched by name
+note  USB2514B       C16251     QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVia PADS: part has 37 pad position(s), footprint has 45  [the extra positions are the thermal vias in our ground pad]
+note  INA226         C2653870   MSOP-10_3x3mm_P0.5mm                           land: worst pad-centre miss 0.250 mm (pad 1) at 90 deg, 10 pad(s) matched by name
+note  74HC4067       C179326    TSSOP-24_4.4x7.8mm_P0.65mm                     land: worst pad-centre miss 0.160 mm (pad 12) at 90 deg, 24 pad(s) matched by name
+note  TCA9539        C131972    TSSOP-24_4.4x7.8mm_P0.65mm                     land: worst pad-centre miss 0.160 mm (pad 12) at 90 deg, 24 pad(s) matched by name
+note  AON7544        C315567    VSON-8_3.3x3.3mm_P0.65mm_NexFET                land: worst pad-centre miss 0.405 mm (pad 5) at 90 deg, 5 pad(s) matched by name
+note  BAT54C         C37704     SOT-23                                         land: worst pad-centre miss 0.396 mm (pad 3) at 180 deg, 3 pad(s) matched by name
+note  SN74AHCT1G125  C7484      SOT-23-5                                       land: worst pad-centre miss 0.196 mm (pad 4) at 180 deg, 5 pad(s) matched by name
+note  TPS2553        C55266     SOT-23-6                                       land: worst pad-centre miss 0.213 mm (pad 1) at 180 deg, 6 pad(s) matched by name
+note  SN74LV1T34     C78541     SOT-353_SC-70-5                                land: worst pad-centre miss 0.316 mm (pad 4) at 180 deg, 5 pad(s) matched by name
+note  BSC014N04LS    C2760081   TDSON-8-1                                      PADS: part has 10 pad position(s), footprint has 5  [JLCPCB draws the drain as four leads and a tab and joins the sources; ours is one drain pad]
+note  BSC014N04LS    C2760081   TDSON-8-1                                      LAND: worst pad-centre miss 2.142 mm (pad 5) at 90 deg, 6 pad(s) matched by name  [the miss is the drain pad's centre, for the same reason; the source and gate leads line up]
+note  931R           C55585686  R_0402_1005Metric                              NET: cannot fetch footprint for C55585686: <urlopen error [Errno -3] Temporary failure in name resolution>  [EasyEDA has no pattern; an 0402 resistor]
+== schematic: gen/firmware_tables.py, 1 s
+
+== schematic: gen/draw.py, 20 s
+9 sheets, 156 nets between them; KiCad's netlist has 3578 pins; against the model: the same
+ERC: 0 items: {}
+== schematic: tools/readme_figures.py pdf, 3 s
+
+== firmware: firmware/build.py --test, 57 s
+firmware/build-host/benchpower-sim: the simulated board
+firmware/build/benchpower.uf2: flash 108408 bytes of 2097152 (5.2 %), RAM 23252 of 532480 (4.4 %), the stack's 4096 among them
+........................................................................ [ 36%]
+........................................................................ [ 73%]
+...................................................                      [100%]
+195 passed in 47.25s
+== firmware: bringup/run.py --write, 0 s
+
+== firmware: bringup/run.py --sim, 0 s
+Who it is, and its own rails (itself)
+    The PC's USB cable; the firmware loaded (picotool, or the BOOT button held while RUN is pressed).
+    9 checks, 0 failed
+Everything off is off (all_off)
+    The same.
+    20 checks, 0 failed
+Each outlet alone (each_alone)
+    The same: nothing on any outlet.
+    80 checks, 0 failed
+Each outlet with a load (each_loaded)
+    The 10 ohm load, moved from outlet to outlet: every light is white where it is wanted next. No key to press.
+    60 checks, 0 failed
+A short circuit (short)
+    A plug with its two wires joined: on USB1, USB5, OUT1 and OUT8 in turn.
+    8 checks, 0 failed
+USB-C: which way round, and what is offered (usb_c)
+    A USB-C cable with a board or a 5.1 k plug on USB5 to USB8, each way round.
+    12 checks, 0 failed
+A supply on a USB-C port, and its lock (supply_to_port)
+    Nothing on USB5 to USB8, or on the supplies' jacks.
+    16 checks, 0 failed
+The lock itself (lock)
+    The same: nothing on USB5 to USB8, or on the supplies' jacks.
+    8 checks, 0 failed
+The voltage inputs (inputs)
+    One wire on SUP1's screw terminal (15 V, 0.1 A). It goes from input 1 to input 16 in turn, half a second on each; the others stay open. No key to press.
+    49 checks, 0 failed
+The button (button)
+    A finger on the red button.
+    6 checks, 0 failed
+10 steps, 268 checks; failed: none
+== firmware: firmware/build.py --emu, 130 s
+every rule holds
+20 passed in 65.04s (0:01:05)
+20 passed in 73.08s (0:01:13)
+20 passed in 121.99s (0:02:01)
+20 passed in 80.71s (0:01:20)
+20 passed in 93.10s (0:01:33)
+20 passed in 83.50s (0:01:23)
+20 passed in 86.05s (0:01:26)
+19 passed in 99.02s (0:01:39)
+== board: gen/board.py, 252 s
+   U210: 6 vias more in its ground
+   U3100: 4 vias more in its ground
+   U3200: 4 vias more in its ground
+   U3300: 4 vias more in its ground
+   U3400: 4 vias more in its ground
+   C3115: 3 vias more in its ground
+   C3215: 3 vias more in its ground
+   C3315: 3 vias more in its ground
+   C3415: 3 vias more in its ground
+   SUP1: 11 vias at the port, 9 at the supply
+   SUP2: 11 vias at the port, 9 at the supply
+   SUP3: 11 vias at the port, 9 at the supply
+   SUP4: 11 vias at the port, 9 at the supply
+   12V_XT: 50 vias in its field
+   12V_IN: 77 vias in its field
+   12V_MID: 105 vias in its field
+   12V_SW: 31 vias in its field
+   12V: 81 vias in its field
+   5V: 100 vias in its field
+   VBUS5: 14 vias in its field
+   VBUS5: 18 vias in its field
+   VBUS5: 15 vias in its field
+   VBUS6: 14 vias in its field
+   VBUS6: 18 vias in its field
+   VBUS6: 15 vias in its field
+   VBUS7: 14 vias in its field
+   VBUS7: 18 vias in its field
+   VBUS7: 15 vias in its field
+   VBUS8: 14 vias in its field
+   VBUS8: 18 vias in its field
+   VBUS8: 15 vias in its field
+   12V: 13 vias in its field
+   plane pads without a via of their own: 125 (C1104.2 C1204.2 C1304.2 C1404.2 C1507.2 C1514.2 C1607.2 C1614.2 C1707.2 C1714.2 C1807.2 C1814.2 C209.1 C209.2 C210.1 C210.2 C2104.2 C211.1 C211.2 C212.1 C212.2 C2204.2 C230.1 C230.2 C2304.2 C231.1 C231.2 C232.1 C232.2 C236.2 C237.2 C238.2 C239.2 C240.2 C2404.2 C2504.2 C260.1 C260.2 C2604.2 C263.1 C263.2 C264.1 C264.2 C265.1 C265.2 C2704.2 C2804.2 C3100.1 C3100.2 C3101.1 C3101.2 C3102.1 C3102.2 C3103.1 C3103.2 C3108.2 C3109.2 C3110.2 C3111.2 C3112.2)
+   18 thin joints of the router's bridged
+   silkscreen: 199 labels, 450 of 1080 references beside their parts
+   pieces of ground pour joined by a via of their own: 7; no room in 9
+      F.Cu (118.5, 113.9)
+      F.Cu (25.8, 97.7)
+      F.Cu (25.8, 74.2)
+      F.Cu (61.3, 48.5)
+      F.Cu (54.0, 31.1)
+      F.Cu (67.5, 31.1)
+      F.Cu (81.0, 31.1)
+      F.Cu (94.5, 31.1)
+      F.Cu (108.0, 31.1)
+board: 1080 parts, 9233 tracks, 3764 vias, 127 zones -> hardware/BenchPower.kicad_pcb
+== board: tools/silk_marks.py, 47 s
+parts that fit their pads turned round, by footprint:
+   CP_Elec_6.3x7.7                                        4  mark      seen when fitted  mark 1.11 to 1.11 mm2   C3118 C3218 C3318 C3418
+   CP_Elec_8x10                                          10  mark      seen when fitted  mark 1.17 to 1.17 mm2   C205 C206 C207 C208 C243 C244 C3105 C3205 ...
+   Crystal_SMD_3225-4Pin_3.2x2.5mm                        8  mark      seen when fitted  mark 1.09 to 1.09 mm2   Y100 Y120 Y140 Y160 Y180 Y300 Y350 Y400
+   D_SMA                                                 20  mark      seen when fitted  mark 0.91 to 0.91 mm2   D1101 D1201 D1301 D1401 D1502 D1602 D1702 D1802 ...
+   D_SMB                                                  2  mark      seen when fitted  mark 1.06 to 1.06 mm2   D200 D201
+   D_SOD-123                                              1  mark      seen when fitted  mark 0.47 to 0.47 mm2   D202
+   D_SOD-123F                                            20  mark      seen when fitted  mark 0.43 to 0.43 mm2   D1100 D1200 D1300 D1400 D1501 D1601 D1701 D1801 ...
+   D_SOD-882                                             16  mark      seen when fitted  mark 0.24 to 0.24 mm2   D1102 D1103 D1202 D1203 D1302 D1303 D1402 D1403 ...
+   LED_WS2812B-2020_PLCC4_2.0x2.0mm                      21  mark      seen when fitted  mark 0.18 to 0.18 mm2   D1104 D1204 D1304 D1404 D1505 D1605 D1705 D1805 ...
+   MSOP-10_3x3mm_P0.5mm                                  22  mark      seen when fitted  mark 0.17 to 0.17 mm2   U1101 U1201 U1301 U1401 U1502 U1602 U1702 U1802 ...
+   PinHeader_2x08_P2.54mm_Vertical                        3  mark      seen when fitted  mark 1.06 to 1.06 mm2   J600 J601 J700
+   QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias        4  mark      seen when fitted  mark 0.14 to 0.14 mm2   U120 U140 U160 U180
+   RP2350A_QFN-60_7x7mm_P0.4mm_RPi                        3  mark      seen when fitted  mark 0.27 to 0.27 mm2   U300 U350 U400
+   SO-4_4.4x4.3mm_P2.54mm                                 8  mark      seen when fitted  mark 0.17 to 0.17 mm2   U700 U701 U702 U703 U704 U705 U706 U707
+   SOT-23-6                                               8  mark      seen when fitted  mark 0.16 to 0.17 mm2   D100 D350 D400 D530 D531 D720 U720 U721
+   SOT-583-8                                              1  mark      seen when fitted  mark 0.11 to 0.11 mm2   U220
+   SSOP-20_5.3x7.2mm_P0.65mm                              1  mark      seen when fitted  mark 0.28 to 0.28 mm2   U100
+   TQFP-32_5x5mm_P0.5mm                                   2  mark      seen when fitted  mark 0.28 to 0.28 mm2   U600 U601
+   TSSOP-24_4.4x7.8mm_P0.65mm                             3  mark      seen when fitted  mark 0.17 to 0.17 mm2   U504 U505 U506
+   Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm               20  mark      seen when fitted  mark 0.26 to 0.26 mm2   U1100 U1200 U1300 U1400 U1500 U1501 U1600 U1601 ...
+   Texas_YFP0012_DSBGA-12_1.2x1.6mm_P0.4mm                8  mark      seen when fitted  mark 0.26 to 0.26 mm2   U1102 U1202 U1302 U1402 U1503 U1603 U1703 U1803
+   WQFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm                   4  mark      seen when fitted  mark 0.14 to 0.14 mm2   U500 U501 U502 U503
+   WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm                   1  mark      seen when fitted  mark 0.27 to 0.27 mm2   U200
+257 parts looked at: 67 fit their pads one way only, 0 are wired the same either way, 190 need a mark
+of those 190: 190 have a mark on the silkscreen at pin 1 (53 of them dots this tool added), 0 of them covered once the parts are fitted; 0 have NONE or one elsewhere
+   C207   F its mark is printed over by U201's drawing
+   C208   F its mark is printed over by D201's drawing
+   D1100  F its mark is printed over by J1100's drawing
+   D1102  F its mark is printed over by D1103's drawing
+   D1103  F its mark is printed over by D1102's drawing
+   D1200  F its mark is printed over by J1200's drawing
+   D1202  F its mark is printed over by D1203's drawing
+   D1203  F its mark is printed over by D1202's drawing
+   D1300  F its mark is printed over by J1300's drawing
+   D1302  F its mark is printed over by D1303's drawing
+   D1303  F its mark is printed over by D1302's drawing
+   D1400  F its mark is printed over by J1400's drawing
+   D1402  F its mark is printed over by D1403's drawing
+   D1403  F its mark is printed over by D1402's drawing
+   D1503  F its mark is printed over by D1504's drawing
+   D1504  F its mark is printed over by D1503's drawing
+   D1603  F its mark is printed over by D1604's drawing
+   D1604  F its mark is printed over by D1603's drawing
+   D1703  F its mark is printed over by D1704's drawing
+   D1704  F its mark is printed over by D1703's drawing
+   D1803  F its mark is printed over by D1804's drawing
+   D1804  F its mark is printed over by D1803's drawing
+   D2100  F its mark is printed over by J2100's drawing
+   D2200  F its mark is printed over by J2200's drawing
+   D2300  F its mark is printed over by J2300's drawing
+   D2400  F its mark is printed over by J2400's drawing
+   D2500  F its mark is printed over by J2500's drawing
+   D2600  F its mark is printed over by J2600's drawing
+   D2700  F its mark is printed over by J2700's drawing
+   D2800  F its mark is printed over by J2800's drawing
+   D3100  F its mark is printed over by J3100's drawing
+   D3101  F its mark is printed over by J3100's drawing
+   D3200  F its mark is printed over by J3200's drawing
+   D3201  F its mark is printed over by J3200's drawing
+   D3300  F its mark is printed over by J3300's drawing
+   D3301  F its mark is printed over by J3300's drawing
+   D3400  F its mark is printed over by J3400's drawing
+   D3401  F its mark is printed over by J3400's drawing
+references: 450 printed, 635 not
+== board: tools/silk_marks.py --planted, 58 s
+planted: a can's '+' at the wrong end and a chip without its mark; found: {'C3118': 'ELSEWHERE', 'U1101': 'NONE'}
+== board: sim/pi/dc.py, 84 s
+ok   12 V bus, 20 A: OUT 1 to 3 at 3, 3 and 2 A, the 5 V converter full, SUPPLY 4 at 60 W, SUPPLY 3 at 21 W   49.1 mV of 120     26 C F.Cu at (134, 45), 0.89 A/mm       via 0.87 A (62 %) 
+ok   12 V bus: SUPPLY 1 to 3 at 60 W, OUT 8 at 3 A                                                19.0 mV of 120      8 C F.Cu at (134, 46), 0.88 A/mm       via 1.04 A (58 %) 
+ok   input, 20 A: 12V_XT                                                                           3.7 mV of  30      1 C F.Cu at (132, 11), 2.31 A/mm       via 0.59 A (33 %) 
+ok   input, 20 A: 12V_IN                                                                           5.9 mV of  30      1 C F.Cu at (132, 22), 2.96 A/mm       via 0.99 A (55 %) 
+ok   input, 20 A: 12V_MID                                                                          5.1 mV of  30      1 C F.Cu at (132, 31), 1.92 A/mm       via 0.67 A (37 %) 
+ok   input, 20 A: 12V_SW                                                                           5.6 mV of  30      1 C F.Cu at (133, 38), 4.23 A/mm       via 0.99 A (55 %) 
+ok   5 V: USB 1 to 5 at 2 A                                                                       46.6 mV of 100     10 C In3.Cu at (166, 128), 0.32 A/mm    via 0.57 A (41 %) 
+ok   5 V: USB 5 to 7 at 3.3 A                                                                     26.0 mV of 100      9 C In3.Cu at (166, 131), 0.29 A/mm    via 0.75 A (54 %) 
+ok   5 V, the converter's side of its shunt                                                        4.3 mV of  20      0 C F.Cu at (174, 118), 1.21 A/mm      via 0.00 A (0 %) 
+ok   5 V, the converter's switch node                                                             18.7 mV of  30      4 C F.Cu at (185, 118), 4.89 A/mm      via 0.00 A (0 %) 
+ok   SUPPLY 1 to USB 5, 3.3 A                                                                    111.0 mV of 120     12 C B.Cu at (99, 102), 1.76 A/mm       via 0.60 A (33 %) 
+ok   S1_SW1, 6 A                                                                                   3.0 mV of  40      0 C F.Cu at (156, 22), 0.82 A/mm       via 0.00 A (0 %) 
+ok   S1_SW2, 6 A                                                                                  18.5 mV of  40     10 C F.Cu at (159, 18), 4.40 A/mm       via 0.00 A (0 %) 
+ok   S1_VO, 6 A                                                                                   16.3 mV of  40      3 C F.Cu at (165, 18), 2.81 A/mm       via 0.12 A (9 %) 
+ok   SUPPLY 1 to its jack, 5 A                                                                     8.3 mV of  60      1 C F.Cu at (181, 25), 0.90 A/mm       via 0.22 A (12 %) 
+ok   SUPPLY 2 to USB 6, 3.3 A                                                                     87.0 mV of 120     14 C B.Cu at (164, 47), 2.01 A/mm       via 0.59 A (33 %) 
+ok   S2_SW1, 6 A                                                                                   3.1 mV of  40      0 C F.Cu at (156, 48), 0.82 A/mm       via 0.00 A (0 %) 
+ok   S2_SW2, 6 A                                                                                  18.5 mV of  40     10 C F.Cu at (159, 43), 4.40 A/mm       via 0.00 A (0 %) 
+ok   S2_VO, 6 A                                                                                   18.8 mV of  40      3 C F.Cu at (165, 43), 2.82 A/mm       via 0.21 A (15 %) 
+ok   SUPPLY 2 to its jack, 5 A                                                                     8.3 mV of  60      1 C F.Cu at (176, 44), 0.93 A/mm       via 0.22 A (12 %) 
+ok   SUPPLY 3 to USB 7, 3.3 A                                                                     64.7 mV of 120     15 C B.Cu at (164, 72), 2.09 A/mm       via 0.58 A (32 %) 
+ok   S3_SW1, 6 A                                                                                   3.0 mV of  40      0 C F.Cu at (156, 73), 0.82 A/mm       via 0.00 A (0 %) 
+ok   S3_SW2, 6 A                                                                                  18.5 mV of  40     10 C F.Cu at (159, 68), 4.40 A/mm       via 0.00 A (0 %) 
+ok   S3_VO, 6 A                                                                                   14.5 mV of  40      3 C F.Cu at (165, 68), 2.96 A/mm       via 0.13 A (9 %) 
+ok   SUPPLY 3 to its jack, 5 A                                                                     8.4 mV of  60      1 C F.Cu at (176, 70), 0.94 A/mm       via 0.21 A (12 %) 
+ok   SUPPLY 4 to USB 8, 3.3 A                                                                     32.5 mV of 120     11 C B.Cu at (165, 97), 1.61 A/mm       via 0.57 A (32 %) 
+ok   S4_SW1, 6 A                                                                                   3.0 mV of  40      0 C F.Cu at (156, 98), 0.82 A/mm       via 0.00 A (0 %) 
+ok   S4_SW2, 6 A                                                                                  18.5 mV of  40     10 C F.Cu at (159, 93), 4.40 A/mm       via 0.00 A (0 %) 
+ok   S4_VO, 6 A                                                                                   14.2 mV of  40      3 C F.Cu at (165, 93), 2.82 A/mm       via 0.12 A (9 %) 
+ok   SUPPLY 4 to its jack, 5 A                                                                     8.3 mV of  60      1 C F.Cu at (176, 97), 0.91 A/mm       via 0.22 A (12 %) 
+ok   VBSW1, 2.0 A                                                                                  3.6 mV of  40      0 C F.Cu at (22, 118), 1.18 A/mm       via 0.00 A (0 %) 
+ok   VBUS1, 2.0 A                                                                                  4.5 mV of  40      0 C F.Cu at (18, 129), 0.60 A/mm       via 0.00 A (0 %) 
+ok   P1_SW, 3.0 A                                                                                  4.8 mV of  40      0 C F.Cu at (15, 29), 1.39 A/mm        via 0.00 A (0 %) 
+ok   OUT1, 3.0 A                                                                                   5.1 mV of  40      1 C F.Cu at (15, 21), 1.26 A/mm        via 0.00 A (0 %) 
+ok   VBSW2, 2.0 A                                                                                  3.5 mV of  40      0 C F.Cu at (40, 116), 0.89 A/mm       via 0.00 A (0 %) 
+ok   VBUS2, 2.0 A                                                                                  4.5 mV of  40      0 C F.Cu at (39, 130), 0.60 A/mm       via 0.00 A (0 %) 
+ok   P2_SW, 3.0 A                                                                                  4.8 mV of  40      0 C F.Cu at (28, 29), 1.39 A/mm        via 0.00 A (0 %) 
+ok   OUT2, 3.0 A                                                                                   5.1 mV of  40      1 C F.Cu at (29, 20), 1.26 A/mm        via 0.00 A (0 %) 
+ok   VBSW3, 2.0 A                                                                                  3.5 mV of  40      0 C F.Cu at (59, 116), 0.89 A/mm       via 0.00 A (0 %) 
+ok   VBUS3, 2.0 A                                                                                  5.0 mV of  40      0 C F.Cu at (57, 130), 0.60 A/mm       via 0.00 A (0 %) 
+ok   P3_SW, 3.0 A                                                                                  4.8 mV of  40      0 C F.Cu at (42, 29), 1.39 A/mm        via 0.00 A (0 %) 
+ok   OUT3, 3.0 A                                                                                   5.1 mV of  40      1 C F.Cu at (42, 20), 1.26 A/mm        via 0.00 A (0 %) 
+ok   VBSW4, 2.0 A                                                                                  3.6 mV of  40      0 C F.Cu at (77, 116), 0.89 A/mm       via 0.00 A (0 %) 
+ok   VBUS4, 2.0 A                                                                                  4.5 mV of  40      0 C F.Cu at (76, 130), 0.60 A/mm       via 0.00 A (0 %) 
+ok   P4_SW, 3.0 A                                                                                  4.8 mV of  40      0 C F.Cu at (55, 29), 1.39 A/mm        via 0.00 A (0 %) 
+ok   OUT4, 3.0 A                                                                                   5.0 mV of  40      1 C F.Cu at (56, 20), 1.23 A/mm        via 0.00 A (0 %) 
+ok   VBSW5, 3.3 A                                                                                  7.1 mV of  40      1 C F.Cu at (98, 117), 1.58 A/mm       via 0.00 A (0 %) 
+ok   VBSW5 from its supply, 3.3 A                                                                  7.1 mV of  40      1 C F.Cu at (94, 117), 1.56 A/mm       via 0.00 A (0 %) 
+ok   VBUS5, 3.3 A                                                                                  7.9 mV of  40      2 C F.Cu at (95, 131), 0.94 A/mm       via 0.29 A (16 %) 
+ok   P5_SW, 3.0 A                                                                                  4.8 mV of  40      0 C F.Cu at (69, 29), 1.39 A/mm        via 0.00 A (0 %) 
+ok   OUT5, 3.0 A                                                                                   5.0 mV of  40      1 C F.Cu at (70, 20), 1.23 A/mm        via 0.00 A (0 %) 
+ok   VBSW6, 3.3 A                                                                                  6.4 mV of  40      1 C F.Cu at (117, 116), 1.30 A/mm      via 0.00 A (0 %) 
+ok   VBSW6 from its supply, 3.3 A                                                                  7.2 mV of  40      1 C F.Cu at (113, 116), 1.77 A/mm      via 0.00 A (0 %) 
+ok   VBUS6, 3.3 A                                                                                  7.6 mV of  40      1 C F.Cu at (114, 132), 0.84 A/mm      via 0.29 A (16 %) 
+ok   P6_SW, 3.0 A                                                                                  4.8 mV of  40      0 C F.Cu at (82, 29), 1.39 A/mm        via 0.00 A (0 %) 
+ok   OUT6, 3.0 A                                                                                   5.0 mV of  40      1 C F.Cu at (83, 21), 1.24 A/mm        via 0.00 A (0 %) 
+ok   VBSW7, 3.3 A                                                                                  6.0 mV of  40      1 C F.Cu at (136, 116), 1.28 A/mm      via 0.00 A (0 %) 
+ok   VBSW7 from its supply, 3.3 A                                                                  6.3 mV of  40      1 C F.Cu at (131, 115), 1.24 A/mm      via 0.00 A (0 %) 
+ok   VBUS7, 3.3 A                                                                                  6.9 mV of  40      1 C F.Cu at (132, 132), 0.72 A/mm      via 0.31 A (17 %) 
+ok   P7_SW, 3.0 A                                                                                  4.8 mV of  40      0 C F.Cu at (96, 29), 1.39 A/mm        via 0.00 A (0 %) 
+ok   OUT7, 3.0 A                                                                                   5.0 mV of  40      1 C F.Cu at (96, 21), 1.24 A/mm        via 0.00 A (0 %) 
+ok   VBSW8, 3.3 A                                                                                  6.0 mV of  40      1 C F.Cu at (154, 116), 1.28 A/mm      via 0.00 A (0 %) 
+ok   VBSW8 from its supply, 3.3 A                                                                  6.4 mV of  40      1 C F.Cu at (150, 115), 1.28 A/mm      via 0.00 A (0 %) 
+ok   VBUS8, 3.3 A                                                                                  9.8 mV of  40      3 C B.Cu at (155, 135), 1.22 A/mm      via 0.33 A (18 %) 
+ok   P8_SW, 3.0 A                                                                                  4.8 mV of  40      0 C F.Cu at (109, 29), 1.39 A/mm       via 0.00 A (0 %) 
+ok   OUT8, 3.0 A                                                                                   4.9 mV of  40      1 C F.Cu at (110, 20), 1.19 A/mm       via 0.28 A (16 %) 
+ok   3.3 V: 2 A to the far left                                                                   12.1 mV of  60      1 C In3.Cu at (133, 84), 0.09 A/mm     via 0.44 A (24 %)
+== board: sim/spice/crosstalk.py, 3 s
+edge on       reaches          volts  allowed     pF   mm beside, within 0.35; what holds it
+PRB2_J_SWDIO  PRB2_J_SWCLK    0.0976    0.500   0.02     0.8; 1e+06 ohm, 0.695 pF
+PRB1_J_SWDIO  PRB1_J_SWCLK    0.0976    0.500   0.02     0.8; 1e+06 ohm, 0.695 pF
+DBG_TX        PRB2_RUN        0.0692    0.500   0.45    26.7; 1e+04 ohm, 20.8 pF
+ADC_DRDY_N    VIN6            0.3932    5.000   0.09     4.5; 1e+06 ohm, 0.65 pF
+DBG_RX        PRB2_BOOT       0.0372    0.500   0.00     0.0; 1e+06 ohm, 0.303 pF
+BST_3V3       FB_3V3          0.0006    0.010   0.00     0.0; 7.6e+03 ohm, 5.19 pF
+ADC_CS2_N     VIN14           0.2654    5.000   0.19    11.4; 1e+06 ohm, 2.14 pF
+ADC_SYNC_N    VIN2            0.2539    5.000   0.09     4.4; 1e+06 ohm, 1.07 pF
+I2CA_SDA      I2CA_SCL        0.0202    0.500   0.92    48.4; 1e+03 ohm, 150 pF
+I2CA_SDA      TRIP7           0.0160    0.400   0.03     1.9; 1e+06 ohm, 5.63 pF
+I2CA_SCL      MUX1_OUT        0.0019    0.050   0.07     3.3; 60 ohm, 117 pF
+I2CB_SDA      BOOT_M          0.0184    0.500   0.00     0.0; 1e+06 ohm, 0.123 pF
+I2CA_SCL      I2CA_SDA        0.0184    0.500   0.92    48.4; 1e+03 ohm, 164 pF
+MUX_S2        EN_12V4         0.0134    0.400   0.10     9.6; 60 ohm, 11.7 pF
+PRB2_SWDI     PRB2_SWCLK      0.0148    0.500   0.11     5.6; 60 ohm, 5.82 pF
+HD5_DM        DATA_OFF5       0.0116    0.400   0.37    18.8; 60 ohm, 12.3 pF
+I2CB_SCL      EN_SUP2         0.0109    0.400   0.28    15.9; 60 ohm, 13.8 pF
+ADC_SCK       VIN7            0.1350    5.000   0.04     3.3; 1e+06 ohm, 0.851 pF
+PRB1_SWDI     PRB1_SWCLK      0.0128    0.500   0.10     4.7; 60 ohm, 5.82 pF
+MUX_S3        EN_12V6         0.0102    0.400   0.08     0.0; 60 ohm, 11.2 pF
+LED_1         ENA_P5          0.0101    0.400   0.02     1.1; 1e+05 ohm, 10.9 pF
+PRB1_SWDIO    PRB1_J_SWCLK    0.0126    0.500   0.00     0.0; 1e+06 ohm, 0.695 pF
+PRB2_SWDIO    PRB2_J_SWCLK    0.0117    0.500   0.00     0.0; 1e+06 ohm, 0.695 pF
+ADC_MCLK      MUX2_OUT        0.0011    0.050   0.04     5.2; 60 ohm, 121 pF
+QW1_SDA_M     SWCLK_M         0.0107    0.500   0.27    13.8; 60 ohm, 17.3 pF
+1191 pairs; 0 beyond what is allowed
+== board: sim/spice/i2c.py, 46 s
+The buses as laid (limits: rise 300 ns; low 0.4 V; high 2.31 V by the end of 1.2 us; undershoot -0.3 V):
+  I2CA_SDA: 406 mm of copper, 30 vias, 49 pF of it
+    usual parts: rise 177 ns, low 0.18 V (pulled by U3300), high 3.29 V, undershoot 0.16 V
+    worst parts: rise 232 ns, low 0.40 V (pulled by U3300), high 3.24 V, undershoot 0.38 V
+  I2CA_SCL: 411 mm of copper, 44 vias, 55 pF of it
+    usual parts: rise 171 ns, low 0.16 V (pulled by U300), high 3.29 V, undershoot 0.16 V
+    worst parts: rise 219 ns, low 0.38 V (pulled by U300), high 3.26 V, undershoot 0.38 V
+  I2CB_SDA: 395 mm of copper, 34 vias, 48 pF of it
+    usual parts: rise 171 ns, low 0.18 V (pulled by U3100), high 3.29 V, undershoot 0.16 V
+    worst parts: rise 223 ns, low 0.40 V (pulled by U3100), high 3.25 V, undershoot 0.38 V
+  I2CB_SCL: 340 mm of copper, 33 vias, 44 pF of it
+    usual parts: rise 157 ns, low 0.16 V (pulled by U300), high 3.29 V, undershoot 0.16 V
+    worst parts: rise 201 ns, low 0.38 V (pulled by U300), high 3.27 V, undershoot 0.38 V
+== board: sim/spice/digital.py, 37 s
+line                 driver  at      peak V (limit)  dip V  extra passes  ns to 80 % up, 20 % down
+SCK                  strong  U600     3.30 (3.6)     -0.35  0               2.0   1.8  1 mA into the pin
+SCK                  strong  U601     3.30 (3.6)     -0.38  0               2.0   1.7  1 mA into the pin
+SCK                  usual   U600     3.30 (3.6)     -0.00  0               3.5   3.0 
+SCK                  usual   U601     3.30 (3.6)     -0.00  0               3.5   3.0 
+SCK                  weak    U600     3.30 (3.6)     -0.00  0               6.3   5.5 
+SCK                  weak    U601     3.30 (3.6)     -0.00  0               6.3   5.5 
+MOSI                 strong  U600     3.30 (3.6)     -0.28  0               2.1   1.7 
+MOSI                 strong  U601     3.30 (3.6)     -0.35  0               1.9   1.7  1 mA into the pin
+MOSI                 usual   U600     3.30 (3.6)     -0.00  0               3.5   3.0 
+MOSI                 usual   U601     3.30 (3.6)     -0.00  0               3.4   3.0 
+MOSI                 weak    U600     3.30 (3.6)     -0.00  0               6.3   5.5 
+MOSI                 weak    U601     3.30 (3.6)     -0.00  0               6.3   5.4 
+CS1                  strong  U600     3.30 (3.6)     -0.30  0               1.6   1.4 
+CS1                  usual   U600     3.30 (3.6)     -0.00  0               2.9   2.6 
+CS1                  weak    U600     3.30 (3.6)     -0.00  0               5.4   5.0 
+CS2                  strong  U601     3.35 (3.6)     -0.75  0               1.7   1.6  7 mA into the pin
+CS2                  usual   U601     3.30 (3.6)     -0.02  0               3.2   2.7 
+CS2                  weak    U601     3.30 (3.6)     -0.00  0               5.7   5.2 
+SYNC                 strong  U600     3.30 (3.6)     -0.31  0               2.1   1.8  0 mA into the pin
+SYNC                 strong  U601     3.30 (3.6)     -0.41  0               1.9   1.7  2 mA into the pin
+SYNC                 usual   U600     3.30 (3.6)     -0.00  0               3.5   3.0 
+SYNC                 usual   U601     3.30 (3.6)     -0.00  0               3.4   3.0 
+SYNC                 weak    U600     3.30 (3.6)     -0.00  0               6.3   5.5 
+SYNC                 weak    U601     3.30 (3.6)     -0.00  0               6.2   5.4 
+MCLK, 33 ohm         strong  U600     3.30 (3.6)     -0.00  0               2.6   2.2 
+MCLK, 33 ohm         strong  U601     3.30 (3.6)     -0.00  0               2.7   2.1 
+MCLK, 33 ohm         usual   U600     3.30 (3.6)     -0.00  0               4.1   3.5 
+MCLK, 33 ohm         usual   U601     3.30 (3.6)     -0.00  0               4.1   3.4 
+MCLK, 33 ohm         weak    U600     3.30 (3.6)     -0.00  0               6.8   5.9 
+MCLK, 33 ohm         weak    U601     3.30 (3.6)     -0.00  0               6.8   5.9 
+MISO of the first    strong  U300     3.30 (3.6)      0.00  0               3.0   3.0 
+MISO of the first    usual   U300     3.30 (3.6)      0.00  0               4.1   4.2 
+MISO of the first    weak    U300     3.30 (3.6)      0.00  0               6.3   6.3 
+MISO of the second   strong  U300     3.30 (3.6)      0.00  0               3.0   3.0 
+MISO of the second   usual   U300     3.30 (3.6)      0.00  0               4.1   4.1 
+MISO of the second   weak    U300     3.30 (3.6)      0.00  0               6.3   6.3 
+DRDY                 strong  U300     3.63 (3.6)     -0.33  0               1.4   1.4  0 mA into the pin
+DRDY                 usual   U300     3.31 (3.6)     -0.01  0               2.7   2.7 
+DRDY                 weak    U300     3.30 (3.6)     -0.00  0               5.0   5.0 
+lamps, controller    strong  U301     3.30 (3.8)     -0.00  0               1.3   1.2 
+lamps, controller    usual   U301     3.30 (3.8)      0.00  0               2.4   2.3 
+lamps, controller    weak    U301     3.30 (3.8)      0.00  0               4.6   4.5 
+lamps, first         strong  D300     5.10 (5.6)      0.00  0               4.2   4.2 
+lamps, first         usual   D300     5.10 (5.6)      0.00  0               5.1   5.1 
+lamps, first         weak    D300     5.10 (5.6)      0.00  0               7.0   7.0 
+lamps, longest       strong  D2102    6.48 (5.6)     -1.38  0               1.8   1.8  15 mA into the pin
+lamps, longest       usual   D2102    5.22 (5.6)     -0.12  0               2.8   2.8 
+lamps, longest       weak    D2102    5.10 (5.6)     -0.00  0               5.3   5.3 
+probe SWCLK          strong  target   3.30 (3.8)     -0.00  0               5.3   4.7 
+probe SWCLK          usual   target   3.30 (3.8)     -0.00  0               6.7   5.9 
+probe SWCLK          weak    target   3.30 (3.8)      0.00  0               9.3   8.3 
+probe SWDIO          strong  U351     3.30 (3.8)     -0.01  0               6.4   6.2 
+probe SWDIO          strong  target   3.30 (3.8)     -0.01  2               5.5   4.7 
+probe SWDIO          usual   U351     3.30 (3.8)     -0.00  0               7.7   7.2 
+probe SWDIO          usual   target   3.30 (3.8)     -0.00  0               8.3   6.3 
+probe SWDIO          weak    U351     3.30 (3.8)     -0.00  0              10.8   9.8 
+probe SWDIO          weak    target   3.30 (3.8)     -0.00  0              10.7   9.5 
+probe TX             strong  target   3.30 (3.8)     -0.00  0               5.2   4.8 
+probe TX             usual   target   3.30 (3.8)     -0.00  0               6.7   6.0 
+probe TX             weak    target   3.30 (3.8)     -0.00  0               9.3   8.3 
+U600: DIN 62 ns before the edge (5), 61 after (10); DOUT 24 ns to spare at the controller
+U601: DIN 62 ns before the edge (5), 61 after (10); DOUT 24 ns to spare at the controller
+0 outside
+== board: tools/check_board.py, 176 s
+barrier    ok   5.05 mm between the two sides, through all layers
+pairs      ok   27 pairs, the least equal, PRB2, differs by 4.2 mm; the longest, HC_UP, is 132 mm
+bypass     ok   196 capacitors, the farthest 3.7 mm (C162 to U160.5)
+power      ok   55 nets
+loops      ok   12 ends of the converters' input loops
+sense      ok   52 pins at their shunts
+edge       ok
+regulators ok   3 switching nodes
+screws     ok   5 mounting holes
+shells     ok   5 USB-C sockets
+heat       ok   22 lands
+values     ok   1080 parts
+nets       ok   3672 pads
+necks      ok   9233 tracks
+fills      ok   145 fills
+== board: tools/drc.py hardware/BenchPower.kicad_pcb --parity --strict, 206 s
+under or beside the QR code: 26
+violations: 
+unconnected: 0; parity: 0
+== board: tools/check_board.py --planted, 278 s
+barrier    finds the planted fault: bench copper 0.00 mm at the nearest from the PC's, about (12.0, 44.0)
+pairs      finds the planted fault: HD1: 62.2 and 47.3 mm
+bypass     finds the planted fault: C503 is 127.8 mm from U503.21 (3V3)
+power      finds the planted fault: SUP2: U1601.5 not in one piece of copper with D3200.1 C3218.1 R3206.2 R3207.1
+loops      finds the planted fault: 12V: C3204.1 meets Q3200.5 only through vias
+sense      finds the planted fault: U201.9 (12V) also meets its net's copper at (129.2, 42.8), away from R205
+edge       finds the planted fault: copper within 0.3 mm of the edge at (0.1, 71.0)
+regulators finds the planted fault: LX_M is in 2 pieces on the front
+screws     finds the planted fault: a track of 3V3 at (62.0, 77.5), under the screw at (62.0, 80.0)
+shells     finds the planted fault: a track of ALLOFF_N at (97.2, 146.8), under the shell of J1500
+heat       finds the planted fault: U3100.24 (TPS55288) has 2 holes, 3 planned
+values     finds the planted fault: R2603 is 10m C5375397, the circuit has 20m C5375397
+nets       finds the planted fault: L3200.1 is on S2_HG, the circuit has it on S2_SW1
+necks      finds the planted fault: GND on In2.Cu at (171.10, 70.10): 0.050 mm
+fills      finds the planted fault: 5V into U1300, F.Cu: 8.2 mm2 in 1 pieces in the file, 5.8 in 3 when filled again
+== release: mfg/make_release.py, 322 s
+release: 1080 parts, 110 codes (74 Extended), 1080 placements, 174 parts land on their pads, 29 moved, 40 kinds to look at; $723 of goods, $1034 delivered
+all made and checked: 27 steps, 906 s

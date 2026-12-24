@@ -1,0 +1,6 @@
+revision=cc9fa95851a0c2771d50b09c3f759464fc03e6da
+kicad=20:48:24: Error: Unable to initialize GTK+, is DISPLAY set properly?
+python=Python 3.14.4
+tools=/usr/bin/pdftotext
+/usr/bin/pdftoppm
+/usr/bin/pdfinfo

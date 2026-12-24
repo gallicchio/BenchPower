@@ -1,0 +1,41 @@
+EFUSE minima including 1% RILM high and datasheet 11% low
+12V: R=845 nominal=3.9456 A; low=3.5116; low_with_R_tol=3.4768; firmware max=3.5
+USBA: R=1500 nominal=2.2227 A; low=1.9782; low_with_R_tol=1.9586; firmware max=2.0
+USBC: R=931 nominal=3.5811 A; low=3.1872; low_with_R_tol=3.1556; firmware max=3.3
+SUP: R=604 nominal=5.5199 A; low=4.9127; low_with_R_tol=4.8640; firmware max=3.3
+
+TPS55288 low output current limit, RILIM=31.6k
+VOUT=0.8: typ=5.0127 A; at 20k min/typ 14/16.5=4.2532; at 60k min/typ 4/5.5=3.6456
+VOUT=1.0: typ=6.2658 A; at 20k min/typ 14/16.5=5.3165; at 60k min/typ 4/5.5=4.5570
+VOUT=1.67: typ=10.4430 A; at 20k min/typ 14/16.5=8.8608; at 60k min/typ 4/5.5=7.5949
+VOUT=20: typ=10.4430 A; at 20k min/typ 14/16.5=8.8608; at 60k min/typ 4/5.5=7.5949
+R for 5 A at 1 V using 4/5.5 spread: 28800.0
+
+ADC divider
+VIN=35: Zin=337920.00, bottom=35125.33, AIN=1.18767 V, 1M voltage=33.8123 V, top power=1.1433 mW
+VIN=-35: Zin=337920.00, bottom=35125.33, AIN=-1.18767 V, 1M voltage=-33.8123 V, top power=1.1433 mW
+VIN=60: Zin=337920.00, bottom=35125.33, AIN=2.03600 V, 1M voltage=57.9640 V, top power=3.3598 mW
+VIN=-60: Zin=337920.00, bottom=35125.33, AIN=-2.03600 V, 1M voltage=-57.9640 V, top power=3.3598 mW
+full scale nominal=35.36338 V; without ADC load=31.81224 V; 0.96 nominal=33.94885
+
+Feedback ranges
+5V=5.014644..5.185644
+3V3=3.212382..3.446652
+
+CC fault
+20 V, clamp=4.0: I=7.273 mA, R power=116.36 mW, eight-line current=58.18 mA
+20 V, clamp=6.0: I=6.364 mA, R power=89.09 mW, eight-line current=50.91 mA
+20 V, clamp=6.8: I=6.000 mA, R power=79.20 mW, eight-line current=48.00 mA
+20 V off, diode=.7: I=8.773 mA, R power=169.31 mW
+
+Own power
+21 RGB LEDs full white=0.756 A on 5 V, 3.924 W at max rail
+extra drop in 5 mOhm shared shunt=3.780 mV
+5V rail total with 8 A ports=8.756 A; shunt power=0.383 W
+3V3 load from design=1.457 A, power at 3.3=4.808 W; input at 88%=5.464 W
+own input power approx=9.387 W (excludes conversion detail)
+
+Other
+relay Ron loss at 0.8 A= 0.38400000000000006 W
+bleeder at 20.3 V= 87.67872340425532 mW
+snubber= 0.166464 W

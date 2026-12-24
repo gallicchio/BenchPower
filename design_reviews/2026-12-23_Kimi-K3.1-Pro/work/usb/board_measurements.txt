@@ -1,0 +1,55 @@
+PLACEMENT (KiCad page coordinates; board coordinates subtract 50,30 mm)
+U100 ('Package_SO:SSOP-20_5.3x7.2mm_P0.65mm', '71.4 78')
+U120 ('Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias', '91 77.25 90')
+U140 ('Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias', '94 101.5')
+U160 ('Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias', '106 124.75 90')
+U180 ('Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias', '179.2 124.75 90')
+U300 ('BenchPower:RP2350A_QFN-60_7x7mm_P0.4mm_RPi', '115.7 81.5 90')
+U350 ('BenchPower:RP2350A_QFN-60_7x7mm_P0.4mm_RPi', '71.4 101.2 -90')
+U400 ('BenchPower:RP2350A_QFN-60_7x7mm_P0.4mm_RPi', '71.4 124.7 -90')
+L300 ('BenchPower:L_Abracon_AOTA-B201610_RPi', '108.5 79.5 90')
+L350 ('BenchPower:L_Abracon_AOTA-B201610_RPi', '78.6 103.2 -90')
+L400 ('BenchPower:L_Abracon_AOTA-B201610_RPi', '78.6 126.7 -90')
+J100 ('Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12', '53.15 78 -90')
+J1500 ('Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12', '147.25 176.85')
+J1600 ('Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12', '165.75 176.85')
+J1700 ('Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12', '184.25 176.85')
+J1800 ('Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12', '202.75 176.85')
+D530 ('Package_TO_SOT_SMD:SOT-23-6', '141.4 132.35 90')
+D531 ('Package_TO_SOT_SMD:SOT-23-6', '166.8 123.5 90')
+
+TRACK LENGTHS (sum of segments, not arcs/vias; longer leg of pair)
+PC     DP   14.398 mm ( 19 seg), DM   16.464 mm ( 18 seg), longer   16.464
+H0_UP  DP   18.265 mm ( 10 seg), DM   18.265 mm ( 11 seg), longer   18.265
+HS_UP  DP   19.971 mm (  8 seg), DM   22.434 mm ( 35 seg), longer   22.434
+HA_UP  DP   52.511 mm ( 19 seg), DM   51.923 mm ( 17 seg), longer   52.511
+HC_UP  DP  129.416 mm ( 50 seg), DM  129.781 mm ( 77 seg), longer  129.781
+MCU    DP   16.199 mm ( 10 seg), DM   16.785 mm ( 10 seg), longer   16.785
+PRB1   DP   12.281 mm ( 12 seg), DM   12.308 mm ( 12 seg), longer   12.308
+PRB2   DP   35.330 mm ( 15 seg), DM   39.323 mm ( 21 seg), longer   39.323
+HD1    DP   47.512 mm ( 10 seg), DM   49.421 mm ( 12 seg), longer   49.421
+HD2    DP   30.012 mm ( 10 seg), DM   31.921 mm ( 12 seg), longer   31.921
+HD3    DP   31.312 mm ( 10 seg), DM   33.221 mm ( 12 seg), longer   33.221
+HD4    DP   48.812 mm ( 10 seg), DM   50.721 mm ( 12 seg), longer   50.721
+HD5    DP   51.612 mm ( 10 seg), DM   53.521 mm ( 12 seg), longer   53.521
+HD6    DP   34.112 mm ( 10 seg), DM   36.021 mm ( 12 seg), longer   36.021
+HD7    DP   38.412 mm ( 10 seg), DM   40.321 mm ( 12 seg), longer   40.321
+HD8    DP   55.912 mm ( 10 seg), DM   57.821 mm ( 12 seg), longer   57.821
+J1     DP   18.678 mm (  6 seg), DM   18.678 mm (  6 seg), longer   18.678
+J2     DP   18.678 mm (  6 seg), DM   18.678 mm (  6 seg), longer   18.678
+J3     DP   18.678 mm (  6 seg), DM   18.678 mm (  6 seg), longer   18.678
+J4     DP   18.678 mm (  6 seg), DM   18.678 mm (  6 seg), longer   18.678
+J5     DP   20.665 mm (  8 seg), DM   21.765 mm (  9 seg), longer   21.765
+J6     DP   20.665 mm (  8 seg), DM   21.765 mm (  9 seg), longer   21.765
+J7     DP   20.665 mm (  8 seg), DM   21.765 mm (  9 seg), longer   21.765
+J8     DP   20.665 mm (  8 seg), DM   21.765 mm (  9 seg), longer   21.765
+
+HUB-TO-JACK TOTAL (HDn + Jn longer legs)
+USB1: 68.099 mm = 49.421 + 18.678
+USB2: 50.599 mm = 31.921 + 18.678
+USB3: 51.899 mm = 33.221 + 18.678
+USB4: 69.399 mm = 50.721 + 18.678
+USB5: 75.285 mm = 53.521 + 21.765
+USB6: 57.785 mm = 36.021 + 21.765
+USB7: 62.085 mm = 40.321 + 21.765
+USB8: 79.585 mm = 57.821 + 21.765

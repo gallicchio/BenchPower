@@ -1,0 +1,62 @@
+TPS259474L fitted ILM backup thresholds
+  12V       : R=845 ohm (+1% worst), typical=3.946 A, conservative low=3.467 A, firmware max=3.500 A, margin=-0.033 A
+  USB-A     : R=1500 ohm (+1% worst), typical=2.223 A, conservative low=1.953 A, firmware max=2.000 A, margin=-0.047 A
+  USB-C 5V  : R=931 ohm (+1% worst), typical=3.581 A, conservative low=3.147 A, firmware max=3.300 A, margin=-0.153 A
+  USB-C SUP : R=604 ohm (+1% worst), typical=5.520 A, conservative low=4.851 A, firmware max=3.300 A, margin=+1.551 A
+  low/typical ratio used: 0.887574 (datasheet p9 rows 1.65k and 750 ohm)
+
+TPS259474L OVLO divider, 1% resistors and +/-0.1 uA leakage
+  trip input range = 5.5161..5.8932 V
+  SUP= 5.70 V -> OVLO=1.2025 V (recommended maximum 1.5 V)
+  SUP= 6.40 V -> OVLO=1.3502 V (recommended maximum 1.5 V)
+  SUP= 7.11 V -> OVLO=1.5000 V (recommended maximum 1.5 V)
+  SUP= 9.00 V -> OVLO=1.8987 V (recommended maximum 1.5 V)
+  SUP=20.00 V -> OVLO=4.2194 V (recommended maximum 1.5 V)
+
+TPS259474L dVdt and ITIMER spreads
+  IdVdt=0.81 uA: slew=0.156 V/ms, 12 V rise=76.94 ms, 1000 uF inrush=0.156 A
+  IdVdt=2.21 uA: slew=0.426 V/ms, 12 V rise=28.20 ms, 1000 uF inrush=0.426 A
+  IdVdt=3.82 uA: slew=0.736 V/ms, 12 V rise=16.31 ms, 1000 uF inrush=0.736 A
+  ITIMER minimum: 1.019 ms (X7R capacitance tolerance only; no bias/temp derating)
+  ITIMER typical: 1.846 ms (X7R capacitance tolerance only; no bias/temp derating)
+  ITIMER maximum: 3.511 ms (X7R capacitance tolerance only; no bias/temp derating)
+
+INA226 timing and alert codes
+  CONFIG 0x4017: VBUSCT=0, VSHCT=2, MODE=7
+  nominal shunt+bus sequence = 472 us; maximum specified conversion times = 519 us
+  12V max setting   : 70.000 mV, 28000.0 LSB, power in shunt=0.245 W
+  USB-A max setting : 40.000 mV, 16000.0 LSB, power in shunt=0.080 W
+  USB-C max setting : 33.000 mV, 13200.0 LSB, power in shunt=0.109 W
+  SUP guard max     : 60.500 mV, 24200.0 LSB, power in shunt=0.366 W
+  5V rail           : 55.000 mV, 22000.0 LSB, power in shunt=0.605 W
+  input             : 21.000 mV, 8400.0 LSB, power in shunt=0.441 W
+
+LM74800 thresholds, 1% resistors and +/-0.2 uA pin leakage
+  OV           : 14.643..16.155 V at 12V_IN
+  UVLO rising  : 9.357..10.303 V at 12V_IN
+  UVLO falling : 8.542..9.426 V at 12V_IN
+
+LM74800 inrush
+  IHGATE=39 uA: Cbus=2387.0 uF, inrush=0.093 A, ideal ramp=307.7 ms, initial FET power=1.12 W
+  IHGATE=55 uA: Cbus=2387.0 uF, inrush=0.131 A, ideal ramp=218.2 ms, initial FET power=1.58 W
+  IHGATE=75 uA: Cbus=2387.0 uF, inrush=0.179 A, ideal ramp=160.0 ms, initial FET power=2.15 W
+  gate -10% capacitance and +75 uA worst: 0.199 A
+
+5 V rail output at USB-C
+  rail range before load=5.0146..5.1856 V; drops=252.2 mV; worst USB-C=4.7624 V
+  nominal inductor ripple=1.777 A p-p; 8 A peak=8.889 A; 11 A alert peak=11.889 A
+
+3.3 V rail
+  worst design ripple=1.440 A p-p, load peak=2.177 A vs Isat min=2.35 A
+  converter fault current=4.2..5.8 A high-side and 2.9..4.5 A low-side vs same 2.35 A Isat
+
+TPS55288 corners
+  VOUT= 0.8 V: average inductor ceiling typical=5.013 A; 85% estimate=4.261 A
+  VOUT= 1.0 V: average inductor ceiling typical=6.266 A; 85% estimate=5.326 A
+  VOUT=20.0 V: average inductor ceiling typical=10.443 A; 85% estimate=8.877 A
+  20 V/60 W from 11.4 V: Iavg=5.659 A, ripple=2.607 A p-p, peak=6.963 A, Irms=5.709 A
+  printed C=276 uF, 20->0.8 V at 40 mA: 132.5 ms
+  printed C=276 uF, 20->0.8 V at 100 mA: 53.0 ms
+  printed C=276 uF, 20->0.8 V at 170 mA: 31.2 ms
+  passive 20->0.8 V discharge through 4.7k||47.4k: 3.799 s
+  output-current-loop voltage accuracy is specified only for VISN=2..21 V (datasheet p8), not at 0.8/1.0 V

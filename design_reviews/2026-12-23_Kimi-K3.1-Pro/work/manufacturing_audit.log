@@ -1,0 +1,272 @@
+{
+  "ok": true,
+  "checks": {
+    "BOM and upload CPL designator sets": true,
+    "Native and upload CPL designator sets": true,
+    "Assembly side": true,
+    "CPL numeric positions sane": true,
+    "Every BOM code has a cached manufacturer record": true,
+    "ZIP exactly matches newly exported gerbers": true,
+    "Required fabrication files": true,
+    "Gerber job board identity": true,
+    "Release artifact present: CODE_CHECK.txt": true,
+    "Release artifact present: FOOTPRINT_CHECK.txt": true,
+    "Release artifact present: PLACEMENT_CHECKS.txt": true,
+    "Release artifact present: FABRICATION_NOTES.txt": true,
+    "Release artifact present: COST.md": true,
+    "Order notes contain critical non-default instructions": true,
+    "Release's own code check reports no problem": true
+  },
+  "summary": {
+    "BOM and upload CPL designator sets": {
+      "bom_parts": 1080,
+      "cpl_parts": 1080,
+      "bom_lines": 110
+    },
+    "Native and upload CPL designator sets": {
+      "native_parts": 1080
+    },
+    "Assembly side": [
+      "Top"
+    ],
+    "CPL numeric positions sane": {
+      "outside": [],
+      "position_moves": 29,
+      "rotation_corrections": 88,
+      "max_position_move_mm": 8.89
+    },
+    "position_moves": {
+      "J100": [
+        1.5717,
+        0.0003
+      ],
+      "J200": [
+        3.6,
+        3.0008
+      ],
+      "J600": [
+        1.27,
+        -8.89
+      ],
+      "J601": [
+        1.27,
+        -8.89
+      ],
+      "J700": [
+        1.27,
+        -8.89
+      ],
+      "J1100": [
+        3.4999,
+        -1.355
+      ],
+      "J1200": [
+        3.4999,
+        -1.355
+      ],
+      "J1300": [
+        3.4999,
+        -1.355
+      ],
+      "J1400": [
+        3.4999,
+        -1.355
+      ],
+      "J1500": [
+        -0.0003,
+        1.5717
+      ],
+      "J1600": [
+        -0.0003,
+        1.5717
+      ],
+      "J1700": [
+        -0.0003,
+        1.5717
+      ],
+      "J1800": [
+        -0.0003,
+        1.5717
+      ],
+      "J2100": [
+        -2.3503,
+        0.0169
+      ],
+      "J2200": [
+        -2.3503,
+        0.0169
+      ],
+      "J2300": [
+        -2.3503,
+        0.0169
+      ],
+      "J2400": [
+        -2.3503,
+        0.0169
+      ],
+      "J2500": [
+        -2.3503,
+        0.0169
+      ],
+      "J2600": [
+        -2.3503,
+        0.0169
+      ],
+      "J2700": [
+        -2.3503,
+        0.0169
+      ],
+      "J2800": [
+        -2.3503,
+        0.0169
+      ],
+      "J3100": [
+        0.0169,
+        2.3503
+      ],
+      "J3101": [
+        0.0,
+        2.54
+      ],
+      "J3200": [
+        0.0169,
+        2.3503
+      ],
+      "J3201": [
+        0.0,
+        2.54
+      ],
+      "J3300": [
+        0.0169,
+        2.3503
+      ],
+      "J3301": [
+        0.0,
+        2.54
+      ],
+      "J3400": [
+        0.0169,
+        2.3503
+      ],
+      "J3401": [
+        0.0,
+        2.54
+      ]
+    },
+    "Every BOM code has a cached manufacturer record": {
+      "missing": [],
+      "codes": 110,
+      "extended_billable": 74,
+      "preferred_no_feeder_fee": 6
+    },
+    "ZIP exactly matches newly exported gerbers": {
+      "files": [
+        "BenchPower-B_Cu.gbr",
+        "BenchPower-B_Mask.gbr",
+        "BenchPower-B_Paste.gbr",
+        "BenchPower-B_Silkscreen.gbr",
+        "BenchPower-Edge_Cuts.gbr",
+        "BenchPower-F_Cu.gbr",
+        "BenchPower-F_Mask.gbr",
+        "BenchPower-F_Paste.gbr",
+        "BenchPower-F_Silkscreen.gbr",
+        "BenchPower-In1_Cu.gbr",
+        "BenchPower-In2_Cu.gbr",
+        "BenchPower-In3_Cu.gbr",
+        "BenchPower-In4_Cu.gbr",
+        "BenchPower-NPTH.drl",
+        "BenchPower-PTH.drl",
+        "BenchPower-job.gbrjob"
+      ],
+      "mismatch": []
+    },
+    "Required fabrication files": [
+      "BenchPower-B_Cu.gbr",
+      "BenchPower-B_Mask.gbr",
+      "BenchPower-B_Paste.gbr",
+      "BenchPower-B_Silkscreen.gbr",
+      "BenchPower-Edge_Cuts.gbr",
+      "BenchPower-F_Cu.gbr",
+      "BenchPower-F_Mask.gbr",
+      "BenchPower-F_Paste.gbr",
+      "BenchPower-F_Silkscreen.gbr",
+      "BenchPower-In1_Cu.gbr",
+      "BenchPower-In2_Cu.gbr",
+      "BenchPower-In3_Cu.gbr",
+      "BenchPower-In4_Cu.gbr",
+      "BenchPower-NPTH.drl",
+      "BenchPower-PTH.drl",
+      "BenchPower-job.gbrjob"
+    ],
+    "Gerber job board identity": {
+      "Name": "BenchPower",
+      "GUID": "42656e63-6850-46f7-9765-722e6b696361",
+      "Revision": "A"
+    },
+    "gerber_stack": [
+      [
+        "F.Cu",
+        "Copper",
+        0.035
+      ],
+      [
+        "F.Cu/In1.Cu",
+        "Dielectric",
+        0.2104
+      ],
+      [
+        "In1.Cu",
+        "Copper",
+        0.0152
+      ],
+      [
+        "In1.Cu/In2.Cu",
+        "Dielectric",
+        0.4
+      ],
+      [
+        "In2.Cu",
+        "Copper",
+        0.0152
+      ],
+      [
+        "In2.Cu/In3.Cu",
+        "Dielectric",
+        0.2028
+      ],
+      [
+        "In3.Cu",
+        "Copper",
+        0.0152
+      ],
+      [
+        "In3.Cu/In4.Cu",
+        "Dielectric",
+        0.4
+      ],
+      [
+        "In4.Cu",
+        "Copper",
+        0.0152
+      ],
+      [
+        "In4.Cu/B.Cu",
+        "Dielectric",
+        0.2104
+      ],
+      [
+        "B.Cu",
+        "Copper",
+        0.035
+      ]
+    ],
+    "gerber_finish": "ENIG",
+    "Release artifact present: CODE_CHECK.txt": 10143,
+    "Release artifact present: FOOTPRINT_CHECK.txt": 14683,
+    "Release artifact present: PLACEMENT_CHECKS.txt": 9369,
+    "Release artifact present: FABRICATION_NOTES.txt": 3450,
+    "Release artifact present: COST.md": 3640,
+    "Order notes contain critical non-default instructions": [],
+    "Release's own code check reports no problem": " (2026-12-23T04:33)  ok\nC2864845    TPS259474L             Extend   20 placed  stock    6888 (2026-12-23T04:33)  ok\nC2872261    TS5USBC402             Extend    8 placed  stock     117 (2026-12-23T04:33)  ok\nC2864583    TPS55288               Extend    4 placed  stock    3160 (2026-12-23T04:33)  ok\nC70583      24MHz                  Extend    5 placed  stock   28223 (2026-12-23T05:06)  ok\nC20625731   12MHz                  Extend    3 placed  stock    5151 (2026-12-23T05:06)  ok\n\nproblems:\nnone\n"
+  }
+}
