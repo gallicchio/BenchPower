@@ -177,6 +177,7 @@ csn = put(G, "C_SNUB", 1e-9, "snubber at the output's switching node, 2.2 ohm an
 need("the snubber's resistor bears it", csn * 20.4 ** 2 * 400e3 < .25 * .8, "%.2f W of 0.25 in a 1206" % (csn * 20.4 ** 2 * 400e3))
 i5 = SUP_A + 5 * (12.6 - 5) / (12.6 * 4.7e-6 * 400e3) / 2
 need("5 A at low voltage", i5 < 10.4, "%.1f A peak in buck" % i5)
+sup_most = put(G, "V_SUP_MOST", 20.3, "a supply that is told 20 V gives 19.7 to 20.3 V", "SLVSF01B 6.5, VOUT_FULL")
 put(G, "P_SUP", SUP_W * (1 / eff - 1), "loss %.1f W a channel at 60 W, spread over the chip, two FETs and the inductor" % (SUP_W * (1 / eff - 1)), "est")
 
 # ---- 12 V input, LM74800-Q1 (SNOSD95C) --------------------------------------------------------------------------------
@@ -184,7 +185,8 @@ G = "12 V input"
 rov = near((15.5 / 1.231 - 1) * 10e3)
 put(G, "R_OVIN_TOP", rov, "cut-off divider %s over 10k: %.1f V" % (fmt_r(rov), 1.231 * (1 + rov / 10e3)), "V(OVR) 1.195, 1.231, 1.267 V")
 need("a 12 V supply 10 % high is not cut off", 1.195 * (1 + rov * .98 / 10e3) > 13.2, "lowest cut-off %.1f V" % (1.195 * (1 + rov * .98 / 10e3)))
-need("the 12 V outputs never pass 16.5 V", 1.267 * (1 + rov * 1.02 / 10e3) < 16.5, "highest cut-off %.1f V" % (1.267 * (1 + rov * 1.02 / 10e3)))
+out12_most = 1.267 * (1 + rov * 1.02 / 10e3)            # gen/build_model.py checks the circuit at it, gen/jacks.py tells the bench
+need("the 12 V outputs never pass 16.5 V", out12_most < 16.5, "highest cut-off %.1f V" % out12_most)
 ruv = near((9.8 / 1.23 - 1) * 10e3)
 put(G, "R_UVIN_TOP", ruv, "turn-on divider %s over 10k: %.1f V" % (fmt_r(ruv), 1.231 * (1 + ruv / 10e3)), "V(UVLOR) 1.231 V, falling 1.132 V")
 put(G, "P_INFET", IN_A ** 2 * 1.4e-3 * 1.4, "%.2f W in each input FET at 20 A, hot" % (IN_A ** 2 * 1.4e-3 * 1.4), "BSC014N04LS 1.4 mohm, x1.4 hot, est")

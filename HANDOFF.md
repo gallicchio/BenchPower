@@ -170,4 +170,6 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 ### Outside this repository
 
 - **The driver** is in `~/mudd/lab-instrument-control/bench/`, uncommitted, for Jason to look at. It is listed in that repository's `README.md` and `AGENTS.md`.
+- **`bringup/jacks.json` tells the bench's route layer what each jack gives and stands** (`gen/jacks.py`, at every build). The layer, in the same folder as the driver, still reads
+  `benchpower.jacks.json`, which another session typed by hand; the generated file is meant to replace it. A USB-C port's figure there holds only while the port is fed from the 5 V rail.
 - **Nothing was switched on the bench,** and the mains strip has not been spoken to.

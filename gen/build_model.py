@@ -11,12 +11,13 @@ import collections, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import blocks, lib, model, pins                                                                                 # noqa: E402
+import blocks, design, lib, model, pins                                                                                 # noqa: E402
 
+CUT = round(design.out12_most, 1)                        # V: the most that the input lets through before it cuts off
 STATES = [dict(name="12 V and the PC both on"),
           dict(name="the PC away", off=("PC_5V",)),
           dict(name="the PC on, no 12 V", off=("12V_IN", "12V", "5V", "3V3")),
-          dict(name="the input at its cut-off", set={"12V_IN": (15.9, 15.9), "12V": (15.8, 15.9)}),
+          dict(name="the input at its cut-off", set={"12V_IN": (CUT, CUT), "12V": (CUT - 0.1, CUT)}),
           dict(name="3.3 V up before 5 V", off=("5V",))]
 ISOLATOR = {"U100"}
 
@@ -32,7 +33,8 @@ def isolation(c):
 
 # the case a resistor hangs in, W at 70 C (JLCPCB's descriptions of the chosen parts), and the most a net can reach, V
 WATT = {"0402": 0.0625, "0603": 0.1, "0805": 0.125, "1206": 0.25}
-REACH = {"OUT": 15.9, "VBUS": 20.0, "SUP": 20.0, "12V": 15.9, "12V_IN": 24.0, "5V": 5.4, "3V3": 3.45}
+# (a supply that is told 20 V may give 20.3: 88 mW in its 4.7 k, 70.2 % of the 125)
+REACH = {"OUT": CUT, "VBUS": 20.0, "SUP": 20.0, "12V": CUT, "12V_IN": 24.0, "5V": 5.4, "3V3": 3.45}
 
 
 def bleeders(c):

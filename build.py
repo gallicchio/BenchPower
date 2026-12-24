@@ -23,6 +23,7 @@ STEPS = [
     ("library", "gen/library.py", ["values"]),
     ("library", "gen/project.py", ["values"]),
     ("model", "gen/build_model.py", ["library"]),
+    ("model", "gen/jacks.py", ["gen/build_model.py"]),
     ("model", "tools/check_pins.py", ["gen/build_model.py"]),
     ("model", "tools/fp_dump.py", ["gen/build_model.py"]),
     ("model", "tools/check_lands.py", ["tools/fp_dump.py"]),

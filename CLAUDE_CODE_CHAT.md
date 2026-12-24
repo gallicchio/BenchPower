@@ -430,3 +430,27 @@ DRC clean. Committed here, not pushed. Four lessons went into ai-pcb-design, com
   the 5 V rail's name for measuring; the firmware wants `RAIL` or `SUPPLY`. The driver now says so and refuses any other word, with a test on its stand-in and one against the firmware's simulator
   (12 passed). Not committed there. The same session asked whether 16.1 V for a 12 V outlet and 5.19 V for a USB port are the right figures to judge a jack by: they are, for a port fed from the
   rail. A USB-C port fed from its supply may carry up to 20 V once unlocked.
+
+
+## Prompt 16 (2026-12-24, 14:22)
+
+> Continue as Opus
+
+## Response 16 2026-12-24 14:22 - 14:28 Claude Opus 5.6
+
+**The two items I had left open are done: the table of what each jack gives and stands, and the watch in the bench driver.** The board, the firmware and the order files of 12:33 have not changed.
+
+- **`bringup/jacks.json`** is written by `gen/jacks.py` at every build, for the bench's route layer. It covers the supplies, the USB ports, the 12 V outputs and the sixteen voltage inputs. The figures come
+  from `gen/design.py`, the jacks from the circuit, and the build stops if a document that it quotes says something else. Five planted faults show that it can fail. On a copy of the route layer, with
+  this file in place of the one typed by hand, its tests pass (287, and 11 skipped that need BenchRF's simulator or real units).
+- **It differs from the table typed by hand in three things.** A supply that is told 20 V may give 20.3. A USB port and a 12 V output stand 20 V from outside; what a supply stands while it is on is
+  left open, because nobody has worked it out. And the voltage inputs are in it, -44 to +60 V.
+- **`host_watch(seconds)`** is in the driver, `~/mudd/lab-instrument-control/bench/benchpower.py`. It needs a claim that nobody else's outlet stands against, because it switches off the whole unit. The
+  driver's 13 tests pass, two of them against the firmware's simulator.
+
+**Found on the way:** `gen/build_model.py` checked the circuit with 15.9 V on the 12 V outputs, while `gen/design.py` computes 16.1 V as the most they can carry. Both now use one figure; the circuit passes.
+
+**Run:** the values, model and schematic stages (the schematic comes out the same), the manual's examples, the driver's and the route layer's tests. Not run again: the board, firmware and release stages,
+whose files have not changed.
+
+**Yours:** nothing is committed in lab-instrument-control, and nothing is pushed anywhere. The generated table is not copied there; I told the big-plans session that it exists.

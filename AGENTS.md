@@ -30,6 +30,7 @@ that touches the design, and read `git diff` afterwards.
   - `gen/floorplan.py`: where the blocks go. `gen/place/tiles.py`: the rules of a repeated
     block; `gen/place/solve.py` solves them into `tiles.json`.
   - `gen/copper.py`: planes, pours, current paths, USB pairs' starts. `gen/silk.py`: text.
+  - `gen/jacks.py`: `bringup/jacks.json`, what each jack gives and stands, for the bench's route layer (`bench/bench_jacks.py` in lab-instrument-control).
   - `gen/routes.json`: what the router laid (`tools/route.py`; [`tools/ROUTER.md`](tools/ROUTER.md)).
     **After moving a part or changing a net, route again** (`tools/route.py mend NET ...` for a few nets): old routes are kept as they are.
 - **Every check has a planted fault** that shows it can fail: `tools/check_board.py --planted`,

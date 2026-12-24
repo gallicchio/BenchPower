@@ -1,0 +1,1040 @@
+{
+ "format": "bench-jacks 1",
+ "board": "BenchPower",
+ "made_from": "gen/jacks.py of github.com/gallicchio/BenchPower, revision A: from gen/design.py, gen/blocks.py and the documents each source names. Design figures, computed or from data sheets: no board exists yet",
+ "note": "Voltages are against the bench's ground, which all of these jacks share. It is not the PC's ground: the unit isolates the two, for 60 V until that is tested. IN1 to IN16 are the voltage inputs; the 12 V that feeds the unit is INPUT in the commands, and is not here. Not here either: the eight contacts (a floating pair each, 60 V and 0.8 A between the two: no voltage against ground describes them), the data and CC wires of the USB ports, the 3.3 V sockets (SWD, UART, Qwiic).",
+ "jacks": {
+  "SUP1": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    20.3
+   ],
+   "max_in_dbm": null,
+   "max_in_v": null,
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    20.3
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, supply(): an outlet",
+    "coupling": "gen/blocks.py, supply(): no capacitor in series",
+    "dc_v": "README.md: 0.8 to 20 V; the converter told 20 V gives up to that (its data sheet, SLVSF01B 6.5)",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "README.md: 0.8 to 20 V; the converter told 20 V gives up to that (its data sheet, SLVSF01B 6.5)",
+    "open_ok": "gen/blocks.py, supply(): the converter holds its voltage into its own bleeder; nothing needs a load"
+   },
+   "note": "The middle pin of the barrel jack and + of the screw terminal, J3100 and J3101: one output. It gives what it is told, and is told no more than its ceiling (:SUPPly:CEILing, 5.3 V after *RST); at its current limit the voltage falls below that, to 0. max_in_v is not said: off, it stands 20 V; on, nobody has worked out what a higher voltage from outside does to the converter (the unit does not switch on into one: docs/COMMANDS.md, \"Not onto a live wire\")."
+  },
+  "SUP2": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    20.3
+   ],
+   "max_in_dbm": null,
+   "max_in_v": null,
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    20.3
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, supply(): an outlet",
+    "coupling": "gen/blocks.py, supply(): no capacitor in series",
+    "dc_v": "README.md: 0.8 to 20 V; the converter told 20 V gives up to that (its data sheet, SLVSF01B 6.5)",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "README.md: 0.8 to 20 V; the converter told 20 V gives up to that (its data sheet, SLVSF01B 6.5)",
+    "open_ok": "gen/blocks.py, supply(): the converter holds its voltage into its own bleeder; nothing needs a load"
+   },
+   "note": "The middle pin of the barrel jack and + of the screw terminal, J3200 and J3201: one output. It gives what it is told, and is told no more than its ceiling (:SUPPly:CEILing, 5.3 V after *RST); at its current limit the voltage falls below that, to 0. max_in_v is not said: off, it stands 20 V; on, nobody has worked out what a higher voltage from outside does to the converter (the unit does not switch on into one: docs/COMMANDS.md, \"Not onto a live wire\")."
+  },
+  "SUP3": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    20.3
+   ],
+   "max_in_dbm": null,
+   "max_in_v": null,
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    20.3
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, supply(): an outlet",
+    "coupling": "gen/blocks.py, supply(): no capacitor in series",
+    "dc_v": "README.md: 0.8 to 20 V; the converter told 20 V gives up to that (its data sheet, SLVSF01B 6.5)",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "README.md: 0.8 to 20 V; the converter told 20 V gives up to that (its data sheet, SLVSF01B 6.5)",
+    "open_ok": "gen/blocks.py, supply(): the converter holds its voltage into its own bleeder; nothing needs a load"
+   },
+   "note": "The middle pin of the barrel jack and + of the screw terminal, J3300 and J3301: one output. It gives what it is told, and is told no more than its ceiling (:SUPPly:CEILing, 5.3 V after *RST); at its current limit the voltage falls below that, to 0. max_in_v is not said: off, it stands 20 V; on, nobody has worked out what a higher voltage from outside does to the converter (the unit does not switch on into one: docs/COMMANDS.md, \"Not onto a live wire\")."
+  },
+  "SUP4": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    20.3
+   ],
+   "max_in_dbm": null,
+   "max_in_v": null,
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    20.3
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, supply(): an outlet",
+    "coupling": "gen/blocks.py, supply(): no capacitor in series",
+    "dc_v": "README.md: 0.8 to 20 V; the converter told 20 V gives up to that (its data sheet, SLVSF01B 6.5)",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "README.md: 0.8 to 20 V; the converter told 20 V gives up to that (its data sheet, SLVSF01B 6.5)",
+    "open_ok": "gen/blocks.py, supply(): the converter holds its voltage into its own bleeder; nothing needs a load"
+   },
+   "note": "The middle pin of the barrel jack and + of the screw terminal, J3400 and J3401: one output. It gives what it is told, and is told no more than its ceiling (:SUPPly:CEILing, 5.3 V after *RST); at its current limit the voltage falls below that, to 0. max_in_v is not said: off, it stands 20 V; on, nobody has worked out what a higher voltage from outside does to the converter (the unit does not switch on into one: docs/COMMANDS.md, \"Not onto a live wire\")."
+  },
+  "USB1": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    5.19
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    5.19
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, port(): an outlet",
+    "coupling": "gen/blocks.py, port(): no capacitor in series",
+    "dc_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "PLAN.md section 4: with 20 V on VBUS both fuses block, the unit on or off; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md). It has no other source",
+    "open_ok": "docs/COMMANDS.md: a port gives its 5 V whether a board is attached or not"
+   },
+   "note": "VBUS of J1100, the shell and pin 4 on ground."
+  },
+  "USB2": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    5.19
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    5.19
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, port(): an outlet",
+    "coupling": "gen/blocks.py, port(): no capacitor in series",
+    "dc_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "PLAN.md section 4: with 20 V on VBUS both fuses block, the unit on or off; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md). It has no other source",
+    "open_ok": "docs/COMMANDS.md: a port gives its 5 V whether a board is attached or not"
+   },
+   "note": "VBUS of J1200, the shell and pin 4 on ground."
+  },
+  "USB3": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    5.19
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    5.19
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, port(): an outlet",
+    "coupling": "gen/blocks.py, port(): no capacitor in series",
+    "dc_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "PLAN.md section 4: with 20 V on VBUS both fuses block, the unit on or off; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md). It has no other source",
+    "open_ok": "docs/COMMANDS.md: a port gives its 5 V whether a board is attached or not"
+   },
+   "note": "VBUS of J1300, the shell and pin 4 on ground."
+  },
+  "USB4": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    5.19
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    5.19
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, port(): an outlet",
+    "coupling": "gen/blocks.py, port(): no capacitor in series",
+    "dc_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "PLAN.md section 4: with 20 V on VBUS both fuses block, the unit on or off; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md). It has no other source",
+    "open_ok": "docs/COMMANDS.md: a port gives its 5 V whether a board is attached or not"
+   },
+   "note": "VBUS of J1400, the shell and pin 4 on ground."
+  },
+  "USB5": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    5.19
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    5.19
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, port(): an outlet",
+    "coupling": "gen/blocks.py, port(): no capacitor in series",
+    "dc_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "PLAN.md section 4: with 20 V on VBUS both fuses block, the unit on or off; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md). From the rail only: see the note",
+    "open_ok": "docs/COMMANDS.md: a port gives its 5 V whether a board is attached or not"
+   },
+   "note": "VBUS of J1500. **max_out_v holds while :PORT:SOURce? 5 says RAIL.** Fed by SUP1 (:PORT:SOURce 5,SUPPly) it gives what that supply gives: up to 5.9 V while locked, up to 20.3 V once unlocked (:PORT:UNLock). The format has one range for a jack, so a program must ask the unit before it switches this port on."
+  },
+  "USB6": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    5.19
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    5.19
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, port(): an outlet",
+    "coupling": "gen/blocks.py, port(): no capacitor in series",
+    "dc_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "PLAN.md section 4: with 20 V on VBUS both fuses block, the unit on or off; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md). From the rail only: see the note",
+    "open_ok": "docs/COMMANDS.md: a port gives its 5 V whether a board is attached or not"
+   },
+   "note": "VBUS of J1600. **max_out_v holds while :PORT:SOURce? 6 says RAIL.** Fed by SUP2 (:PORT:SOURce 6,SUPPly) it gives what that supply gives: up to 5.9 V while locked, up to 20.3 V once unlocked (:PORT:UNLock). The format has one range for a jack, so a program must ask the unit before it switches this port on."
+  },
+  "USB7": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    5.19
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    5.19
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, port(): an outlet",
+    "coupling": "gen/blocks.py, port(): no capacitor in series",
+    "dc_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "PLAN.md section 4: with 20 V on VBUS both fuses block, the unit on or off; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md). From the rail only: see the note",
+    "open_ok": "docs/COMMANDS.md: a port gives its 5 V whether a board is attached or not"
+   },
+   "note": "VBUS of J1700. **max_out_v holds while :PORT:SOURce? 7 says RAIL.** Fed by SUP3 (:PORT:SOURce 7,SUPPly) it gives what that supply gives: up to 5.9 V while locked, up to 20.3 V once unlocked (:PORT:UNLock). The format has one range for a jack, so a program must ask the unit before it switches this port on."
+  },
+  "USB8": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    5.19
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    5.19
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, port(): an outlet",
+    "coupling": "gen/blocks.py, port(): no capacitor in series",
+    "dc_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "PLAN.md section 4: with 20 V on VBUS both fuses block, the unit on or off; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the 5 V rail at the most, computed (docs/DESIGN_NUMBERS.md). From the rail only: see the note",
+    "open_ok": "docs/COMMANDS.md: a port gives its 5 V whether a board is attached or not"
+   },
+   "note": "VBUS of J1800. **max_out_v holds while :PORT:SOURce? 8 says RAIL.** Fed by SUP4 (:PORT:SOURce 8,SUPPly) it gives what that supply gives: up to 5.9 V while locked, up to 20.3 V once unlocked (:PORT:UNLock). The format has one range for a jack, so a program must ask the unit before it switches this port on."
+  },
+  "OUT1": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    16.2
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    16.2
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, output12(): an outlet",
+    "coupling": "gen/blocks.py, output12(): no capacitor in series",
+    "dc_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "bringup/BRINGUP.md puts 20 V on OUT1; the same fuse as a USB port's, PLAN.md section 4; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "open_ok": "gen/blocks.py, output12(): a fuse's output with a resistor to ground; nothing needs a load"
+   },
+   "note": "The middle pin of J2100; the sleeve is ground. It passes on the 12 V supply that feeds the unit, up to the voltage at which the unit cuts off: a jack has to stand that, and not 12 V."
+  },
+  "OUT2": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    16.2
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    16.2
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, output12(): an outlet",
+    "coupling": "gen/blocks.py, output12(): no capacitor in series",
+    "dc_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "bringup/BRINGUP.md puts 20 V on OUT1; the same fuse as a USB port's, PLAN.md section 4; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "open_ok": "gen/blocks.py, output12(): a fuse's output with a resistor to ground; nothing needs a load"
+   },
+   "note": "The middle pin of J2200; the sleeve is ground. It passes on the 12 V supply that feeds the unit, up to the voltage at which the unit cuts off: a jack has to stand that, and not 12 V."
+  },
+  "OUT3": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    16.2
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    16.2
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, output12(): an outlet",
+    "coupling": "gen/blocks.py, output12(): no capacitor in series",
+    "dc_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "bringup/BRINGUP.md puts 20 V on OUT1; the same fuse as a USB port's, PLAN.md section 4; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "open_ok": "gen/blocks.py, output12(): a fuse's output with a resistor to ground; nothing needs a load"
+   },
+   "note": "The middle pin of J2300; the sleeve is ground. It passes on the 12 V supply that feeds the unit, up to the voltage at which the unit cuts off: a jack has to stand that, and not 12 V."
+  },
+  "OUT4": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    16.2
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    16.2
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, output12(): an outlet",
+    "coupling": "gen/blocks.py, output12(): no capacitor in series",
+    "dc_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "bringup/BRINGUP.md puts 20 V on OUT1; the same fuse as a USB port's, PLAN.md section 4; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "open_ok": "gen/blocks.py, output12(): a fuse's output with a resistor to ground; nothing needs a load"
+   },
+   "note": "The middle pin of J2400; the sleeve is ground. It passes on the 12 V supply that feeds the unit, up to the voltage at which the unit cuts off: a jack has to stand that, and not 12 V."
+  },
+  "OUT5": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    16.2
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    16.2
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, output12(): an outlet",
+    "coupling": "gen/blocks.py, output12(): no capacitor in series",
+    "dc_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "bringup/BRINGUP.md puts 20 V on OUT1; the same fuse as a USB port's, PLAN.md section 4; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "open_ok": "gen/blocks.py, output12(): a fuse's output with a resistor to ground; nothing needs a load"
+   },
+   "note": "The middle pin of J2500; the sleeve is ground. It passes on the 12 V supply that feeds the unit, up to the voltage at which the unit cuts off: a jack has to stand that, and not 12 V."
+  },
+  "OUT6": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    16.2
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    16.2
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, output12(): an outlet",
+    "coupling": "gen/blocks.py, output12(): no capacitor in series",
+    "dc_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "bringup/BRINGUP.md puts 20 V on OUT1; the same fuse as a USB port's, PLAN.md section 4; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "open_ok": "gen/blocks.py, output12(): a fuse's output with a resistor to ground; nothing needs a load"
+   },
+   "note": "The middle pin of J2600; the sleeve is ground. It passes on the 12 V supply that feeds the unit, up to the voltage at which the unit cuts off: a jack has to stand that, and not 12 V."
+  },
+  "OUT7": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    16.2
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    16.2
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, output12(): an outlet",
+    "coupling": "gen/blocks.py, output12(): no capacitor in series",
+    "dc_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "bringup/BRINGUP.md puts 20 V on OUT1; the same fuse as a USB port's, PLAN.md section 4; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "open_ok": "gen/blocks.py, output12(): a fuse's output with a resistor to ground; nothing needs a load"
+   },
+   "note": "The middle pin of J2700; the sleeve is ground. It passes on the 12 V supply that feeds the unit, up to the voltage at which the unit cuts off: a jack has to stand that, and not 12 V."
+  },
+  "OUT8": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": null,
+   "dc_v": [
+    0,
+    16.2
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    20
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    16.2
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, output12(): an outlet",
+    "coupling": "gen/blocks.py, output12(): no capacitor in series",
+    "dc_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "max_in_v": "bringup/BRINGUP.md puts 20 V on OUT1; the same fuse as a USB port's, PLAN.md section 4; from data sheets",
+    "max_out_dbm": "it puts out no RF",
+    "max_out_v": "gen/design.py: the highest voltage at which the input cuts off, computed (docs/DESIGN_NUMBERS.md)",
+    "open_ok": "gen/blocks.py, output12(): a fuse's output with a resistor to ground; nothing needs a load"
+   },
+   "note": "The middle pin of J2800; the sleeve is ground. It passes on the 12 V supply that feeds the unit, up to the voltage at which the unit cuts off: a jack has to stand that, and not 12 V."
+  },
+  "IN1": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J600 pin 1, a pin of a 2.54 mm header with ground beside it: \"voltage input 1\", :MEASure:INput? 1."
+  },
+  "IN2": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J600 pin 3, a pin of a 2.54 mm header with ground beside it: \"voltage input 2\", :MEASure:INput? 2."
+  },
+  "IN3": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J600 pin 5, a pin of a 2.54 mm header with ground beside it: \"voltage input 3\", :MEASure:INput? 3."
+  },
+  "IN4": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J600 pin 7, a pin of a 2.54 mm header with ground beside it: \"voltage input 4\", :MEASure:INput? 4."
+  },
+  "IN5": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J600 pin 9, a pin of a 2.54 mm header with ground beside it: \"voltage input 5\", :MEASure:INput? 5."
+  },
+  "IN6": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J600 pin 11, a pin of a 2.54 mm header with ground beside it: \"voltage input 6\", :MEASure:INput? 6."
+  },
+  "IN7": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J600 pin 13, a pin of a 2.54 mm header with ground beside it: \"voltage input 7\", :MEASure:INput? 7."
+  },
+  "IN8": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J600 pin 15, a pin of a 2.54 mm header with ground beside it: \"voltage input 8\", :MEASure:INput? 8."
+  },
+  "IN9": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J601 pin 1, a pin of a 2.54 mm header with ground beside it: \"voltage input 9\", :MEASure:INput? 9."
+  },
+  "IN10": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J601 pin 3, a pin of a 2.54 mm header with ground beside it: \"voltage input 10\", :MEASure:INput? 10."
+  },
+  "IN11": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J601 pin 5, a pin of a 2.54 mm header with ground beside it: \"voltage input 11\", :MEASure:INput? 11."
+  },
+  "IN12": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J601 pin 7, a pin of a 2.54 mm header with ground beside it: \"voltage input 12\", :MEASure:INput? 12."
+  },
+  "IN13": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J601 pin 9, a pin of a 2.54 mm header with ground beside it: \"voltage input 13\", :MEASure:INput? 13."
+  },
+  "IN14": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J601 pin 11, a pin of a 2.54 mm header with ground beside it: \"voltage input 14\", :MEASure:INput? 14."
+  },
+  "IN15": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J601 pin 13, a pin of a 2.54 mm header with ground beside it: \"voltage input 15\", :MEASure:INput? 15."
+  },
+  "IN16": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 1030000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    -44,
+    60
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/blocks.py, inputs(): a divider before an ADC",
+    "coupling": "gen/blocks.py, inputs(): no capacitor in series",
+    "impedance_ohm": "gen/design.py: 1M over the divider's lower resistor and the ADC's own; computed",
+    "dc_v": "gen/blocks.py, inputs(): nothing but the divider to ground is on the pin",
+    "max_in_v": "README.md: what they survive; computed in gen/design.py. It reads only -35 to +35 V",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/blocks.py, inputs(): the divider holds it at ground"
+   },
+   "note": "J601 pin 15, a pin of a 2.54 mm header with ground beside it: \"voltage input 16\", :MEASure:INput? 16."
+  }
+ }
+}

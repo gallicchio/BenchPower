@@ -57,6 +57,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | `R_COMP` | compensation: 20 k, 47 nF and 100 pF: a zero at 169 Hz, a pole at 80 kHz, and up to 11 kHz of bandwidth into the ceramics alone | SLVSF01B equations 19 to 26; margins with a user's capacitors: sim/spice/loops.py |
 | `R_GATE_SUP` | 4.7 ohm in the upper gate: up to 29.8 V across the lower transistor as it takes the current from its diode, 33.8 without (30 V, 36 for 100 ns); some 5 ns slower, 0.15 W more at 5 A | SLVUBO4B has 1 ohm; AON7544; sim/spice/ring.py |
 | `C_SNUB` | snubber at the output's switching node, 2.2 ohm and 1 nF: 0.17 W at 20 V; without it the node reaches 24.0 to 28.4 V of the 25 the chip bears, by the transistor's guessed speed | SLVUBO4B has the places; sim/spice/ring.py |
+| `V_SUP_MOST` | a supply that is told 20 V gives 19.7 to 20.3 V | SLVSF01B 6.5, VOUT_FULL |
 | `P_SUP` | loss 4.5 W a channel at 60 W, spread over the chip, two FETs and the inductor | est |
 
 ## 12 V input
