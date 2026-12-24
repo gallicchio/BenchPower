@@ -482,3 +482,20 @@ the two remarks at length, with every connector that stands over an edge.
 
 **How it is held:** `mfg/order_form.py` writes the rows from the board, and `tools/check_order_notes.py`, the shared check, reads the finished file. Its 13 planted cases and a remark of ours made too long are tried
 at every release. The impedance table has a check of its own: it fails if another line has the pairs' width.
+
+
+## Prompt 18 (2026-12-24, Jason's words to the big-plans session, which passed them on to this one at 15:31)
+
+> Tell the other agents, one by one, to commit what they wrote to lab-instrument-control. Then you commit the rest and push.
+
+## Response 18 2026-12-24 15:31 - 15:36 Claude Opus 5.6
+
+**The bench's driver for this board is committed in lab-instrument-control (b2586fa), and the big-plans session has pushed it.** Three files: `bench/benchpower.py`, its page and its tests.
+
+**That version has two faults, found just after the commit.** BenchRF's commit told of the first in its own driver, so I tried ours:
+
+- **After Ctrl-C or a timeout, the next question got the answer to the one before.** Asked for the number of supplies it said 8, which is the number of ports. In a test program that could be a wrong reading taken for a right one.
+- **A `cycle()` or `press()` of more than 3 s would have raised a timeout on a real unit,** which does nothing else while it waits. The simulator skips waiting time, so it could not show this.
+
+**Both are mended, and the mended files are not committed.** The driver now drops late replies before it asks again, and what switches off is sent before that, even if the unit no longer answers. 18 tests pass on the
+firmware's simulator, 15 of them on a stand-in, and each of six planted faults is caught. The commit and the push wait for Jason.
