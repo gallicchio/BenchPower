@@ -252,6 +252,18 @@ def test_off_command(b):
     assert b.volts("USB1") > 5
 
 
+def test_button_at_any_moment(b):
+    """Whatever the program was looking at when it came down: the button is named, and no part that the button switched off."""
+    b.do(":SUPPly:VOLTage 1,3")
+    for k in range(40):
+        for c in (":PORT 1 ON", ":PORT 5 ON", ":OUTPut 3 ON", ":SUPPly 1 ON"):
+            b.do(c)
+        b.side("press %.3f" % (8 + 0.173 * k))
+        b.side("skip 40")
+        assert [c for c, _ in b.errors()] == [102] and b.ask(":STOP?").endswith("BUTTON"), k
+        b.clear()
+
+
 def test_button(b):
     some_on(b)
     b.side("button down")

@@ -135,6 +135,9 @@ def differ(good, bad):
         if x == y:
             continue
         if num.sub("#", x) != num.sub("#", y):
+            if what == "at the start":
+                a, b = x.split("; "), y.split("; ")
+                return "at the start: " + "; ".join([w for w in b if w not in a] + ["no more: " + w for w in a if w not in b and w])
             return "%s: %s, not %s" % (what, y, x)
         for p, q in zip(num.findall(x), num.findall(y)):
             if abs(float(p) - float(q)) > max(0.03, 0.015 * abs(float(p))) and "lights" not in what:

@@ -23,6 +23,7 @@ for n in range(1, 9):
     LINKS["HD%d" % n] = ((hub, *m), (sw, "C2", "C1"))
     if n in (1, 5):                                                                                        # the other three of each kind are the same copper
         LINKS["J%d" % n] = ((sw, "A2", "A3"), ("J%d00" % (10 + n), "3", "2") if n < 5 else ("J%d00" % (10 + n), "A6", "A7"))
+THROUGH = ("J1",)        # its plug's pins go through the board: with the first plane as the floor they would stand on it
 CAPS = {"PC": {"D100": C_PC}, "J1": {"D1102": C_CLAMP, "D1103": C_CLAMP}, "J5": {"D1503": C_CLAMP, "D1504": C_CLAMP}}
 
 
@@ -35,7 +36,7 @@ def window(B, name, fine=0.05):
     caps = {}
     for ref, c in CAPS.get(name, {}).items():
         caps[ref] = c
-    inner = any(t[1] in nets and t[0] != "F.Cu" for t in B.items["tracks"]) or any(v[4] in nets for v in B.items["vias"])
+    inner = any(t[1] in nets and t[0] != "F.Cu" for t in B.items["tracks"]) or any(v[4] in nets for v in B.items["vias"]) or name in THROUGH
     return W.Window(B, name, (round(max(x0, 0.3), 2), round(max(y0, 0.3), 2), round(min(x1, 199.7), 2), round(min(y1, 149.7), 2)), {1: (r1, p1), 2: (r1, m1), 3: (r2, p2), 4: (r2, m2)}, caps=caps,
                     fine=fine, floor=None if inner else "In1.Cu")
 

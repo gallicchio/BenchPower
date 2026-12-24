@@ -1,5 +1,6 @@
 """The life of a board, from the empty chip: what only the real program on the wired chip can show. (Much of it is BenchRF's.)"""
 import ctypes as ct
+import json
 import os
 import re
 import subprocess
@@ -169,3 +170,31 @@ def test_the_lights_bits(b):
     low, high0, high1, max0, max1 = (b.lib.emu_led_ns(k) for k in (0, 1, 2, 3, 4))
     print(low, high0, high1, max0, max1)
     assert 220 <= high0 and max0 <= 380 and 580 <= high1 and max1 <= 1000 and low >= 220
+
+
+@pytest.mark.parametrize("part", range(4))
+def test_restart_in_the_middle_of_a_write(b, part):
+    """The controller restarts while it writes an expander's outputs: the chip waits for the rest of its byte. What clears the bus must not be taken for it.
+    Nothing comes on that nobody asked for (looked at right after, before the program has read anything back), and what was on is on afterwards: nine clocks
+    whatever SDA says, as the usual advice has it, lost everything in one case of 64."""
+    fed = lambda: {n for n, v in json.loads(b.lib.emu_side(b"state").decode())["fed"].items() if v}      # noqa: E731  without waiting
+    b.do(":PORT 1 ON"), b.do(":OUTPut 4 ON"), b.side("skip 60")
+    b.send(":PORT 2 ON")
+    t = 0
+    while "USB2" not in fed():
+        b.run(5e-6)
+        t += 5
+        assert t < 20000
+    for k in range(part, 64, 4):                                        # the write takes 3 bytes, some 75 us
+        b.do(":PORT 2 OFF"), b.side("skip 30")
+        b.send(":PORT 2 ON")
+        b.run((t - 120 + 2.3 * k) * 1e-6)
+        b.lib.emu_side(b"restart")
+        for _ in range(12):
+            b.run(0.5e-3)
+            assert fed() <= {"USB1", "OUT4", "USB2"}, "restarted %.0f us before the enable: %s" % (120 - 2.3 * k, fed())
+        b.boot()
+        b.lib.emu_findings_clear()
+        b.side("skip 60")
+        assert [c for c, _ in b.errors()] == [105] and not b.breaches()
+        assert b.ask(":PORT? 1") == b.ask(":OUTPut? 4") == "ON", "restarted %.0f us before the enable" % (120 - 2.3 * k)

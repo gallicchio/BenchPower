@@ -1,5 +1,5 @@
-/* hal_rp2350.c: hal.h on the RP2354A (after BenchRF's). No simulator runs this file, main.c and usb_descriptors.c: what is in them is
- * proved on the first board (firmware/README.md lists it).
+/* hal_rp2350.c: hal.h on the RP2354A (after BenchRF's). The tests of firmware/test do not reach this file, main.c and
+ * usb_descriptors.c; those of firmware/emu do: they run the compiled program on an emulated RP2354A wired from KiCad's netlist.
  *
  * I2C A and B and the ADCs' SPI use the chip's own peripherals, which reach only certain pins: the instance follows from the pin,
  * and the assertions below stop the build if a pin moves to where its function is not. The two Qwiic buses are plain pins. */
@@ -165,17 +165,24 @@ static bool soft_i2c(const wires *w, uint8_t addr, const uint8_t *out, size_t n,
     return stop(w) && ok;
 }
 
-/* A part that was cut off in the middle of a byte holds SDA low: nine clocks let it finish. */
+/* A restart may have come in the middle of a byte. A part that was giving one holds SDA low: clocks until it lets go, at most nine. A part that was taking one
+ * takes whatever is clocked now as the rest of it, all ones: a monitor's limit, or an expander's lines, which let go of what should have held through the
+ * restart. So not one clock more, and then a START and a STOP, at which every part drops what it was at. (emu/test/test_life.py restarts inside a write.) */
 static void bus_free(uint sda, uint scl)
 {
     gpio_init(sda);
     gpio_init(scl);
-    for (int i = 0; i < 9; i++) {
+    busy_wait_us(3);                                    /* up by the bus's own resistors */
+    for (int i = 0; i < 9 && !gpio_get(sda); i++) {
         low(scl);
         busy_wait_us(3);
-        rel(scl);                                       /* and up by the bus's own resistor */
+        rel(scl);
         busy_wait_us(3);
     }
+    low(sda);
+    busy_wait_us(3);
+    rel(sda);
+    busy_wait_us(3);
     gpio_set_function(sda, GPIO_FUNC_I2C);
     gpio_set_function(scl, GPIO_FUNC_I2C);
 }
@@ -388,6 +395,10 @@ void hal_init(void)
     gpio_set_function(PIN_ADC_SCK, GPIO_FUNC_SPI);
     gpio_set_function(PIN_ADC_MOSI, GPIO_FUNC_SPI);
     gpio_set_function(PIN_ADC_MISO, GPIO_FUNC_SPI);
+    /* no resistors in these wires, and an ADC's pin stands 10 mA beyond its rails: the weakest pads (sim/spice/digital.py: up to 15 mA from 4 mA pads, 7 so) */
+    const uint8_t soft[] = {PIN_ADC_SCK, PIN_ADC_MOSI, PIN_ADC_CS1_N, PIN_ADC_CS2_N, PIN_ADC_SYNC_N};
+    for (unsigned i = 0; i < sizeof soft; i++)
+        gpio_set_drive_strength(soft[i], GPIO_DRIVE_STRENGTH_2MA);
     gpio_pull_up(PIN_ADC_MISO);                 /* without an ADC it reads 0xff and not noise */
     clock_gpio_init(PIN_ADC_MCLK, CLOCKS_CLK_GPOUT0_CTRL_AUXSRC_VALUE_CLK_USB, 48000000 / MCLK_HZ);
     leds_init();

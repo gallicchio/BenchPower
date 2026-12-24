@@ -102,6 +102,12 @@ class Window:
         a, b, c, d = pad["shape"].bounds
         spots = sorted(((x, y) for x in np.arange(a + 0.1, c - 0.099, 0.05) for y in np.arange(b + 0.1, d - 0.099, 0.05)), key=lambda q: math.dist(q, (cx, cy))) or [(cx, cy)]
         spots = [(cx, cy)] + spots
+        if len(pad["layers"]) > 1:                                      # a pin through the board has no plane under it: the last point of its track that has one; the pin hangs on behind
+            for t in self.B.items["tracks"]:
+                if t[1] == pad["net"] and t[0] == "F.Cu":
+                    n = max(1, int(math.dist(t[2:4], t[4:6]) / 0.05))
+                    spots += [(t[2] + (t[4] - t[2]) * k / n, t[3] + (t[5] - t[3]) * k / n) for k in range(n + 1)]
+            spots = sorted((s for s in spots if math.dist(s, (cx, cy)) > 0.9), key=lambda q: math.dist(q, (cx, cy)))
         for l in ORDER[1:]:
             planes = None if l == self.floor else unary_union([g for n, g in self.W.copper[l].items() if n not in self.nets])
             for x, y in spots:

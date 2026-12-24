@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""eyes.py - what the links do to 480 Mbit/s: the field solver's S-parameters (usb.py) chained with the chips' and the switch's own parts, driven with bits, against
+USB 2.0's template 1 (section 7.1.2.2: a hub's plug, 300 mV open from 35 to 65 % of a bit, no more than 525 mV after an edge).
+
+    ~/.local/micromamba/envs/em/bin/python sim/field/eyes.py [--plot]
+
+A driver is 17.78 mA into its own 45 ohm and the far end's 45 (7.1.1.3); its edges 500 ps from 10 to 90 %, the fastest the standard lets it be. Each end has a chip's 5 pF
+(estimate; 7.1.6.1 lets a high-speed device have 10). The switch, TS5USBC402: 5.6 ohm, 9 at the most, and 4.5 pF when it is on (its table), half at each side."""
+import glob
+import json
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RAW = os.path.join(HERE, "..", "..", "build", "field", "raw")
+UI = 1 / 480e6
+F = np.arange(0, 6.0001e9, 10e6)
+
+
+def shunt(y):
+    return np.array([[np.ones_like(F), 0 * F], [y, np.ones_like(F)]], complex).transpose(2, 0, 1)
+
+
+def series(z):
+    return np.array([[np.ones_like(F), z + 0 * F], [0 * F, np.ones_like(F)]], complex).transpose(2, 0, 1)
+
+
+def cap(pf):
+    """Of each line to ground: half of it between the lines."""
+    return shunt(2j * np.pi * F * pf * 1e-12 / 2)
+
+
+def link(name):
+    """The odd mode of a solved link as a chain matrix, referred to 100 ohm between the lines. One end was driven: the other direction is the same by reciprocity, and
+    what comes back at the other end follows from losslessness, scaled to the losses there are. Beyond the solver's 3 GHz the last value and the slope of the phase go on."""
+    p = glob.glob(os.path.join(RAW, name + "_a_*.npz"))
+    if len(p) != 1:
+        raise SystemExit("%s: %d results in build/field/raw (usb.py solve %s)" % (name, len(p), name))
+    d = np.load(p[0], allow_pickle=True)
+    f, inc = d["f"], (d["inc1"] - d["inc2"]) / 2
+    with np.errstate(all="ignore"):
+        s11, s21, c21 = (d["ref1"] - d["ref2"]) / 2 / inc, (d["ref3"] - d["ref4"]) / 2 / inc, (d["ref3"] + d["ref4"]) / 2 / inc
+    ok = np.isfinite(s11) & (f > 2e7)
+    f, s11, s21, c21 = f[ok], s11[ok], s21[ok], c21[ok]
+    a, ph = np.abs(s21), np.unwrap(np.angle(s21))
+    slope = np.sum(ph * f) / np.sum(f * f)                              # at no frequency no phase
+    turns = round((ph[0] - slope * f[0]) / (2 * np.pi))
+    ph = ph - 2 * np.pi * turns
+    delay = -np.polyfit(f, ph, 1)[0] / 2 / np.pi
+    A = np.interp(F, np.r_[0, f], np.r_[1, a])
+    P = np.where(F <= f[-1], np.interp(F, np.r_[0, f], np.r_[0, ph]), ph[-1] - 2 * np.pi * delay * (F - f[-1]))
+    S21 = A * np.exp(1j * P)
+    S11 = np.interp(F, np.r_[0, f], np.r_[0, s11.real]) + 1j * np.interp(F, np.r_[0, f], np.r_[0, s11.imag])
+    S11[F > f[-1]] *= np.exp(-1j * 4 * np.pi * delay * (F[F > f[-1]] - f[-1])) * .5
+    S22 = -np.conj(S11) * S21 / np.conj(S21)
+    Z, D = 100.0, 2 * S21
+    m = np.array([[(1 + S11) * (1 - S22) + S21 ** 2, Z * ((1 + S11) * (1 + S22) - S21 ** 2)], [((1 - S11) * (1 - S22) - S21 ** 2) / Z, (1 - S11) * (1 + S22) + S21 ** 2]]) / D
+    skew = float(np.median(2 * np.abs(c21[(f > .2e9) & (f < 1e9)]) / (2 * np.pi * f[(f > .2e9) & (f < 1e9)])))
+    return m.transpose(2, 0, 1), delay, skew
+
+
+def chain(*parts):
+    m = parts[0]
+    for q in parts[1:]:
+        m = m @ q
+    return m
+
+
+def pulse_edge():
+    """The spectrum of a source's edge of 500 ps (10 to 90 %), a Gaussian."""
+    s = 500e-12 / 2.563
+    return np.exp(-(2 * np.pi * F * s) ** 2 / 2)
+
+
+def bits(n=1016, seed=1):
+    """A pseudo-random sequence, stuffed as USB does: no more than six equal levels, and a packet's idle before it does not matter here."""
+    r, out, run = np.random.default_rng(seed), [0], 1
+    while len(out) < n:
+        b = int(r.integers(2)) if run < 7 else 1 - out[-1]
+        run = run + 1 if b == out[-1] else 1
+        out.append(b)
+    out[-1] = 1 - out[0]
+    return np.array(out) * 2 - 1
+
+
+def eye(m, rs=90.0, rl=90.0, amps=8.89e-3):
+    """-> dict of the eye at the load, between the lines: volts. 17.78 mA that change from one wire to the other are 8.89 mA one way and the other between the two."""
+    # a current source into rs beside the chain: V_load = I / ((A/rs + C) rl + B/rs + D) rl  ...  A + B/rl etc.
+    A, B, C, D = m[:, 0, 0], m[:, 0, 1], m[:, 1, 0], m[:, 1, 1]
+    H = 1 / (A / rs + C + (B / rs + D) / rl)
+    H = H * pulse_edge() * amps
+    n, per = 1016, 64
+    x = np.repeat(bits(n), per).astype(float)
+    dt = UI / per
+    X, fx = np.fft.rfft(x), np.fft.rfftfreq(len(x), dt)
+    h = np.interp(fx, F, np.abs(H), right=0) * np.exp(1j * np.interp(fx, F, np.unwrap(np.angle(H))))
+    y = np.fft.irfft(X * h, len(x))
+    # where the bits change: crossings against the mean one
+    z = np.nonzero(np.diff(np.sign(y)))[0]
+    tc = (z + y[z] / (y[z] - y[z + 1])) % per
+    ref = np.angle(np.mean(np.exp(2j * np.pi * tc / per))) / 2 / np.pi * per
+    j = (tc - ref + per / 2) % per - per / 2
+    y = np.roll(y, -int(round(ref)))
+    e = np.abs(y).reshape(n, per)
+    mid = e[:, int(.35 * per):int(.65 * per) + 1]
+    # the template's corners: 0 V at 5 %, 300 mV at 35 %; straight between
+    u = (np.arange(per)) / per
+    mask = np.interp(u, [0, .05, .35, .65, .95, 1], [0, 0, .3, .3, 0, 0])
+    return dict(open=mid.min(), peak=e.max(), jitter=(j.max() - j.min()) / per * UI, margin=(e - mask)[:, (u > .05) & (u < .95)].min(), wave=y.reshape(n, per))
+
+
+def tdr(m, rl=90.0, rise=400e-12):
+    """The impedance that an edge of 400 ps sees going in (7.1.6.2: 70 to 110 ohm at the plug, but for 1.4 ns): least, most, and seconds outside"""
+    A, B, C, D = m[:, 0, 0], m[:, 0, 1], m[:, 1, 0], m[:, 1, 1]
+    with np.errstate(all="ignore"):
+        zin = (A * rl + B) / (C * rl + D)
+    g = (zin - 90) / (zin + 90)
+    g[0] = (np.real(g[1]))
+    s = rise / 2.563
+    n = 4096
+    fx = np.fft.rfftfreq(2 * n, 5e-12)
+    G = np.interp(fx, F, g.real, right=0) + 1j * np.interp(fx, F, g.imag, right=0)
+    h = np.fft.irfft(G * np.exp(-(2 * np.pi * fx * s) ** 2 / 2), 2 * n)
+    step = np.cumsum(np.roll(h, 400))[:n]
+    r = np.clip(step, -.99, .99)
+    z = 90 * (1 + r) / (1 - r)
+    return z.min(), z.max(), float(np.sum((z < 70) | (z > 110)) * 5e-12)
+
+
+def main():
+    have = {n: link(n) for n in ["PC", "H0_UP", "HA_UP", "HC_UP", "HS_UP", "J1", "J5"] + ["HD%d" % k for k in range(1, 9)] if glob.glob(os.path.join(RAW, n + "_a_*.npz"))}
+    chip, bad, rows = cap(5), 0, {}
+    for ron, what in ((5.6, "usual"), (9.0, "most")):
+        sw = chain(cap(2.25), series(2 * ron), cap(2.25))
+        paths = {}
+        if ron == 5.6:
+            paths.update({"PC's plug to the isolator": chain(have["PC"][0], chip), "isolator to first hub": chain(chip, have["H0_UP"][0], chip), "first hub to A": chain(chip, have["HA_UP"][0], chip),
+                          "first hub to S": chain(chip, have["HS_UP"][0], chip)})
+            if "HC_UP" in have:
+                paths["first hub to C"] = chain(chip, have["HC_UP"][0], chip)
+        for k in range(1, 9):
+            j = "J1" if k < 5 else "J5"
+            if j in have:
+                paths["hub to USB%d, switch %s" % (k, what)] = chain(chip, have["HD%d" % k][0], sw, have[j][0])
+        for name, m in paths.items():
+            e = eye(m)
+            ok = e["margin"] > 0 and e["peak"] < .525
+            bad += not ok
+            rows[name] = e
+            print("%-31s %3.0f mV open at 35 to 65 %% (300), %3.0f at the most (525), crossings within %3.0f ps, %+4.0f mV to the template%s" % (
+                name, e["open"] * 1e3, e["peak"] * 1e3, e["jitter"] * 1e12, e["margin"] * 1e3, "" if ok else "   <-"))
+    print("Impedance of the copper and its clamps to an edge of 400 ps (70 to 110 at a plug, 7.1.6.2, but for 1.4 ns): " +
+          ", ".join("%s %.0f to %.0f" % (n, *tdr(v[0])[:2]) for n, v in have.items()))
+    bad += any(tdr(v[0])[2] > 1.4e-9 for v in have.values())
+    print("Between D+ and D-, from what arrives as common mode: " + ", ".join("%s %.0f ps" % (n, v[2] * 1e12) for n, v in have.items()) + " (100 for the cable)")
+    if "--plot" in sys.argv:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        pick = [n for n in rows if re_worst(n)]
+        fig, ax = plt.subplots(1, len(pick), figsize=(4 * len(pick), 3), squeeze=False)
+        for a, n in zip(ax[0], pick):
+            w = rows[n]["wave"]
+            for r in w[::3]:
+                a.plot(np.arange(len(r)) / len(r), r * 1e3, "#3366aa", alpha=.05)
+            a.fill([.05, .35, .65, .95, .65, .35], [0, 300, 300, 0, -300, -300], "#cc4444", alpha=.4)
+            a.set_title(n, fontsize=8), a.set_xlabel("bit"), a.set_ylabel("mV")
+        fig.tight_layout()
+        fig.savefig(os.path.join(HERE, "eyes.png"), dpi=110)
+    return bad
+
+
+def re_worst(n):
+    return n in ("PC's plug to the isolator", "first hub to C", "hub to USB4, switch most", "hub to USB8, switch most")
+
+
+if __name__ == "__main__":
+    sys.exit(main() > 0)

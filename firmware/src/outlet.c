@@ -270,6 +270,8 @@ static bool release(unsigned o, bool *ok)
     }
     outlets[o].on = false;
     outlets[o].low = 0;
+    if (!*ok && held_off())                             /* the stop: its expander is in reset, and everything is off by that. outlets_task() finds out who it was */
+        return false;
     if (!*ok) {                                         /* an enable that may still be high: off is to mean off, so the wire that needs no bus */
         everything_off(WHY_LOST);
         return false;
@@ -365,23 +367,25 @@ static void dependents_off(unsigned o)
 }
 
 /* ALLOFF_N has 10 k and 100 nF: it falls at once and rises in a millisecond. This controller may read "high" from 0.8 V on, 0.3 ms after it was let go, and the
- * expanders leave their reset at up to 2.3 V, 1.3 ms after: until then it counts as low, or chips that are only being held look like chips that are broken. */
+ * expanders leave their reset at up to 2.3 V, 1.3 ms after: until then it counts as low, or chips that are only being held look like chips that are broken.
+ * The time runs from the first look that finds it high: at the last one that found it low the button may have had some milliseconds to go. */
 #define WIRE_RISES_US 3000
-static uint64_t wire_low_at;
-static bool wire_was_low, wire_fell;                    /* fell: since outlets_task() last looked, however short */
+static uint64_t wire_up_at;
+static bool wire_was_low, wire_up, wire_fell;           /* fell: since outlets_task() last looked, however short */
 static void wire_look(void)
 {
     const bool edge = hal_fell(PIN_ALLOFF_N);
-    if (edge || !hal_get(PIN_ALLOFF_N)) {
-        wire_low_at = hal_us();
-        wire_was_low = true;
-    }
+    const bool high = hal_get(PIN_ALLOFF_N);
+    if (high && (edge || !wire_up))
+        wire_up_at = hal_us();
+    wire_was_low |= edge || !high;
+    wire_up = high;
     wire_fell |= edge;
 }
 bool held_off(void)
 {
     wire_look();
-    wire_was_low = wire_was_low && hal_us() - wire_low_at < WIRE_RISES_US;
+    wire_was_low = wire_was_low && !(wire_up && hal_us() - wire_up_at >= WIRE_RISES_US);
     return wire_was_low;
 }
 
@@ -641,6 +645,8 @@ static bool gone(unsigned o, why because, const char *what)
 {
     char n[8], a[24], v[24];
     bool ok;
+    if (held_off())                                     /* the stop came down between two looks at it: that switched it off, and no part is to blame */
+        return false;
     outlet_name(o, n);
     const float last = readings[o].v;
     dependents_off(o);
