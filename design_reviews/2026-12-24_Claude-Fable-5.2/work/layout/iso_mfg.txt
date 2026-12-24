@@ -1,0 +1,74 @@
+PC-side nets: ['PC_5V', 'PC_CC1', 'PC_CC2', 'PC_DM', 'PC_DP', 'PC_GND', 'PC_VBUS', 'PC_VDD1', 'PC_XI', 'PC_XO']
+parts with pads on both sides: ['J100', 'U100']
+parts with PC pads and unnamed pads: [('J100', '', ''), ('J100', 'A8', 'unconnected-(J100-SBU1-PadA8)'), ('J100', 'B8', 'unconnected-(J100-SBU2-PadB8)'), ('U100', '11', 'GND'), ('U100', '12', 'H0_UP_DP'), ('U100', '13', 'H0_UP_DM'), ('U100', '14', 'HOST_PRESENT'), ('U100', '15', 'GND'), ('U100', '16', 'GND'), ('U100', '17', 'GND'), ('U100', '18', '3V3'), ('U100', '19', 'GND'), ('U100', '20', '3V3')]
+F.Cu: PC copper to bench copper 0.16 mm, at (7.8, 46.1); to copper without a net 0.18 mm at (5.4, 45.0)
+In1.Cu: PC copper to bench copper 5.10 mm, at (24.0, 42.7); to copper without a net 0.18 mm at (5.4, 45.0)
+In2.Cu: PC copper to bench copper 5.74 mm, at (1.7, 37.4); to copper without a net 0.60 mm at (5.7, 44.8)
+In3.Cu: PC copper to bench copper 5.74 mm, at (1.7, 58.5); to copper without a net 0.60 mm at (5.7, 44.8)
+In4.Cu: PC copper to bench copper 5.10 mm, at (24.0, 42.7); to copper without a net 0.18 mm at (5.4, 45.0)
+B.Cu: PC copper to bench copper 5.10 mm, at (24.0, 42.7); to copper without a net 0.18 mm at (5.4, 45.0)
+   U100.1 PC_5V (17.90, 45.08)
+   U100.2 PC_GND (17.90, 45.72)
+   U100.3 PC_VDD1 (17.90, 46.38)
+   U100.4 PC_GND (17.90, 47.03)
+   U100.5 PC_XI (17.90, 47.67)
+   U100.6 PC_XO (17.90, 48.33)
+   U100.7 PC_GND (17.90, 48.97)
+   U100.8 PC_DP (17.90, 49.62)
+   U100.9 PC_DM (17.90, 50.28)
+   U100.10 PC_GND (17.90, 50.92)
+   U100.11 GND (24.90, 50.92)
+   U100.12 H0_UP_DP (24.90, 50.28)
+   U100.13 H0_UP_DM (24.90, 49.62)
+   U100.14 HOST_PRESENT (24.90, 48.97)
+   U100.15 GND (24.90, 48.33)
+   U100.16 GND (24.90, 47.67)
+   U100.17 GND (24.90, 47.03)
+   U100.18 3V3 (24.90, 46.38)
+   U100.19 GND (24.90, 45.72)
+   U100.20 3V3 (24.90, 45.08)
+F.Cu GND 'regulator GND': 1 pieces, 0 with no via or through pad inside:
+F.Cu GND 'regulator GND': 1 pieces, 0 with no via or through pad inside:
+F.Cu GND 'regulator GND': 1 pieces, 0 with no via or through pad inside:
+F.Cu PC_GND 'the PC's ground': 3 pieces, 0 with no via or through pad inside:
+F.Cu GND 'ground fill': 404 pieces, 20 with no via or through pad inside:
+      44.49 mm2 at (100.2, 60.0) pads inside: []
+      17.39 mm2 at (58.6, 140.6) pads inside: []
+      7.97 mm2 at (84.8, 55.7) pads inside: []
+      1.53 mm2 at (62.9, 138.0) pads inside: []
+      1.47 mm2 at (28.0, 74.3) pads inside: []
+      1.04 mm2 at (83.4, 47.0) pads inside: []
+      0.86 mm2 at (27.5, 97.8) pads inside: []
+      0.84 mm2 at (59.7, 48.4) pads inside: []
+      0.17 mm2 at (118.5, 113.9) pads inside: []
+      0.14 mm2 at (108.0, 31.1) pads inside: []
+      0.14 mm2 at (67.5, 31.1) pads inside: []
+      0.14 mm2 at (54.0, 31.1) pads inside: []
+B.Cu GND 'ground fill': 75 pieces, 0 with no via or through pad inside:
+B.Cu PC_GND 'the PC's ground': 1 pieces, 0 with no via or through pad inside:
+In2.Cu GND 'ground fill': 65 pieces, 0 with no via or through pad inside:
+hole wall to hole wall under 0.30 mm: 38 pairs; the closest:
+   0.281 mm: via GND (127.93, 94.33) d0.25  -  U180.37 GND (128.20, 94.75) d0.20
+   0.281 mm: via GND (127.93, 95.17) d0.25  -  U180.37 GND (128.20, 94.75) d0.20
+   0.281 mm: via GND (128.78, 93.47) d0.25  -  U180.37 GND (129.20, 93.75) d0.20
+   0.281 mm: via GND (128.78, 96.03) d0.25  -  U180.37 GND (129.20, 95.75) d0.20
+   0.281 mm: via GND (39.72, 46.83) d0.25  -  U120.37 GND (40.00, 47.25) d0.20
+   0.281 mm: via GND (39.72, 47.67) d0.25  -  U120.37 GND (40.00, 47.25) d0.20
+   0.281 mm: via GND (40.58, 45.97) d0.25  -  U120.37 GND (41.00, 46.25) d0.20
+   0.281 mm: via GND (40.58, 48.53) d0.25  -  U120.37 GND (41.00, 48.25) d0.20
+   0.281 mm: U120.37 GND (41.00, 46.25) d0.20  -  via GND (41.42, 45.97) d0.25
+   0.281 mm: U120.37 GND (41.00, 48.25) d0.20  -  via GND (41.42, 48.53) d0.25
+   0.281 mm: U120.37 GND (42.00, 47.25) d0.20  -  via GND (42.28, 46.83) d0.25
+   0.281 mm: U120.37 GND (42.00, 47.25) d0.20  -  via GND (42.28, 47.67) d0.25
+   by distance: [(0.28, 32), (0.29, 1), (0.3, 5)]
+   same net: 38, different nets: 0
+F.Cu: copper nearest the edge: left 0.30, top 0.50, right 0.45, bottom 0.45 mm
+In1.Cu: copper nearest the edge: left 0.50, top 0.50, right 0.45, bottom 0.45 mm
+In2.Cu: copper nearest the edge: left 0.50, top 0.50, right 0.45, bottom 0.45 mm
+In3.Cu: copper nearest the edge: left 0.50, top 0.50, right 0.45, bottom 0.45 mm
+In4.Cu: copper nearest the edge: left 0.50, top 0.50, right 0.45, bottom 0.45 mm
+B.Cu: copper nearest the edge: left 0.50, top 0.50, right 0.45, bottom 0.45 mm
+via rings: Counter({(0.45, 0.25, 0.1): 3413, (0.35, 0.2, 0.075): 325, (0.6, 0.25, 0.175): 15})
+through pads' smallest rings: [(0.15, 'U120', '37', (0.5, 0.5), (0.2, 0.2)), (0.15, 'U140', '37', (0.5, 0.5), (0.2, 0.2)), (0.15, 'U160', '37', (0.5, 0.5), (0.2, 0.2)), (0.15, 'U180', '37', (0.5, 0.5), (0.2, 0.2)), (0.175, 'U300', '61', (0.6, 0.6), (0.25, 0.25)), (0.175, 'U350', '61', (0.6, 0.6), (0.25, 0.25)), (0.175, 'U400', '61', (0.6, 0.6), (0.25, 0.25)), (0.2, 'J100', 'SH', (1.0, 1.6), (0.6, 1.2))]
+tracks under 0.15: [(('F.Cu', 0.135, 'CC6B_R'), 28), (('In2.Cu', 0.135, 'CC6B_R'), 21), (('F.Cu', 0.135, '12V_SW'), 10), (('In2.Cu', 0.12, 'QW1_SCL_M'), 9), (('F.Cu', 0.12, 'GND'), 8), (('F.Cu', 0.12, 'QW1_SCL_M'), 7), (('B.Cu', 0.12, 'QW1_SCL_M'), 6), (('F.Cu', 0.12, 'SUP1'), 4), (('B.Cu', 0.12, 'HUBC_RST_N'), 3), (('B.Cu', 0.135, 'CC6B_R'), 2), (('In2.Cu', 0.12, 'SUP1'), 2), (('In2.Cu', 0.12, 'SUP2'), 2), (('In2.Cu', 0.12, 'SUP3'), 2), (('In2.Cu', 0.12, 'SUP4'), 2), (('F.Cu', 0.123, '12V_IN'), 1), (('F.Cu', 0.146, '12V_IN'), 1), (('F.Cu', 0.123, '12V_MID'), 1), (('F.Cu', 0.12, 'SUP2'), 1), (('F.Cu', 0.12, 'SUP3'), 1), (('F.Cu', 0.12, 'SUP4'), 1), (('F.Cu', 0.12, 'SWAP1'), 1), (('F.Cu', 0.12, 'SWAP2'), 1), (('F.Cu', 0.12, 'SWAP3'), 1), (('F.Cu', 0.12, 'SWAP4'), 1), (('F.Cu', 0.12, 'SWAP5'), 1), (('F.Cu', 0.12, 'SWAP6'), 1), (('F.Cu', 0.12, 'SWAP7'), 1), (('F.Cu', 0.12, 'SWAP8'), 1)]
+edges: [{'shape': 2, 'a': (0.0, 3.0), 'b': (3.0, 0.0), 'c': (3.0, 3.0)}, {'shape': 0, 'a': (0.0, 147.0), 'b': (0.0, 3.0), 'c': None}, {'shape': 0, 'a': (3.0, 0.0), 'b': (197.0, 0.0), 'c': None}, {'shape': 2, 'a': (3.0, 150.0), 'b': (0.0, 147.0), 'c': (3.0, 147.0)}, {'shape': 2, 'a': (197.0, 0.0), 'b': (200.0, 3.0), 'c': (197.0, 3.0)}, {'shape': 0, 'a': (197.0, 150.0), 'b': (3.0, 150.0), 'c': None}, {'shape': 0, 'a': (200.0, 3.0), 'b': (200.0, 147.0), 'c': None}, {'shape': 2, 'a': (200.0, 147.0), 'b': (197.0, 150.0), 'c': (197.0, 147.0)}]

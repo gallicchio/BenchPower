@@ -1,0 +1,53 @@
+138 zones
+B.Cu    12V          prio 148 area     24.0 outl   1 holes     0 bbox (181.6,121.4)-(186.0,127.4) conn 2 rule False minw 0.25  12V field
+B.Cu    12V_IN       prio  59 area      0.0 outl   0 holes     0 bbox (127.7,16.2)-(134.7,23.4) conn 2 rule False minw 0.25  12V_IN pour
+B.Cu    12V_IN       prio 131 area     80.7 outl   1 holes     0 bbox (127.7,15.8)-(138.2,23.5) conn 2 rule False minw 0.25  12V_IN field
+B.Cu    12V_MID      prio  41 area      0.1 outl   1 holes     0 bbox (129.8,24.1)-(134.8,36.1) conn 2 rule False minw 0.25  12V_MID pour
+B.Cu    12V_MID      prio 132 area    105.6 outl   1 holes     0 bbox (129.4,24.0)-(138.2,36.1) conn 2 rule False minw 0.25  12V_MID field
+B.Cu    12V_SW       prio  69 area     17.5 outl   1 holes     0 bbox (129.9,36.8)-(134.2,41.3) conn 2 rule False minw 0.25  12V_SW pour
+B.Cu    12V_XT       prio  60 area      0.0 outl   0 holes     0 bbox (129.8,6.2)-(134.4,14.5) conn 2 rule False minw 0.25  12V_XT pour
+B.Cu    12V_XT       prio 130 area     82.8 outl   1 holes     0 bbox (129.2,5.8)-(138.2,15.0) conn 2 rule False minw 0.25  12V_XT field
+B.Cu    GND          prio   0 area  23197.6 outl  75 holes     0 bbox (0.5,0.5)-(199.5,149.5) conn 3 rule False minw 0.25  ground fill
+B.Cu    PC_GND       prio   5 area    177.0 outl   1 holes     0 bbox (0.5,42.6)-(18.9,53.4) conn 3 rule False minw 0.20  the PC's ground
+B.Cu    SUP1         prio  12 area    643.9 outl   1 holes     0 bbox (90.8,19.3)-(174.8,111.7) conn 2 rule False minw 0.30  SUP1 lane
+B.Cu    SUP2         prio  12 area    414.7 outl   1 holes     0 bbox (109.3,44.3)-(174.8,111.7) conn 2 rule False minw 0.30  SUP2 lane
+B.Cu    SUP3         prio  12 area    277.0 outl   1 holes     0 bbox (127.8,69.3)-(174.8,111.7) conn 2 rule False minw 0.30  SUP3 lane
+B.Cu    SUP4         prio  12 area    137.3 outl   1 holes     0 bbox (146.3,94.3)-(174.8,111.7) conn 2 rule False minw 0.30  SUP4 lane
+B.Cu    VBUS5        prio 136 area    145.2 outl   1 holes     0 bbox (93.2,122.3)-(101.7,141.6) conn 2 rule False minw 0.25  VBUS5 field
+B.Cu    VBUS6        prio 139 area    144.0 outl   1 holes     0 bbox (111.7,122.3)-(120.2,141.6) conn 2 rule False minw 0.25  VBUS6 field
+B.Cu    VBUS7        prio 142 area    150.0 outl   1 holes     0 bbox (130.2,122.3)-(138.7,141.6) conn 2 rule False minw 0.25  VBUS7 field
+B.Cu    VBUS8        prio 145 area    150.3 outl   1 holes     0 bbox (148.7,122.3)-(157.2,141.6) conn 2 rule False minw 0.25  VBUS8 field
+F.Cu                 prio   0 area      0.0 outl   0 holes     0 bbox (163.8,17.6)-(165.2,18.1) conn 1 rule True minw 0.25  ISP of U3100
+F.Cu                 prio   0 area      0.0 outl   0 holes     0 bbox (163.8,42.6)-(165.2,43.1) conn 1 rule True minw 0.25  ISP of U3200
+F.Cu                 prio   0 area      0.0 outl   0 holes     0 bbox (163.8,67.6)-(165.2,68.1) conn 1 rule True minw 0.25  ISP of U3300
+F.Cu                 prio   0 area      0.0 outl   0 holes     0 bbox (163.8,92.6)-(165.2,93.1) conn 1 rule True minw 0.25  ISP of U3400
+F.Cu                 prio   0 area      0.0 outl   0 holes     0 bbox (170.6,22.1)-(173.0,24.3) conn 1 rule True minw 0.25  sense lines of U3101
+F.Cu                 prio   0 area      0.0 outl   0 holes     0 bbox (170.6,47.1)-(173.0,49.3) conn 1 rule True minw 0.25  sense lines of U3201
+F.Cu                 prio   0 area      0.0 outl   0 holes     0 bbox (170.6,72.1)-(173.0,74.3) conn 1 rule True minw 0.25  sense lines of U3301
+F.Cu                 prio   0 area      0.0 outl   0 holes     0 bbox (170.6,97.1)-(173.0,99.3) conn 1 rule True minw 0.25  sense lines of U3401
+F.Cu    GND          prio   0 area  14810.0 outl 404 holes     0 bbox (0.5,0.5)-(199.5,149.5) conn 3 rule False minw 0.25  ground fill
+F.Cu    GND          prio 104 area      1.8 outl   1 holes     0 bbox (59.9,48.1)-(62.5,49.2) conn 2 rule False minw 0.15  regulator GND
+F.Cu    GND          prio 104 area      1.8 outl   1 holes     0 bbox (24.5,73.5)-(27.2,74.6) conn 2 rule False minw 0.15  regulator GND
+F.Cu    GND          prio 104 area      1.8 outl   1 holes     0 bbox (24.5,97.0)-(27.2,98.1) conn 2 rule False minw 0.15  regulator GND
+F.Cu    PC_GND       prio   5 area    139.0 outl   3 holes     0 bbox (0.5,42.6)-(18.9,53.4) conn 3 rule False minw 0.20  the PC's ground
+In1.Cu               prio   0 area      0.0 outl   0 holes     0 bbox (25.4,73.0)-(29.5,74.3) conn 1 rule True minw 0.25  no ground under LX_P1
+In1.Cu               prio   0 area      0.0 outl   0 holes     0 bbox (25.4,96.5)-(29.5,97.8) conn 1 rule True minw 0.25  no ground under LX_P2
+In1.Cu               prio   0 area      0.0 outl   0 holes     0 bbox (57.6,48.4)-(61.7,49.7) conn 1 rule True minw 0.25  no ground under LX_M
+In1.Cu  GND          prio   0 area  27231.3 outl   1 holes     0 bbox (0.5,0.5)-(199.5,149.5) conn 3 rule False minw 0.13  ground
+In1.Cu  PC_GND       prio   5 area    185.2 outl   1 holes     0 bbox (0.5,42.6)-(18.9,53.4) conn 3 rule False minw 0.20  the PC's ground
+In2.Cu  12V          prio 134 area    129.6 outl   1 holes     0 bbox (126.8,45.3)-(138.4,57.0) conn 2 rule False minw 0.25  12V field
+In2.Cu  12V_IN       prio  59 area      0.0 outl   0 holes     0 bbox (127.7,16.2)-(134.7,23.4) conn 2 rule False minw 0.25  12V_IN pour
+In2.Cu  12V_IN       prio 131 area     80.7 outl   1 holes     0 bbox (127.7,15.8)-(138.2,23.5) conn 2 rule False minw 0.25  12V_IN field
+In2.Cu  12V_MID      prio  41 area      0.1 outl   1 holes     0 bbox (129.8,24.1)-(134.8,36.1) conn 2 rule False minw 0.25  12V_MID pour
+In2.Cu  12V_MID      prio 132 area    105.6 outl   1 holes     0 bbox (129.4,24.0)-(138.2,36.1) conn 2 rule False minw 0.25  12V_MID field
+In2.Cu  12V_SW       prio  69 area      0.0 outl   0 holes     0 bbox (129.9,36.8)-(134.2,41.3) conn 2 rule False minw 0.25  12V_SW pour
+In2.Cu  12V_SW       prio 133 area     40.8 outl   1 holes     0 bbox (129.0,36.8)-(138.2,41.4) conn 2 rule False minw 0.25  12V_SW field
+In2.Cu  12V_XT       prio  60 area      0.0 outl   0 holes     0 bbox (129.8,6.2)-(134.4,14.5) conn 2 rule False minw 0.25  12V_XT pour
+In2.Cu  12V_XT       prio 130 area     82.8 outl   1 holes     0 bbox (129.2,5.8)-(138.2,15.0) conn 2 rule False minw 0.25  12V_XT field
+In2.Cu  5V           prio 135 area    120.3 outl   1 holes     0 bbox (167.0,127.7)-(180.0,137.0) conn 2 rule False minw 0.25  5V field
+In2.Cu  GND          prio   0 area  24993.2 outl  65 holes     0 bbox (0.5,0.5)-(199.5,149.5) conn 3 rule False minw 0.25  ground fill
+In3.Cu  12V          prio   8 area  11954.4 outl   1 holes     0 bbox (0.5,0.5)-(199.5,149.5) conn 2 rule False minw 0.20  12V plane
+In3.Cu  3V3          prio   9 area   7986.8 outl   1 holes     0 bbox (0.5,38.0)-(139.2,149.5) conn 2 rule False minw 0.20  3V3 plane
+In3.Cu  5V           prio  10 area   6353.4 outl   1 holes     0 bbox (13.5,107.2)-(181.5,149.5) conn 2 rule False minw 0.20  5V plane
+In4.Cu  GND          prio   0 area  27240.1 outl   1 holes     0 bbox (0.5,0.5)-(199.5,149.5) conn 3 rule False minw 0.13  ground
+In4.Cu  PC_GND       prio   5 area    185.2 outl   1 holes     0 bbox (0.5,42.6)-(18.9,53.4) conn 3 rule False minw 0.20  the PC's ground

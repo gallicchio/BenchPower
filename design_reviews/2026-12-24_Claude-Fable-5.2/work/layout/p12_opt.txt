@@ -1,0 +1,52 @@
+   load at (14, 32): 73 mV below R205
+   load at (27, 32): 72 mV below R205
+   load at (41, 32): 69 mV below R205
+   load at (54, 32): 65 mV below R205
+   load at (68, 32): 60 mV below R205
+   load at (81, 32): 54 mV below R205
+   load at (95, 32): 46 mV below R205
+   load at (108, 32): 35 mV below R205
+   plane alone: 3.21 A/mm (211 A/mm2 in 15.2 um) at (119.2, 37.2)
+   plane alone: 2.67 A/mm (176 A/mm2 in 15.2 um) at (128.8, 41.0)
+   plane alone: 2.03 A/mm (133 A/mm2 in 15.2 um) at (110.8, 35.8)
+   plane alone: 2.00 A/mm (132 A/mm2 in 15.2 um) at (123.2, 35.2)
+   plane alone: 1.71 A/mm (113 A/mm2 in 15.2 um) at (124.2, 41.2)
+   power in (110..130, 36..50): 0.21 W on 280 mm2
+   power in (118..130, 38..48): 0.14 W on 120 mm2
+   power in (100..130, 0..40): 0.49 W on 1200 mm2
+   power in (0..100, 0..40): 0.38 W on 4000 mm2
+   power in (128..140, 42..60): 0.08 W on 216 mm2
+
+OUT 1 to 6 at 3 A (18 A): power in the 12 V copper -1.20 W
+   load at (14, 32): 75 mV below R205
+   load at (27, 32): 74 mV below R205
+   load at (41, 32): 71 mV below R205
+   load at (54, 32): 67 mV below R205
+   load at (68, 32): 60 mV below R205
+   load at (81, 32): 52 mV below R205
+   plane alone: 2.81 A/mm (185 A/mm2 in 15.2 um) at (119.2, 37.2)
+   plane alone: 2.39 A/mm (157 A/mm2 in 15.2 um) at (128.8, 41.0)
+   plane alone: 1.78 A/mm (117 A/mm2 in 15.2 um) at (123.2, 35.2)
+   plane alone: 1.57 A/mm (103 A/mm2 in 15.2 um) at (110.8, 35.8)
+   plane alone: 1.53 A/mm (100 A/mm2 in 15.2 um) at (128.2, 23.0)
+   power in (110..130, 36..50): 0.17 W on 280 mm2
+   power in (118..130, 38..48): 0.11 W on 120 mm2
+   power in (100..130, 0..40): 0.42 W on 1200 mm2
+   power in (0..100, 0..40): 0.52 W on 4000 mm2
+   power in (128..140, 42..60): 0.06 W on 216 mm2
+
+supplies 1 to 3 at 5.4 A, 5 V converter 3.7 A (19.9 A): power in the 12 V copper -0.39 W
+   load at (160, 25): 16 mV below R205
+   load at (160, 50): 17 mV below R205
+   load at (160, 75): 19 mV below R205
+   load at (182, 121): 29 mV below R205
+   plane alone: 1.32 A/mm (87 A/mm2 in 15.2 um) at (137.5, 41.0)
+   plane alone: 1.16 A/mm (76 A/mm2 in 15.2 um) at (142.8, 44.5)
+   plane alone: 0.99 A/mm (65 A/mm2 in 15.2 um) at (142.5, 50.8)
+   plane alone: 0.86 A/mm (57 A/mm2 in 15.2 um) at (185.5, 120.8)
+   plane alone: 0.83 A/mm (55 A/mm2 in 15.2 um) at (160.8, 50.8)
+   power in (110..130, 36..50): 0.02 W on 280 mm2
+   power in (118..130, 38..48): 0.01 W on 120 mm2
+   power in (100..130, 0..40): 0.01 W on 1200 mm2
+   power in (0..100, 0..40): 0.00 W on 4000 mm2
+   power in (128..140, 42..60): 0.10 W on 216 mm2

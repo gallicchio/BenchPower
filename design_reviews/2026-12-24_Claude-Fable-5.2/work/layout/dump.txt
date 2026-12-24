@@ -1,0 +1,166 @@
+layers: ['F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu']
+min track 0.12 min clearance 0.1 min via 0.35 min hole 0.2 edge 0.3 h2h 0.25 holeclr 0.2
+track widths by layer:
+   ('B.Cu', 0.12) 9
+   ('B.Cu', 0.135) 2
+   ('B.Cu', 0.15) 883
+   ('B.Cu', 0.165999) 1
+   ('B.Cu', 0.18) 7
+   ('B.Cu', 0.182) 1
+   ('B.Cu', 0.198) 1
+   ('B.Cu', 0.21) 7
+   ('B.Cu', 0.214) 1
+   ('B.Cu', 0.22) 57
+   ('B.Cu', 0.23) 3
+   ('B.Cu', 0.24) 7
+   ('B.Cu', 0.27) 7
+   ('B.Cu', 0.3) 87
+   ('B.Cu', 0.4) 18
+   ('B.Cu', 0.6) 3
+   ('B.Cu', 2.0) 6
+   ('F.Cu', 0.12) 30
+   ('F.Cu', 0.1227) 1
+   ('F.Cu', 0.1231) 1
+   ('F.Cu', 0.135) 38
+   ('F.Cu', 0.1458) 1
+   ('F.Cu', 0.15) 4580
+   ('F.Cu', 0.165999) 25
+   ('F.Cu', 0.18) 34
+   ('F.Cu', 0.182) 25
+   ('F.Cu', 0.1924) 1
+   ('F.Cu', 0.198) 25
+   ('F.Cu', 0.2) 174
+   ('F.Cu', 0.21) 33
+   ('F.Cu', 0.214) 25
+   ('F.Cu', 0.22) 524
+   ('F.Cu', 0.23) 66
+   ('F.Cu', 0.24) 33
+   ('F.Cu', 0.27) 33
+   ('F.Cu', 0.3) 452
+   ('F.Cu', 0.4) 276
+   ('F.Cu', 2.0) 2
+   ('In2.Cu', 0.12) 17
+   ('In2.Cu', 0.135) 21
+   ('In2.Cu', 0.15) 1210
+   ('In2.Cu', 0.15916) 1
+   ('In2.Cu', 0.165999) 1
+   ('In2.Cu', 0.166439) 1
+   ('In2.Cu', 0.16832) 1
+   ('In2.Cu', 0.17748) 1
+   ('In2.Cu', 0.18) 8
+   ('In2.Cu', 0.182) 1
+   ('In2.Cu', 0.18288) 1
+   ('In2.Cu', 0.18664) 1
+   ('In2.Cu', 0.1958) 1
+   ('In2.Cu', 0.198) 1
+   ('In2.Cu', 0.19932) 1
+   ('In2.Cu', 0.2) 42
+   ('In2.Cu', 0.21) 8
+   ('In2.Cu', 0.214) 1
+   ('In2.Cu', 0.215759) 1
+   ('In2.Cu', 0.22) 2
+   ('In2.Cu', 0.23) 1
+   ('In2.Cu', 0.2322) 1
+   ('In2.Cu', 0.24) 8
+   ('In2.Cu', 0.27) 8
+   ('In2.Cu', 0.3) 190
+   ('In2.Cu', 0.4) 217
+vias (pad, drill, type):
+   (0.35, 0.2, 4) 325
+   (0.45, 0.25, 4) 3413
+   (0.6, 0.25, 4) 15
+zones:
+  P4_SW          F.Cu     prio 82  area     10.9 mm2  islands   1  bbox (54.0,25.0)-(56.2,32.9) conn 2 minw 0.250 clr 0.000 rule=False keep=P4_SW pour
+  SUP1           F.Cu     prio 22  area    170.2 mm2  islands   1  bbox (172.0,15.9)-(192.6,30.8) conn 2 minw 0.250 clr 0.000 rule=False keep=SUP1 pour
+  5V             F.Cu     prio 60  area      8.2 mm2  islands   1  bbox (57.3,109.2)-(59.9,113.1) conn 2 minw 0.200 clr 0.000 rule=False keep=5V into U1300
+  S2_SW2         F.Cu     prio 62  area     28.5 mm2  islands   1  bbox (151.3,35.2)-(155.9,42.2) conn 2 minw 0.250 clr 0.000 rule=False keep=S2_SW2 pour
+  VBUS7          F.Cu     prio 26  area     84.5 mm2  islands   2  bbox (129.2,122.6)-(137.5,144.0) conn 2 minw 0.250 clr 0.000 rule=False keep=VBUS7 pour
+  LX_M           F.Cu     prio 105  area      2.3 mm2  islands   1  bbox (57.7,48.5)-(62.5,49.7) conn 2 minw 0.150 clr 0.000 rule=False keep=regulator LX_M
+  5V             F.Cu     prio 60  area      8.8 mm2  islands   1  bbox (152.8,108.6)-(155.4,112.5) conn 2 minw 0.200 clr 0.000 rule=False keep=5V into U1800
+  12V            F.Cu     prio 60  area      8.6 mm2  islands   1  bbox (40.6,32.5)-(43.2,36.4) conn 2 minw 0.200 clr 0.000 rule=False keep=12V into U2300
+  VBSW6          F.Cu     prio 58  area     28.2 mm2  islands   1  bbox (110.9,112.2)-(117.8,121.6) conn 2 minw 0.250 clr 0.000 rule=False keep=VBSW6 pour
+  S2_SW1         F.Cu     prio 38  area     63.0 mm2  islands   1  bbox (151.3,44.7)-(161.8,53.5) conn 2 minw 0.250 clr 0.000 rule=False keep=S2_SW1 pour
+  VBSW4          F.Cu     prio 71  area     11.4 mm2  islands   1  bbox (76.2,112.8)-(78.4,120.9) conn 2 minw 0.250 clr 0.000 rule=False keep=VBSW4 pour
+  SUP3           F.Cu     prio 60  area     13.2 mm2  islands   1  bbox (128.3,106.3)-(130.9,112.5) conn 2 minw 0.200 clr 0.000 rule=False keep=SUP3 into the fuse
+  12V            F.Cu     prio 60  area      8.6 mm2  islands   1  bbox (54.1,32.5)-(56.7,36.4) conn 2 minw 0.200 clr 0.000 rule=False keep=12V into U2400
+  P2_SW          F.Cu     prio 78  area     10.9 mm2  islands   1  bbox (27.0,25.0)-(29.2,32.9) conn 2 minw 0.250 clr 0.000 rule=False keep=P2_SW pour
+  SW_5V          F.Cu     prio 50  area     45.2 mm2  islands   1  bbox (178.8,113.5)-(186.6,122.3) conn 2 minw 0.250 clr 0.000 rule=False keep=SW_5V pour
+                 F.Cu     prio 0  area      0.0 mm2  islands   0  bbox (170.6,22.1)-(173.0,24.3) conn 1 minw 0.250 clr 0.000 rule=True keep=sense lines of U3101
+  SUP2           F.Cu     prio 60  area     13.3 mm2  islands   1  bbox (109.8,106.3)-(112.4,112.5) conn 2 minw 0.200 clr 0.000 rule=False keep=SUP2 into the fuse
+  SUP4           F.Cu     prio 60  area     13.3 mm2  islands   1  bbox (146.8,106.3)-(149.4,112.5) conn 2 minw 0.200 clr 0.000 rule=False keep=SUP4 into the fuse
+  S4_VO          F.Cu     prio 32  area     57.4 mm2  islands   1  bbox (161.4,87.2)-(172.9,98.8) conn 2 minw 0.250 clr 0.000 rule=False keep=S4_VO pour
+  VBUS3          F.Cu     prio 35  area     65.9 mm2  islands   1  bbox (52.8,122.0)-(60.2,138.7) conn 2 minw 0.250 clr 0.000 rule=False keep=VBUS3 pour
+  GND            F.Cu     prio 104  area      1.8 mm2  islands   1  bbox (24.5,97.0)-(27.2,98.1) conn 2 minw 0.150 clr 0.000 rule=False keep=regulator GND
+  S2_VO          F.Cu     prio 29  area     57.0 mm2  islands   1  bbox (161.4,37.2)-(172.9,48.8) conn 2 minw 0.250 clr 0.000 rule=False keep=S2_VO pour
+                 F.Cu     prio 0  area      0.0 mm2  islands   0  bbox (163.8,42.6)-(165.2,43.1) conn 1 minw 0.250 clr 0.000 rule=True keep=ISP of U3200
+  5V             F.Cu     prio 60  area      8.8 mm2  islands   1  bbox (115.8,108.6)-(118.4,112.5) conn 2 minw 0.200 clr 0.000 rule=False keep=5V into U1600
+  5V             F.Cu     prio 60  area      8.2 mm2  islands   1  bbox (38.8,109.2)-(41.4,113.1) conn 2 minw 0.200 clr 0.000 rule=False keep=5V into U1200
+  P7_SW          F.Cu     prio 77  area     10.9 mm2  islands   1  bbox (94.5,25.0)-(96.7,32.9) conn 2 minw 0.250 clr 0.000 rule=False keep=P7_SW pour
+  12V            F.Cu     prio 65  area     18.7 mm2  islands   1  bbox (160.1,99.9)-(166.3,104.1) conn 2 minw 0.250 clr 0.000 rule=False keep=12V pour
+  S4_SW2         F.Cu     prio 63  area     28.5 mm2  islands   1  bbox (151.3,85.2)-(155.9,92.2) conn 2 minw 0.250 clr 0.000 rule=False keep=S4_SW2 pour
+  SUP3           F.Cu     prio 21  area    169.7 mm2  islands   1  bbox (172.0,65.8)-(192.6,80.8) conn 2 minw 0.250 clr 0.000 rule=False keep=SUP3 pour
+  1V1_M          F.Cu     prio 106  area      2.7 mm2  islands   1  bbox (57.7,49.8)-(60.8,51.3) conn 2 minw 0.150 clr 0.000 rule=False keep=regulator 1V1_M
+  S3_SW2         F.Cu     prio 51  area     24.4 mm2  islands   1  bbox (151.3,62.5)-(163.6,69.4) conn 2 minw 0.250 clr 0.000 rule=False keep=S3_SW2 pour
+  12V            F.Cu     prio 67  area     20.1 mm2  islands   1  bbox (160.1,75.0)-(166.3,79.1) conn 2 minw 0.250 clr 0.000 rule=False keep=12V pour
+  12V            F.Cu     prio 66  area     19.7 mm2  islands   1  bbox (160.1,25.0)-(166.3,29.1) conn 2 minw 0.250 clr 0.000 rule=False keep=12V pour
+  VBSW3          F.Cu     prio 73  area     11.6 mm2  islands   1  bbox (57.7,112.8)-(59.9,120.9) conn 2 minw 0.250 clr 0.000 rule=False keep=VBSW3 pour
+                 F.Cu     prio 0  area      0.0 mm2  islands   0  bbox (170.6,97.1)-(173.0,99.3) conn 1 minw 0.250 clr 0.000 rule=True keep=sense lines of U3401
+  S2_SW2         F.Cu     prio 52  area     24.4 mm2  islands   1  bbox (151.3,37.5)-(163.6,44.4) conn 2 minw 0.250 clr 0.000 rule=False keep=S2_SW2 pour
+  GND            F.Cu     prio 104  area      1.8 mm2  islands   1  bbox (59.9,48.1)-(62.5,49.2) conn 2 minw 0.150 clr 0.000 rule=False keep=regulator GND
+  VBSW7          F.Cu     prio 55  area     31.5 mm2  islands   1  bbox (129.4,112.2)-(136.2,121.6) conn 2 minw 0.250 clr 0.000 rule=False keep=VBSW7 pour
+  OUT8           F.Cu     prio 42  area     51.3 mm2  islands   1  bbox (108.0,11.8)-(114.4,23.8) conn 2 minw 0.250 clr 0.000 rule=False keep=OUT8 pour
+  3V3            F.Cu     prio 107  area      0.6 mm2  islands   1  bbox (24.1,96.0)-(26.2,96.4) conn 2 minw 0.150 clr 0.000 rule=False keep=regulator 3V3
+  VBSW2          F.Cu     prio 72  area     11.6 mm2  islands   1  bbox (39.2,112.8)-(41.4,120.9) conn 2 minw 0.250 clr 0.000 rule=False keep=VBSW2 pour
+  S3_SW2         F.Cu     prio 64  area     28.5 mm2  islands   1  bbox (151.3,60.2)-(155.9,67.2) conn 2 minw 0.250 clr 0.000 rule=False keep=S3_SW2 pour
+  SUP2           F.Cu     prio 23  area    169.9 mm2  islands   1  bbox (172.0,40.8)-(192.6,55.8) conn 2 minw 0.250 clr 0.000 rule=False keep=SUP2 pour
+  5V             F.Cu     prio 60  area      8.8 mm2  islands   1  bbox (134.3,108.6)-(136.9,112.5) conn 2 minw 0.200 clr 0.000 rule=False keep=5V into U1700
+  P5_SW          F.Cu     prio 81  area     10.9 mm2  islands   1  bbox (67.5,25.0)-(69.7,32.9) conn 2 minw 0.250 clr 0.000 rule=False keep=P5_SW pour
+  S3_VO          F.Cu     prio 31  area     59.3 mm2  islands   1  bbox (161.4,62.2)-(172.9,73.8) conn 2 minw 0.250 clr 0.000 rule=False keep=S3_VO pour
+                 F.Cu     prio 0  area      0.0 mm2  islands   0  bbox (170.6,47.1)-(173.0,49.3) conn 1 minw 0.250 clr 0.000 rule=True keep=sense lines of U3201
+  S1_SN          F.Cu     prio 86  area      5.5 mm2  islands   1  bbox (156.9,10.2)-(159.7,12.4) conn 2 minw 0.250 clr 0.000 rule=False keep=S1_SN pour
+  SW_3V3         F.Cu     prio 70  area     15.8 mm2  islands   1  bbox (130.7,74.8)-(137.0,77.8) conn 2 minw 0.250 clr 0.000 rule=False keep=SW_3V3 pour
+  12V            F.Cu     prio 60  area      8.6 mm2  islands   1  bbox (67.6,32.5)-(70.2,36.4) conn 2 minw 0.200 clr 0.000 rule=False keep=12V into U2500
+  OUT1           F.Cu     prio 47  area     52.8 mm2  islands   1  bbox (13.5,11.8)-(19.9,23.8) conn 2 minw 0.250 clr 0.000 rule=False keep=OUT1 pour
+  S4_SW1         F.Cu     prio 40  area     63.9 mm2  islands   1  bbox (151.3,94.7)-(161.8,103.5) conn 2 minw 0.250 clr 0.000 rule=False keep=S4_SW1 pour
+  1V1_P1         F.Cu     prio 106  area      2.7 mm2  islands   1  bbox (26.3,71.4)-(29.5,72.8) conn 2 minw 0.150 clr 0.000 rule=False keep=regulator 1V1_P1
+  SUP1           F.Cu     prio 60  area     13.3 mm2  islands   1  bbox (91.3,106.3)-(93.9,112.5) conn 2 minw 0.200 clr 0.000 rule=False keep=SUP1 into the fuse
+  12V            F.Cu     prio 60  area      8.6 mm2  islands   1  bbox (94.6,32.5)-(97.2,36.4) conn 2 minw 0.200 clr 0.000 rule=False keep=12V into U2700
+  SUP4           F.Cu     prio 20  area    170.0 mm2  islands   1  bbox (172.0,90.8)-(192.6,105.8) conn 2 minw 0.250 clr 0.000 rule=False keep=SUP4 pour
+  P6_SW          F.Cu     prio 80  area     10.9 mm2  islands   1  bbox (81.0,25.0)-(83.2,32.9) conn 2 minw 0.250 clr 0.000 rule=False keep=P6_SW pour
+  P3_SW          F.Cu     prio 75  area     10.9 mm2  islands   1  bbox (40.5,25.0)-(42.7,32.9) conn 2 minw 0.250 clr 0.000 rule=False keep=P3_SW pour
+  12V            F.Cu     prio 68  area     18.2 mm2  islands   1  bbox (160.1,50.0)-(166.3,54.1) conn 2 minw 0.250 clr 0.000 rule=False keep=12V pour
+  5V_L           F.Cu     prio 28  area     88.0 mm2  islands   1  bbox (167.8,111.4)-(176.8,123.8) conn 2 minw 0.250 clr 0.000 rule=False keep=5V_L pour
+  S3_SN          F.Cu     prio 83  area      5.5 mm2  islands   1  bbox (156.9,60.2)-(159.7,62.4) conn 2 minw 0.250 clr 0.000 rule=False keep=S3_SN pour
+  S4_SN          F.Cu     prio 84  area      5.5 mm2  islands   1  bbox (156.9,85.2)-(159.7,87.4) conn 2 minw 0.250 clr 0.000 rule=False keep=S4_SN pour
+  S1_SW1         F.Cu     prio 39  area     64.4 mm2  islands   1  bbox (151.3,19.7)-(161.8,28.5) conn 2 minw 0.250 clr 0.000 rule=False keep=S1_SW1 pour
+  VBSW8          F.Cu     prio 56  area     31.4 mm2  islands   1  bbox (147.9,112.2)-(154.8,121.6) conn 2 minw 0.250 clr 0.000 rule=False keep=VBSW8 pour
+  3V3            F.Cu     prio 107  area      0.6 mm2  islands   1  bbox (24.1,72.5)-(26.2,72.9) conn 2 minw 0.150 clr 0.000 rule=False keep=regulator 3V3
+                 F.Cu     prio 0  area      0.0 mm2  islands   0  bbox (170.6,72.1)-(173.0,74.3) conn 1 minw 0.250 clr 0.000 rule=True keep=sense lines of U3301
+  LX_P1          F.Cu     prio 105  area      2.3 mm2  islands   1  bbox (24.5,73.0)-(29.5,74.2) conn 2 minw 0.150 clr 0.000 rule=False keep=regulator LX_P1
+  12V            F.Cu     prio 87  area      1.8 mm2  islands   1  bbox (128.0,73.9)-(130.3,75.2) conn 2 minw 0.250 clr 0.000 rule=False keep=12V pour
+  VBSW5          F.Cu     prio 57  area     28.5 mm2  islands   1  bbox (92.4,112.2)-(99.2,121.6) conn 2 minw 0.250 clr 0.000 rule=False keep=VBSW5 pour
+  P1_SW          F.Cu     prio 79  area     10.9 mm2  islands   1  bbox (13.5,25.0)-(15.7,32.9) conn 2 minw 0.250 clr 0.000 rule=False keep=P1_SW pour
+  S1_VO          F.Cu     prio 30  area     58.0 mm2  islands   1  bbox (161.4,12.2)-(172.9,23.8) conn 2 minw 0.250 clr 0.000 rule=False keep=S1_VO pour
+                 F.Cu     prio 0  area      0.0 mm2  islands   0  bbox (163.8,92.6)-(165.2,93.1) conn 1 minw 0.250 clr 0.000 rule=True keep=ISP of U3400
+  VBSW1          F.Cu     prio 74  area     11.4 mm2  islands   1  bbox (20.7,112.8)-(22.9,120.9) conn 2 minw 0.250 clr 0.000 rule=False keep=VBSW1 pour
+  OUT4           F.Cu     prio 45  area     51.2 mm2  islands   1  bbox (54.0,11.8)-(60.4,23.8) conn 2 minw 0.250 clr 0.000 rule=False keep=OUT4 pour
+  VBUS1          F.Cu     prio 34  area     71.8 mm2  islands   1  bbox (15.8,122.0)-(23.2,138.7) conn 2 minw 0.250 clr 0.000 rule=False keep=VBUS1 pour
+  12V            F.Cu     prio 60  area      8.6 mm2  islands   1  bbox (13.6,32.5)-(16.2,36.4) conn 2 minw 0.200 clr 0.000 rule=False keep=12V into U2100
+  OUT5           F.Cu     prio 44  area     51.2 mm2  islands   1  bbox (67.5,11.8)-(73.9,23.8) conn 2 minw 0.250 clr 0.000 rule=False keep=OUT5 pour
+  OUT7           F.Cu     prio 43  area     51.1 mm2  islands   1  bbox (94.5,11.8)-(100.9,23.8) conn 2 minw 0.250 clr 0.000 rule=False keep=OUT7 pour
+  LX_P2          F.Cu     prio 105  area      2.3 mm2  islands   1  bbox (24.5,96.5)-(29.5,97.8) conn 2 minw 0.150 clr 0.000 rule=False keep=regulator LX_P2
+  VBUS2          F.Cu     prio 33  area     70.9 mm2  islands   1  bbox (34.3,122.0)-(41.7,138.7) conn 2 minw 0.250 clr 0.000 rule=False keep=VBUS2 pour
+  12V            F.Cu     prio 60  area      8.6 mm2  islands   1  bbox (108.1,32.5)-(110.7,36.4) conn 2 minw 0.200 clr 0.000 rule=False keep=12V into U2800
+  VBUS5          F.Cu     prio 27  area     82.7 mm2  islands   3  bbox (92.2,122.6)-(100.5,144.0) conn 2 minw 0.250 clr 0.000 rule=False keep=VBUS5 pour
+  OUT6           F.Cu     prio 49  area     51.3 mm2  islands   1  bbox (81.0,11.8)-(87.4,23.8) conn 2 minw 0.250 clr 0.000 rule=False keep=OUT6 pour
+  VBUS8          F.Cu     prio 25  area     84.7 mm2  islands   3  bbox (147.7,122.6)-(156.0,144.0) conn 2 minw 0.250 clr 0.000 rule=False keep=VBUS8 pour
+  GND            F.Cu     prio 104  area      1.8 mm2  islands   1  bbox (24.5,73.5)-(27.2,74.6) conn 2 minw 0.150 clr 0.000 rule=False keep=regulator GND
+  PC_GND         F.Cu     prio 5  area    139.0 mm2  islands   3  bbox (0.5,42.6)-(18.9,53.4) conn 3 minw 0.200 clr 0.000 rule=False keep=the PC's ground
+                 F.Cu     prio 0  area      0.0 mm2  islands   0  bbox (163.8,17.6)-(165.2,18.1) conn 1 minw 0.250 clr 0.000 rule=True keep=ISP of U3100
+  S1_SW2         F.Cu     prio 61  area     28.5 mm2  islands   1  bbox (151.3,10.2)-(155.9,17.1) conn 2 minw 0.250 clr 0.000 rule=False keep=S1_SW2 pour
+  P8_SW          F.Cu     prio 76  area     10.9 mm2  islands   1  bbox (108.0,25.0)-(110.2,32.9) conn 2 minw 0.250 clr 0.000 rule=False keep=P8_SW pour
+  12V            F.Cu     prio 60  area      8.6 mm2  islands   1  bbox (27.1,32.5)-(29.7,36.4) conn 2 minw 0.200 clr 0.000 rule=False keep=12V into U2200
+  S1_SW2         F.Cu     prio 53  area     24.4 mm2  islands   1  bbox (151.3,12.5)-(163.6,19.4) conn 2 minw 0.250 clr 0.000 rule=False keep=S1_SW2 pour
+  VBUS6          F.Cu     prio 24  area     81.4 mm2  islands   3  bbox (110.7,122.6)-(119.0,144.0) conn 2 minw 0.250 clr 0.000 rule=False keep=VBUS6 pour
+  5V             F.Cu     prio 60  area      8.2 mm2  islands   1  bbox (75.8,109.2)-(78.4,113.1) conn 2 minw 0.200 clr 0.000 rule=False keep=5V into U1400
+  OUT3           F.Cu     prio 48  area     50.8 mm2  islands   1  bbox (40.5,11.8)-(46.9,23.8) conn 2 minw 0.250 clr 0.000 rule=False keep=OUT3 pour

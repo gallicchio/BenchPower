@@ -1,0 +1,256 @@
+
+== H0_UP_DP / H0_UP_DM
+   H0_UP_DP   18.27 mm {'F.Cu 0.22': 18.3}, 0 vias
+   H0_UP_DM   18.26 mm {'F.Cu 0.22': 18.3}, 0 vias
+   H0_UP_DP on F.Cu: 4 of 371 samples (0.2 mm) with In1.Cu not whole within 0.15 mm: (37.7, 50.0)..(37.7, 49.9) 0.2 mm
+   H0_UP_DM on F.Cu: 21 of 371 samples (1.1 mm) with In1.Cu not whole within 0.15 mm: (36.8, 49.6)..(36.8, 49.1) 0.6 mm; (36.8, 48.5)..(36.8, 48.0) 0.5 mm
+   edge-to-edge gap along H0_UP_DP (0.1 mm samples of 188): 0.15: 17.4 mm, 0.18: 0.9 mm, 0.21: 0.1 mm, 0.24: 0.2 mm, 0.27: 0.1 mm, 0.35: 0.1 mm
+
+== HA_UP_DP / HA_UP_DM
+   HA_UP_DP   52.51 mm {'F.Cu 0.22': 50.4, 'B.Cu 0.22': 2.1}, 2 vias
+      via at (52.24, 89.60) 0.45/0.25: nearest ground via 0.69 mm away
+      via at (52.35, 91.60) 0.45/0.25: nearest ground via 1.42 mm away
+   HA_UP_DM   51.92 mm {'F.Cu 0.22': 48.5, 'F.Cu 0.19': 0.5, 'B.Cu 0.22': 2.9}, 2 vias
+      via at (52.35, 92.30) 0.45/0.25: nearest ground via 1.20 mm away
+      via at (51.66, 89.60) 0.45/0.25: nearest ground via 0.68 mm away
+   HA_UP_DP on F.Cu: 24 of 1060 samples (1.2 mm) with In1.Cu not whole within 0.15 mm: (51.9, 92.1)..(52.3, 91.6) 0.7 mm; (52.1, 89.6)..(52.1, 89.1) 0.5 mm
+   HA_UP_DP on B.Cu: 22 of 1060 samples (1.1 mm) with In4.Cu not whole within 0.15 mm: (52.1, 90.1)..(52.1, 89.6) 0.5 mm; (52.1, 91.4)..(52.1, 91.4) 0.5 mm; (52.3, 91.6)..(52.3, 91.5) 0.2 mm
+   HA_UP_DM on F.Cu: 107 of 1049 samples (5.4 mm) with In1.Cu not whole within 0.15 mm: (52.1, 92.5)..(52.1, 92.5) 0.5 mm; (49.0, 55.8)..(48.3, 55.1) 0.9 mm; (46.7, 53.5)..(46.5, 53.3) 0.4 mm; (51.8, 89.6)..(51.8, 89.1) 0.5 mm; (51.8, 83.3)..(51.8, 82.1) 1.0 mm; (51.8, 80.0)..(51.8, 79.5) 0.5 mm; (51.8, 77.1)..(51.8, 76.7) 0.5 mm; (51.8, 75.6)..(51.8, 75.1) 0.5 mm; (51.8, 67.9)..(51.8, 67.5) 0.5 mm; (52.1, 92.8)..(52.1, 92.7) 0.2 mm
+   HA_UP_DM on B.Cu: 24 of 1049 samples (1.2 mm) with In4.Cu not whole within 0.15 mm: (52.3, 92.3)..(51.9, 91.8) 0.7 mm; (51.8, 90.1)..(51.8, 89.6) 0.5 mm
+   edge-to-edge gap along HA_UP_DP (0.1 mm samples of 535): 0.14: 0.2 mm, 0.15: 50.1 mm, 0.17: 0.2 mm, 0.18: 1.2 mm, 0.19: 0.1 mm, 0.21: 0.2 mm, 0.24: 0.1 mm, 0.25: 0.1 mm, 0.26: 0.1 mm, 0.27: 0.5 mm, 0.28: 0.3 mm, 0.31: 0.1 mm, 0.35: 0.1 mm, 0.41: 0.1 mm, 0.48: 0.1 mm
+
+== HC_UP_DP / HC_UP_DM
+   HC_UP_DP   129.42 mm {'F.Cu 0.22': 126.9, 'B.Cu 0.22': 2.5}, 2 vias
+      via at (42.00, 50.60) 0.45/0.25: nearest ground via 2.15 mm away
+      via at (44.20, 49.80) 0.45/0.25: nearest ground via 1.08 mm away
+   HC_UP_DM   129.78 mm {'F.Cu 0.22': 129.8}, 0 vias
+   HC_UP_DP on F.Cu: 239 of 2622 samples (12.0 mm) with In1.Cu not whole within 0.15 mm: (44.2, 49.8)..(44.6, 50.2) 0.6 mm; (52.9, 79.2)..(52.9, 78.8) 0.5 mm; (52.9, 77.1)..(52.9, 76.7) 0.5 mm; (52.9, 75.6)..(52.9, 75.1) 0.5 mm; (52.9, 74.1)..(52.9, 73.6) 0.5 mm; (52.9, 67.9)..(52.9, 67.5) 0.5 mm; (52.0, 55.4)..(51.8, 55.2) 0.4 mm; (52.0, 54.5)..(51.8, 54.6) 0.4 mm; (120.8, 91.9)..(120.7, 91.8) 0.2 mm; (111.3, 85.6)..(110.9, 85.6) 0.5 mm; (90.6, 85.6)..(90.2, 85.6) 0.5 mm; (81.4, 85.6)..(80.3, 85.6) 1.0 mm; (78.4, 85.6)..(76.7, 85.6) 1.5 mm; (76.1, 85.6)..(75.7, 85.6) 0.5 mm ...
+   HC_UP_DP on B.Cu: 22 of 2622 samples (1.1 mm) with In4.Cu not whole within 0.15 mm: (42.0, 50.6)..(42.5, 50.6) 0.5 mm; (43.8, 50.2)..(44.2, 49.8) 0.6 mm
+   HC_UP_DM on F.Cu: 123 of 2648 samples (6.2 mm) with In1.Cu not whole within 0.15 mm: (120.7, 93.9)..(120.6, 93.8) 0.6 mm; (53.2, 51.4)..(53.3, 51.5) 0.2 mm; (113.8, 85.9)..(113.3, 85.9) 0.5 mm; (100.1, 85.9)..(99.7, 85.9) 0.5 mm; (80.7, 85.9)..(80.3, 85.9) 0.5 mm; (77.8, 85.9)..(76.7, 85.9) 1.0 mm; (43.7, 50.0)..(44.0, 50.3) 0.4 mm; (53.1, 80.0)..(52.9, 79.7) 0.4 mm; (120.7, 93.9)..(120.7, 93.9) 0.1 mm; (53.3, 52.7)..(53.2, 52.8) 0.2 mm; (117.8, 88.8)..(117.5, 88.5) 0.5 mm; (117.0, 88.1)..(116.3, 87.3) 0.9 mm; (115.9, 86.9)..(115.6, 86.6) 0.5 mm
+   edge-to-edge gap along HC_UP_DP (0.1 mm samples of 1337): 0.13: 13.7 mm, 0.14: 2.0 mm, 0.15: 98.2 mm, 0.16: 1.8 mm, 0.17: 0.4 mm, 0.18: 1.0 mm, 0.19: 0.1 mm, 0.2: 0.3 mm, 0.23: 0.1 mm, 0.27: 1.4 mm, 0.28: 0.1 mm, 0.3: 0.1 mm, 0.35: 0.1 mm, 0.38: 0.2 mm, 0.4: 0.1 mm, 0.43: 0.1 mm, 0.44: 0.1 mm, 0.46: 0.2 mm, 0.48: 0.4 mm, 0.5: 0.4 mm, >0.5: 12.9 mm
+
+== HD1_DP / HD1_DM
+   HD1_DP     47.51 mm {'F.Cu 0.22': 47.1, 'F.Cu 0.15': 0.4}, 0 vias
+   HD1_DM     49.42 mm {'F.Cu 0.22': 47.3, 'F.Cu 0.15': 0.8, 'B.Cu 0.15': 1.4}, 2 vias
+      via at (28.30, 119.85) 0.35/0.20: nearest ground via 1.96 mm away
+      via at (29.65, 119.85) 0.35/0.20: nearest ground via 2.36 mm away
+   HD1_DP on F.Cu: 20 of 955 samples (1.0 mm) with In1.Cu not whole within 0.15 mm: (29.1, 114.2)..(29.1, 114.7) 0.5 mm; (40.1, 105.6)..(39.6, 105.6) 0.5 mm
+   HD1_DM on F.Cu: 115 of 996 samples (5.8 mm) with In1.Cu not whole within 0.15 mm: (29.7, 119.8)..(29.5, 120.6) 0.6 mm; (28.3, 119.7)..(28.3, 120.6) 0.7 mm; (42.7, 105.2)..(42.2, 105.2) 0.6 mm; (41.4, 105.2)..(40.9, 105.2) 0.5 mm; (28.6, 119.4)..(28.3, 119.7) 0.4 mm; (54.1, 100.6)..(54.1, 104.0) 3.0 mm
+   HD1_DM on B.Cu: 19 of 996 samples (1.0 mm) with In4.Cu not whole within 0.15 mm: (28.3, 119.8)..(28.7, 119.8) 0.5 mm; (29.2, 119.8)..(29.7, 119.8) 0.5 mm
+   edge-to-edge gap along HD1_DP (0.1 mm samples of 480): 0.15: 44.9 mm, 0.16: 0.1 mm, 0.18: 0.6 mm, 0.19: 0.2 mm, 0.2: 0.3 mm, 0.21: 0.2 mm, 0.22: 0.4 mm, 0.25: 0.2 mm, 0.27: 0.1 mm, 0.28: 0.6 mm, 0.3: 0.1 mm, 0.34: 0.1 mm, 0.35: 0.2 mm
+
+== HD2_DP / HD2_DM
+   HD2_DP     30.01 mm {'F.Cu 0.22': 29.6, 'F.Cu 0.15': 0.4}, 0 vias
+   HD2_DM     31.92 mm {'F.Cu 0.22': 29.8, 'F.Cu 0.15': 0.8, 'B.Cu 0.15': 1.4}, 2 vias
+      via at (48.15, 119.85) 0.35/0.20: nearest ground via 2.36 mm away
+      via at (46.80, 119.85) 0.35/0.20: nearest ground via 1.96 mm away
+   HD2_DP on F.Cu: 10 of 606 samples (0.5 mm) with In1.Cu not whole within 0.15 mm: (47.6, 117.2)..(47.6, 117.7) 0.5 mm
+   HD2_DM on F.Cu: 81 of 646 samples (4.0 mm) with In1.Cu not whole within 0.15 mm: (55.1, 105.1)..(54.8, 105.8) 0.9 mm; (47.2, 119.2)..(46.8, 120.3) 1.2 mm; (48.0, 120.1)..(48.0, 120.1) 0.5 mm; (48.2, 119.8)..(48.2, 119.8) 0.1 mm; (48.2, 106.6)..(47.9, 106.8) 0.5 mm; (47.2, 117.2)..(47.2, 117.7) 0.5 mm; (47.2, 118.8)..(47.2, 119.2) 0.5 mm
+   HD2_DM on B.Cu: 19 of 646 samples (1.0 mm) with In4.Cu not whole within 0.15 mm: (46.8, 119.8)..(47.2, 119.8) 0.5 mm; (47.7, 119.8)..(48.2, 119.8) 0.5 mm
+   edge-to-edge gap along HD2_DP (0.1 mm samples of 306): 0.15: 27.4 mm, 0.16: 0.1 mm, 0.18: 0.6 mm, 0.19: 0.2 mm, 0.2: 0.3 mm, 0.21: 0.3 mm, 0.22: 0.3 mm, 0.25: 0.2 mm, 0.27: 0.1 mm, 0.28: 0.6 mm, 0.3: 0.1 mm, 0.31: 0.1 mm, 0.32: 0.1 mm, 0.34: 0.1 mm, 0.41: 0.1 mm
+
+== HD3_DP / HD3_DM
+   HD3_DP     31.31 mm {'F.Cu 0.22': 30.9, 'F.Cu 0.15': 0.4}, 0 vias
+   HD3_DM     33.22 mm {'F.Cu 0.15': 0.8, 'F.Cu 0.22': 31.1, 'B.Cu 0.15': 1.4}, 2 vias
+      via at (66.65, 119.85) 0.35/0.20: nearest ground via 2.36 mm away
+      via at (65.30, 119.85) 0.35/0.20: nearest ground via 1.96 mm away
+   HD3_DP on F.Cu: 18 of 632 samples (0.9 mm) with In1.Cu not whole within 0.15 mm: (56.9, 105.5)..(56.9, 105.5) 0.5 mm; (56.9, 105.1)..(56.9, 105.4) 0.4 mm
+   HD3_DM on F.Cu: 90 of 671 samples (4.5 mm) with In1.Cu not whole within 0.15 mm: (66.5, 120.1)..(66.5, 120.1) 0.5 mm; (57.7, 106.8)..(58.5, 106.8) 0.6 mm; (64.4, 106.8)..(65.1, 107.0) 0.9 mm; (65.3, 119.7)..(65.3, 120.3) 0.7 mm; (57.5, 106.6)..(57.7, 106.8) 0.3 mm; (65.7, 112.5)..(65.7, 112.9) 0.5 mm; (65.7, 118.7)..(65.3, 119.7) 1.1 mm; (66.7, 119.8)..(66.7, 119.8) 0.1 mm
+   HD3_DM on B.Cu: 19 of 671 samples (1.0 mm) with In4.Cu not whole within 0.15 mm: (65.3, 119.8)..(65.7, 119.8) 0.5 mm; (66.2, 119.8)..(66.7, 119.8) 0.5 mm
+   edge-to-edge gap along HD3_DP (0.1 mm samples of 319): 0.18: 13.3 mm, 0.19: 15.5 mm, 0.2: 0.1 mm, 0.22: 0.7 mm, 0.23: 0.4 mm, 0.24: 0.2 mm, 0.25: 0.2 mm, 0.26: 0.2 mm, 0.28: 0.1 mm, 0.29: 0.1 mm, 0.3: 0.1 mm, 0.32: 0.6 mm, 0.34: 0.1 mm, 0.37: 0.1 mm, 0.38: 0.2 mm
+
+== HD4_DP / HD4_DM
+   HD4_DP     48.81 mm {'F.Cu 0.22': 48.4, 'F.Cu 0.15': 0.4}, 0 vias
+   HD4_DM     50.72 mm {'F.Cu 0.22': 48.6, 'F.Cu 0.15': 0.8, 'B.Cu 0.15': 1.3}, 2 vias
+      via at (83.80, 119.85) 0.35/0.20: nearest ground via 1.96 mm away
+      via at (85.15, 119.85) 0.35/0.20: nearest ground via 2.36 mm away
+   HD4_DP on F.Cu: 70 of 983 samples (3.5 mm) with In1.Cu not whole within 0.15 mm: (57.9, 100.1)..(57.9, 100.6) 0.5 mm; (57.9, 101.2)..(57.9, 102.2) 1.0 mm; (57.9, 103.0)..(57.9, 103.4) 0.5 mm; (59.4, 105.2)..(59.9, 105.2) 0.5 mm; (84.6, 114.6)..(84.6, 115.1) 0.5 mm; (84.6, 117.3)..(84.6, 117.8) 0.5 mm
+   HD4_DM on F.Cu: 131 of 1021 samples (6.6 mm) with In1.Cu not whole within 0.15 mm: (66.8, 105.6)..(67.3, 105.6) 0.5 mm; (70.5, 105.6)..(71.0, 105.6) 0.5 mm; (72.3, 105.6)..(73.4, 105.6) 1.0 mm; (73.8, 105.6)..(74.2, 105.6) 0.5 mm; (74.9, 105.6)..(75.3, 105.6) 0.5 mm; (76.0, 105.6)..(76.5, 105.6) 0.5 mm; (84.1, 119.4)..(83.8, 120.3) 1.1 mm; (85.2, 119.8)..(85.0, 120.2) 0.5 mm; (84.2, 113.3)..(84.2, 113.8) 0.5 mm; (84.2, 116.0)..(84.2, 117.2) 1.0 mm
+   HD4_DM on B.Cu: 18 of 1021 samples (0.9 mm) with In4.Cu not whole within 0.15 mm: (83.8, 119.8)..(84.2, 119.8) 0.5 mm; (84.7, 119.8)..(85.2, 119.8) 0.5 mm
+   edge-to-edge gap along HD4_DP (0.1 mm samples of 495): 0.15: 46.3 mm, 0.16: 0.1 mm, 0.18: 0.6 mm, 0.19: 0.4 mm, 0.2: 0.1 mm, 0.21: 0.3 mm, 0.22: 0.3 mm, 0.25: 0.2 mm, 0.27: 0.1 mm, 0.28: 0.6 mm, 0.3: 0.1 mm, 0.31: 0.1 mm, 0.32: 0.1 mm, 0.34: 0.1 mm, 0.41: 0.1 mm
+
+== HD5_DP / HD5_DM
+   HD5_DP     51.61 mm {'F.Cu 0.22': 51.2, 'F.Cu 0.15': 0.4}, 0 vias
+   HD5_DM     53.52 mm {'F.Cu 0.22': 51.4, 'F.Cu 0.15': 0.8, 'B.Cu 0.15': 1.3}, 2 vias
+      via at (104.35, 125.45) 0.35/0.20: nearest ground via 2.44 mm away
+      via at (103.00, 125.45) 0.35/0.20: nearest ground via 1.96 mm away
+   HD5_DP on F.Cu: 90 of 1040 samples (4.5 mm) with In1.Cu not whole within 0.15 mm: (103.8, 107.4)..(103.8, 108.5) 1.0 mm; (103.8, 121.7)..(103.8, 122.1) 0.5 mm; (103.8, 123.0)..(103.8, 123.4) 0.5 mm; (119.4, 105.6)..(119.0, 105.6) 0.5 mm; (116.0, 105.6)..(115.5, 105.6) 0.5 mm; (109.0, 105.6)..(107.9, 105.6) 1.0 mm; (106.6, 105.6)..(106.2, 105.6) 0.5 mm
+   HD5_DM on F.Cu: 131 of 1076 samples (6.6 mm) with In1.Cu not whole within 0.15 mm: (109.6, 105.2)..(107.1, 105.2) 2.0 mm; (106.6, 105.2)..(106.2, 105.2) 0.5 mm; (105.4, 105.2)..(104.9, 105.2) 0.5 mm; (104.2, 125.7)..(104.2, 126.2) 0.3 mm; (104.3, 125.4)..(104.2, 125.7) 0.3 mm; (103.0, 125.3)..(103.0, 125.9) 0.7 mm; (103.3, 125.0)..(103.0, 125.3) 0.4 mm; (127.3, 104.3)..(127.3, 104.3) 0.5 mm; (127.3, 101.7)..(127.3, 102.9) 1.0 mm; (127.3, 103.9)..(127.3, 104.2) 0.4 mm
+   HD5_DM on B.Cu: 18 of 1076 samples (0.9 mm) with In4.Cu not whole within 0.15 mm: (103.0, 125.4)..(103.4, 125.4) 0.5 mm; (103.9, 125.4)..(104.3, 125.4) 0.5 mm
+   edge-to-edge gap along HD5_DP (0.1 mm samples of 522): 0.15: 49.0 mm, 0.16: 0.1 mm, 0.18: 0.6 mm, 0.19: 0.4 mm, 0.2: 0.1 mm, 0.21: 0.4 mm, 0.22: 0.2 mm, 0.25: 0.2 mm, 0.27: 0.1 mm, 0.28: 0.6 mm, 0.3: 0.1 mm, 0.31: 0.1 mm, 0.32: 0.1 mm, 0.34: 0.1 mm, 0.41: 0.1 mm
+
+== HD6_DP / HD6_DM
+   HD6_DP     34.11 mm {'F.Cu 0.22': 33.7, 'F.Cu 0.15': 0.4}, 0 vias
+   HD6_DM     36.02 mm {'F.Cu 0.22': 33.9, 'F.Cu 0.15': 0.8, 'B.Cu 0.15': 1.3}, 2 vias
+      via at (122.85, 125.45) 0.35/0.20: nearest ground via 2.44 mm away
+      via at (121.50, 125.45) 0.35/0.20: nearest ground via 1.96 mm away
+   HD6_DP on F.Cu: 92 of 690 samples (4.6 mm) with In1.Cu not whole within 0.15 mm: (128.6, 100.7)..(128.6, 101.1) 0.5 mm; (128.6, 101.7)..(128.6, 102.9) 1.0 mm; (122.3, 110.0)..(122.3, 110.5) 0.5 mm; (122.3, 121.9)..(122.3, 122.3) 0.5 mm; (122.3, 123.0)..(122.3, 123.4) 0.5 mm; (123.1, 106.8)..(122.5, 107.4) 0.6 mm; (124.3, 106.8)..(123.2, 106.8) 1.0 mm
+   HD6_DM on F.Cu: 61 of 726 samples (3.1 mm) with In1.Cu not whole within 0.15 mm: (121.8, 125.0)..(121.5, 125.9) 1.1 mm; (128.3, 105.1)..(128.0, 105.8) 0.9 mm; (122.8, 125.4)..(122.7, 126.2) 0.6 mm; (121.9, 113.9)..(121.9, 114.4) 0.5 mm
+   HD6_DM on B.Cu: 18 of 726 samples (0.9 mm) with In4.Cu not whole within 0.15 mm: (121.5, 125.4)..(121.9, 125.4) 0.5 mm; (122.4, 125.4)..(122.8, 125.4) 0.5 mm
+   edge-to-edge gap along HD6_DP (0.1 mm samples of 347): 0.15: 31.5 mm, 0.16: 0.1 mm, 0.18: 0.6 mm, 0.19: 0.4 mm, 0.2: 0.1 mm, 0.21: 0.4 mm, 0.22: 0.2 mm, 0.25: 0.2 mm, 0.27: 0.1 mm, 0.28: 0.6 mm, 0.3: 0.1 mm, 0.31: 0.1 mm, 0.32: 0.1 mm, 0.34: 0.1 mm, 0.41: 0.1 mm
+
+== HD7_DP / HD7_DM
+   HD7_DP     38.41 mm {'F.Cu 0.22': 38.0, 'F.Cu 0.15': 0.4}, 0 vias
+   HD7_DM     40.32 mm {'F.Cu 0.22': 38.2, 'F.Cu 0.15': 0.8, 'B.Cu 0.15': 1.3}, 2 vias
+      via at (141.35, 125.45) 0.35/0.20: nearest ground via 2.44 mm away
+      via at (140.00, 125.45) 0.35/0.20: nearest ground via 1.96 mm away
+   HD7_DP on F.Cu: 57 of 774 samples (2.9 mm) with In1.Cu not whole within 0.15 mm: (130.1, 105.5)..(130.1, 105.5) 0.5 mm; (140.8, 112.1)..(140.8, 113.2) 1.0 mm; (140.8, 123.0)..(140.8, 123.4) 0.5 mm; (130.1, 105.1)..(130.1, 105.4) 0.4 mm; (139.8, 106.6)..(140.1, 106.8) 0.5 mm
+   HD7_DM on F.Cu: 66 of 813 samples (3.3 mm) with In1.Cu not whole within 0.15 mm: (140.0, 125.3)..(140.0, 125.9) 0.7 mm; (141.3, 125.4)..(141.2, 126.2) 0.6 mm; (140.4, 124.8)..(140.0, 125.3) 0.6 mm; (140.4, 120.3)..(140.4, 120.8) 0.5 mm; (140.4, 124.4)..(140.4, 124.8) 0.5 mm; (137.0, 106.8)..(137.5, 106.8) 0.5 mm
+   HD7_DM on B.Cu: 18 of 813 samples (0.9 mm) with In4.Cu not whole within 0.15 mm: (140.0, 125.4)..(140.4, 125.4) 0.5 mm; (140.9, 125.4)..(141.3, 125.4) 0.5 mm
+   edge-to-edge gap along HD7_DP (0.1 mm samples of 390): 0.15: 35.9 mm, 0.16: 0.1 mm, 0.18: 0.6 mm, 0.19: 0.4 mm, 0.2: 0.1 mm, 0.21: 0.2 mm, 0.22: 0.4 mm, 0.25: 0.2 mm, 0.27: 0.1 mm, 0.28: 0.6 mm, 0.3: 0.1 mm, 0.34: 0.1 mm, 0.35: 0.2 mm
+
+== HD8_DP / HD8_DM
+   HD8_DP     55.91 mm {'F.Cu 0.22': 55.5, 'F.Cu 0.15': 0.4}, 0 vias
+   HD8_DM     57.82 mm {'F.Cu 0.22': 55.7, 'F.Cu 0.15': 0.8, 'B.Cu 0.15': 1.3}, 2 vias
+      via at (158.50, 125.45) 0.35/0.20: nearest ground via 1.96 mm away
+      via at (159.85, 125.45) 0.35/0.20: nearest ground via 2.44 mm away
+   HD8_DP on F.Cu: 60 of 1124 samples (3.0 mm) with In1.Cu not whole within 0.15 mm: (140.1, 105.2)..(140.5, 105.2) 0.5 mm; (143.4, 105.2)..(143.9, 105.2) 0.5 mm; (145.3, 105.2)..(145.8, 105.2) 0.5 mm; (131.1, 100.3)..(131.1, 100.8) 0.5 mm; (159.3, 119.8)..(159.3, 120.2) 0.5 mm; (159.3, 121.8)..(159.3, 122.2) 0.5 mm
+   HD8_DM on F.Cu: 73 of 1163 samples (3.7 mm) with In1.Cu not whole within 0.15 mm: (159.8, 125.4)..(159.7, 126.2) 0.6 mm; (158.9, 106.8)..(158.9, 107.3) 0.5 mm; (158.9, 121.5)..(158.9, 122.0) 0.5 mm; (158.9, 123.2)..(158.9, 123.7) 0.5 mm; (158.5, 125.3)..(158.5, 125.9) 0.7 mm; (149.2, 105.6)..(149.7, 105.6) 0.5 mm; (158.8, 125.0)..(158.5, 125.3) 0.4 mm
+   HD8_DM on B.Cu: 18 of 1163 samples (0.9 mm) with In4.Cu not whole within 0.15 mm: (158.5, 125.4)..(158.9, 125.4) 0.5 mm; (159.4, 125.4)..(159.8, 125.4) 0.5 mm
+   edge-to-edge gap along HD8_DP (0.1 mm samples of 565): 0.15: 53.4 mm, 0.16: 0.1 mm, 0.18: 0.6 mm, 0.19: 0.4 mm, 0.2: 0.1 mm, 0.21: 0.2 mm, 0.22: 0.4 mm, 0.25: 0.2 mm, 0.27: 0.1 mm, 0.28: 0.6 mm, 0.3: 0.1 mm, 0.34: 0.1 mm, 0.35: 0.2 mm
+
+== HS_UP_DP / HS_UP_DM
+   HS_UP_DP   19.97 mm {'F.Cu 0.22': 3.8, 'B.Cu 0.22': 16.2}, 2 vias
+      via at (44.15, 67.75) 0.45/0.25: nearest ground via 1.15 mm away
+      via at (40.30, 53.10) 0.45/0.25: nearest ground via 0.70 mm away
+   HS_UP_DM   22.43 mm {'F.Cu 0.22': 6.8, 'B.Cu 0.22': 15.6}, 2 vias
+      via at (40.30, 53.85) 0.45/0.25: nearest ground via 1.08 mm away
+      via at (43.45, 67.75) 0.45/0.25: nearest ground via 1.51 mm away
+   HS_UP_DP on F.Cu: 25 of 403 samples (1.2 mm) with In1.Cu not whole within 0.15 mm: (44.5, 68.2)..(44.2, 67.8) 0.7 mm; (40.3, 53.1)..(39.9, 52.7) 0.6 mm
+   HS_UP_DP on B.Cu: 27 of 403 samples (1.4 mm) with In4.Cu not whole within 0.15 mm: (43.8, 67.4)..(43.8, 67.4) 0.5 mm; (40.8, 53.6)..(40.3, 53.2) 0.7 mm; (44.2, 67.8)..(44.0, 67.6) 0.2 mm
+   HS_UP_DM on F.Cu: 55 of 471 samples (2.8 mm) with In1.Cu not whole within 0.15 mm: (44.5, 67.3)..(43.7, 67.5) 1.0 mm; (44.0, 67.2)..(43.8, 67.3) 0.8 mm; (40.3, 53.8)..(39.9, 53.4) 0.8 mm; (44.6, 67.5)..(44.6, 67.5) 0.2 mm
+   HS_UP_DM on B.Cu: 22 of 471 samples (1.1 mm) with In4.Cu not whole within 0.15 mm: (43.4, 67.7)..(43.4, 67.2) 0.5 mm; (40.7, 54.2)..(40.3, 53.8) 0.6 mm
+   edge-to-edge gap along HS_UP_DP (0.1 mm samples of 203): 0.18: 3.8 mm, 0.19: 0.1 mm, 0.2: 0.1 mm, 0.21: 0.1 mm, 0.23: 0.3 mm, 0.26: 0.2 mm, 0.27: 5.1 mm, 0.28: 7.6 mm, 0.29: 0.7 mm, 0.31: 0.2 mm, 0.32: 0.4 mm, 0.35: 0.2 mm, 0.36: 0.2 mm, 0.41: 0.2 mm, 0.43: 0.1 mm, 0.44: 0.1 mm, 0.47: 0.1 mm, 0.48: 0.1 mm, 0.5: 0.1 mm, >0.5: 0.6 mm
+
+== J1_DP / J1_DM
+   J1_DP      18.68 mm {'F.Cu 0.22': 18.7}, 0 vias
+   J1_DM      18.68 mm {'F.Cu 0.22': 18.7}, 0 vias
+   J1_DP on F.Cu: 21 of 377 samples (1.1 mm) with In1.Cu not whole within 0.15 mm: (24.2, 136.4)..(24.2, 137.4) 1.1 mm
+   J1_DM on F.Cu: 21 of 377 samples (1.1 mm) with In1.Cu not whole within 0.15 mm: (22.2, 136.4)..(22.2, 137.4) 1.1 mm
+   edge-to-edge gap along J1_DP (0.1 mm samples of 189): 0.15: 15.5 mm, 0.16: 0.2 mm, 0.17: 0.1 mm, 0.18: 0.3 mm, 0.23: 0.1 mm, 0.32: 0.1 mm, 0.41: 0.1 mm, >0.5: 2.5 mm
+
+== J2_DP / J2_DM
+   J2_DP      18.68 mm {'F.Cu 0.22': 18.7}, 0 vias
+   J2_DM      18.68 mm {'F.Cu 0.22': 18.7}, 0 vias
+   J2_DP on F.Cu: 21 of 377 samples (1.1 mm) with In1.Cu not whole within 0.15 mm: (42.8, 136.4)..(42.8, 137.4) 1.1 mm
+   J2_DM on F.Cu: 21 of 377 samples (1.1 mm) with In1.Cu not whole within 0.15 mm: (40.8, 136.4)..(40.8, 137.4) 1.1 mm
+   edge-to-edge gap along J2_DP (0.1 mm samples of 189): 0.15: 15.5 mm, 0.16: 0.2 mm, 0.17: 0.1 mm, 0.18: 0.3 mm, 0.23: 0.1 mm, 0.32: 0.1 mm, 0.41: 0.1 mm, >0.5: 2.5 mm
+
+== J3_DP / J3_DM
+   J3_DP      18.68 mm {'F.Cu 0.22': 18.7}, 0 vias
+   J3_DM      18.68 mm {'F.Cu 0.22': 18.7}, 0 vias
+   J3_DP on F.Cu: 39 of 377 samples (2.0 mm) with In1.Cu not whole within 0.15 mm: (60.7, 127.9)..(60.4, 128.6) 0.9 mm; (61.2, 136.4)..(61.2, 137.4) 1.1 mm
+   J3_DM on F.Cu: 21 of 377 samples (1.1 mm) with In1.Cu not whole within 0.15 mm: (59.2, 136.4)..(59.2, 137.4) 1.1 mm
+   edge-to-edge gap along J3_DP (0.1 mm samples of 189): 0.15: 15.5 mm, 0.16: 0.2 mm, 0.17: 0.1 mm, 0.18: 0.3 mm, 0.23: 0.1 mm, 0.32: 0.1 mm, 0.41: 0.1 mm, >0.5: 2.5 mm
+
+== J4_DP / J4_DM
+   J4_DP      18.68 mm {'F.Cu 0.22': 18.7}, 0 vias
+   J4_DM      18.68 mm {'F.Cu 0.22': 18.7}, 0 vias
+   J4_DP on F.Cu: 31 of 377 samples (1.6 mm) with In1.Cu not whole within 0.15 mm: (84.6, 121.9)..(84.6, 122.3) 0.5 mm; (79.8, 136.4)..(79.8, 137.4) 1.1 mm
+   J4_DM on F.Cu: 21 of 377 samples (1.1 mm) with In1.Cu not whole within 0.15 mm: (77.8, 136.4)..(77.8, 137.4) 1.1 mm
+   edge-to-edge gap along J4_DP (0.1 mm samples of 189): 0.15: 15.5 mm, 0.16: 0.2 mm, 0.17: 0.1 mm, 0.18: 0.3 mm, 0.23: 0.1 mm, 0.32: 0.1 mm, 0.41: 0.1 mm, >0.5: 2.5 mm
+
+== J5_DP / J5_DM
+   J5_DP      20.66 mm {'F.Cu 0.15': 2.0, 'F.Cu 0.22': 18.7}, 0 vias
+   J5_DM      21.76 mm {'F.Cu 0.15': 3.1, 'F.Cu 0.22': 18.7}, 0 vias
+   J5_DP on F.Cu: 8 of 418 samples (0.4 mm) with In1.Cu not whole within 0.15 mm: (99.9, 132.0)..(99.6, 132.2) 0.4 mm
+   J5_DM on F.Cu: 31 of 439 samples (1.6 mm) with In1.Cu not whole within 0.15 mm: (103.4, 127.5)..(103.3, 128.1) 0.7 mm; (100.6, 130.8)..(100.3, 131.0) 0.5 mm; (99.5, 131.9)..(99.2, 132.1) 0.5 mm
+   edge-to-edge gap along J5_DP (0.1 mm samples of 211): 0.18: 8.9 mm, 0.19: 7.0 mm, 0.2: 0.1 mm, 0.21: 0.2 mm, 0.22: 0.2 mm, 0.27: 0.1 mm, 0.32: 0.1 mm, 0.33: 0.1 mm, 0.35: 1.2 mm, 0.36: 0.1 mm, 0.37: 0.1 mm, 0.4: 0.1 mm, 0.45: 0.1 mm, 0.46: 0.1 mm, 0.47: 0.1 mm, >0.5: 2.6 mm
+
+== J6_DP / J6_DM
+   J6_DP      20.66 mm {'F.Cu 0.22': 18.7, 'F.Cu 0.15': 2.0}, 0 vias
+   J6_DM      21.76 mm {'F.Cu 0.15': 3.1, 'F.Cu 0.22': 18.7}, 0 vias
+   J6_DP on F.Cu: 24 of 418 samples (1.2 mm) with In1.Cu not whole within 0.15 mm: (122.3, 128.1)..(122.3, 128.1) 0.4 mm; (117.8, 132.6)..(117.5, 132.8) 0.4 mm; (116.5, 133.9)..(116.2, 134.1) 0.5 mm
+   J6_DM on F.Cu: 13 of 439 samples (0.7 mm) with In1.Cu not whole within 0.15 mm: (121.9, 128.0)..(121.9, 127.9) 0.4 mm; (121.9, 127.5)..(121.9, 127.7) 0.2 mm
+   edge-to-edge gap along J6_DP (0.1 mm samples of 211): 0.18: 8.9 mm, 0.19: 7.0 mm, 0.2: 0.1 mm, 0.21: 0.2 mm, 0.22: 0.2 mm, 0.27: 0.1 mm, 0.32: 0.1 mm, 0.33: 0.1 mm, 0.35: 1.2 mm, 0.36: 0.1 mm, 0.37: 0.1 mm, 0.4: 0.1 mm, 0.45: 0.1 mm, 0.46: 0.1 mm, 0.47: 0.1 mm, >0.5: 2.6 mm
+
+== J7_DP / J7_DM
+   J7_DP      20.66 mm {'F.Cu 0.22': 18.7, 'F.Cu 0.15': 2.0}, 0 vias
+   J7_DM      21.76 mm {'F.Cu 0.15': 3.1, 'F.Cu 0.22': 18.7}, 0 vias
+   J7_DM on F.Cu: 13 of 439 samples (0.7 mm) with In1.Cu not whole within 0.15 mm: (140.4, 127.5)..(140.3, 128.1) 0.7 mm
+   edge-to-edge gap along J7_DP (0.1 mm samples of 211): 0.18: 8.9 mm, 0.19: 7.0 mm, 0.2: 0.1 mm, 0.21: 0.2 mm, 0.22: 0.2 mm, 0.27: 0.1 mm, 0.32: 0.1 mm, 0.33: 0.1 mm, 0.35: 1.2 mm, 0.36: 0.1 mm, 0.37: 0.1 mm, 0.4: 0.1 mm, 0.45: 0.1 mm, 0.46: 0.1 mm, 0.47: 0.1 mm, >0.5: 2.6 mm
+
+== J8_DP / J8_DM
+   J8_DP      20.66 mm {'F.Cu 0.15': 2.0, 'F.Cu 0.22': 18.7}, 0 vias
+   J8_DM      21.76 mm {'F.Cu 0.22': 18.7, 'F.Cu 0.15': 3.1}, 0 vias
+   J8_DP on F.Cu: 5 of 418 samples (0.2 mm) with In1.Cu not whole within 0.15 mm: (153.5, 133.9)..(153.4, 134.0) 0.2 mm
+   J8_DM on F.Cu: 13 of 439 samples (0.7 mm) with In1.Cu not whole within 0.15 mm: (158.9, 127.5)..(158.8, 128.1) 0.7 mm
+   edge-to-edge gap along J8_DP (0.1 mm samples of 211): 0.15: 15.8 mm, 0.16: 0.2 mm, 0.17: 0.1 mm, 0.18: 0.3 mm, 0.24: 0.1 mm, 0.28: 0.1 mm, 0.29: 0.1 mm, 0.32: 1.3 mm, 0.34: 0.1 mm, 0.37: 0.1 mm, 0.41: 0.1 mm, 0.43: 0.1 mm, 0.44: 0.1 mm, 0.49: 0.1 mm, >0.5: 2.5 mm
+
+== MCU_DP / MCU_DM
+   MCU_DP     16.20 mm {'F.Cu 0.22': 13.6, 'B.Cu 0.22': 2.6}, 2 vias
+      via at (55.20, 52.50) 0.45/0.25: nearest ground via 2.94 mm away
+      via at (52.85, 51.81) 0.45/0.25: nearest ground via 0.69 mm away
+   MCU_DM     16.79 mm {'F.Cu 0.22': 15.0, 'B.Cu 0.22': 1.7}, 2 vias
+      via at (52.85, 52.39) 0.45/0.25: nearest ground via 0.68 mm away
+      via at (54.50, 52.50) 0.45/0.25: nearest ground via 2.24 mm away
+   MCU_DP on F.Cu: 22 of 329 samples (1.1 mm) with In1.Cu not whole within 0.15 mm: (55.4, 52.3)..(55.4, 52.3) 0.5 mm; (55.7, 52.3)..(55.6, 52.3) 0.2 mm; (52.8, 51.9)..(52.4, 51.9) 0.5 mm
+   MCU_DP on B.Cu: 24 of 329 samples (1.2 mm) with In4.Cu not whole within 0.15 mm: (53.3, 51.9)..(52.8, 51.9) 0.5 mm; (55.2, 52.5)..(54.7, 52.0) 0.7 mm
+   MCU_DM on F.Cu: 24 of 341 samples (1.2 mm) with In1.Cu not whole within 0.15 mm: (52.8, 52.3)..(52.4, 52.3) 0.5 mm; (55.0, 52.0)..(54.5, 52.5) 0.7 mm
+   MCU_DM on B.Cu: 22 of 341 samples (1.1 mm) with In4.Cu not whole within 0.15 mm: (54.3, 52.3)..(54.3, 52.3) 0.5 mm; (54.5, 52.5)..(54.4, 52.4) 0.2 mm; (53.3, 52.3)..(52.8, 52.3) 0.5 mm
+   edge-to-edge gap along MCU_DP (0.1 mm samples of 167): 0.15: 14.3 mm, 0.17: 0.1 mm, 0.18: 0.1 mm, 0.21: 0.1 mm, 0.22: 0.2 mm, 0.24: 0.1 mm, 0.26: 0.1 mm, 0.27: 0.5 mm, 0.28: 0.3 mm, 0.3: 0.1 mm, 0.31: 0.1 mm, 0.35: 0.1 mm, 0.39: 0.1 mm, 0.41: 0.1 mm, 0.48: 0.1 mm, 0.49: 0.1 mm, >0.5: 0.2 mm
+
+== M_UDP / M_UDM
+   M_UDP      4.12 mm {'F.Cu 0.15': 4.1}, 0 vias
+   M_UDM      3.85 mm {'F.Cu 0.15': 3.9}, 0 vias
+   M_UDM on F.Cu: 10 of 79 samples (0.5 mm) with In1.Cu not whole within 0.15 mm: (61.1, 51.2)..(60.8, 51.6) 0.5 mm
+   edge-to-edge gap along M_UDP (0.1 mm samples of 42): 0.19: 1.2 mm, 0.2: 0.1 mm, 0.22: 0.4 mm, 0.23: 0.1 mm, 0.25: 0.1 mm, 0.31: 0.1 mm, 0.38: 0.1 mm, 0.46: 0.1 mm, >0.5: 2.0 mm
+
+== P1_UDP / P1_UDM
+   P1_UDP     4.12 mm {'F.Cu 0.15': 4.1}, 0 vias
+   P1_UDM     3.85 mm {'F.Cu 0.15': 3.9}, 0 vias
+   P1_UDM on F.Cu: 33 of 79 samples (1.7 mm) with In1.Cu not whole within 0.15 mm: (26.0, 71.5)..(27.5, 71.1) 1.7 mm
+   edge-to-edge gap along P1_UDP (0.1 mm samples of 42): 0.19: 1.2 mm, 0.2: 0.1 mm, 0.22: 0.4 mm, 0.23: 0.1 mm, 0.25: 0.1 mm, 0.31: 0.1 mm, 0.38: 0.1 mm, 0.46: 0.1 mm, >0.5: 2.0 mm
+
+== P2_UDP / P2_UDM
+   P2_UDP     4.12 mm {'F.Cu 0.15': 4.1}, 0 vias
+   P2_UDM     3.85 mm {'F.Cu 0.15': 3.9}, 0 vias
+   P2_UDM on F.Cu: 33 of 79 samples (1.7 mm) with In1.Cu not whole within 0.15 mm: (26.0, 95.0)..(27.5, 94.6) 1.7 mm
+   edge-to-edge gap along P2_UDP (0.1 mm samples of 42): 0.19: 1.2 mm, 0.2: 0.1 mm, 0.22: 0.4 mm, 0.23: 0.1 mm, 0.25: 0.1 mm, 0.31: 0.1 mm, 0.38: 0.1 mm, 0.46: 0.1 mm, >0.5: 2.0 mm
+
+== PC_DP / PC_DM
+   PC_DP      14.40 mm {'F.Cu 0.22': 5.4, 'B.Cu 0.22': 7.6, 'In2.Cu 0.22': 1.5}, 3 vias
+      via at (17.90, 49.60) 0.45/0.25: nearest ground via 0.62 mm away
+      via at (10.30, 47.30) 0.45/0.25: nearest ground via 1.27 mm away
+      via at (11.75, 47.30) 0.45/0.25: nearest ground via 2.24 mm away
+   PC_DM      16.46 mm {'F.Cu 0.22': 4.4, 'B.Cu 0.22': 10.6, 'In2.Cu 0.22': 1.5}, 5 vias
+      via at (8.60, 48.85) 0.45/0.25: nearest ground via 1.05 mm away
+      via at (17.90, 50.30) 0.45/0.25: nearest ground via 0.62 mm away
+      via at (6.30, 47.25) 0.45/0.25: nearest ground via 2.66 mm away
+      via at (10.30, 49.20) 0.45/0.25: nearest ground via 1.27 mm away
+      via at (11.75, 49.20) 0.45/0.25: nearest ground via 2.32 mm away
+   PC_DP on F.Cu: 15 of 302 samples (0.8 mm) with In1.Cu not whole within 0.15 mm: (10.3, 47.3)..(9.8, 47.3) 0.6 mm; (11.7, 47.3)..(11.8, 47.3) 0.1 mm; (17.9, 49.6)..(17.9, 49.6) 0.1 mm
+   PC_DP on B.Cu: 24 of 302 samples (1.2 mm) with In4.Cu not whole within 0.15 mm: (17.9, 49.6)..(17.4, 49.6) 0.6 mm; (11.8, 47.3)..(11.8, 47.8) 0.6 mm
+   PC_DP on In2.Cu: 24 of 302 samples (1.2 mm) with In1.Cu not whole within 0.15 mm: (10.3, 47.3)..(11.8, 47.3) 1.2 mm
+   PC_DP on In2.Cu: 30 of 302 samples (1.5 mm) with In3.Cu not whole within 0.15 mm: (10.3, 47.3)..(11.8, 47.3) 1.5 mm
+   PC_DM on F.Cu: 51 of 343 samples (2.6 mm) with In1.Cu not whole within 0.15 mm: (9.0, 49.2)..(9.0, 49.2) 0.5 mm; (9.8, 49.2)..(10.3, 49.2) 0.6 mm; (11.7, 49.2)..(11.8, 49.2) 0.1 mm; (6.3, 47.2)..(6.8, 47.2) 0.6 mm; (8.2, 48.4)..(8.7, 48.9) 0.8 mm; (17.9, 50.3)..(17.9, 50.3) 0.1 mm
+   PC_DM on B.Cu: 50 of 343 samples (2.5 mm) with In4.Cu not whole within 0.15 mm: (17.7, 50.0)..(17.7, 50.0) 0.5 mm; (17.9, 50.3)..(17.8, 50.2) 0.2 mm; (11.8, 49.2)..(11.8, 48.7) 0.6 mm; (6.8, 47.3)..(6.4, 47.3) 0.5 mm; (8.6, 48.8)..(8.2, 48.4) 0.7 mm
+   PC_DM on In2.Cu: 24 of 343 samples (1.2 mm) with In1.Cu not whole within 0.15 mm: (10.3, 49.2)..(11.8, 49.2) 1.2 mm
+   PC_DM on In2.Cu: 30 of 343 samples (1.5 mm) with In3.Cu not whole within 0.15 mm: (10.3, 49.2)..(11.8, 49.2) 1.5 mm
+   edge-to-edge gap along PC_DP (0.1 mm samples of 160): 0.13: 0.2 mm, 0.15: 6.0 mm, 0.16: 0.2 mm, 0.17: 0.2 mm, 0.18: 0.4 mm, 0.19: 0.1 mm, 0.23: 0.5 mm, 0.25: 0.1 mm, 0.26: 0.1 mm, 0.27: 0.1 mm, 0.28: 0.8 mm, 0.29: 0.2 mm, 0.3: 0.1 mm, 0.31: 0.1 mm, 0.33: 0.6 mm, 0.36: 0.2 mm, 0.38: 0.1 mm, 0.41: 0.1 mm, 0.43: 0.1 mm, 0.46: 0.1 mm, 0.47: 0.1 mm, 0.49: 0.2 mm, >0.5: 5.4 mm
+
+== PRB1_DP / PRB1_DM
+   PRB1_DP    12.28 mm {'F.Cu 0.22': 9.7, 'B.Cu 0.22': 2.6}, 2 vias
+      via at (34.25, 70.84) 0.45/0.25: nearest ground via 0.68 mm away
+      via at (31.90, 70.15) 0.45/0.25: nearest ground via 2.94 mm away
+   PRB1_DM    12.31 mm {'F.Cu 0.22': 10.6, 'B.Cu 0.22': 1.7}, 2 vias
+      via at (34.25, 70.26) 0.45/0.25: nearest ground via 0.68 mm away
+      via at (32.60, 70.15) 0.45/0.25: nearest ground via 2.24 mm away
+   PRB1_DP on F.Cu: 22 of 251 samples (1.1 mm) with In1.Cu not whole within 0.15 mm: (34.2, 70.7)..(34.7, 70.7) 0.5 mm; (31.7, 70.4)..(31.7, 70.4) 0.5 mm; (31.4, 70.4)..(31.5, 70.4) 0.2 mm
+   PRB1_DP on B.Cu: 24 of 251 samples (1.2 mm) with In4.Cu not whole within 0.15 mm: (31.9, 70.2)..(32.4, 70.6) 0.7 mm; (33.8, 70.7)..(34.2, 70.7) 0.5 mm
+   PRB1_DM on F.Cu: 24 of 252 samples (1.2 mm) with In1.Cu not whole within 0.15 mm: (34.2, 70.4)..(34.7, 70.4) 0.5 mm; (32.1, 70.6)..(32.6, 70.2) 0.7 mm
+   PRB1_DM on B.Cu: 22 of 252 samples (1.1 mm) with In4.Cu not whole within 0.15 mm: (33.8, 70.4)..(34.2, 70.4) 0.5 mm; (32.8, 70.4)..(32.8, 70.4) 0.5 mm; (32.6, 70.2)..(32.7, 70.2) 0.2 mm
+   edge-to-edge gap along PRB1_DP (0.1 mm samples of 129): 0.15: 10.1 mm, 0.17: 0.1 mm, 0.18: 0.5 mm, 0.21: 0.2 mm, 0.22: 0.1 mm, 0.24: 0.1 mm, 0.26: 0.1 mm, 0.27: 0.5 mm, 0.28: 0.3 mm, 0.29: 0.1 mm, 0.31: 0.1 mm, 0.35: 0.1 mm, 0.37: 0.1 mm, 0.41: 0.1 mm, 0.46: 0.1 mm, 0.48: 0.1 mm, >0.5: 0.2 mm
+
+== PRB2_DP / PRB2_DM
+   PRB2_DP    35.33 mm {'F.Cu 0.22': 32.1, 'B.Cu 0.22': 3.2}, 2 vias
+      via at (30.79, 93.35) 0.45/0.25: nearest ground via 1.10 mm away
+      via at (32.50, 95.20) 0.45/0.25: nearest ground via 3.59 mm away
+   PRB2_DM    39.32 mm {'F.Cu 0.22': 36.3, 'B.Cu 0.22': 3.0}, 2 vias
+      via at (31.80, 95.20) 0.45/0.25: nearest ground via 3.11 mm away
+      via at (30.21, 93.35) 0.45/0.25: nearest ground via 0.68 mm away
+   PRB2_DP on F.Cu: 51 of 715 samples (2.6 mm) with In1.Cu not whole within 0.15 mm: (29.9, 93.8)..(29.8, 93.8) 0.1 mm; (40.1, 73.8)..(40.1, 74.3) 0.5 mm; (40.1, 83.7)..(40.1, 84.1) 0.5 mm; (31.1, 93.3)..(30.5, 93.8) 0.9 mm; (32.7, 95.0)..(32.7, 95.0) 0.5 mm; (33.0, 95.0)..(32.9, 95.0) 0.2 mm
+   PRB2_DP on B.Cu: 24 of 715 samples (1.2 mm) with In4.Cu not whole within 0.15 mm: (30.7, 93.8)..(30.7, 93.3) 0.5 mm; (32.5, 95.2)..(32.0, 94.7) 0.7 mm
+   PRB2_DM on F.Cu: 71 of 799 samples (3.6 mm) with In1.Cu not whole within 0.15 mm: (30.3, 93.3)..(30.3, 92.9) 0.5 mm; (39.8, 71.8)..(39.8, 72.2) 0.5 mm; (39.8, 73.1)..(39.8, 74.3) 1.0 mm; (39.8, 86.0)..(39.8, 86.4) 0.5 mm; (32.3, 94.7)..(31.8, 95.2) 0.7 mm; (31.3, 93.6)..(31.0, 93.8) 0.4 mm
+   PRB2_DM on B.Cu: 22 of 799 samples (1.1 mm) with In4.Cu not whole within 0.15 mm: (31.6, 95.0)..(31.6, 95.0) 0.5 mm; (30.3, 93.8)..(30.3, 93.3) 0.5 mm; (31.8, 95.2)..(31.7, 95.1) 0.2 mm
+   edge-to-edge gap along PRB2_DP (0.1 mm samples of 362): 0.15: 33.2 mm, 0.17: 0.1 mm, 0.18: 0.7 mm, 0.21: 0.2 mm, 0.22: 0.1 mm, 0.24: 0.1 mm, 0.26: 0.1 mm, 0.27: 0.5 mm, 0.28: 0.3 mm, 0.3: 0.1 mm, 0.31: 0.1 mm, 0.35: 0.1 mm, 0.39: 0.1 mm, 0.41: 0.1 mm, 0.48: 0.1 mm, 0.49: 0.1 mm, >0.5: 0.2 mm
