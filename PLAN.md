@@ -130,8 +130,8 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 | Routing | done, 2026-12-23: 633 nets, none open; KiCad's DRC clean and the board equal to the schematic; barrier, pairs, bypass capacitors, power nets, input loops, sense lines, edge, every pad's net and every joint between tracks pass (`tools/check_board.py`), each with a planted fault that it finds |
 | Release files (`mfg/make_release.py`) | made by `build.py`: gerbers, parts list, placement, notes for the form, cost, what to look at in the preview |
 | Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 13 steps with a runner, 14 for a person; rehearsed on the simulated board, planted faults found |
-| Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; the whole board by the author: 17. By two other models: GPT-6.3 Astra, in two sittings, 61 findings, 12 of them called blockers; Kimi K3.1 Pro, stopped at its cost limit, 42, none a blocker. All fixed or answered. Grok 4.7 may follow in January. No person yet |
-| **Stop for Jason before the order** | |
+| Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; the whole board by the author: 17. By two other models: GPT-6.3 Astra, in two sittings, 61 findings, 12 of them called blockers; Kimi K3.1 Pro, stopped at its cost limit, 42, none a blocker. All fixed or answered. No more are planned: Jason did not want to wait for Grok (2026-12-24). No person yet |
+| **The order** | Jason, 2026-12-24: 5 boards, 2 of them assembled. He uploads `mfg/release/` himself, by `FABRICATION_NOTES.txt` |
 
 ## 8. Risks, largest first
 

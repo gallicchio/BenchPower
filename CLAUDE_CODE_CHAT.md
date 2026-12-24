@@ -315,3 +315,18 @@ Every finding and its answer is in `design_reviews/README.md`.
 - **Nothing is measured.** The emulator, the heat model and the eyes are computed; the bring-up steps look at each of the close calls.
 - **Grok** may follow after January 1. Resuming Kimi would cost more, and I don't advise it.
 - **For you:** how many boards (5 with 2 assembled, about $1,034 delivered, estimated), the first push to GitHub, the USB ID request, a look at the bench driver in `~/mudd/lab-instrument-control/bench/`, and a 12 V 20 A supply with an XT60.
+
+## Prompt 13 (2026-12-24, 03:31)
+
+> 5 boards with 2 assembled. Don't wait for grock.
+
+## Response 13 2026-12-24 03:31 - 03:41 Claude Opus 5.6
+
+**The files are ready for you to order: 5 boards, 2 assembled, about $1,034 delivered** ($723 of goods, the rest duty and shipping, estimated). I have not ordered anything; the upload and the payment are yours.
+
+Checked again today: JLCPCB has at least three times the need of all 109 parts, the Gerbers are those of the committed board, and BenchRF's copper check, which does not use KiCad, finds no two nets touching and
+none that comes apart (806 nets).
+
+The three files to upload are in `mfg/release/`: the Gerbers, the BOM, and the placements (`..._cpl_jlcpcb_upload.csv`, not the `kicad_native` one). `FABRICATION_NOTES.txt` goes through the form field by field.
+The ones that matter most: stack-up JLC06161H-7628, epoxy-filled and capped vias, ENIG, Standard assembly, assembled quantity 2, and yes to both confirmations. The PCB remark names the 63 holes under seven chips
+that must be filled too.
