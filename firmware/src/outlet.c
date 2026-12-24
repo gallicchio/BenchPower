@@ -283,7 +283,7 @@ static bool release(unsigned o, bool *ok)
 static void dependents_off(unsigned o);
 
 /* A supply's 250 uF. Its converter empties them, but only with its enable high and its output off: 125 ms from 20 V at the most, after which nothing
- * is left for the next board on that jack. With the enable low a resistor does it, in 3.5 s. What another source holds up stays: false then. */
+ * is left for the next board on that jack. With the enable low a resistor does it, in 3.8 s. What another source holds up stays: false then. */
 #define EMPTY_VOLTS 0.8f
 #define EMPTY_US 200000
 #define FALL_US 2000000                 /* and with its output on, from 20 V to 5.5 V by the resistor alone: 1.4 s */

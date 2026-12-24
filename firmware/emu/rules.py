@@ -221,6 +221,12 @@ class Rules:
         self.nc(u, 14, 16)
         if self.net(u, 21) != self.net(u, 25) or not any(r[0] == "L" and o == self.net(u, 21) for _, o, r in self.r.get(self.net(u, 23), [])):
             self.say(u, 23, "no coil between SW1 and SW2")
+        if not any(r[0] == "R" and 1 <= x <= 10 and any(0.5 * NF <= y <= 2.5 * NF and self.ground(g) for y, g, _ in self.c.get(o, [])) for x, o, r in self.r.get(self.net(u, 21), [])):
+            self.say(u, 21, "no snubber: SW2 bears 25 V (sim/spice/ring.py)")
+        own = {}
+        for p in (1, 2, 3, 4, 8, 11, 13, 15, 17, 18, 19, 20, 21, 22, 23, 24):                       # each on a net of its own: a label on a crossing once joined 2 and 23
+            if own.setdefault(self.net(u, p), p) != p:
+                self.say(u, p, "on the same net as pin %d" % own[self.net(u, p)])
         z = self.ohm(u, 18, ".*_CZ", 10e3, 40e3, "COMP's resistor")
         self.cap(u, 18, "GND", 47 * PF, 220 * PF, "COMP's second pole")
         if z:
@@ -234,7 +240,8 @@ class Rules:
         self.ohm(u, 13, "GND", 1e3, 10e3, "a bleeder")
         self.ohm(u, 4, "GND", 50e3, 500e3, "off with nobody there")
         for gate, drain, source in ((2, "12V", self.net(u, 23)), (1, self.net(u, 23), "GND")):
-            if not any(self.net(r, 5) == drain and all((self.net(r, s) or "") == source for s in (1, 2, 3)) for r, p in self.nl.at.get(self.net(u, gate), ()) if self.nl.value[r] == "AON7544" and p == "4"):
+            wires = [self.net(u, gate)] + [o for x, o, r in self.r.get(self.net(u, gate), []) if r[0] == "R" and x <= 10]         # past a gate resistor
+            if not any(self.net(r, 5) == drain and all((self.net(r, s) or "") == source for s in (1, 2, 3)) for w in wires for r, p in self.nl.at.get(w, ()) if self.nl.value[r] == "AON7544" and p == "4"):
                 self.say(u, gate, "its transistor is not between %s and %s" % (drain, source))
 
     def buck5(self, u):                                                 # TPS56A37, SLVSHC9
@@ -356,10 +363,12 @@ class Rules:
             return
         for p in ("A5", "B5"):
             s = [(x, o) for x, o, _ in self.r.get(self.net(j, p), []) if x < 10e3]
-            up = sorted((x for x, o, _ in self.r.get(s[0][1], []) if o != self.net(j, p) and any(self.nl.kind(r)[0] in (NL.EXP, NL.EXP9539) for r, _ in self.nl.at.get(o, ()))), reverse=True) if s else []
+            up = sorted((x for x, o, _ in self.r.get(s[0][1], []) if o != self.net(j, p) and not self.ground(o) and any(self.nl.kind(r)[0] in (NL.EXP, NL.EXP9539) for r, _ in self.nl.at.get(o, ()))), reverse=True) if s else []
             if len(up) != 3:
                 self.say(j, p, "%d pull-ups, not three" % len(up))
                 continue
+            if not any(80e3 < x < 120e3 and self.ground(o) for x, o, _ in self.r.get(s[0][1], [])):
+                self.say(j, p, "nothing holds the line, and three inputs of an expander, while the port offers nothing")
             for n, (want, tol) in enumerate(((36e3, .2), (12e3, .05), (4.7e3, .05)), 1):
                 x = s[0][0] + 1 / sum(1 / y for y in up[:n])
                 if abs(x / want - 1) > tol:

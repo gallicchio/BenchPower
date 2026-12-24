@@ -145,7 +145,7 @@ def most_amps(v, r=1.0):
 put(G, "I_SUP_LOW", most_amps(.8), "at 0.8 V the inductor limit allows %.1f A (%.1f A at least, est), at 1.0 V %.1f A: the full 5 A are there from 1.0 V up" % (most_amps(.8), most_amps(.8, .85), most_amps(1.0)), "330000 x 0.6 V(OUT) / R below 1.67 V")
 need("5 A from 1.0 V up", most_amps(1.0, .85) > SUP_A, "%.2f A at least" % most_amps(1.0, .85))
 put(G, "V_SUP_SHUNT", SUP_A * 10e-3, "the converter regulates before its 10 mohm shunt: the jack is %.0f mV lower at 5 A" % (SUP_A * 10), "the shunt between VOUT and the jack")
-SUP_C = 6 * 22e-6 + 100e-6 + 22e-6
+SUP_C = 6 * 22e-6 + 100e-6 + 22e-6 + 22e-6                                    # the last at its USB-C port's fuse
 rbl = put(G, "R_BLEED", 4.7e3, "bleeder 4k7 and the port's 47k4: %.0f uF fall from 20 to 0.8 V in %.1f s when the enable is simply gone" % (SUP_C * 1e6, par(4.7e3, 47.4e3) * SUP_C * math.log(25)), "the capacitors as printed; at 20 V they have less")
 put(G, "T_EMPTY", SUP_C * 19.2 / 40e-3, "the converter's own sink does it in %.0f ms (%.0f at most), but only with its enable high and its output off" % (SUP_C * 19.2 / .1 * 1e3, SUP_C * 19.2 / .04 * 1e3), "I(DISCHG) 40, 100, 170 mA")
 need("the firmware waits long enough for it", SUP_C * 19.2 / .04 < .2, "%.0f ms of 200 (EMPTY_US in outlet.c)" % (SUP_C * 19.2 / .04 * 1e3))
@@ -157,6 +157,14 @@ put(G, "IL_SUP", il, "60 W at 20 V from 11.4 V: inductor %.1f A average, %.1f A 
 need("supply inductor", il + ripb / 2 < 10.4 and math.hypot(il, ripb / 12 ** .5) < 7.5, "%.1f A peak and %.1f A rms; FXL1040-4R7-M: 10.4 A saturation and 7.5 A for 20 C at the least (15 and 9 typical)" % (il + ripb / 2, math.hypot(il, ripb / 12 ** .5)))
 put(G, "IL_SUP_LIMIT", 330000 / rl + ripb / 2, "in an overload the chip limits the coil at %.1f A average, %.1f A peak: over the 10.4 A at which the worst piece has lost 30 %% of its inductance, under the typical 15; a pressed-powder coil loses it gently" % (330000 / rl, 330000 / rl + ripb / 2), "FXL1040, notes 4 to 6")
 need("supply inductor limit clears full power", 330000 / rl > il * 1.2, "%.1f A over %.1f A" % (330000 / rl, il))
+rcomp = put(G, "R_COMP", 20e3, "compensation: 20 k, 47 nF and 100 pF: a zero at %.0f Hz, a pole at %.0f kHz, and up to %.0f kHz of bandwidth into the ceramics alone" % (
+    1 / (2 * math.pi * 20e3 * 47e-9), 1 / (2 * math.pi * 20e3 * 100e-12) / 1e3, .2256 * 190e-6 * 20e3 / (2 * math.pi * .055 * 230e-6) / 1e3),
+    "SLVSF01B equations 19 to 26; margins with a user's capacitors: sim/spice/loops.py")
+need("compensation zero with 2200 uF on the jack", 1 / (2 * math.pi * 20e3 * 47e-9) < .0564 * 190e-6 * 20e3 / (2 * math.pi * .055 * 2350e-6), "%.0f Hz; the loop crosses at %.0f Hz and more" % (
+    1 / (2 * math.pi * 20e3 * 47e-9), .0564 * 190e-6 * 20e3 / (2 * math.pi * .055 * 2350e-6)))
+rgate = put(G, "R_GATE_SUP", 4.7, "4.7 ohm in the upper gate: up to 29.8 V across the lower transistor as it takes the current from its diode, 33.8 without (30 V, 36 for 100 ns); some 5 ns slower, %.2f W more at 5 A" % (.5 * 12.6 * 6 * 10e-9 * 400e3), "SLVUBO4B has 1 ohm; AON7544; sim/spice/ring.py")
+csn = put(G, "C_SNUB", 1e-9, "snubber at the output's switching node, 2.2 ohm and 1 nF: %.2f W at 20 V; without it the node reaches 24.0 to 28.4 V of the 25 the chip bears, by the transistor's guessed speed" % (1e-9 * 20.4 ** 2 * 400e3), "SLVUBO4B has the places; sim/spice/ring.py")
+need("the snubber's resistor bears it", csn * 20.4 ** 2 * 400e3 < .25 * .8, "%.2f W of 0.25 in a 1206" % (csn * 20.4 ** 2 * 400e3))
 i5 = SUP_A + 5 * (12.6 - 5) / (12.6 * 4.7e-6 * 400e3) / 2
 need("5 A at low voltage", i5 < 10.4, "%.1f A peak in buck" % i5)
 put(G, "P_SUP", SUP_W * (1 / eff - 1), "loss %.1f W a channel at 60 W, spread over the chip, two FETs and the inductor" % (SUP_W * (1 / eff - 1)), "est")
@@ -197,6 +205,14 @@ for k, (nm, tot, tol) in enumerate(targets):
     put(G, "R_CC%d" % (k + 1), r, "line %d: %s; lines 1 to %d high give %.2f k (%s wants %.1f k +-%d %%)" % (k + 1, fmt_r(r), k + 1, got / 1e3, nm, tot / 1e3, tol * 100),
         "USB Type-C, pull-ups to 3.3 V")
     need("CC pull-up for " + nm, abs(got / tot - 1) < tol - .012, "%.2f %% off" % (100 * (got / tot - 1)))
+RDN = 100e3
+put(G, "R_CC_DOWN", RDN, "100k to ground behind the 2.2 k: a line with nothing on it is at 0 V when the port offers nothing")
+for k, (nm, least, attached) in enumerate((("0.5 A", 1.6, (0.25, 1.5)), ("1.5 A", 1.6, (0.45, 1.5)), ("3 A", 2.6, (0.85, 2.45)))):      # table 4-36: what a source calls open; vRd that a sink must see, and less than open by 0.1 V
+    rp = par(*have[:k + 1])
+    opened = 3.3 * .97 * RDN / (RDN + rp)
+    rd = [par(RDN, RS + r) for r in (5.1e3 * .9, 5.1e3 * 1.1)]
+    on = [3.3 * f * d / (d + rp) * r / (r + RS) for f, d, r in ((.97, rd[0], 5.1e3 * .9), (1.03, rd[1], 5.1e3 * 1.1))]
+    need("CC with 100k to ground, " + nm, opened > least + .1 and on[0] > attached[0] and on[1] < attached[1], "open %.2f V (over %.1f), with 5.1 k %.2f to %.2f V (%.2f to %.2f)" % (opened, least, *on, *attached))
 i20 = (20 - 4.0) / RS
 put(G, "R_CC_SER", RS, "20 V on a CC wire: %.1f mA into the clamp, %.0f mW in the 2.2 k (0805, a 250 mW part)" % (i20 * 1e3, i20 ** 2 * RS * 1e3))
 off20 = (20 - 0.7) ** 2 / RS                       # the unit off: the clamp's diode into a rail at 0 V

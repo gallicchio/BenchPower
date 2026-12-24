@@ -586,8 +586,8 @@ double model_channel(unsigned mux, unsigned ch)
         for (int k = 0; k < 3; k++)
             if (line(w_cc[p][w][k]))
                 g += 1 / pull[k];
-        double rp = g > 0 ? 1 / g + 2200 : 1e9, rd = cc_rd[p][w] > 0 ? cc_rd[p][w] : 1e8;
-        return 3.3 * rd / (rd + rp);
+        double rd = cc_rd[p][w] > 0 ? cc_rd[p][w] : 1e8, down = 1 / 100e3 + 1 / (2200 + rd);        /* 100k to ground behind the 2k2 */
+        return 3.3 * g / (g + down) * rd / (rd + 2200);
     }
     if (which < 36) {
         double t = temp_c[which - 32], r = 10e3 * exp(3380 * (1 / (t + 273.15) - 1 / 298.15));

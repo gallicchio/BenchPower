@@ -49,10 +49,13 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | `R_ILIM_SUP` | inductor limit R(ILIM) 31k6: 10.4 A average | 330000 / R above 1.67 V |
 | `I_SUP_LOW` | at 0.8 V the inductor limit allows 5.0 A (4.3 A at least, est), at 1.0 V 6.3 A: the full 5 A are there from 1.0 V up | 330000 x 0.6 V(OUT) / R below 1.67 V |
 | `V_SUP_SHUNT` | the converter regulates before its 10 mohm shunt: the jack is 50 mV lower at 5 A | the shunt between VOUT and the jack |
-| `R_BLEED` | bleeder 4k7 and the port's 47k4: 254 uF fall from 20 to 0.8 V in 3.5 s when the enable is simply gone | the capacitors as printed; at 20 V they have less |
-| `T_EMPTY` | the converter's own sink does it in 49 ms (122 at most), but only with its enable high and its output off | I(DISCHG) 40, 100, 170 mA |
+| `R_BLEED` | bleeder 4k7 and the port's 47k4: 276 uF fall from 20 to 0.8 V in 3.8 s when the enable is simply gone | the capacitors as printed; at 20 V they have less |
+| `T_EMPTY` | the converter's own sink does it in 53 ms (132 at most), but only with its enable high and its output off | I(DISCHG) 40, 100, 170 mA |
 | `IL_SUP` | 60 W at 20 V from 11.4 V: inductor 5.7 A average, 2.6 A ripple, 7.0 A peak | est 93 % efficient |
 | `IL_SUP_LIMIT` | in an overload the chip limits the coil at 10.4 A average, 11.7 A peak: over the 10.4 A at which the worst piece has lost 30 % of its inductance, under the typical 15; a pressed-powder coil loses it gently | FXL1040, notes 4 to 6 |
+| `R_COMP` | compensation: 20 k, 47 nF and 100 pF: a zero at 169 Hz, a pole at 80 kHz, and up to 11 kHz of bandwidth into the ceramics alone | SLVSF01B equations 19 to 26; margins with a user's capacitors: sim/spice/loops.py |
+| `R_GATE_SUP` | 4.7 ohm in the upper gate: up to 29.8 V across the lower transistor as it takes the current from its diode, 33.8 without (30 V, 36 for 100 ns); some 5 ns slower, 0.15 W more at 5 A | SLVUBO4B has 1 ohm; AON7544; sim/spice/ring.py |
+| `C_SNUB` | snubber at the output's switching node, 2.2 ohm and 1 nF: 0.17 W at 20 V; without it the node reaches 24.0 to 28.4 V of the 25 the chip bears, by the transistor's guessed speed | SLVUBO4B has the places; sim/spice/ring.py |
 | `P_SUP` | loss 4.5 W a channel at 60 W, spread over the chip, two FETs and the inductor | est |
 
 ## 12 V input
@@ -72,6 +75,7 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | `R_CC1` | line 1: 34k; lines 1 to 1 high give 36.20 k (0.5 A wants 36.0 k +-20 %) | USB Type-C, pull-ups to 3.3 V |
 | `R_CC2` | line 2: 13k7; lines 1 to 2 high give 11.97 k (1.5 A wants 12.0 k +-5 %) | USB Type-C, pull-ups to 3.3 V |
 | `R_CC3` | line 3: 3k4; lines 1 to 3 high give 4.72 k (3 A wants 4.7 k +-5 %) | USB Type-C, pull-ups to 3.3 V |
+| `R_CC_DOWN` | 100k to ground behind the 2.2 k: a line with nothing on it is at 0 V when the port offers nothing |  |
 | `R_CC_SER` | 20 V on a CC wire: 7.3 mA into the clamp, 116 mW in the 2.2 k (0805, a 250 mW part) |  |
 
 ## I2C buses
@@ -116,9 +120,11 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | 3.3 V inductor heating: 1.52 A rms at the very most; 40 C at 1.34 A, so 91 C in a room of 40 |
 | ok | a photo-relay's LED gets its maker's 5 mA: 5.45 mA |
 | ok | 5 A from 1.0 V up: 5.33 A at least |
-| ok | the firmware waits long enough for it: 122 ms of 200 (EMPTY_US in outlet.c) |
+| ok | the firmware waits long enough for it: 132 ms of 200 (EMPTY_US in outlet.c) |
 | ok | supply inductor: 7.0 A peak and 5.7 A rms; FXL1040-4R7-M: 10.4 A saturation and 7.5 A for 20 C at the least (15 and 9 typical) |
 | ok | supply inductor limit clears full power: 10.4 A over 5.7 A |
+| ok | compensation zero with 2200 uF on the jack: 169 Hz; the loop crosses at 264 Hz and more |
+| ok | the snubber's resistor bears it: 0.17 W of 0.25 in a 1206 |
 | ok | 5 A at low voltage: 5.8 A peak in buck |
 | ok | a 12 V supply 10 % high is not cut off: lowest cut-off 14.7 V |
 | ok | the 12 V outputs never pass 16.5 V: highest cut-off 16.1 V |
@@ -127,6 +133,9 @@ Written by `gen/design.py`; do not edit. Values are as fitted, not as computed. 
 | ok | CC pull-up for 0.5 A: 0.56 % off |
 | ok | CC pull-up for 1.5 A: -0.29 % off |
 | ok | CC pull-up for 3 A: 0.47 % off |
+| ok | CC with 100k to ground, 0.5 A: open 2.39 V (over 1.6), with 5.1 k 0.34 to 0.43 V (0.25 to 1.50) |
+| ok | CC with 100k to ground, 1.5 A: open 2.92 V (over 1.6), with 5.1 k 0.85 to 1.04 V (0.45 to 1.50) |
+| ok | CC with 100k to ground, 3 A: open 3.12 V (over 2.6), with 5.1 k 1.55 to 1.81 V (0.85 to 2.45) |
 | ok | 2.2 k with 20 V on CC: 116 mW, 169 with the unit off, of 250 (C317266, by JLCPCB's description) |
 | ok | I2C edges: 169 ns of the 300 that 400 kHz allows. The TPS55288's table wants 120 at up to 1 MHz, and its text says that it speaks standard mode, 1000 ns: the bench looks at the edges |
 | ok | voltage input range: +-33.9 V within 0.96 of full scale |

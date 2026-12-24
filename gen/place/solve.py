@@ -136,6 +136,7 @@ def main():
         bad = 0
         for name, t, key in todo:
             at = {r: list(q) for r, q in ans[name]["at"].items()}
+            at.update({r: [round(q[0], 3), round(q[1], 3), q[2]] for r, q in t["fixed"].items() if r not in at})      # a new part has its place by hand
             if set(at) != set(t["parts"]):
                 print("%-10s has other parts than before: solve it" % name); bad += 1; continue
             moved = [r for r, q in t["fixed"].items() if [round(v, 3) for v in q[:2]] + [q[2]] != at[r]]

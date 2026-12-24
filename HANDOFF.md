@@ -133,13 +133,24 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 - **Placement decides routability here, not the router.** Twenty-two chips on I2C and 100 lines from expanders: the first placement had 19 nets the router could not finish, and moving each expander beside what it switches brought that to 6. After any change of placement run `tools/assign_pins.py --write`, then `build.py`.
 - **The supplies' plane is three regions on one layer** (12 V, 5 V, 3.3 V). Parts over another supply's region get theirs from tracks, routed as a stage of their own before the signals.
-- **After a change to a net or the plan, `python3 tools/route.py mend NET ...`** lays only those nets and whatever crosses a guard, in about 5 minutes; all the stages take 30. Then `gen/board.py`, `tools/check_board.py`, `tools/drc.py`, `sim/pi/dc.py`, or simply `build.py` (6 minutes).
+- **After a change to a net or the plan, `python3 tools/route.py mend NET ...`** lays only those nets and whatever crosses a guard, in about 5 minutes; all the stages take 30. Then `gen/board.py`, `tools/check_board.py`, `tools/drc.py`, `sim/pi/dc.py`, or simply `build.py` (15 minutes).
+  With `--pours-stay` it leaves the supplies' tracks between their pours alone. Look at the diff of `gen/routes.json` afterwards: a net that it could not finish is named in its last lines only.
+- **Touching copper is renamed by KiCad, not reported.** A track laid over another net's via gives that via its own net's name, and DRC then finds no short. `gen/board.py` compares every
+  track and via with the net it was laid for and stops at a difference; it also refuses a netlist that is not the model's (a label on a crossing had joined two nets, 2026-12-23).
+- **The supplies' snubber (2.2 ohm, 1 nF, at SW2) and the 4.7 ohm in the upper gate at the input are not decoration:** without them the chip's switch node passes its 25 V and the
+  transistor its 30 V (`sim/spice/ring.py`). Not in both gates: then the lower transistor turns on by itself. The bench looks at both nodes (`bringup/BRINGUP.md`).
 - **What needs amperes is planned, not routed:** `gen/copper.py`, judged by `sim/pi/dc.py` (drop, heating, current per via) and by `tools/check_board.py` (each such net in one piece without its tracks).
 - **After a turned or moved part in one block, `gen/place/solve.py --keep TILE`** puts only the parts fixed by hand in their new places. A full solve moves every tile, and then everything is routed again.
 - **A clamp's supply pin on a socket stays open** (`gen/build_model.py`, `visitors`): a live board on a unit that is off must find no way into its 3.3 V.
 - **"Off" must mean off:** an "off" that an expander does not take pulls the all-off wire. And the firmware looks round every monitor for its limit, because one that has lost it reads on and stops nothing.
 - **After a restart, what cannot be read back goes off.** Never put a default in place of a limit, a ceiling or a state that is unknown: `adopt()` in `firmware/src/outlet.c`. And an expander is read before each write, because the button may have reset it unseen.
 - **A supply is emptied with its enable still high,** output off: with the enable low only a 4.7 k resistor does it.
+- **"Off" is letting go:** an enable goes off by its expander's pin becoming an input, and a resistor pulls it down. A pin that drives low would fight the monitor's alarm.
+- **`:STOP` and the button latch.** Nothing goes on until `:STOP:CLEar` comes with the number that `:STOP?` gave, so that a stop nobody has seen cannot be cleared; after a restart the firmware finds out from the expanders whether it was so.
+- **No part is blamed while the all-off wire is low, or was a moment ago.** Its rise is slow (RC), and each chip sees it end at another time.
+- **Three kinds of simulation, for three kinds of fault:** `firmware/test/` (fast, the firmware's logic), `firmware/emu/` (the compiled program, at the chips' pins, by KiCad's netlist),
+  `sim/` (the copper and the analogue side). A change of the circuit wants `firmware/build.py --emu` and `--cuts`; a change of the copper wants `sim/test_sim.py`, and `sim/field/` again
+  if it touches a USB pair or a converter.
 - **The simulator's wiring comes from the schematic's netlist, the firmware's tables from `gen/pins.py`.** They were one source at first, and three planted faults went unseen.
 
 ### Outside this repository

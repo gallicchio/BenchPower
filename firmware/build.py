@@ -4,6 +4,8 @@
     python3 firmware/build.py               build/benchpower.uf2 for the board, build-host/benchpower-sim for a PC
     python3 firmware/build.py --host        the simulator only: needs gcc and nothing else
     python3 firmware/build.py --test        both, and every test
+    python3 firmware/build.py --emu         the compiled program on the emulated board (emu/README.md): 8 processes, some two minutes
+    python3 firmware/build.py --cuts        the same board with every wire cut, one at a time: six minutes
     python3 firmware/build.py --probe       build-probe/debugprobe.uf2, Raspberry Pi's debugprobe for the two debug probes (fetches it, and
                                             a second Pico SDK, from GitHub the first time)
 
@@ -12,6 +14,7 @@ along on PATH. The Pico SDK (2.1.1, with TinyUSB) goes into firmware/.deps/, whi
 this one if it has it, otherwise fetched from GitHub. No picotool: the .uf2 is packed here.
 """
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -162,14 +165,44 @@ def test():
     return r.returncode
 
 
+BOOT_ROM = "c5f9c48c6539f043c423344a53ceaea3774dd1e4c337af49da741a5d259c84bc"
+EMU = os.path.join(HERE, "emu")
+
+
+def emulated(cuts, jobs=8):
+    rom = os.path.join(HERE, ".deps", "bootrom.bin")
+    if not os.path.exists(rom):
+        print("no %s: emu/README.md says where the chip's boot ROM comes from; nothing was emulated" % rel(rom))
+        return 0
+    if hashlib.sha256(open(rom, "rb").read()).hexdigest() != BOOT_ROM:
+        sys.exit("%s is another boot ROM than the one these tests were written with" % rel(rom))
+    if subprocess.run([sys.executable, "-B", os.path.join(EMU, "rules.py")]).returncode:
+        return 1
+    if cuts:
+        return subprocess.run([sys.executable, "-B", os.path.join(EMU, "cuts.py"), "--jobs", str(jobs)]).returncode
+    subprocess.run([sys.executable, "-B", "-c", "import sys; sys.path.insert(0, %r); import emu; emu.build()" % EMU], check=True)      # once, before eight ask for it
+    ps = [subprocess.Popen([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short", "--part", "%d/%d" % (k + 1, jobs), os.path.join(EMU, "test")],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for k in range(jobs)]
+    bad = 0
+    for p in ps:
+        out = p.communicate()[0]
+        print(out.strip().splitlines()[-1] if not p.returncode else out[-6000:], flush=True)
+        bad += p.returncode != 0
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", action="store_true", help="the simulator only")
     ap.add_argument("--test", action="store_true", help="and run every test")
+    ap.add_argument("--emu", action="store_true", help="only the tests on the emulated board")
+    ap.add_argument("--cuts", action="store_true", help="only the emulated board with every wire cut")
     ap.add_argument("--probe", action="store_true", help="the debug probes' firmware, and nothing else")
     a = ap.parse_args()
     if a.probe:
         return probe()
+    if a.emu or a.cuts:
+        return emulated(a.cuts)
     tables()
     print("%s: the simulated board" % rel(host()), flush=True)
     if not a.host:

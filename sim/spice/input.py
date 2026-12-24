@@ -61,19 +61,25 @@ def cut(amps, to=0.0, cable=0.7e-6, vbr=29.5):
     return o["in"].max(), (o["mid"] - o["sw"]).max(), e * 1e6, ((o["sw"] - o["bus"]) / 1e-3).max()
 
 
-if __name__ == "__main__":
+def main(vbr=29.5, gate=1.0):
     bad = 0
     vin, vgs, bus = plug()
     ok = vin < 40 and vgs < 1.0 and bus < .5
     print("plugged in live: %.1f V at the input (65 the controller, 40 the transistors), gate up to %.2f V (1.2 opens it), bus at %.2f V%s" % (vin, vgs, bus, "" if ok else "  <-"))
     bad += not ok
     for what, ig, vto in (("usual", 55e-6, 1.6), ("quickest", 75e-6, 1.2)):
-        i, p, e, up = start(ig, vto=vto)
-        print("switched on, %s: %.2f A into the bus, up after %.0f ms, %.1f W at the most and %.2f J in the transistor" % (what, i, up * 1e3, p, e))
+        i, p, e, up = start(ig * gate, vto=vto)
+        ok = i < 1 and p < 5                                              # at 12 V it stands 5 W for ever: BSC014N04LS's safe area, 10 ms line 1 A at 20 V
+        bad += not ok
+        print("switched on, %s: %.2f A into the bus, up after %.0f ms, %.1f W at the most and %.2f J in the transistor%s" % (what, i, up * 1e3, p, e, "" if ok else "  <-"))
     for a in (5, 20):
         for c in (.7e-6, 2e-6):
-            v, ds, us, _ = cut(a, cable=c)
+            v, ds, us, _ = cut(a, cable=c, vbr=vbr)
             ok = ds < 40 and v < 60
             bad += not ok
             print("cut off at %2d A, %.1f uH of cable: %.1f V at the input for %.1f us, %.1f V across the switch (40)%s" % (a, c * 1e6, v, us, ds, "" if ok else "  <-"))
-    sys.exit(bad > 0)
+    return bad
+
+
+if __name__ == "__main__":
+    sys.exit(int(main() > 0))

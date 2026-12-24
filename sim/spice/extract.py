@@ -5,6 +5,7 @@ laid.py starts it. The board is the one named by SPICE_BOARD, a frozen copy, nev
     extract.py <board.kicad_pcb> <out.json>
 """
 import json
+import os
 import sys
 
 import pcbnew
@@ -39,6 +40,9 @@ for f in b.GetFootprints():
         net(p.GetNetname())["pads"].append(dict(ref=f.GetReference(), num=p.GetNumber(), at=xy(p.GetPosition()),
                                                 size=[mm(bb.GetWidth()), mm(bb.GetHeight())],
                                                 layers=[b.GetLayerName(l) for l in p.GetLayerSet().CuStack()]))
-json.dump(dict(board=sys.argv[1], pads=npads, nets=nets), open(sys.argv[2], "w"))
+mine = "%s.%d" % (sys.argv[2], os.getpid())                              # two decks may ask at once
+with open(mine, "w") as f:
+    json.dump(dict(board=sys.argv[1], pads=npads, nets=nets), f)
+os.replace(mine, sys.argv[2])
 print("%d nets, %d tracks, %d vias, %d pads" % (len(nets), sum(len(n["tracks"]) for n in nets.values()),
                                                 sum(len(n["vias"]) for n in nets.values()), npads))

@@ -67,11 +67,12 @@ LINES = [  # name, nets, from, to, parts, volts, cable, limits (above the supply
     ("probe TX", ["PRB1_TX", "PRB1_J_TX"], ("U350", 7), [], ("R357",), V, ("J351", 1), .5)]
 
 
-def main():
+def main(setting=SETTING, only=""):
     bad, t = 0, {}
-    setting = int(sys.argv[1]) if len(sys.argv) > 1 else SETTING
     print("%-20s %-7s %-7s peak V (limit)  dip V  extra passes  ns to 80 %% up, 20 %% down" % ("line", "driver", "at"))
     for name, nets, src, ends, parts, v, cable, lim in LINES:
+        if only and only not in name:
+            continue
         for k, drv in DRIVER.items():
             for ref, (hi, lo, extra, a, b) in line(nets, src, ends, drv, parts, v, cable, PAD[(setting if name[0] in "SMC" and src[0] == "U300" else 4) if src[0][:2] in ("U3", "U4") and src[0] != "U301" else 0]).items():
                 # beyond the limit the pin's own diodes conduct: what the wire, some 60 ohm, can then drive into them. ADS131M08 and RP2350: 10 mA at most
@@ -84,7 +85,7 @@ def main():
     # time: SPI mode 1 at 7.5 MHz: both sides put out at the rising edge and read at the falling one, 66.7 ns later. ADS131M08 at 2.7 V: DIN 5 ns before and
     # 10 after, DOUT at most 20 ns after the edge (6.7). The controller: 10 ns from its pad to the register (an estimate, two stages of synchroniser are off for SPI)
     half = 1e3 / 7.5 / 2
-    for ref in ("U600", "U601"):
+    for ref in ("U600", "U601") if not only else ():
         sck = {k: t["SCK", k, ref] for k in DRIVER}
         mosi = {k: t["MOSI", k, ref] for k in DRIVER}
         su = half + min(x[1] for x in sck.values()) - max(max(x) for x in mosi.values())
@@ -98,4 +99,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main() > 0)
+    sys.exit(int(main(int(sys.argv[1]) if len(sys.argv) > 1 else SETTING) > 0))

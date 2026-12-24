@@ -85,7 +85,7 @@ def kicad_python():
     return path
 
 
-POURED = re.compile(r"(VBSW\d|P\d_SW|SUP\d|S\d_(SW1|SW2|VO)|LX_.*)$")                    # nets of pours: a track of the router's in one is a patch over a cut
+POURED = re.compile(r"(VBSW\d|P\d_SW|SUP\d|S\d_(SW1|SW2|SN|VO)|LX_.*)$")                    # nets of pours: a track of the router's in one is a patch over a cut
 
 
 def crosses(t, r):
@@ -95,11 +95,11 @@ def crosses(t, r):
     return any(x0 - h < t[2] + (t[4] - t[2]) * k / n < x1 + h and y0 - h < t[3] + (t[5] - t[3]) * k / n < y1 + h for k in range(n + 1))
 
 
-def lifted(d, guards):
-    """The nets of a stage that a guard forbids."""
+def lifted(d, guards, stay=False):
+    """The nets of a stage that a guard forbids, and those with a pour, as its shape may have changed (stay: it has not)."""
     out = {t[0] for t in d["tracks"] for layer, r, _ in guards if t[1] == layer and crosses(t, r)}
     out |= {v[0] for v in d["vias"] for _, r, vias in guards if vias and r[0] - v[3] / 2 < v[1] < r[2] + v[3] / 2 and r[1] - v[3] / 2 < v[2] < r[3] + v[3] / 2}
-    return out | {t[0] for k in ("tracks", "vias") for t in d[k] if POURED.match(t[0])}
+    return out if stay else out | {t[0] for k in ("tracks", "vias") for t in d[k] if POURED.match(t[0])}
 
 
 def run(stage, loud, extra=()):
@@ -111,7 +111,7 @@ def run(stage, loud, extra=()):
         side, script, _, options = STAGES[stage]
         before = [s for s in order if s in kept and s not in MOVES[stage]]
         subprocess.run([sys.executable, os.path.join(ROOT, "gen", "board.py"), "--router", side] + [s for s in before if s != stage], check=True, stdout=subprocess.DEVNULL)      # writes the guards
-        nets = sorted(lifted(kept[stage], json.load(open(os.path.join(W, "guards.json")))) | set(extra))
+        nets = sorted(lifted(kept[stage], json.load(open(os.path.join(W, "guards.json"))), "--pours-stay" in sys.argv) | set(extra))
         print("mend: %d nets: %s" % (len(nets), " ".join(nets)), flush=True)
         kept[stage] = dict(kept[stage], **{k: [t for t in kept[stage][k] if t[0] not in nets] for k in ("tracks", "vias")})
         with open(KEPT, "w") as f:
@@ -153,7 +153,7 @@ def run(stage, loud, extra=()):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if args[:1] == ["mend"]:
-        run("mend", "--log" in sys.argv, args[1:])
+        run("mend", "--log" in sys.argv, [a for a in args[1:] if not a.startswith("--")])
     else:
         for s in args or list(STAGES):
             run(s, "--log" in sys.argv)

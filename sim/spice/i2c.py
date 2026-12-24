@@ -56,11 +56,11 @@ def run(bus, line, who, cpin, ron, leak, ohm=None, supplies=True, tol=1.0):
     return rise * 1e9, max(o[f][0] for f in far), min(max(o[f][k]) for f in far), min(min(o[f][t > 1.3e-6]) for f in far), n
 
 
-if __name__ == "__main__":
+def main(buses="AB", lines=("SDA", "SCL"), ohm=None):
     bad = 0
     print("The buses as laid (limits: rise 300 ns; low 0.4 V; high 2.31 V by the end of 1.2 us; undershoot -0.3 V):")
-    for bus in "AB":
-        for line in ("SDA", "SCL"):
+    for bus in buses:
+        for line in lines:
             net = "I2C%s_%s" % (bus, line)
             cu = DK.copper().nets[net]
             print("  %s: %.0f mm of copper, %d vias, %.0f pF of it" % (net, sum(t["length"] for t in cu["tracks"]), len(cu["vias"]), DK.Deck("").lumped(net) * 1e12))
@@ -68,10 +68,14 @@ if __name__ == "__main__":
             far = sorted({u for u, _ in d.ref_of(net, "U")})
             conv = sorted({u for q, _ in d.ref_of(net, "Q") for u, _ in d.ref_of(d.comps[q]["pins"]["2"], "U")})
             for what, c, ron, leak, tol in (("usual", 0, SINK["usual"], 0, 1), ("worst", 1, SINK["weakest"], 1e-6, 1.01)):
-                rows = {w: run(bus, line, w, c, ron, leak, tol=tol) for w in (["U300"] if line == "SCL" else ["U300", far[1], far[-1]] + conv)}
+                rows = {w: run(bus, line, w, c, ron, leak, ohm=ohm, tol=tol) for w in (["U300"] if line == "SCL" else ["U300", far[1], far[-1]] + conv)}
                 a = np.array(list(rows.values()))
                 ok = a[:, 0].max() < 300 and a[:, 1].max() < 0.4 and a[:, 2].min() > 2.31 and a[:, 3].min() > -0.3
                 bad += not ok
                 print("    %s parts: rise %3.0f ns, low %.2f V (pulled by %s), high %.2f V, undershoot %.2f V%s" % (
                     what, a[:, 0].max(), a[:, 1].max(), list(rows)[int(a[:, 1].argmax())], a[:, 2].min(), a[:, 3].min(), "" if ok else "   <- OUTSIDE"))
-    sys.exit(bad > 0)
+    return bad
+
+
+if __name__ == "__main__":
+    sys.exit(int(main() > 0))

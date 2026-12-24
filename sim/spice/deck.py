@@ -135,17 +135,21 @@ class Copper:
             hx, hy = p["size"][0] / 2 + 0.02, p["size"][1] / 2 + 0.02
             for l in p["layers"]:
                 inside = [j for j, (x, y, pl) in enumerate(pts) if pl == l and abs(x - p["at"][0]) <= hx and abs(y - p["at"][1]) <= hy]
-                for t in n["tracks"] if not inside else ():         # a track that only passes over the pad, or ends at its edge
+                for t in n["tracks"]:                               # a round end that reaches into the pad from beside it
+                    for x, y in (t["a"], t["b"]) if t["layer"] == l else ():
+                        if 0 < math.hypot(max(abs(x - p["at"][0]) - p["size"][0] / 2, 0), max(abs(y - p["at"][1]) - p["size"][1] / 2, 0)) < t["w"] / 2 - 0.01:
+                            j = point(x, y, l)
+                            inside += [j] if j not in inside else []
+                for t in n["tracks"]:                               # a track that only passes over the pad, or ends at its edge
                     (ax, ay), (bx, by) = t["a"], t["b"]
-                    if t["layer"] != l:
+                    if t["layer"] != l or any(abs(x - p["at"][0]) <= hx and abs(y - p["at"][1]) <= hy for x, y in (t["a"], t["b"])):
                         continue
                     for s in np.linspace(0, 1, 1 + max(1, int(math.hypot(bx - ax, by - ay) / 0.05))):
                         x, y = ax + s * (bx - ax), ay + s * (by - ay)
                         if abs(x - p["at"][0]) <= hx + t["w"] / 2 and abs(y - p["at"][1]) <= hy + t["w"] / 2:
-                            inside = [point(x, y, l)]
+                            j = point(x, y, l)
+                            inside += [j] if j not in inside else []
                             break
-                    if inside:
-                        break
                 if inside:
                     for j in inside[1:]:
                         parent[find(j)] = find(inside[0])

@@ -23,6 +23,7 @@ RAW = os.path.join(ROOT, "build", "field", "raw")
 CODE = "1"                                                                                                 # in every hash: raise it when the model changes
 ER_MASK, TAND, F_TAND = 3.8, 0.02, 1e9
 MASK_ON, MASK_BESIDE = 0.015, 0.03
+BODY = 0.2                                                                                                 # mm from the copper to a ceramic capacitor's lowest plates, where fast current runs (estimate)
 ORDER = stack.COPPER
 
 
@@ -63,9 +64,10 @@ def simple(g):
 
 
 class Window:
-    def __init__(self, B, name, rect, ports, caps=None, fine=0.06, coarse=0.30, floor=None, air=2.5, extra=()):
+    def __init__(self, B, name, rect, ports, caps=None, fine=0.06, coarse=0.30, floor=None, air=2.5, extra=(), trim=0.0):
         """floor: the layer below which nothing is modelled (its whole face is metal): only where that plane is whole under the lines. extra: nets that are
-        meshed finely too."""
+        meshed finely too. trim: how far from the walls, which are metal, all copper but ground ends."""
+        self.trim = trim
         self.B, self.name, self.rect, self.ports, self.caps = B, name, tuple(rect), ports, caps or {}
         self.fine, self.coarse, self.floor, self.air = fine, coarse, floor, air
         self.W = B.window(*rect)
@@ -74,7 +76,7 @@ class Window:
             k = (p["ref"], p["num"])
             if p["num"] and (k not in self.pads or p["shape"].area > self.pads[k]["shape"].area):
                 self.pads[k] = p
-        self.nets = {self.pads[s]["net"] for s in ports.values()} | set(extra)
+        self.nets = {self.pads[s[:2]]["net"] for s in ports.values()} | set(extra)
         self.layers = [l for l in ORDER if floor is None or ORDER.index(l) <= ORDER.index(floor)]
         if floor:
             for v in self.W.vias:
@@ -88,7 +90,7 @@ class Window:
             if l == self.floor:
                 continue
             for net, g in self.W.copper[l].items():
-                got[l, net] = g.intersection(r)
+                got[l, net] = g.intersection(r.buffer(-self.trim, join_style=2) if self.trim and net != "GND" else r)
         return [(l, q, net) for (l, net), g in sorted(got.items()) for q in simple(g.simplify(0.004)) if q.area > 1e-4]
 
     def barrels(self):
@@ -108,8 +110,12 @@ class Window:
                     n = max(1, int(math.dist(t[2:4], t[4:6]) / 0.05))
                     spots += [(t[2] + (t[4] - t[2]) * k / n, t[3] + (t[5] - t[3]) * k / n) for k in range(n + 1)]
             spots = sorted((s for s in spots if math.dist(s, (cx, cy)) > 0.9), key=lambda q: math.dist(q, (cx, cy)))
+        near = self.W.copper["F.Cu"].get(pad["net"])
+        if len(pad["layers"]) == 1 and near is not None:                # last of all, a pad among its own vias: the same copper beside it
+            more = [(cx + i * 0.05, cy + j * 0.05) for i in range(-20, 21) for j in range(-20, 21)]
+            spots += sorted((s for s in more if near.contains(box(s[0] - 0.08, s[1] - 0.08, s[0] + 0.08, s[1] + 0.08))), key=lambda q: math.dist(q, (cx, cy)))
         for l in ORDER[1:]:
-            planes = None if l == self.floor else unary_union([g for n, g in self.W.copper[l].items() if n not in self.nets])
+            planes = None if l == self.floor else unary_union([g for n, g in self.W.copper[l].items() if n not in self.nets or n == "GND"])
             for x, y in spots:
                 if planes is None or planes.contains(box(x - 0.1, y - 0.1, x + 0.1, y + 0.1)):
                     return x, y, l
@@ -194,12 +200,40 @@ class Window:
         zs = np.unique(np.round(z, 5))
         return xs, ys, zs
 
+    def meets(self):
+        """[(layer, net, net, x, y)]: where copper of two nets shares a node of the mesh, so that the solver takes them for one. A solve with one of these is worthless
+        if it lies on a net that matters."""
+        import shapely
+        xs, ys, _ = self.mesh()
+        mx, my = (xs[1:] + xs[:-1]) / 2, (ys[1:] + ys[:-1]) / 2
+        ax, ay = np.meshgrid(mx, ys, indexing="ij"), np.meshgrid(xs, my, indexing="ij")
+        by, out = {}, []
+        for l, q, net in self.shapes():
+            by.setdefault(l, {}).setdefault(net, []).append(q)
+        for x, y, r, net in self.barrels():
+            for l in self.layers:
+                if l != self.floor:
+                    by.setdefault(l, {}).setdefault(net, []).append(Point(x, y).buffer(max(r, 0.6 * self.fine)))
+        for l, nets in by.items():
+            owner = np.full((len(xs), len(ys)), -1)
+            names = sorted(nets)
+            for i, net in enumerate(names):
+                g = unary_union(nets[net]); shapely.prepare(g)
+                a, b = shapely.contains_xy(g, *ax), shapely.contains_xy(g, *ay)
+                at = np.zeros(owner.shape, bool)
+                at[:-1] |= a; at[1:] |= a; at[:, :-1] |= b; at[:, 1:] |= b
+                for j in np.unique(owner[at & (owner >= 0)]):
+                    p = np.argwhere(at & (owner == j))[0]
+                    out.append((l, names[j], net, round(float(xs[p[0]]), 2), round(float(ys[p[1]]), 2)))
+                owner[at] = i
+        return out
+
     def key(self, drive):
         x0, y0 = self.rect[:2]
         q = lambda v: round(v, 3)                                                                          # noqa: E731
         s = sorted((l, net in self.nets, tuple((q(x - x0), q(y - y0)) for x, y in g.exterior.coords)) for l, g, net in self.shapes())
         w = [CODE, [q(v - o) for v, o in zip(self.rect[2:], self.rect[:2])], self.floor, self.fine, self.coarse, self.air, s, [(q(x - x0), q(y - y0), r) for x, y, r, _ in self.barrels()],
-             sorted((n, q(self.pads[p]["xy"][0] - x0), q(self.pads[p]["xy"][1] - y0)) for n, p in self.ports.items()), sorted(self.caps.values()), sorted(drive.items()), DI]
+             sorted((n, q(self.pads[p[:2]]["xy"][0] - x0), q(self.pads[p[:2]]["xy"][1] - y0)) + p[2:] for n, p in self.ports.items()), sorted(self.caps.values()), sorted(drive.items()), DI]
         return hashlib.sha1(json.dumps(w).encode()).hexdigest()[:10]
 
     def file(self, drive, label):
@@ -236,8 +270,26 @@ class Window:
         spot = lambda x, y: ([near(xs, x - 0.08), near(ys, y - 0.08)], [near(xs, x + 0.08), near(ys, y + 0.08)])                       # noqa: E731
         got = {}
         for n, s in sorted(self.ports.items()):
-            p = self.pads[s]
+            p = self.pads[s[:2]]
             assert "F.Cu" in p["layers"], "a port of %s is on the back" % self.name
+            if len(s) == 3:                                             # (part, pad, other pad): a capacitor as it stands there: its ends on the pads, a plate BODY above the
+                a, b = p["shape"].bounds, self.pads[s[0], s[2]]["shape"].bounds         # copper, and the port across a gap in the middle of the plate. Pour passes under it
+                k = 0 if abs(a[0] - b[0]) > abs(a[1] - b[1]) else 1
+                up = a[k] < b[k]
+                e = (a[k + 2], b[k]) if up else (a[k], b[k + 2])                         # the pads' inner edges
+                mid, half, g, t = p["xy"][1 - k], min(a[3 - k] - a[1 - k], b[3 - k] - b[1 - k]) / 2 - 0.05, (xs, ys), 1 if up else -1
+                w0, w1, h = near(g[1 - k], mid - half), near(g[1 - k], mid + half), near(zs, CU["F.Cu"][1] + BODY)
+                c0, c1 = near(g[k], sum(e) / 2 - t * 0.09), near(g[k], sum(e) / 2 + t * 0.09)
+                pt = lambda along, across, z: [along, across, z] if k == 0 else [across, along, z]                                          # noqa: E731
+                for out, edge, gap in ((-t, e[0], c0), (t, e[1], c1)):
+                    pec.AddBox(pt(near(g[k], edge + out * 0.25), w0, CU["F.Cu"][1]), pt(near(g[k], edge), w1, h), priority=20)                # an end, on its pad
+                    pec.AddBox(pt(near(g[k], edge + out * 0.25), w0, h), pt(gap, w1, h), priority=20)                                         # the plate
+                got[n] = FDTD.AddLumpedPort(n, 50.0, pt(c0, w0, h), pt(c1, w1, h), "xy"[k], excite=drive.get(n, 0), priority=50)
+                # openEMS measures the current through the port's own cross-section, which here has no height: a probe all around it
+                around = CSX.AddProbe("around_%d" % n, 1, weight=t, norm_dir=k)
+                around.AddBox(pt((c0 + c1) / 2, w0 - 0.08, h - 0.06), pt((c0 + c1) / 2, w1 + 0.08, h + 0.06))
+                got[n].I_filenames = ["around_%d" % n]
+                continue
             x, y, l = self.under(p)
             a, b = spot(x, y)
             z = CU[l][1]

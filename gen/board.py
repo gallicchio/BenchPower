@@ -123,6 +123,7 @@ class Copper:
         self.b, self.info, self.n, self.lock = board, info, {"track": 0, "via": 0, "zone": 0}, False
         self.layer = {n: board.GetLayerID(n) for n in stack.COPPER}
         self.marked = None                                                     # a list: what is laid is kept in it too
+        self.given = []                                                        # every track and via with the net it was laid for
         self.laid = {}                                                         # 2 mm cells of the tracks laid, for whoever places a via after them
 
     def track(self, net, layer, a, b, w):
@@ -131,12 +132,12 @@ class Copper:
         for i in range(int(min(a[0], b[0]) // 2) - 1, int(max(a[0], b[0]) // 2) + 2):
             for j in range(int(min(a[1], b[1]) // 2) - 1, int(max(a[1], b[1]) // 2) + 2):
                 self.laid.setdefault((i, j), []).append((net, a, b, w))
-        t = pcbnew.PCB_TRACK(self.b); t.SetLayer(self.layer[layer]); t.SetStart(P(*a)); t.SetEnd(P(*b)); t.SetWidth(mm(w)); t.SetNet(self.info[net]); t.SetLocked(self.lock); self.b.Add(t); self.n["track"] += 1
+        t = pcbnew.PCB_TRACK(self.b); t.SetLayer(self.layer[layer]); t.SetStart(P(*a)); t.SetEnd(P(*b)); t.SetWidth(mm(w)); t.SetNet(self.info[net]); t.SetLocked(self.lock); self.b.Add(t); self.n["track"] += 1; self.given.append((t, net))
         if self.marked is not None:
             self.marked.append(t)
 
     def via(self, net, x, y, size=stack.VIA):
-        v = pcbnew.PCB_VIA(self.b); v.SetPosition(P(x, y)); v.SetWidth(mm(size[0])); v.SetDrill(mm(size[1])); v.SetNet(self.info[net]); v.SetLocked(self.lock); self.b.Add(v); self.n["via"] += 1
+        v = pcbnew.PCB_VIA(self.b); v.SetPosition(P(x, y)); v.SetWidth(mm(size[0])); v.SetDrill(mm(size[1])); v.SetNet(self.info[net]); v.SetLocked(self.lock); self.b.Add(v); self.n["via"] += 1; self.given.append((v, net))
         if self.marked is not None:
             self.marked.append(v)
 
@@ -200,6 +201,26 @@ def pads_of(fps):
     return out
 
 
+def renamed(cu):
+    """KiCad gives copper that touches another net's that net's name, and its DRC then finds no short: a 5 V via became a data line's that way.
+    So whatever has another net than it was laid for is a short."""
+    return sorted({"%s's copper at (%.2f, %.2f) touches %s's" % (net, *B(t.GetPosition()), t.GetNetname()) for t, net in cu.given if t.GetNetname() != net})
+
+
+def planted_short():
+    """A track of one net over another's via, on a board of its own: renamed() must find it."""
+    b = pcbnew.BOARD(); b.SetCopperLayerCount(len(stack.COPPER))
+    info = {}
+    for n in ("A", "B"):
+        info[n] = pcbnew.NETINFO_ITEM(b, n); b.Add(info[n])
+    for i, n in enumerate(stack.COPPER):
+        b.SetLayerName(b.GetEnabledLayers().CuStack()[i], n)
+    cu = Copper(b, info)
+    cu.via("B", 10, 10); cu.track("A", "In2.Cu", (5, 10.1), (15, 10.1), 0.15); cu.track("A", "In2.Cu", (15, 10.1), (15, 15), 0.15); cu.track("B", "F.Cu", (5, 20), (15, 20), 0.15)
+    b.BuildConnectivity()
+    return renamed(cu)
+
+
 def join_islands(board, v):
     """The router's tracks leave pieces of the ground pours that no via or plated pad joins to the planes: a via in each, where one fits.
     Returns how many got one, and those that found no room."""
@@ -252,6 +273,11 @@ def write_stackup(path):
 
 def main():
     planned, router = "--planned" in sys.argv, sys.argv[sys.argv.index("--router") + 1:] if "--router" in sys.argv else None
+    import draw                                                                 # a schematic that differs from the model makes no board, and nothing for the router
+    c = draw.blocks.build(draw.model.Circuit(BI.NAME)); draw.prepare(c)
+    differ = draw.compare(c, draw.kicad_nets(BI.NETLIST))
+    if differ:
+        raise SystemExit("KiCad's netlist is not the model's (gen/draw.py lists it all): " + "; ".join(differ[:4]))
     comps, nets = read_netlist(BI.NETLIST)
     import solve, tiles
     where = FP.positions(tiles.tiles(solve.circuit()), FP.answers())
@@ -294,6 +320,10 @@ def main():
         n, crowded = join_islands(board, v)
         print("   pieces of ground pour joined by a via of their own: %d; no room in %d" % (n, len(crowded)) + "".join("\n      " + c for c in crowded))
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    if not planted_short():                                                    # either net may win, so one line or two
+        raise SystemExit("the check for shorts does not find a planted one")
+    if renamed(cu) and not router:
+        raise SystemExit("SHORTS:\n   " + "\n   ".join(renamed(cu)))
     path = os.path.join(ROOT, "build", "route", "in.kicad_pcb" if router else "planned.kicad_pcb") if planned or router else BI.PCB
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tb = board.GetTitleBlock()

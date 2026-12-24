@@ -51,10 +51,12 @@ def fuse(name, x, y, vin, src, ovlo=None, alert_at=None, r_ilm=None):
     en = "ENA_" + name
     u = chip(the("TPS259474L", EN=en), x, y, pin="IN")
     a = xy(u, "IN")
-    W(a, (a[0] - 6 * G, a[1]))
     if vin.startswith("SUP"):
-        port(a[0] - 6 * G, a[1], vin, face="left", shape="input")
+        W(a, (a[0] - 16 * G, a[1]))
+        down(part("C", vin, "GND", "22u"), a[0] - 13 * G, a[1], text="left")
+        port(a[0] - 16 * G, a[1], vin, face="left", shape="input")
     else:
+        W(a, (a[0] - 6 * G, a[1]))
         flagged(vin, a[0] - 6 * G, a[1])
     down(part("C", vin, "GND", "1u"), a[0] - 2 * G, a[1], text="left")
     e = xy(u, "EN")
@@ -314,6 +316,7 @@ def usbc_cell(n, x, y):
         xb = q1[0] + 6 * G
         W(q1, (xb, q1[1]))
         tag(q1[0] + G, q1[1], cc + "_R", size=0.8)
+        down(part("R", cc + "_R", "GND"), q1[0] + 4 * G, q1[1], text="left")
         for i in (1, 2, 3):
             yy = p[1] + (i - 1) * 3 * G
             if i > 1:
@@ -363,11 +366,14 @@ def supply_cell(n, x, y):
     u = chip(the("TPS55288"), x, y, pin="DR1H")
     dh, s1, dl = xy(u, "DR1H"), xy(u, "SW1"), xy(u, "DR1L")
     xq = dh[0] - 10 * G
-    qh = chip(the("AON7544", G=p + "HG"), xq, dh[1], pin="G", mirror="y")
+    qh = chip(the("AON7544", G=p + "HR"), xq, dh[1], pin="G", mirror="y")
     ql = chip(the("AON7544", G=p + "LG"), xq, dl[1], pin="G", mirror="y")
-    W(dh, xy(qh, "G"))
     W(dl, xy(ql, "G"))
-    tag(dh[0] - 4 * G, dh[1], p + "HG", size=0.8)
+    rg = ser(part("R", p + "HG", p + "HR"), dh[0] - 3 * G, dh[1], dx=-1)
+    W(dh, (dh[0] - 3 * G, dh[1]))
+    W(rg, xy(qh, "G"))
+    tag(dh[0] - G, dh[1], p + "HG", size=0.8)                  # not at 2 G: SW1's wire crosses there, and a label on a crossing joins the two
+    tag(rg[0], rg[1], p + "HR", right=False, size=0.8)
     tag(dl[0] - 4 * G, dl[1], p + "LG", size=0.8)
     a, b = xy(qh, "S"), xy(ql, "D")
     W(a, b)
@@ -399,6 +405,12 @@ def supply_cell(n, x, y):
     W(s2[1], (xs, s2[1][1]))
     J(xs, s2[0][1])
     tag(xs - 4 * G, yt, p + "SW2", size=0.8)
+    # its snubber
+    J(xs, yt)
+    W((xs, yt), (xs + 7 * G, yt))
+    k = vser(part("R", p + "SW2", p + "SN"), xs + 7 * G, yt)
+    name_v(k[0], k[1], p + "SN")
+    down(part("C", p + "SN", "GND"), k[0], k[1])
     # the input
     v = xy(u, "VIN")
     W(v, (v[0] - 3 * G, v[1]))

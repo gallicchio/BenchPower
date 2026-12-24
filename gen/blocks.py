@@ -227,6 +227,10 @@ def usb_port(c, n):
     else:
         k.add(lib.USBA_J, GND=G, VBUS=vbus, D_P=dp, D_N=dn, SHIELD=G)
     led(k, "USB%d" % n)
+    if is_c:
+        k.two(lib.C22, s, G)                                              # at the second fuse: its feed is up to 165 mm long, and 1 uF does not hold the pin when a short is cut off at 20 V (sim/spice/short.py)
+        for w in "AB":
+            k.R("100k", "CC%d%s_R" % (n, w), G)                           # a CC wire with nothing on it lies at ground while the port offers nothing, and so do three pins of an expander
 
 
 def cc_clamps(c):
@@ -257,7 +261,7 @@ def supply(c, n):
     k.add(lib.TPS55288, VIN="12V", EN=en, DR1H=p + "HG", DR1L=p + "LG", BOOT1=p + "B1", SW1=p + "SW1", SW2=p + "SW2", BOOT2=p + "B2", VOUT=p + "VO",
           ISP=p + "VO", ISN=out, SCL=p + "SCL", SDA=p + "SDA", DITH=G, FSW=p + "FS", MODE=p + "MD", ILIM=p + "IL", COMP=p + "CP",
           VCC=p + "VCC", PGND=G, AGND=G)
-    k.add(lib.FET_SUP, D="12V", G=p + "HG", S=p + "SW1")
+    k.add(lib.FET_SUP, D="12V", G=p + "HR", S=p + "SW1")
     k.add(lib.FET_SUP, D=p + "SW1", G=p + "LG", S=G)
     k.two(lib.L_SUP, p + "SW1", p + "SW2")
     for _ in range(4):
@@ -272,7 +276,7 @@ def supply(c, n):
     k.R("49k9", p + "FS", G)
     k.R("6k19" if addr == 0x74 else "24k9", p + "MD", G)
     k.two(RV("R_ILIM_SUP"), p + "IL", G)
-    k.R("20k", p + "CP", p + "CZ"); k.C("10n", p + "CZ", G); k.C("100p", p + "CP", G)
+    k.two(RV("R_COMP"), p + "CP", p + "CZ"); k.C("47n", p + "CZ", G); k.C("100p", p + "CP", G)      # gen/design.py, sim/spice/loops.py
     k.R("10k", "EN_SUP%d" % n, en); k.R("100k", en, G)
     c.rest_low.append((en, "off with no firmware"))
     k.two(lib.SH10M, p + "VO", out)                                       # the converter's sense resistor and the monitor's
@@ -285,6 +289,9 @@ def supply(c, n):
     for w in ("SCL", "SDA"):
         k.add(lib.NMOS, G=p + "VCC", S=p + w, D="I2C%s_%s" % (bus, w))
     led(k, "SUP%d" % n)
+    # places that TI's own board has too (SLVUBO4B), against the overshoot of the two switching nodes: gen/design.py, sim/spice/ring.py
+    k.R("4R7", p + "HG", p + "HR")
+    k.two(lib.R("2R2", "1206"), p + "SW2", p + "SN"); k.C("1n", p + "SN", G)
 
 
 # ---- an RP2354A with what it needs (GPiBridge's block, fed from the 3.3 V rail) ------------------------------------------

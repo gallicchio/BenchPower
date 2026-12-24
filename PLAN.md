@@ -85,11 +85,13 @@ Ratings from the data sheets; nothing is measured. The first column is the last 
 
 ## 5. The power budget
 
-Everything at once would ask 406 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](docs/DESIGN_NUMBERS.md)). With the 5 V rail and the 12 V outputs at their totals, 92 W is left for the four supplies. The firmware keeps the sum of the promises inside the input's 20 A and refuses a command that would pass it. The 5 V rail gives 8 A (*est.* 53 C rise in the converter), watched by a thermistor.
+**The 5 V rail's two 220 uF cans are not to be replaced by polymers, nor its 150 pF left out:** the converter's loop needs their resistance and that lead (68 degrees with both, 20 without the 150 pF; `sim/spice/loops.py`).
+
+Everything at once would ask 406 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](docs/DESIGN_NUMBERS.md)). With the 5 V rail and the 12 V outputs at their totals, 92 W is left for the four supplies. The firmware keeps the sum of the promises inside the input's 20 A and refuses a command that would pass it. The 5 V rail gives 8 A, watched by a thermistor. **Three supplies at 60 W, 5 V at 8 A and 20 A at the input together** put the hottest chip at 109 C in a room of 25 C (`sim/thermal.py`, not measured): no fan.
 
 ## 6. The board
 
-**200 x 150 mm, six layers (JLCPCB's JLC06161H-7628), 1056 parts, all on the top.** The USB ports are on the front edge, the 12 V outputs and the input on the back, the supplies at the right end; the voltage inputs, contacts, debug sockets and the PC's USB-C are at the left end and in the middle. Six layers because the chips' ground pads and many small pads need filled vias, which JLCPCB includes at six layers, and because 20 A and eight 480 Mbit/s pairs both want planes.
+**200 x 150 mm, six layers (JLCPCB's JLC06161H-7628), 1080 parts, all on the top.** The USB ports are on the front edge, the 12 V outputs and the input on the back, the supplies at the right end; the voltage inputs, contacts, debug sockets and the PC's USB-C are at the left end and in the middle. Six layers because the chips' ground pads and many small pads need filled vias, which JLCPCB includes at six layers, and because 20 A and eight 480 Mbit/s pairs both want planes.
 
 **The barrier:** 5.05 mm between the PC's copper and the bench's, seen from above through all layers (`tools/check_board.py`, which fails the build under 5 mm), with nothing across it but the ADuM3165 and no mounting hole on the PC's side.
 
@@ -100,42 +102,44 @@ Everything at once would ask 406 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 <!-- parts -->
 | Block | Parts | USD a board | The dearest in it |
 |---|---:|---:|---|
-| Four programmable supplies | 168 | 18.59 | 4 TPS55288 $8.58, 44 22u $2.75, 4 INA226 $2.60, 8 4u7 $1.18 |
+| Four programmable supplies | 180 | 18.60 | 4 TPS55288 $8.58, 44 22u $2.75, 4 INA226 $2.60, 4 4u7 $1.11 |
 | Eight 12 V outputs | 136 | 17.62 | 8 TPS259474L $8.39, 8 INA226 $5.20, 8 5.5x2.1 $1.81, 8 WS2812B-2020 $0.73 |
-| Eight USB ports | 328 | 27.83 | 12 TPS259474L $12.58, 8 TS5USBC402 $5.25, 8 INA226 $5.20, 4 USB-A $0.83 |
-| Input, 5 V and 3.3 V | 66 | 10.17 | 1 LM74800 $2.56, 1 TPS56A37 $2.18, 2 INA226 $1.30, 16 22u $1.00 |
-| PC's side, isolator and hubs | 92 | 25.12 | 1 ADuM3165 $16.77, 4 USB2514B $7.19, 5 24MHz $0.48, 36 100n $0.31 |
-| Controller and two debug probes | 126 | 8.64 | 3 RP2354A $3.73, 3 12MHz $1.18, 6 SH 1x3 $1.12, 3 3u3 $1.05 |
+| Eight USB ports | 340 | 28.13 | 12 TPS259474L $12.58, 8 TS5USBC402 $5.25, 8 INA226 $5.20, 4 USB-A $0.83 |
+| Input, 5 V and 3.3 V | 66 | 10.22 | 1 LM74800 $2.56, 1 TPS56A37 $2.18, 2 INA226 $1.30, 16 22u $1.00 |
+| PC's side, isolator and hubs | 92 | 25.23 | 1 ADuM3165 $16.77, 4 USB2514B $7.19, 5 24MHz $0.48, 36 100n $0.31 |
+| Controller and two debug probes | 126 | 8.63 | 3 RP2354A $3.73, 3 12MHz $1.18, 6 SH 1x3 $1.12, 3 3u3 $1.05 |
 | Voltage inputs, contacts, sensors, lights, expanders | 140 | 20.86 | 2 ADS131M08 $8.70, 8 GAQY212GS $4.13, 4 TCA6416A $3.35, 1 TCA9539 $1.28 |
-| **All** | **1056** | **128.82** | |
+| **All** | **1080** | **129.29** | |
 <!-- /parts -->
 
-JLCPCB's prices on the day of the release, for two boards' worth. The rest of an order (boards, stencil, feeders for 70 codes that are not Basic, minimum quantities, duty, shipping) is in `mfg/release/COST.md`: about $710 of goods and $1,020 delivered for 5 boards with 2 assembled; $420 of the goods is the same however many are assembled.
+JLCPCB's prices on the day of the release, for two boards' worth. The rest of an order (boards, stencil, feeders for 74 codes that are not Basic, minimum quantities, duty, shipping) is in `mfg/release/COST.md`: about $723 of goods and $1,034 delivered for 5 boards with 2 assembled; $420 of the goods is the same however many are assembled.
 
 ## 7. Order of work, and where it stands
 
 | | State |
 |---|---|
 | Data sheets of the main parts | read ([`docs/DATASHEETS.md`](docs/DATASHEETS.md) says what was read in each) |
-| Design arithmetic (`gen/design.py`) | 29 checks pass |
+| Design arithmetic (`gen/design.py`) | 44 checks pass |
 | Circuit model and its checks (`gen/build_model.py`) | 0 errors in five power states |
 | Schematic drawn from the model and read back (`gen/draw.py`) | 9 sheets; KiCad's netlist equals the model's; ERC clean |
-| Firmware and simulated board | 0.1.0; 141 tests pass, 73 of them planted faults that must be found |
+| Firmware and simulated board | 0.1.0; 95 tests, and 100 planted faults that must be found |
+| The compiled firmware on an emulated RP2354A, wired by KiCad's netlist ([`firmware/emu/`](firmware/emu/README.md)) | 159 tests; each of 1552 wires cut or parts left out is noticed, or listed with the reason why it does no harm |
+| Simulations of the laid board ([`sim/`](sim/README.md)): USB and switching loops in three dimensions, heat, and SPICE of buses, loops, shorts and the input | 21 tests, 12 of them planted faults. They changed the supplies' compensation, eight pull-downs, four capacitors and the firmware's heat limits, and gave each supply a snubber, a gate resistor and more ground at its gate drivers |
 | Driver for the bench PC | written, in `lab-instrument-control/bench/`; tested on the simulator |
 | Placement, planned copper, silkscreen | done; drop and heating checked (`sim/pi/dc.py`) |
-| Routing | done, 2026-12-23: 625 nets, none open; KiCad's DRC clean and the board equal to the schematic; barrier, pairs, bypass capacitors, power nets, input loops, sense lines and edge pass (`tools/check_board.py`), each with a planted fault that it finds |
+| Routing | done, 2026-12-23: 633 nets, none open; KiCad's DRC clean and the board equal to the schematic; barrier, pairs, bypass capacitors, power nets, input loops, sense lines, edge, every pad's net and every joint between tracks pass (`tools/check_board.py`), each with a planted fault that it finds |
 | Release files (`mfg/make_release.py`) | made by `build.py`: gerbers, parts list, placement, notes for the form, cost, what to look at in the preview |
-| Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 11 steps with a runner, 8 for a person; rehearsed on the simulated board, 10 planted faults found |
-| Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; the whole board by the author: 17. By another model, GPT-6.3 Astra: 25 findings, fixed or answered there, but it was cut off before its cross-check tables. No person yet |
+| Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 13 steps with a runner, 14 for a person; rehearsed on the simulated board, planted faults found |
+| Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; the whole board by the author: 17. By another model, GPT-6.3 Astra, in two sittings: 61 findings, two of them blockers, all fixed or answered. Two more models are to follow. No person yet |
 | **Stop for Jason before the order** | |
 
 ## 8. Risks, largest first
 
 1. **480 Mbit/s through an isolator, two hubs and a data switch on a first board.** The controller hangs on hub 0 and the probes behind one hub more, neither through a data switch: if they work and a port does not, the fault is in that port's switch or hub.
-2. **Size.** 1056 parts, of 107 order codes. Repeated tiles, laid once, keep it possible.
+2. **Size.** 1080 parts, of 110 order codes. Repeated tiles, laid once, keep it possible.
 3. **Four switching supplies beside USB.** Opposite ends of the board.
 4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
-5. **Cost.** About $710 of goods and $1,020 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $248 of it is duty). The brief guessed $700.
+5. **Cost.** About $723 of goods and $1,034 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $253 of it is duty). The brief guessed $700.
 6. **The USB-A sockets are rated 1.5 A** and the ports go to 2 A when asked (0.5 A after a reset).
 7. **Heat:** 4.5 W a supply at 60 W (*est.*), 1.8 W in the 5 V converter at 8 A.
 

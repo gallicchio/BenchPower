@@ -40,7 +40,7 @@ JUNCTION = {"U3100": 7.8, "U3200": 7.8, "U3300": 7.8, "U3400": 7.8, "U210": 3.5,
 
 
 def supply_loss(v=20.0, a=3.0, vin=11.8, hot=1.4):
-    """Watts in {chip, high FET, low FET, coil} of one supply. TPS55288: 7.1 and 7.6 mohm on the boost side; AON7544: 5.6 mohm at 125 C, 10 V; FXL1040-4R7: 17 mohm at the most.
+    """Watts in {chip, high FET, low FET, coil, snubber's resistor} of one supply. TPS55288: 7.1 and 7.6 mohm on the boost side; AON7544: 5.6 mohm at 125 C, 10 V; FXL1040-4R7: 17 mohm at the most.
     Edges: 15 ns for both, estimate; 60 nC of charge in the output's node, estimate; the coil's core 0.2 W, estimate."""
     f = 400e3
     il = max(a, v * a / 0.96 / vin)
@@ -54,7 +54,7 @@ def supply_loss(v=20.0, a=3.0, vin=11.8, hot=1.4):
         d = v / vin
         chip = i2 * hot * 7.6e-3 + 0.1 + 0.1                              # its gate drivers and regulator too
         hi, lo = i2 * d * 5.6e-3 + 0.5 * vin * il * 15e-9 * f + 0.05, i2 * (1 - d) * 5.6e-3 + 0.03
-    return dict(chip=chip, hi=hi, lo=lo, coil=i2 * 17e-3 + 0.2)
+    return dict(chip=chip, hi=hi, lo=lo, coil=i2 * 17e-3 + 0.2, snub=1e-9 * v * v * f if v > vin else 0.0)
 
 
 def board():
@@ -212,7 +212,7 @@ class Plate:
 
 
 def chips(k):
-    return dict(chip="U3%d00" % k, hi="Q3%d00" % k, lo="Q3%d01" % k, coil="L3%d00" % k)
+    return dict(chip="U3%d00" % k, hi="Q3%d00" % k, lo="Q3%d01" % k, coil="L3%d00" % k, snub="R3%d09" % k)
 
 
 def work(case):
@@ -230,7 +230,10 @@ def work(case):
 OTHERS = {"U210": 1.8, "L230": 0.9, "U220": 0.35, "Q200": 0.8, "Q201": 0.8, "R205": 0.4, "U100": 0.15, "U120": 0.3, "U160": 0.4, "U180": 0.4, "U601": 0.1}
 
 
-def main():
+def main(only="", limits=None, plot=False):
+    global LIMIT_SUP, LIMIT_5V, LIMIT_IN
+    if limits:
+        LIMIT_5V, LIMIT_SUP, LIMIT_IN = limits
     global P
     B = board()
     P = Plate(B)
@@ -246,6 +249,7 @@ def main():
         ("1 to 3 at 1.6 times the loss, and 5 V at 8 A", [1, 2, 3], 1.6, 1, 25, 0), ("the same, room 40 C", [1, 2, 3], 1.6, 1, 40, 0),
         ("only 5 V at 8 A", [], 1, 1, 25, 0), ("TI's board, 1.8 W", [], "TI", 0, 25, 0)]
     keep = None
+    cases = [c for c in cases if only in c[0]]
     with multiprocessing.get_context("fork").Pool(5) as pool:
         done = pool.map(work, cases, chunksize=1)
     for (name, on, times, rest, room, fan), (w, T, die) in zip(cases, done):
@@ -270,7 +274,7 @@ def main():
             print("%52s   the limit of %.0f C at TH500 comes when the chip is at %.0f C" % ("", LIMIT_5V, room + (die["U210"] - room) * (LIMIT_5V - room) / (five - room)))
         if len(on) == 1 and times == 1:
             print("%52s   the limit of %.0f C at TH501 comes when this chip is at %.0f C" % ("", LIMIT_SUP, room + (tj[on[0]] - room) * (LIMIT_SUP - room) / (sup - room)))
-    if "--plot" in sys.argv:
+    if plot:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
@@ -283,4 +287,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main() > 0)
+    sys.exit(int(main(plot="--plot" in sys.argv) > 0))

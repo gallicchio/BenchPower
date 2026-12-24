@@ -96,7 +96,7 @@ static const unsigned char w_qwiic[] = {W_EN_QW1, W_EN_QW2};
 static const unsigned char w_pulled_up[80] = {0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0};
 static const unsigned char w_cc[4][2][3] = {{{W_CC5A_1, W_CC5A_2, W_CC5A_3}, {W_CC5B_1, W_CC5B_2, W_CC5B_3}}, {{W_CC6A_1, W_CC6A_2, W_CC6A_3}, {W_CC6B_1, W_CC6B_2, W_CC6B_3}}, {{W_CC7A_1, W_CC7A_2, W_CC7A_3}, {W_CC7B_1, W_CC7B_2, W_CC7B_3}}, {{W_CC8A_1, W_CC8A_2, W_CC8A_3}, {W_CC8B_1, W_CC8B_2, W_CC8B_3}}};
 /* uF and ohms from each outlet's jack to ground */
-static const double w_farad[] = {22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 255.1e-6, 255.1e-6, 255.1e-6, 255.1e-6};
+static const double w_farad[] = {22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 22e-6, 277.1e-6, 277.1e-6, 277.1e-6, 277.1e-6};
 static const double w_bleed[] = {4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700};
 /* s: the resistor and the capacitor at ALLOFF_N */
 #define ALLOFF_S 1.000e-03

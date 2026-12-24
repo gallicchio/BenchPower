@@ -51,7 +51,9 @@ ordered**, so anything can still change. Written 2026-12-23 for one model workin
 
 6. **Your directory will be published.** No data sheet text, page images or crops: cite the page and the table. Paths as `~/...`. Nobody's personal details.
 7. **Stay independent.** Read nothing else in `design_reviews/` until your report is written: not the other reviews, and not its `README.md`, which
-   says what they found.
+   says what they found. The same goes for what others have made of them: in `CLAUDE_CODE_CHAT.md` stop at "Prompt 9" (after it, read only the owner's own
+   words, in the lines that begin with ">"), pass over the row "Reviews" in `PLAN.md` section 7, and in `~/pcbs/ai-pcb-design` any lesson that names BenchPower.
+   Comments in the code say why a thing is as it is now; if one names a fault that was found, judge the present state afresh. Say in `RUN.md` what you saw.
 8. **The author changes no board or circuit file while a round runs.** Review your clone's commit.
 9. **Switch nothing on.** `bell` is the lab's shared bench PC: do not open its serial ports, instruments or mains switch.
 
@@ -67,16 +69,19 @@ bell has 32 cores and 122 GB, shared with other people's long jobs. Its disk is 
 | `arm-none-eabi-gcc`, `cmake`, `gcc`, `pytest` | the firmware, for the board and as a simulated board |
 | `pdftotext`, `pdftoppm`, ImageMagick | reading data sheets and the schematic's PDF. **Look at a drawing as a picture:** pin tables and land patterns come out of `pdftotext` scrambled |
 
-**Not installed:** SPICE, commercial field solvers. **Install nothing.** Say what you could not check and with what tool you would.
+**SPICE** is the libngspice that comes with KiCad (`sim/spice/deck.py` calls it); **openEMS** is in the scientific Python (`sim/field/`; a solve takes minutes to an hour). Commercial
+solvers are not there. **Install nothing.** Say what you could not check and with what tool you would.
 
 | Command, in your clone | It writes | Time |
 |---|---|---|
-| `python3 build.py` | everything below, steps that do not need each other side by side | 6 min |
+| `python3 build.py` | everything below, steps that do not need each other side by side | 15 min |
 | `python3 build.py --only model` (after `values` and `library`) | `build/model.json`, `docs/MODEL_CHECKS.md`, `docs/LAND_CHECKS.md` | 10 s |
 | `python3 build.py --only schematic` | `hardware/*.kicad_sch`, `hardware/checks/{erc.json,netlist.net}`, the firmware's tables | 20 s |
-| `python3 build.py --only board` | `hardware/BenchPower.kicad_pcb` from `gen/routes.json`; every check of the board, and each check's planted fault; `docs/COPPER.md` | 3 min |
-| `python3 build.py --only firmware` | `firmware/build*/`, 141 tests; the bench's tests on the simulated board | 1 min |
-| `python3 build.py --only release` | `mfg/release/`: gerbers, parts list, placements, the checks, the cost. Not in git: make it to review it | 2 min |
+| `python3 build.py --only board` | `hardware/BenchPower.kicad_pcb` from `gen/routes.json`; every check of the board, and each check's planted fault; `docs/COPPER.md` | 7 min |
+| `python3 build.py --only firmware` | `firmware/build*/`, 195 tests; the bench's tests on the simulated board | 1 min |
+| `python3 firmware/build.py --emu` | the compiled firmware on an emulated chip and board (`firmware/emu/`) | 5 min |
+| `python3 -m pytest -q sim/test_sim.py` | SPICE and heat, each with a fault planted | 2 min |
+| `python3 build.py --only release` | `mfg/release/`: gerbers, parts list, placements, the checks, the cost. Not in git: make it to review it | 5 min |
 | `python3 tools/readme_figures.py` | `docs/images/`, the schematic's PDF | 40 s |
 | `python3 tools/plot_board.py ...`, `python3 tools/silk_marks.py` | pictures of the copper by layer; which parts have no mark for pin 1 | 1 min |
 | `python3 tools/route.py` | `gen/routes.json`, from nothing. Needs the router (`tools/ROUTER.md`) | 30 min |
@@ -93,7 +98,7 @@ bell has 32 cores and 122 GB, shared with other people's long jobs. Its disk is 
 buttons, and read voltage, current and power everywhere. It exists to let an AI agent bring up boards with nobody in the room, so **what it does when a
 board, a program or a person does something wrong matters more than what it does when all is well.**
 
-- **200 x 150 mm, six layers** (JLC06161H-7628), 1056 parts, all on the top, assembled by JLCPCB.
+- **200 x 150 mm, six layers** (JLC06161H-7628), 1080 parts, all on the top, assembled by JLCPCB.
 - **One USB cable to the PC,** through an ADuM3165 isolator, then four USB2514B hubs in a tree.
 - **Twenty power cells:** a TPS259474L electronic fuse, a shunt, an INA226 whose alarm pulls the fuse's enable low. Eight on 12 V, eight on the USB ports, and
   four more that put a programmable supply on a USB-C port's VBUS.
@@ -105,7 +110,8 @@ board, a program or a person does something wrong matters more than what it does
 - **All of it is made by scripts** in `gen/`: read them as well as what they make. `AGENTS.md` says where each thing is decided.
 
 Read in this order: `README.md`, `docs/BenchPower_schematic.pdf` (page 1 is the block diagram), `PLAN.md`, `docs/DESIGN_NUMBERS.md`, `docs/COMMANDS.md`,
-`docs/DATASHEETS.md`, `bringup/BRINGUP.md`. `CLAUDE_CODE_CHAT.md` has every request of the owner, Jason, and every answer.
+`docs/DATASHEETS.md`, `bringup/BRINGUP.md`, `sim/README.md`, `firmware/emu/README.md`. `CLAUDE_CODE_CHAT.md` has every request of the owner, Jason (section 1, rule 7, says how
+far to read in it).
 
 **The claim to break.** Order 5 boards, 2 assembled, from `mfg/release/`. Then:
 
@@ -115,9 +121,9 @@ Read in this order: `README.md`, `docs/BenchPower_schematic.pdf` (page 1 is the 
 4. Every USB port runs at 480 Mbit/s through its data switch, both ways round, at 2 A (USB-A) or 3 A (USB-C).
 5. Each limit trips as set, in hardware, in a few hundred microseconds. A board that shorts an output, puts 20 V on VBUS or CC, or shorts its 5 V to D+ or D-, loses nothing here (what more it can do: `PLAN.md` section 4).
 6. No programmable supply above 5.9 V reaches a USB-C port that was not unlocked by a command that names it.
-7. The four supplies give 1.0 to 20 V at up to 5 A and 60 W, and down to 0.8 V with a little less. One of them at 60 W, or the rest of the board at its rating, stays inside its temperature in a 25 C room without a fan.
+7. The four supplies give 1.0 to 20 V at up to 5 A and 60 W, and down to 0.8 V with a little less. All that the input's 20 A allow at once stays inside its temperature in a 25 C room without a fan.
 8. Nothing on the bench's side comes within 5 mm of the PC's copper.
-9. JLCPCB can build and assemble it from the files as they are, for about $1,020.
+9. JLCPCB can build and assemble it from the files as they are, for about $1,035.
 10. Nothing blocks the order.
 
 ## 4. What every reviewer must do
@@ -145,16 +151,17 @@ sheets themselves** and put the tables in the report. "The model's check passes"
 | footprints against JLCPCB's own land pattern of the ordered part | `tools/check_lands.py`, `mfg/footprint_check.py` | a pattern that both have wrong; the body's outline (the barrel jack's was 2.35 mm off until 2026-12-23) |
 | the schematic against the model, pin by pin; ERC | `gen/draw.py` | a fault in the model itself |
 | design rules, unconnected items, parity with the schematic | `tools/drc.py --parity --strict` | a rule that is too weak: read `hardware/BenchPower.kicad_dru` and the `.kicad_pro` |
-| barrier, pairs' lengths, bypass capacitors, power nets in one piece, converters' loops, sense lines, the board's edge, the core regulators' switching copper, tracks under screw heads and under the USB-C shells; the pours in the file are what KiCad fills under the project's rules | `tools/check_board.py` | impedance and crosstalk; a capacitor's path to ground |
-| voltage drop and heating of the copper that carries amperes, every outlet and supply (67 paths) | `sim/pi/dc.py`, `docs/COPPER.md` | the parts' own heat, and copper heated by them |
-| the pair's impedance | `sim/usb_pair.py` | vias, pads and connectors |
-| the firmware on a simulated board, 141 tests, 73 of them planted faults | `firmware/build.py --test` | the RP2350's own hardware layer, and all timing |
+| barrier, pairs' lengths, bypass capacitors, power nets in one piece, converters' loops, sense lines, the board's edge, the core regulators' switching copper, every pad's net against the model, joints between tracks, tracks under screw heads and under the USB-C shells; the pours in the file are what KiCad fills under the project's rules | `tools/check_board.py`, `gen/board.py` | a capacitor's path to ground |
+| voltage drop and heating of the copper that carries amperes, every outlet and supply (68 rows) | `sim/pi/dc.py`, `docs/COPPER.md` | the parts' own heat, and copper heated by them |
+| the 21 USB links from chip to plug, in three dimensions (15 solves; repeated copper once), with an eye | `sim/field/` | the isolator and hubs as parts: their levels and jitter are their data sheets' limits; a cable other than 2 m of the standard's |
+| switching loops and overshoot, control loops, shorts, the 12 V input, both I2C buses, SPI, crosstalk, heat | `sim/spice/`, `sim/thermal.py` | whether the models are right: `sim/README.md` says what each rests on. Nothing is measured |
+| the firmware on a simulated board, 195 tests, 100 of them planted faults | `firmware/build.py --test` | the RP2350's own hardware layer, and all timing |
+| the compiled firmware on an emulated RP2354A, wired from the netlist, with each wire cut in turn | `firmware/build.py --emu`, `--cuts` | what the emulator's models of the chips have wrong; the analog side |
 | the bench's own tests, rehearsed on the simulated board | `bringup/run.py --sim` | what the simulated board does not model |
 | codes, stock, values, packages, rotations | `mfg/make_release.py` | a rotation that JLCPCB's drawing itself has wrong |
 
-**Only read, estimated or not checked at all:** any temperature of a part; loop stability of the converters beyond the data sheets' tables; the signal quality of a USB pair
-from end to end (the longest pair is 132 mm, `tools/check_board.py pairs`, with an isolator, two hubs and a switch in the path); EMI; ESD beyond the parts' ratings; how the firmware behaves on real
-silicon.
+**Only computed, never measured:** all of it. **Only read, estimated or not checked at all:** EMI; ESD beyond the parts' ratings; jitter added up over an isolator, two hubs and a switch; how the
+firmware behaves on real silicon. **A model can be wrong in the same way as the design it checks:** the simulations were written by the board's author. Recompute what matters with your own.
 
 ## 6. Known or decided: do not spend time finding these again
 
@@ -167,7 +174,7 @@ silicon.
 - **The programmable supplies are switchers,** with their ripple; a quiet analog rail is not this board's job.
 - **The isolation is rated 3.75 kV as a part;** the board claims 60 V until it is tested.
 - **The USB ID is pid.codes' test ID** until they answer.
-- **More than one supply at 60 W for long wants a fan:** the README says so, the firmware trips on its thermistor, the bench measures it.
+- **No fan:** `sim/thermal.py` says that all the budget allows keeps every chip under 115 C in a room of 25 C; the firmware trips on three thermistors, the bench measures it.
 - **The pairs to hub A and hub C run side by side for 21 mm:** 1.5 % of the signal by a field solve.
 - **A fat barrel plug and the screw terminal's plug of the same supply touch** by 0.4 mm: they are two ways to one output.
 - **20 V on D+ or D- may cost the data switch,** and more than 22 V on an output is not survived: `PLAN.md` section 4.
@@ -230,7 +237,7 @@ reading or a limit wrong without anyone noticing. If you can run sub-agents, the
 - **F4. The bring-up order** (`bringup/BRINGUP.md`): is anything switched on before what it needs is proved? Which fault would it miss?
 
 **G. The whole**
-- **G1. Is it the right board?** What would you leave out, or add, before spending $1,020? What will the owner wish for after a week?
+- **G1. Is it the right board?** What would you leave out, or add, before spending $1,035? What will the owner wish for after a week?
 - **G2. The documents:** does any number in `README.md`, `PLAN.md`, `docs/` or on the board disagree with another, or with its source?
 - **G3. Blind checks:** plant a fault of each kind in your clone (exchange two enables, turn a diode, change a shunt, move a capacitor, cut a ground via) and see which check notices.
 

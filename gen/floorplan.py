@@ -21,6 +21,7 @@ PLACED += [("intake", 0, (118.5, 0.0), 180), ("buck3", 0, (119.0, 65.0), 0), ("b
            ("h0", 0, (31.0, 37.0), 0), ("hs", 0, (34.5, 59.0), 0), ("ha", 0, (46.0, 84.5), 0), ("hc", 0, (119.2, 84.5), 0),
            ("controller", 0, (52.5, 37.0), 90), ("analog", 0, (79.5, 37.0), 0), ("contacts", 0, (89.3, 64.5), 0), ("expander12", 0, (76.5, 67.0), 0), ("io_a", 0, (66.6, 87.0), 0), ("io_c", 0, (88.2, 87.0), 0)]
 EXTRA = {"TH501": (161.75, 56.5, 90)}                                                           # between supplies 2 and 3, 12.5 mm from the chip of each
+EXTRA.update({"C%d" % (1514 + 100 * n): (94.075 + 18.5 * n, 108.9 if n == 2 else 107.25, 0) for n in range(4)})      # 22 uF where a supply's lane comes up to a USB-C port's second fuse: above the tile; USB7's data pair passes there
 
 
 def rename(ref, add):

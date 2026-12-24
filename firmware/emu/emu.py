@@ -408,7 +408,9 @@ def track_lengths():
             for m in re.finditer(r'\(segment\s+\(start ([-\d.]+) ([-\d.]+)\)\s+\(end ([-\d.]+) ([-\d.]+)\).*?\(net (?:\d+ )?"?([^")]*)"?\)', text, re.S):
                 n = m[5].lstrip("/")
                 out[n] = out.get(n, 0) + math.hypot(float(m[3]) - float(m[1]), float(m[4]) - float(m[2]))
-            json.dump(out, open(cache, "w"))
+            with open("%s.%d" % (cache, os.getpid()), "w") as g:             # whole or not at all: eight processes ask for it at one time
+                json.dump(out, g)
+            os.replace(g.name, cache)
         _lengths = json.load(open(cache))
     return _lengths
 

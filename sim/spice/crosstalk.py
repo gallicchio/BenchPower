@@ -47,7 +47,7 @@ def coupling(cu, layer, gap):
     return [math.exp(np.interp(gap, g + [1.2], [math.log(p[k]) for p in r] + [math.log(r[-1][k] / 6)])) if gap < 1.2 else 0.0 for k in ("Cm_pF_mm", "Lm_nH_mm")]
 
 
-def main():
+def main(times=1.0):
     d = DK.Deck("")
     cu = DK.copper()
     names = [n for n in cu.nets if cu.nets[n]["tracks"] and not re.fullmatch(r"GND|PC_GND|3V3|5V|12V.*|5V_L|OUT\d|SUP\d|VBUS\d|VBSW\d|P\d_SW|S\d_VO", n)]
@@ -70,7 +70,7 @@ def main():
         o = overlap(s, t)
         if o:
             c, _ = coupling(cu, s["layer"], max(o[1], .15))
-            cm[tuple(sorted((n, m)))] += c * o[0]
+            cm[tuple(sorted((n, m)))] += times * c * o[0]
             side[tuple(sorted((n, m)))] += o[0] if o[1] < .35 else 0
     rows = []
     for (a, b), c in cm.items():
@@ -96,4 +96,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main() > 0)
+    sys.exit(int(main() > 0))

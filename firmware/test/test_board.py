@@ -511,7 +511,7 @@ def test_a_converter_that_is_silent_after_a_restart_is_switched_off(b):
     b.side("skip 200")
     assert b.state()["converting"] == [0] * 4
     assert b.ask(":SUPPly? 1") == "TRIPPED,LOST" and sorted(c for c, _ in b.errors()) == [101, 105]
-    b.side("skip 6000")
+    b.side("skip 7000")
     assert b.volts("SUP1") < 0.1
 
 

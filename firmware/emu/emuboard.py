@@ -15,7 +15,7 @@ from emu import Emu, Stopped                                            # noqa: 
 
 # Seen, looked into, and no reason for a test to fail. README.md says why each is no harm.
 KNOWN = [r"U50\d pin \d+ \(CONT\d\)",
-         r"U50[14] pin \d+ \(CC[5-8][AB]_\d\)"]                         # TODO: 100k to ground on each CC line, then this goes
+         r"U50[14] pin \d+ \(CC[5-8][AB]_3\) stands at 1\.[2-5]\d V"]       # a port that offers 1.5 A to a board: its third line lets go and follows the CC wire
 
 
 class Board(Emu):

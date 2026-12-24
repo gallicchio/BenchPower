@@ -25,7 +25,14 @@ runner are BenchRF's.
 It models each chip from its data sheet at the ends of the controller's buses, wired as the schematic's netlist says: the expanders with their reset, the
 monitors with alarms that latch and pull an enable low, fuses that rise, limit and latch, converters that forget their registers when disabled. `help` on its
 standard input lists what can be connected and broken. It counts what must never happen (a CC pull-up driven low, an alarm cleared under a live
-enable, a locked port above 5.9 V, ...), and every test ends by asking for the count. `test/test_mutants.py` breaks the firmware in 38 places and checks that a test notices each.
+enable, a locked port above 5.9 V, ...), and every test ends by asking for the count. `test/test_mutants.py` breaks the firmware in 100 places and checks that a test notices each.
+
+## The emulated board
+
+    python3 firmware/build.py --emu
+
+runs the compiled `benchpower.elf` on a model of the RP2354A, wired pin by pin as KiCad's netlist says ([`emu/README.md`](emu/README.md)): the board's own three files
+as well, the buses' timing, USB, the watchdog and the flash. `--cuts` cuts each of the board's 1500 wires in turn and asks whether it is noticed.
 
 ## The two debug probes
 
@@ -38,8 +45,7 @@ looks for.
 
 ## What no test has run
 
-- **`hal_rp2350.c`, `main.c`, `usb_descriptors.c`:** the buses' real timing, the bit-banged Qwiic buses, the multiplexers' settling, the lights' PIO program, USB, the
-  watchdog, the settings' flash sector. They compile without warnings; that is all.
+- **A real chip.** `hal_rp2350.c`, `main.c` and `usb_descriptors.c` run on the emulated one only.
 - **Times:** a whole round of the 22 monitors is computed at about 12 ms, so a trip is *reported* within 25 ms. The trip itself is the hardware's, about 1 ms.
 - **The fuses' and converters' real behaviour** in an overload is modelled from typical values. `bringup/` has the list.
 - **An INA237 in place of an INA226** (same pins, other registers) is not supported: it counts as missing, and its outlet stays off.

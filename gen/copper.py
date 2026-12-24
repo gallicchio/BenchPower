@@ -1,7 +1,7 @@
 """The copper laid by plan, before any router: planes, power pours, a filled via in every plane pad, the RP2354As'
 regulator copper, the programmable supplies' lanes to the USB-C ports; and the routes kept from the router."""
 import collections, json, math, os, re
-import floorplan as FP, stack
+import floorplan as FP, joints, stack
 HERE = os.path.dirname(os.path.abspath(__file__))
 E = 0.5                                                                      # planes end this far inside the board's edge
 W, H = FP.W, FP.H
@@ -126,12 +126,13 @@ def pad_vias(v, pads):
 # nets that carry amperes, as patterns: a pour over the hull of their pads within one block, on these layers
 OUTER = ["F.Cu"]
 THICK = ["F.Cu", "In2.Cu", "B.Cu"]
-POURS = [("VBSW#", OUTER), ("VBUS#", OUTER), ("P#_SW", OUTER), ("OUT#", OUTER), ("S#_SW1", OUTER), ("S#_SW2", OUTER), ("S#_VO", OUTER), ("SW_5V", OUTER), ("5V_L", OUTER), ("SW_3V3", OUTER),
+POURS = [("VBSW#", OUTER), ("VBUS#", OUTER), ("P#_SW", OUTER), ("OUT#", OUTER), ("S#_SW1", OUTER), ("S#_SW2", OUTER), ("S#_VO", OUTER), ("S#_SN", OUTER), ("SW_5V", OUTER), ("5V_L", OUTER), ("SW_3V3", OUTER),
          ("12V_XT", THICK), ("12V_IN", THICK), ("12V_MID", THICK), ("12V_SW", THICK)]
 # how far a pour reaches past its pads, where the current asks for more than 0.25 mm
 WIDER = {"SW_#V": 0.8, "VBUS#": 0.5, "S#_VO": 0.5, "#V_L": 0.6}
 # pins that only sense or drive: left out of the hull, joined by a track
-THIN = {("U200", None), ("R202", None), ("C202", None), ("C201", None), ("C200", None), ("U201", None), ("U230", None), ("R233", None), ("C241", None), ("D202", None)}
+THIN = {("U200", None), ("R202", None), ("C202", None), ("C201", None), ("C200", None), ("U201", None), ("U230", None), ("R233", None), ("C241", None), ("D202", None)} \
+    | {("R3%d09" % n, None) for n in range(1, 5)}                               # the snubber: its own strip from the coil's pad, so that SW2's pour does not spread round the compensation
 
 
 def power_pours(cu, pads):
@@ -142,11 +143,12 @@ def power_pours(cu, pads):
     for pat, layers in POURS:
         rx = re.compile("^" + pat.replace("#", r"\d") + "$")
         for net in sorted(n for n in byn if rx.match(n)):
-            ps = [p for p in byn[net] if (p[0], None) not in THIN and not re.match(r"^(U1[0-4]01|U2\d01|U1[5-8]02|R\d\d\d\d)$", p[0] if min(p[5], p[6]) < 0.7 else "")]
+            ps = [p for p in byn[net] if ((p[0], None) not in THIN or net.endswith("_SN")) and not re.match(r"^(U1[0-4]01|U2\d01|U1[5-8]02|R\d\d\d\d)$", p[0] if min(p[5], p[6]) < 0.7 else "")]
             todo.append((net, layers, ps))
     for n in range(1, 5):                                                     # the supplies' outputs stay on their own tile
         ps = [p for p in byn["SUP%d" % n] if p[0][0] in "JRCD" and re.match(r"^\D+3%d\d\d$" % n, p[0])]
         todo.append(("SUP%d" % n, OUTER, ps))
+        todo.append(("S%d_SW2" % n, OUTER, [p for p in byn["S%d_SW2" % n] if p[0] in ("R3%d09" % n, "L3%d00" % n)]))
         # the input's switching loop closes on the front: the upper MOSFET's drain and its capacitors' 12 V ends, not through the plane
         todo.append(("12V", OUTER, [p for p in byn["12V"] if p[0] in ("Q3%d00" % n, "C3%d00" % n, "C3%d01" % n, "C3%d04" % n)]))
     todo.append(("12V", OUTER, [p for p in byn["12V"] if p[0] in ("U220", "C261")]))      # and the 3.3 V converter's, for its 100 nF
@@ -218,7 +220,8 @@ def regulators(cu, v, where, nets_of):
 # ---- ground, where a converter's current goes into it ----------------------------------------------------------------------------
 # More vias than pad_vias would give, each if there is room: in the chip's own coordinates, and two in every pad of a 22 uF capacitor.
 CHIP_GROUND = {"U210": [(-0.21, -1.45), (-0.21, -0.92), (-0.21, -0.38), (-0.21, 0.15), (-0.7, -1.3), (-0.7, -0.75), (-0.7, -0.15)],
-               "U3#00": [(-0.625, -0.5), (-0.625, 0.0), (-0.625, 0.5), (-0.625, 1.02)]}
+               "U3#00": [(-0.625, -0.5), (-0.625, 0.0), (-0.625, 0.5), (-0.625, 1.02)],
+               "C3#15": [(1.55, -0.4), (1.55, 0.3), (2.1, -0.05)]}                       # the gate drivers' capacitor: TI asks for three or four vias here (SLVAER0C, and its forum's thread 1056397)
 
 
 def chip_grounds(v, where, pads):
@@ -376,7 +379,7 @@ def lanes(cu, v, where):
         cu.zone(net, ["B.Cu"], boxes, 12, clearance=0.25, width=0.3, name=net + " lane")
         # down at the sense resistor, up at the fuse
         FUSES.append((ux, uy))
-        cu.zone(net, ["F.Cu"], [(ux - 1.3, uy - 5.3), (ux + 1.3, uy - 5.3), (ux + 1.3, uy - 2.3), (ux + 0.05, uy - 1.1), (ux - 0.4, uy - 1.1), (ux - 1.3, uy - 2.3)], 60, clearance=0.15, width=0.2, name=net + " into the fuse")
+        cu.zone(net, ["F.Cu"], [(ux - 1.3, uy - 7.3), (ux + 0.8, uy - 7.3), (ux + 0.8, uy - 5.3), (ux + 1.3, uy - 5.3), (ux + 1.3, uy - 2.3), (ux + 0.05, uy - 1.1), (ux - 0.4, uy - 1.1), (ux - 1.3, uy - 2.3)], 60, clearance=0.15, width=0.2, name=net + " into the fuse")
         k = sum(v.put(net, ux + dx, uy + dy, stack.VIA) for dx in (-0.85, 0, 0.85) for dy in (-4.9, -4.05, -3.2, -2.35))
         k2 = sum(v.put(net, rx + dx, ry + dy, stack.VIA) for dx in (1.05, 1.9, 2.75) for dy in (-1.3, -0.45, 0.45, 1.3) if (dx, dy) != (1.05, 1.3))      # there the monitor's lines pass
         print("   %s: %d vias at the port, %d at the supply" % (net, k, k2))
@@ -504,7 +507,8 @@ GUARD = {
                (4.8, 13.0, 11.3, 20.1),                 # SW1, from the MOSFETs to the coil
                (13.6, 13.0, 19.5, 21.2),                # SW2, from the chip to the coil
                (13.9, 26.2, 19.6, 31.4),                # the output, from the chip past its capacitors to the shunt
-               (11.3, 9.8, 13.6, 20.1)],                # under the coil, between its pads
+               (11.3, 9.8, 13.6, 20.1),                 # under the coil, between its pads
+               (20.0, 14.8, 22.8, 16.8), (20.7, 18.0, 22.7, 20.5)],     # the snubber: SW2 from the coil's pad, and between its two parts
     "buck3": [(9.9, 9.55, 11.0, 9.95)],
     "usba": [(7.2, 7.5, 8.5, 11.5)],                    # from the fuse to the shunt
     "usbc": [(4.7, 6.9, 6.5, 8.6), (5.5, 8.6, 7.6, 10.4), (6.6, 10.4, 9.1, 12.1), (8.6, 8.6, 10.3, 10.4), (9.2, 6.9, 11.0, 8.6)],      # from both fuses to the shunt
@@ -534,7 +538,7 @@ def guards():
             for x0, y0, x1, y1 in table.get(name, ()):
                 a, b = FP.out((x0, y0), _tiles()[name]["size"], xy, turn), FP.out((x1, y1), _tiles()[name]["size"], xy, turn)
                 yield min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])
-    return [("F.Cu", r, False) for r in out(GUARD)] + [("F.Cu", (ux - 1.3, uy - 5.3, ux + 1.3, uy - 1.2), False) for ux, uy in FUSES] + [("F.Cu", r, True) for r in out(NECKS)] + [("B.Cu", r, False) for r in LANES] \
+    return [("F.Cu", r, False) for r in out(GUARD)] + [("F.Cu", (ux - 1.3, uy - 5.3, ux + 1.3, uy - 1.2), False) for ux, uy in FUSES] + [("F.Cu", (ux - 1.3, uy - 7.4, ux + 0.9, uy - 5.3), True) for ux, uy in FUSES] + [("F.Cu", r, True) for r in out(NECKS)] + [("B.Cu", r, False) for r in LANES] \
         + [(l, (x - SCREW, y - SCREW, x + SCREW, y + SCREW), True) for x, y in FP.HOLES for l in ("F.Cu", "B.Cu")] + [("F.Cu", FUSE, False)] \
         + PINCH + [("F.Cu", r, False) for r in SHUNTS]
 
@@ -582,3 +586,9 @@ def routes(cu, stages=None):
             cu.track(net, layer, (x0, y0), (x1, y1), w)
         for net, x, y, a, b in d[stage]["vias"]:
             cu.via(net, x, y, (a, b))
+    if stages is None:
+        laid = [s for s in todo if s not in gone]
+        thin = joints.weak([tuple(t) for s in laid for t in d[s]["tracks"]], [tuple(q[:4]) for s in laid for q in d[s]["vias"]])
+        for net, layer, p, q, w, _ in thin:
+            cu.track(net, layer, p, q[:2], w)
+        print("   %d thin joints of the router's bridged" % len(thin))

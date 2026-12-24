@@ -68,7 +68,7 @@ pads: no copper moved.
 | N13 | major | The fuse opens on a short and then conducts again, at its limit | True (its data sheet, 7.3.5.4). The monitor's limit lies under the fuse's and latches: now a check in `gen/design.py`, and the simulated fuse does the same |
 | N8 | major | The test of the 5 V rail could pass on a dead port | Rewritten: an electronic load, a probe on each side of the shunt |
 | N14 | major | The lock test could end with the port already off for another reason, and joins two live supplies | Replaced: `:PORT:LOCK:TEST? 5` raises the port's own supply until the lock opens, with nothing connected. A planted fault shows that it can fail |
-| N24 | major | One thermistor for four supplies, 37 mm from two of them | The bench step heats each supply alone and takes the lowest reading. The converters stop themselves at 175 C. A sensor each is for a rev B |
+| N24 | major | One thermistor for four supplies, 37 mm from two of them | A heat model of the board (`sim/thermal.py`, held to TI's figure for its own board) says that a supply alone at 60 W stays under 75 C, and that all the budget allows brings the hottest chip to 109 C with this thermistor at 82; its limit is now 85 C, since 65 would have tripped at the permitted load. The bench step heats each supply alone. The converters stop themselves at 175 C. A sensor each is for a rev B |
 | N26 | major | A good frame from an ADC may hold an old reading | Fixed: both chips must say the same of their readings |
 | N2 | major | The PC side's clamp is made for 5.0 V, USB gives up to 5.25 | Fixed: ST's part, 5.25 V, same pads |
 | N1 | minor | The relays' LEDs get less than the maker's 5 mA at worst | Fixed: 200 ohm, 5.4 mA at least |
@@ -81,7 +81,7 @@ pads: no copper moved.
 | N21 | minor | `PLAN.md` on the inner balls and the lights | Corrected. A light says what was commanded, and yellow says that an "off" jack still has a voltage |
 | N22 | minor | Qwiic reports success although the stop was never seen | Fixed |
 | N23 | minor | The same voltage on all sixteen inputs hides crossed ones | One wire, walked over the inputs; the others must stay at zero |
-| N25 | minor | The converters' two grounds are joined all over | Left: solid ground under all of it. The field simulation of a supply's loops looks at what reaches the analog pins |
+| N25 | minor | The converters' two grounds are joined all over | Left joined: solid ground under all of it, and each analog part has its own via into it. What TI's note is about is the gate drivers' current: their capacitor's loop came out of the field solve at 1.3 nH through a single via, so it now has four, as TI asks (SLVAER0C) |
 | N30, N31, N36 | minor | A ceiling creeps up by a step at each restart; a current rounds up; two limits for a supply that feeds a port | Fixed |
 | N32 | minor | A wrong value or a missing thermal via passes the board's checks | Fixed: `tools/check_board.py heat` and `values`, each with a planted fault |
 
@@ -130,7 +130,7 @@ The [report](2026-12-23_Claude-Opus-5.6/REPORT.md) has the 17 findings that were
 | # | Finding | Done |
 |---|---|---|
 | N1 | The pairs to hub A and hub C run side by side for 21 mm | Left: 1.5 % of the signal at most, by a field solve. The bench now reads two drives at once, one behind each hub |
-| N2 | More than one supply at 60 W for long wants a fan | Said in the README and in `docs/COMMANDS.md`; the bench step "The supplies' heat" measures it |
+| N2 | More than one supply at 60 W for long wants a fan | Not by the heat model made since (`sim/thermal.py`): hottest chip 109 C with three supplies at 60 W and the rest at its rating. The remark is gone from the README; the bench step "The supplies' heat" measures it |
 | N3 | USB at 480 Mbit/s through the whole chain is computed only | The first board |
 
 ### The circuit (2026-12-23)
@@ -165,7 +165,7 @@ Coordinates in the report are those of the board it saw (commit d2c030a).
 | 4 | Tracks under the USB-C sockets' shells | Fixed: only ground and the socket's own nets there. `tools/check_board.py shells` |
 | 5 | The 5 V converter's ground | Fixed: six vias more in and beside pad 9, two in each input capacitor's ground. On the front the chip's ground meets that of C233 and C231 (`tools/check_board.py loops`); C230's goes down through its own two vias |
 | 6 | The supplies' ground | Fixed: four vias more at pads 24 and 9 of each |
-| 7 | The supplies' thermistor | Fixed: moved between supplies 2 and 3, 12.5 mm from the chip of each; its own limit, 65 C, an estimate until the bench step "The supplies' heat" |
+| 7 | The supplies' thermistor | Fixed: moved between supplies 2 and 3, 12.5 mm from the chip of each; its own limit, first 65 C and now 85, from a heat model, until the bench step "The supplies' heat" |
 | 8 | The supplies' names beside the wrong terminal | Fixed: SUP1 to SUP4 beside each screw terminal, as the commands have it, and a line between one supply and the next |
 | 9 | Two capacitors of each supply through the back | Fixed: VCC's and BOOT2's go to their pins on the front |
 | 10 | The words about the XT60 | Fixed: "its + is marked on the front" |

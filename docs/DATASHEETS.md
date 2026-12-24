@@ -42,6 +42,7 @@ LCSC gives its PDFs to no script; JLCPCB's parts search returns a link of its ow
 |---|---|
 | **BSC014N04LS**, input MOSFETs, rev. 2.7 | **Diagram 3, the safe operating area, changed the design:** 0.51 A at 12 V for ever, 1.1 A for 10 ms. Switch-on was drawn at 5.9 A and is now 0.13 A |
 | **AON7544**, supplies' MOSFETs | 6.7 mohm typical, 8.5 at most at 4.5 V of gate; the TPS55288 drives 5.2 V. 7.5 nC at 4.5 V |
+| **TI's evaluation board for the TPS55288**, SLVUBO4B; its layout note, SLVAER0C; TI's forum, thread 1056397 | Read after the field solve, and should have been before the block was drawn. The board has 1 ohm in the gates, places for a snubber at both switching nodes and three or four vias at VCC's capacitor; ours now has a snubber at the output's node, 4.7 ohm in the upper gate and four vias. The thread has the only published waveforms of the output's node at speed: `sim/spice/ring.py` is fitted to them |
 | **GAQY212GS**, photo-relay | Closes at 2.0 mA at the most; its maker recommends 5 mA or more; ours gets 5.4. 0.6 ohm at the most |
 | **BSMD2410C-2250T**, 25 A fuse | Carries its rating for 4 hours at least; 95 % of it at 60 C; 60 s at the most at twice. Slow, 1.8 mohm |
 | **WS2812B-2020-V6** | 3.3 to 5.3 V: the 5 V rail went from 5.21 to 5.10 V. High is 0.55 VDD, 2.9 V |
@@ -49,7 +50,7 @@ LCSC gives its PDFs to no script; JLCPCB's parts search returns a link of its ow
 | **KF2EDGR-5.08** | Holes 1.6; pins 1.3 mm from the back of a 12.2 mm body. 15 A (UL 10 A) |
 | **DC-005-5A-2.0**, barrel jack | Slots 1.0 x 3.5; terminal 1 is the pin, 2 the sleeve's spring, 3 opens with a plug. A 2.0 mm pin, for 5.5 x 2.1 mm plugs |
 | **DS1095**, USB-A | Pattern as KiCad's. **1.5 A, 30 V: the ports go to 2 A when asked** |
-| **SMF20A**, **SMBJ24CA**, **SMBJ15A**, **PESD24VF1BL**, **SRV05-4**, **USBLC6-2** | Breakdown 22.2 to 24.5 V, 26.7 V, 16.7 V, 26 V; the arrays 6 V |
+| **SMF20A**, **SMBJ24CA**, **SMBJ15A**, **PESD24VF1BL**, **SRV05-4**, **USBLC6-2** | Breakdown 22.2 to 24.5 V, 26.7 V, 16.7 V, 26 V; the arrays 6 V. USBLC6-2 is ST's own (C7519): it works up to 5.25 V, as USB gives; the copy chosen first stopped at 5.0 |
 | **2N7002**, **BAT54C**, **SS34**, **BZT52C12**, **74HC4067** | Common parts, inside their ratings |
 
 ## Pictures only

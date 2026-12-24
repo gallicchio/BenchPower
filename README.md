@@ -33,8 +33,8 @@ computed or from a data sheet, and the firmware has run on a simulated board onl
 | Contacts | 60 V, 0.8 A, floating | |
 | Isolation | one ADuM3165 across a gap of 5 mm; **we claim 60 V until it is tested** | |
 | Input | 12 V, 20 A, XT60 | |
-| Size | 200 x 150 mm, six layers, 1056 parts, all on the top | |
-| Cost | about $1,020 for 5 boards with 2 assembled by JLCPCB, landed (estimate) | |
+| Size | 200 x 150 mm, six layers, 1080 parts, all on the top | |
+| Cost | about $1,035 for 5 boards with 2 assembled by JLCPCB, landed (estimate) | |
 
 It is one of two boards of a "self-driving bench"; the other is [BenchRF](https://github.com/gallicchio/BenchRF), an RF switch matrix.
 

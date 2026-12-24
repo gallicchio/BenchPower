@@ -13,13 +13,6 @@
   "mpn": "0402CG101J500NT",
   "says": "100pF 50V C0G ±5% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
  },
- "C 10n 0402": {
-  "lcsc": "C15195",
-  "library": "Basic",
-  "maker": "Samsung Electro-Mechanics",
-  "mpn": "CL05B103KB5NNNC",
-  "says": "10nF 50V X7R ±10% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
- },
  "C 10u 0603": {
   "lcsc": "C19702",
   "library": "Basic",
@@ -223,6 +216,13 @@
   "mpn": "0402WGF270JTCE",
   "says": "-55℃~+155℃ 27Ω 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surface M"
  },
+ "R 2R2 1206": {
+  "lcsc": "C2907376",
+  "library": "Extended",
+  "maker": "FOJAN",
+  "mpn": "FRC1206F2R20TS",
+  "says": "-55℃~+155℃ 2.2Ω 200V 250mW Thick Film Resistor ±1% ±100ppm/℃ 1206 Chip Resistor - Surface "
+ },
  "R 2k2 0805": {
   "lcsc": "C317266",
   "library": "Extended",
@@ -292,6 +292,13 @@
   "maker": "UNI-ROYAL(Uniroyal Elec)",
   "mpn": "0402WGF4992TCE",
   "says": "-55℃~+155℃ 49.9kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 Chip Resistor - Surfac"
+ },
+ "R 4R7 0402": {
+  "lcsc": "C54102264",
+  "library": "Extended",
+  "maker": "FOJAN",
+  "mpn": "FRQ0402F4R70TS",
+  "says": "-55℃~+155℃ 4.7Ω 50V 62.5mW Thick Film Resistor ±1% ±400ppm/℃ 0402 Chip Resistor - Surface "
  },
  "R 4k7 0402": {
   "lcsc": "C25900",

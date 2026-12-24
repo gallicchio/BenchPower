@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "gen"), os.path.join(ROOT, "gen", "place")]
 # What one process does, in the order of the report: each loads the board (4 s) and they run side by side, which is three times as fast as one after another.
-GROUPS = ["barrier", "pairs,bypass", "power", "loops,sense,edge", "regulators,screws,shells,heat,values", "fills"]
+GROUPS = ["barrier", "pairs,bypass", "power", "loops,sense,edge", "regulators,screws,shells,heat,values,nets,necks", "fills"]
 if "--inside" not in sys.argv:
     import subprocess, kienv
     runs = [subprocess.Popen(kienv.python() + [os.path.abspath(__file__), "--inside", g] + sys.argv[1:], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE) for g in GROUPS]
@@ -505,8 +505,41 @@ def values(board):
     return out, "%d parts" % len(parts)
 
 
+def necks(board):
+    """Where two tracks meet there is copper of 0.09 mm at the least, not two round ends that only touch (gen/joints.py)."""
+    import joints
+    tracks, vias, pads = [], [], []
+    for t in board.GetTracks():
+        if t.GetClass() == "PCB_VIA":
+            vias.append((t.GetNetname(), *B(t.GetPosition()), pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu))))
+        else:
+            tracks.append((t.GetNetname(), board.GetLayerName(t.GetLayer()), *B(t.GetStart()), *B(t.GetEnd()), pcbnew.ToMM(t.GetWidth())))
+    for f in board.GetFootprints():
+        for p in f.Pads():
+            b = p.GetBoundingBox()
+            for l in ("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"):
+                if p.IsOnLayer(board.GetLayerID(l)):
+                    pads.append((p.GetNetname(), l, *B(pcbnew.VECTOR2I(b.GetLeft(), b.GetTop())), *B(pcbnew.VECTOR2I(b.GetRight(), b.GetBottom()))))
+    return ["%s on %s at (%.2f, %.2f): %.3f mm" % (n, l, *p, b) for n, l, p, _, _, b in joints.weak(tracks, vias, pads, 0.09)], "%d tracks" % len(tracks)
+
+
+def nets(board):
+    """Every pad is on the net that the circuit's model gives it. (The schematic is compared with the model when it is drawn; here the board is.)"""
+    import blocks, model
+    parts, out, n = blocks.build(model.Circuit("x")).parts, [], 0
+    for f in board.GetFootprints():
+        inst = parts.get(f.GetReference())
+        for p in f.Pads() if inst else ():
+            want = inst.net.get(p.GetNumber())
+            if p.GetNumber() in inst.net:
+                n += 1
+                if p.GetNetname() != want and not (want is None and p.GetNetname().startswith("unconnected-")):
+                    out.append("%s.%s is on %s, the circuit has it on %s" % (f.GetReference(), p.GetNumber(), p.GetNetname() or "no net", want))
+    return out, "%d pads" % n
+
+
 CHECKS = [("barrier", barrier), ("pairs", pairs), ("bypass", bypass), ("power", power), ("loops", loops), ("sense", sense), ("edge", edge),
-          ("regulators", regulators), ("screws", screws), ("shells", shells), ("heat", heat), ("values", values), ("fills", fills)]          # fills alone: it fills the pours anew
+          ("regulators", regulators), ("screws", screws), ("shells", shells), ("heat", heat), ("values", values), ("nets", nets), ("necks", necks), ("fills", fills)]          # fills alone: it fills the pours anew
 assert ",".join(GROUPS).split(",") == [n for n, _ in CHECKS]
 
 
@@ -530,9 +563,11 @@ def plant(board):
     board.FindFootprintByReference("R2603").SetValue("10m")                                 # half the shunt: twice the trip current
     p = board.FindFootprintByReference("U3100").FindPadByNumber("24")
     board.Delete(next(t for t in board.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND" and p.GetEffectiveShape(pcbnew.F_Cu).Collide(t.GetPosition(), 0)))
+    board.FindFootprintByReference("L3200").FindPadByNumber("1").SetNet(info.GetNetItem("S2_HG"))      # the coil on the gate's wire: a label on a crossing did that once
     v = pcbnew.PCB_VIA(board); v.SetPosition(board.FindFootprintByReference("U201").FindPadByNumber("8").GetPosition())     # into the 12 V plane at the pin
     v.SetWidth(mm(0.45)); v.SetDrill(mm(0.25)); v.SetNet(info.GetNetItem("12V")); board.Add(v)
     track("GND", (0.1, 70), (0.1, 72), pcbnew.B_Cu)
+    track("GND", (170, 70), (171, 70), pcbnew.In2_Cu, 0.15); track("GND", (171.1, 70.1), (172, 70.1), pcbnew.In2_Cu, 0.15)      # two ends that only touch
     for z in list(board.Zones()):
         if z.GetNetname() == "LX_M" and not z.GetIsRuleArea():
             board.Delete(z)

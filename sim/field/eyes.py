@@ -2,7 +2,8 @@
 """eyes.py - what the links do to 480 Mbit/s: the field solver's S-parameters (usb.py) chained with the chips' and the switch's own parts, driven with bits, against
 USB 2.0's template 1 (section 7.1.2.2: a hub's plug, 300 mV open from 35 to 65 % of a bit, no more than 525 mV after an edge).
 
-    ~/.local/micromamba/envs/em/bin/python sim/field/eyes.py [--plot]
+    python3 sim/field/eyes.py [--plot]                 reads links.json, so it needs no field solver
+    python3 sim/field/eyes.py --keep                   first takes the solver's results (build/field/raw) into links.json
 
 A driver is 17.78 mA into its own 45 ohm and the far end's 45 (7.1.1.3); its edges 500 ps from 10 to 90 %, the fastest the standard lets it be. Each end has a chip's 5 pF
 (estimate; 7.1.6.1 lets a high-speed device have 10). The switch, TS5USBC402: 5.6 ohm, 9 at the most, and 4.5 pF when it is on (its table), half at each side."""
@@ -17,6 +18,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "..", "..", "build", "field", "raw")
 UI = 1 / 480e6
 F = np.arange(0, 6.0001e9, 10e6)
+
+
+KEPT = json.load(open(os.path.join(HERE, "links.json"))) if os.path.exists(os.path.join(HERE, "links.json")) else {}
+NAMES = ["PC", "H0_UP", "HA_UP", "HC_UP", "HS_UP", "J1", "J5"] + ["HD%d" % k for k in range(1, 9)]
+
+
+def keep():
+    """The odd mode of every solved link, and what of it comes out as common mode, from 20 MHz to 3 GHz."""
+    for name in NAMES:
+        p = glob.glob(os.path.join(RAW, name + "_a_*.npz"))
+        if len(p) != 1:
+            print("%s: %d results in build/field/raw (usb.py solve %s)" % (name, len(p), name))
+            continue
+        d = np.load(p[0], allow_pickle=True)
+        f, inc = d["f"], (d["inc1"] - d["inc2"]) / 2
+        ok = f > 1.9e7
+        s = {"s11": (d["ref1"] - d["ref2"]) / 2, "s21": (d["ref3"] - d["ref4"]) / 2, "c21": (d["ref3"] + d["ref4"]) / 2}
+        KEPT[name] = dict(MHz=[round(x / 1e6, 1) for x in f[ok]], tail_db=json.loads(str(d["info"]))["tail_db"], **{k: [[round(float(x.real), 4), round(float(x.imag), 4)] for x in (v[ok] / inc[ok])] for k, v in s.items()})
+    with open(os.path.join(HERE, "links.json"), "w") as f:
+        f.write("{\n" + ",\n".join('"%s": %s' % (k, json.dumps(KEPT[k])) for k in NAMES if k in KEPT) + "\n}\n")
 
 
 def shunt(y):
@@ -35,15 +56,9 @@ def cap(pf):
 def link(name):
     """The odd mode of a solved link as a chain matrix, referred to 100 ohm between the lines. One end was driven: the other direction is the same by reciprocity, and
     what comes back at the other end follows from losslessness, scaled to the losses there are. Beyond the solver's 3 GHz the last value and the slope of the phase go on."""
-    p = glob.glob(os.path.join(RAW, name + "_a_*.npz"))
-    if len(p) != 1:
-        raise SystemExit("%s: %d results in build/field/raw (usb.py solve %s)" % (name, len(p), name))
-    d = np.load(p[0], allow_pickle=True)
-    f, inc = d["f"], (d["inc1"] - d["inc2"]) / 2
-    with np.errstate(all="ignore"):
-        s11, s21, c21 = (d["ref1"] - d["ref2"]) / 2 / inc, (d["ref3"] - d["ref4"]) / 2 / inc, (d["ref3"] + d["ref4"]) / 2 / inc
-    ok = np.isfinite(s11) & (f > 2e7)
-    f, s11, s21, c21 = f[ok], s11[ok], s21[ok], c21[ok]
+    d = KEPT[name]
+    f = np.array(d["MHz"]) * 1e6
+    s11, s21, c21 = (np.array(d[k])[:, 0] + 1j * np.array(d[k])[:, 1] for k in ("s11", "s21", "c21"))
     a, ph = np.abs(s21), np.unwrap(np.angle(s21))
     slope = np.sum(ph * f) / np.sum(f * f)                              # at no frequency no phase
     turns = round((ph[0] - slope * f[0]) / (2 * np.pi))
@@ -129,9 +144,9 @@ def tdr(m, rl=90.0, rise=400e-12):
     return z.min(), z.max(), float(np.sum((z < 70) | (z > 110)) * 5e-12)
 
 
-def main():
-    have = {n: link(n) for n in ["PC", "H0_UP", "HA_UP", "HC_UP", "HS_UP", "J1", "J5"] + ["HD%d" % k for k in range(1, 9)] if glob.glob(os.path.join(RAW, n + "_a_*.npz"))}
-    chip, bad, rows = cap(5), 0, {}
+def main(plot=False, pf=5.0):
+    have = {n: link(n) for n in NAMES if n in KEPT}
+    chip, bad, rows = cap(pf), 0, {}
     for ron, what in ((5.6, "usual"), (9.0, "most")):
         sw = chain(cap(2.25), series(2 * ron), cap(2.25))
         paths = {}
@@ -155,7 +170,7 @@ def main():
           ", ".join("%s %.0f to %.0f" % (n, *tdr(v[0])[:2]) for n, v in have.items()))
     bad += any(tdr(v[0])[2] > 1.4e-9 for v in have.values())
     print("Between D+ and D-, from what arrives as common mode: " + ", ".join("%s %.0f ps" % (n, v[2] * 1e12) for n, v in have.items()) + " (100 for the cable)")
-    if "--plot" in sys.argv:
+    if plot:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
@@ -177,4 +192,6 @@ def re_worst(n):
 
 
 if __name__ == "__main__":
-    sys.exit(main() > 0)
+    if "--keep" in sys.argv:
+        keep()
+    sys.exit(int(main("--plot" in sys.argv) > 0))
