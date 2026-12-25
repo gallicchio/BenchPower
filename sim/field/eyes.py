@@ -178,6 +178,8 @@ def main(plot=False, iso=19.0, hubs=(5.0, 10.0)):
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         pick = [n for n in rows if re_worst(n)]
+        ROOT = os.path.dirname(os.path.dirname(HERE)); os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+        np.savez_compressed(os.path.join(ROOT, "build", "eyes.npz"), **{n: np.array(rows[n]["wave"], np.float32) for n in rows}, plug=np.array(PLUG[:2], dtype=object), chip=np.array(CHIP[:2], dtype=object))      # for tools/readme_figures.py
         fig, ax = plt.subplots(1, len(pick), figsize=(4 * len(pick), 3), squeeze=False)
         for a, n in zip(ax[0], pick):
             w, (at, high) = rows[n]["wave"], (PLUG if "plug" in n or "USB" in n else CHIP)[:2]

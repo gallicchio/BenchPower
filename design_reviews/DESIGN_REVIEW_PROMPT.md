@@ -82,7 +82,7 @@ solvers are not there. **Install nothing.** Say what you could not check and wit
 | `python3 firmware/build.py --emu` | the compiled firmware on an emulated chip and board (`firmware/emu/`) | 5 min |
 | `python3 -m pytest -q sim/test_sim.py` | SPICE and heat, each with a fault planted | 2 min |
 | `python3 build.py --only release` | `mfg/release/`: gerbers, parts list, placements, the checks, the cost. Not in git: make it to review it | 5 min |
-| `python3 tools/readme_figures.py` | `docs/images/`, the schematic's PDF | 40 s |
+| `python3 tools/readme_figures.py` | `docs/images/`, the schematic's PDF; needs Blender and FreeCAD | 8 min |
 | `python3 tools/plot_board.py ...`, `python3 tools/silk_marks.py` | pictures of the copper by layer; which parts have no mark for pin 1 | 1 min |
 | `python3 tools/route.py` | `gen/routes.json`, from nothing. Needs the router (`tools/ROUTER.md`) | 30 min |
 

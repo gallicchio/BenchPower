@@ -269,7 +269,7 @@ def main(only="", limits=None, plot=False):
         bad += over
         print("%-52s %4.1f W, board %3.0f to %3.0f C%s%s%s" % (name, sum(w.values()), T[0][P.inside].min(), T[0][P.inside].max(), says, t5, "   <- hotter than 150 and nothing stops it" if over else "   <- the firmware stops what it has allowed" if trips else ""))
         if name == "1 to 3, and 5 V at 8 A":
-            keep = T
+            keep = T, die
         if name.startswith("only"):
             print("%52s   the limit of %.0f C at TH500 comes when the chip is at %.0f C" % ("", LIMIT_5V, room + (die["U210"] - room) * (LIMIT_5V - room) / (five - room)))
         if len(on) == 1 and times == 1:
@@ -279,7 +279,10 @@ def main(only="", limits=None, plot=False):
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         f, a = plt.subplots(figsize=(8, 5.6))
-        im = a.imshow(np.where(P.inside, keep[0], np.nan), extent=(0, 200, 150, 0), cmap="inferno")
+        top = np.where(P.inside, keep[0][0], np.nan)
+        os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+        np.savez_compressed(os.path.join(ROOT, "build", "heat.npz"), top=top.astype(np.float32), chips=np.array(sorted(keep[1])), junction=np.array([keep[1][k] for k in sorted(keep[1])]))      # for tools/readme_figures.py
+        im = a.imshow(top, extent=(0, 200, 150, 0), cmap="inferno")
         f.colorbar(im, label="C on the top, room 25 C", shrink=0.8)
         a.set_title("Supplies 1 to 3 at 60 W and the 5 V rail at 8 A, still air", fontsize=9)
         f.tight_layout(), f.savefig(os.path.join(HERE, "thermal.png"), dpi=100)

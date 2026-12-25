@@ -3,16 +3,18 @@ import os
 import re
 import sys
 
+import pytest
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from simboard import Board                                              # noqa: E402
 
 
-def examples():
+def examples(doc=os.path.join("docs", "COMMANDS.md")):
     """[(section, command, 'reply' or 'error' or '', what, line number)]"""
     out, section, inside = [], "", False
-    for n, line in enumerate(open(os.path.join(ROOT, "docs", "COMMANDS.md"), encoding="utf-8"), 1):
+    for n, line in enumerate(open(os.path.join(ROOT, doc), encoding="utf-8"), 1):
         line = line.rstrip("\n")
         if line.startswith("## "):
             section = line[3:]
@@ -42,14 +44,15 @@ def like(what, got):
     return len(a) == len(b) and all(x == y or (re.fullmatch(r"-?\d+\.\d", x) and re.fullmatch(r"-?\d+\.\d", y) and abs(float(x) - float(y)) < 0.11) for x, y in zip(a, b))
 
 
-def test_every_example():
+@pytest.mark.parametrize("doc, least", [(os.path.join("docs", "COMMANDS.md"), 100), ("README.md", 9)])
+def test_every_example(doc, least):
     done, last = 0, None
     with Board() as b:
-        for section, cmd, kind, what, n in examples():
+        for section, cmd, kind, what, n in examples(doc):
             if section != last:
                 b.do("*RST")
                 last = section
-            where = "COMMANDS.md line %d: %s" % (n, cmd)
+            where = "%s line %d: %s" % (doc, n, cmd)
             if kind == "error":
                 assert b.fails(cmd) == int(what), where
             elif kind == "reply":
@@ -61,7 +64,7 @@ def test_every_example():
                 assert "?" not in cmd, where + ": a query without its reply"
                 b.do(cmd)
             done += 1
-        assert done >= 100 and not b.breaches()
+        assert done >= least and not b.breaches()
 
 
 def test_described_is_accepted_and_accepted_is_described():

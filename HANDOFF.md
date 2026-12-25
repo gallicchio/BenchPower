@@ -170,6 +170,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **JLCPCB places the zero of its own drawing, not ours.** The upload file is moved to it (`zero_of()` in `mfg/footprint_check.py`), and `simulate()` in `mfg/release_checks.py` judges the finished file without
   knowing how it was made. The release of 2026-12-24 15:24 had eight transistors 0.68 mm off, because the check allowed for what it had been told. Never give a check the maker's excuses.
 - **A copper solve wants two grids** (`sim/pi/dc.py`): a coarse one joins copper across a gap and hides a via.
+- **The README's pictures are made on a copy of the board** (`tools/render_3d.py`), because the order was checked with the files as they are. The better connector bodies are in `tools/render3d/bodies.py`; `gen/models3d.py`
+  still writes the plain boxes into `hardware/lib/`.
 - **The simulator's wiring comes from the schematic's netlist, the firmware's tables from `gen/pins.py`.** They were one source at first, and three planted faults went unseen.
 
 ### Outside this repository
@@ -177,4 +179,6 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **The driver** is in `~/mudd/lab-instrument-control/bench/`, on GitHub since 2026-12-24 (f80cdff). It is listed in that repository's `README.md` and `AGENTS.md`.
 - **`bringup/jacks.json` tells the bench's route layer what each jack gives and stands** (`gen/jacks.py`, at every build). The layer, in the same folder as the driver, still reads
   `benchpower.jacks.json`, which another session typed by hand; the generated file is meant to replace it. A USB-C port's figure there holds only while the port is fed from the 5 V rail.
+- **`~/pcbs/CONSIGNMENT.md` lists what each board needs sent to JLCPCB.** This one needs nothing (2026-12-24); `python3 tools/consign_check.py` asks JLCPCB again. When the board is ordered, take its section out.
+- **For Jason to buy, and not on the order:** the plugs for the supplies' screw terminals, Kefa KF2EDGK-5.08-2P-AA (LCSC C440880), four a board.
 - **Nothing was switched on the bench,** and the mains strip has not been spoken to.

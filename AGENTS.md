@@ -30,6 +30,8 @@ that touches the design, and read `git diff` afterwards.
   - `gen/floorplan.py`: where the blocks go. `gen/place/tiles.py`: the rules of a repeated
     block; `gen/place/solve.py` solves them into `tiles.json`.
   - `gen/copper.py`: planes, pours, current paths, USB pairs' starts. `gen/silk.py`: text.
+  - `tools/readme_figures.py`: every figure of `README.md`; `tools/render_3d.py` its 3D pictures (Blender and FreeCAD, on a copy of the board). No step of `build.py`:
+    run it when the board has changed, and look at each picture. `README.md`'s numbers come from the files it names: change them there too.
   - `gen/jacks.py`: `bringup/jacks.json`, what each jack gives and stands, for the bench's route layer (`bench/bench_jacks.py` in lab-instrument-control).
   - `mfg/order_form.py`: what to select at JLCPCB, in the form's order, and the two remarks. The release stops unless `tools/check_order_notes.py` passes it. That file is a copy of
     ai-pcb-design's `tools/order_form/`: when JLCPCB changes the form, change it there first.

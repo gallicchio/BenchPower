@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 590" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif"><style>.t{font-size:19px;font-weight:600;text-anchor:middle;fill:#191919}.s{font-size:15px;text-anchor:middle;fill:#5c5c5c}.n{font-size:15px}</style><defs><marker id="a257de0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#257de0"/></marker><marker id="af47230" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f47230"/></marker><marker id="a00b894" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#00b894"/></marker><marker id="a6a4ce2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6a4ce2"/></marker></defs><rect width="1200" height="590" rx="14" fill="#fff"/>
+<polyline points="184,72 233,72" fill="none" stroke="#6a4ce2" stroke-width="2.5" marker-end="url(#a6a4ce2)" marker-start="url(#a6a4ce2)"/>
+<polyline points="422,72 471,72" fill="none" stroke="#257de0" stroke-width="2.5" marker-end="url(#a257de0)" marker-start="url(#a257de0)"/>
+<polyline points="688,72 787,72" fill="none" stroke="#257de0" stroke-width="2.5" marker-end="url(#a257de0)" marker-start="url(#a257de0)"/>
+<polyline points="644,110 644,180 787,180" fill="none" stroke="#257de0" stroke-width="2.5" marker-end="url(#a257de0)" marker-start="url(#a257de0)"/>
+<polyline points="534,110 534,247" fill="none" stroke="#257de0" stroke-width="2.5" marker-end="url(#a257de0)" marker-start="url(#a257de0)"/>
+<polyline points="688,288 787,288" fill="none" stroke="#00b894" stroke-width="2.5" marker-end="url(#a00b894)" marker-start="url(#a00b894)"/>
+<polyline points="184,518 233,518" fill="none" stroke="#f47230" stroke-width="2.5" marker-end="url(#af47230)"/>
+<polyline points="422,518 787,518" fill="none" stroke="#f47230" stroke-width="2.5" marker-end="url(#af47230)"/>
+<polyline points="534,518 534,437" fill="none" stroke="#f47230" stroke-width="2.5" marker-end="url(#af47230)"/>
+<polyline points="745,518 745,410 787,410" fill="none" stroke="#f47230" stroke-width="2.5" marker-end="url(#af47230)"/>
+<polyline points="688,396 712,396 712,92 787,92" fill="none" stroke="#f47230" stroke-width="2.5" marker-end="url(#af47230)"/>
+<polyline points="1162,396 1184,396 1184,72 1165,72" fill="none" stroke="#f47230" stroke-width="2.5" marker-end="url(#af47230)"/>
+<polyline points="766,288 766,52 787,52" fill="none" stroke="#00b894" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#a00b894)"/>
+<polyline points="766,288 766,382 787,382" fill="none" stroke="#00b894" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#a00b894)"/>
+<polyline points="766,382 766,498 787,498" fill="none" stroke="#00b894" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#a00b894)"/>
+<path d="M 329 12 V 134 H 12" fill="none" stroke="#c2334d" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="14" y="160" class="n" fill="#c2334d">Galvanic isolation: the PC's ground</text><text x="14" y="180" class="n" fill="#c2334d">is not joined to the bench's</text>
+<rect x="24" y="34" width="160" height="76" rx="9" fill="#fff" stroke="#6a4ce2" stroke-width="2.5"/>
+<text x="104" y="66" class="t">Bench PC</text>
+<text x="104" y="89" class="s">one USB cable</text>
+<rect x="236" y="34" width="186" height="76" rx="9" fill="#fff" stroke="#6a4ce2" stroke-width="2.5"/>
+<text x="329" y="66" class="t">USB isolator</text>
+<text x="329" y="89" class="s">480 Mbit/s</text>
+<rect x="474" y="34" width="214" height="76" rx="9" fill="#fff" stroke="#257de0" stroke-width="2.5"/>
+<text x="581" y="66" class="t">Four USB hubs</text>
+<text x="581" y="89" class="s">480 Mbit/s</text>
+<rect x="474" y="250" width="214" height="76" rx="9" fill="#fff" stroke="#00b894" stroke-width="2.5"/>
+<text x="581" y="282" class="t">Controller</text>
+<text x="581" y="305" class="s">RP2354A, text commands</text>
+<rect x="474" y="358" width="214" height="76" rx="9" fill="#fff" stroke="#f47230" stroke-width="2.5"/>
+<text x="581" y="390" class="t">5 V converter</text>
+<text x="581" y="413" class="s">8 A for the ports</text>
+<rect x="24" y="480" width="160" height="76" rx="9" fill="#fff" stroke="#f47230" stroke-width="2.5"/>
+<text x="104" y="512" class="t">12 V supply</text>
+<text x="104" y="535" class="s">up to 20 A</text>
+<rect x="236" y="480" width="186" height="76" rx="9" fill="#fff" stroke="#f47230" stroke-width="2.5"/>
+<text x="329" y="512" class="t">Input guard</text>
+<text x="329" y="535" class="s">fuse, diode, cut-off</text>
+<rect x="790" y="34" width="372" height="76" rx="9" fill="#fff" stroke="#257de0" stroke-width="2.5"/>
+<text x="976" y="66" class="t">8 USB ports</text>
+<text x="976" y="89" class="s">each: fuse, meter, data switch</text>
+<rect x="790" y="142" width="372" height="76" rx="9" fill="#fff" stroke="#257de0" stroke-width="2.5"/>
+<text x="976" y="174" class="t">2 debug probes</text>
+<text x="976" y="197" class="s">SWD and UART each</text>
+<rect x="790" y="250" width="372" height="76" rx="9" fill="#fff" stroke="#00b894" stroke-width="2.5"/>
+<text x="976" y="282" class="t">16 voltage inputs, 8 contacts, 2 Qwiic</text>
+<text x="976" y="305" class="s">to read a board and press its buttons</text>
+<rect x="790" y="358" width="372" height="76" rx="9" fill="#fff" stroke="#f47230" stroke-width="2.5"/>
+<text x="976" y="390" class="t">4 programmable supplies</text>
+<text x="976" y="413" class="s">0.8 to 20 V, 5 A, 60 W each; also feed USB 5 to 8</text>
+<rect x="790" y="480" width="372" height="76" rx="9" fill="#fff" stroke="#f47230" stroke-width="2.5"/>
+<text x="976" y="512" class="t">8 switched outputs, 12 V</text>
+<text x="976" y="535" class="s">3 A each: fuse and meter</text>
+<text x="230" y="293" class="n" fill="#5c5c5c">dotted: on, off, limits, readings</text>
+</svg>

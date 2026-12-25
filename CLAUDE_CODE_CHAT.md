@@ -591,3 +591,41 @@ the wire is noticed for the right reason, and the sweep begins with six good boa
 were not touched. All of this is simulation: nothing has been measured yet.
 
 Commits: 680e031 (firmware, copper), af8bb0b (order files' program), and the one with this text; in ai-pcb-design 1542fc5, bc1cbed and e2c77cf. None is pushed.
+
+## Prompt 22 (2026-12-24, 23:03)
+
+> This needs a better README.md with a proper rendering.
+
+## Response 22 2026-12-24 23:03 - 23:42 Claude Opus 5.6
+
+The README is new, with proper renders. Nothing in `hardware/` or in the order files was touched for it, so what was checked is still what gets ordered.
+
+**The renders** are made in Blender from the KiCad files (`tools/render_3d.py`). The old ones were KiCad's own, muddy in colour, with yellow, green and grey boxes for connectors, and the top view cut the XT60 off.
+
+- **The board's surface** is KiCad's own plot of copper, solder mask, solder and print. Drawn as solids, the copper alone was 171 MB and two minutes; as pictures it takes nine seconds.
+- **The USB sockets** are KiCad's models of sockets with the same outline to 0.03 mm.
+- **The XT60, the green terminals, the barrel jacks, the lights and nine chips have no model in KiCad,** so I built them from their data sheets' drawings. The README says so.
+
+**The README now has** the picture first, why the board exists, a top view with every connector named, a block diagram, a table of designed, simulated (with the script) and measured (empty until the first board is on the bench), a closer look with captions,
+how it was checked, credit and contact. Its example commands run as a test with the firmware's others; two planted mistakes in them were caught.
+
+- **Two figures are computed again from the board as it is:** where the heat goes (110 °C at the hottest) and the USB signal against the standard's limits.
+- **Corrected:** the cost, about $990 for 5 boards with 2 assembled, where the README still said $1,035. The first draft said that every output has an electronic fuse; the four supplies have none, and the text now says what protects them.
+- **Your e-mail address is on the last line,** as in BenchRF's and DroneChirp's READMEs. It becomes public with the first push.
+
+I looked at the page as GitHub lays it out, light and dark, on this computer only. Nothing is pushed.
+
+## Prompt 23 (2026-12-24, 23:18)
+
+> Add everything you know that we need to consign in ~/pcbs/CONSIGNMENT.md with a reference to your project and a way for an agent to verify that this part is, in fact, still needed in your project if ~/pcbs/CONSIGNMENT.md gets stale.
+
+## Response 23 2026-12-24 23:18 - 23:28 Claude Opus 5.6
+
+**BenchPower needs nothing consigned.** I asked JLCPCB at 23:25 for each of the 109 parts: all are in its library, with enough free for two boards and their spares. My section in `~/pcbs/CONSIGNMENT.md` says that, and names the two parts nearest to running out:
+
+- **INA226AIDGST,** the power monitor: 44 needed, 210 free.
+- **TS5USBC402,** the USB data switch: 16 needed, 117 free.
+
+**To check it later:** `python3 ~/pcbs/BenchPower/tools/consign_check.py`. It reads the board as it is then, asks JLCPCB, and ends with "nothing to consign" or the list, in about 20 seconds. With `--check` and a part's code it answers for that part. Asked for 1000 boards it does report parts short.
+
+**One thing for you to buy, which is on no order:** the plugs with the screws for the four supply terminals, Kefa KF2EDGK-5.08-2P-AA (LCSC C440880), four a board. The board carries only the half they plug into.
