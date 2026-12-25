@@ -513,3 +513,19 @@ firmware's simulator, 15 of them on a stand-in, and each of six planted faults i
 `git -C ~/mudd/lab-instrument-control push`. Until then GitHub has the version with the two faults. The tests passed again on the files just before the commit: 18 on the firmware's simulator, 15 of them on a stand-in.
 
 **15:58: it is on GitHub.** The big-plans session's push, which Jason had approved there, took f80cdff along (main is at b99617a). Nothing is left to push there.
+
+
+## Prompt 20 (2026-12-24, 16:02, from the RabbitEars session, for Jason)
+
+> Jason asked me to tell you to fix your mfg files now that the order-form format is settled: they went through JLCPCB's form with notes in this format, and every line matched.
+> Your notes pass. What is left: your tools/check_order_notes.py is an older copy. Please copy it again from ~/pcbs/ai-pcb-design/tools/order_form/ (commit ef6a2d2) and pass it the names of the files in your Gerber zip: check(text, names). It now also fails when Impedance Control is +-10% and the zip has no impedance table.
+> If Jason has an order of yours open, tell them before you remake the release folder, so that no file changes during an upload.
+
+## Response 20 2026-12-24 16:02 - 16:06 Claude Opus 5.6
+
+**The order files of 15:24 are still the ones to upload: not one of them has changed.** They pass the newer check as they are, because the Gerber zip has had its impedance table since then.
+
+**The release now also stops if that table is missing.** `tools/check_order_notes.py` is the shared file of ef6a2d2, and it gets the names in the zip. Two faults are planted at every release, a remark that is too long and a zip
+without the table; if the check misses either, the release stops too.
+
+**The whole release was made once more in a scratch folder, not in `mfg/release/`,** in case an upload was under way. Parts list, placements, notes and cost came out byte for byte the same, and the Gerber zip and the drawing the same but for dates.

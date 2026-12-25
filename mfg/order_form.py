@@ -85,7 +85,7 @@ def form(b):
 
 
 def rows(b):
-    out = ["1. Upload %s_gerbers.zip with Add gerber file (%d files in it)." % (b["tag"], b["files"]), "2. Set the form from top to bottom. A line marked >> is not the form's default.", ""]
+    out = ["1. Upload %s_gerbers.zip with Add gerber file (%d files in it)." % (b["tag"], len(b["zip"])), "2. Set the form from top to bottom. A line marked >> is not the form's default.", ""]
     for section, fields in form(b):
         out.append("  " + section)
         for field, value, default, why in fields:
@@ -99,14 +99,16 @@ def rows(b):
     return out
 
 
-def check(text):
-    """The faults of the finished notes against the form; and whether the check can still see one: its own planted faults, and a remark of ours made too long."""
+def check(text, zipped):
+    """The faults of the finished notes against the form, and of the Gerber zip (zipped: the names in it), which must hold the impedance table that +-10% asks for.
+    And whether the check can still see one: its own planted faults, a remark of ours made too long, and our zip without its table."""
     said = io.StringIO()
     with contextlib.redirect_stdout(said):
         wrong = CON.self_test()
-    bad, notes = CON.check(text)
+    bad, notes = CON.check(text, zipped)
     long = text.replace('stay open."', 'stay open.%s"' % (" x" * CON.LIMIT))
-    if wrong or long == text or len(CON.check(long)[0]) != len(bad) + 1:
+    bare = [z for z in zipped if "imped" not in z.lower()]
+    if wrong or long == text or len(CON.check(long, zipped)[0]) != len(bad) + 1 or len(CON.check(text, bare)[0]) != len(bad) + (bare != zipped):
         bad = bad + ["tools/check_order_notes.py does not see its planted faults"]
     return ["order notes: " + x for x in bad + notes]                   # a note is a row left out: this board's notes have every row
 

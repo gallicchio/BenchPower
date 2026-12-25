@@ -47,7 +47,7 @@ def gerbers():
 
 
 def pack(g, texts):
-    """The zip: what gerbers() wrote, and these texts. -> how many files"""
+    """The zip: what gerbers() wrote, and these texts. -> the names in it"""
     for f, t in texts.items():
         open(os.path.join(g, f), "w").write(t)
     names = sorted(os.listdir(g))
@@ -55,7 +55,7 @@ def pack(g, texts):
         for f in names:
             i = zipfile.ZipInfo(f, (2026, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(i, open(os.path.join(g, f), "rb").read())
-    return len(names)
+    return names
 
 
 def job_file(d):
@@ -184,7 +184,7 @@ def notes(b, short, total, goods, unchecked, moved):
               sum(n for rs in b["holed"].values() for _, n in rs))]
     text = "\n".join(N) + "\n"
     open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write(text)
-    return order_form.check(text)
+    return order_form.check(text, b["zip"])
 
 
 VIAS, HOLED = [], {}
@@ -277,7 +277,7 @@ def main():
     b = order(B, rows, boards, assembled, placed, over)
     table, bad = order_form.impedance(b, copper)
     fail += bad
-    b["files"] = pack(plots, {"IMPEDANCE_TABLE.txt": table, "ASSEMBLY_NOTES.txt": order_form.assembly(b)})
+    b["zip"] = pack(plots, {"IMPEDANCE_TABLE.txt": table, "ASSEMBLY_NOTES.txt": order_form.assembly(b)})
     fail += notes(b, short, total, goods, unchecked, moved)
     FC._cache_save(); jlc_api.flush()
     print("release: %d parts, %d codes (%d Extended), %d placements, %d parts land on their pads, %d moved, %d kinds to look at; $%.0f of goods, $%.0f delivered" % (len(fitted), len(rows), ext, len(placed), len(hit), len(moved), len(unchecked), goods, total))
