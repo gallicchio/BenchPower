@@ -102,9 +102,9 @@ print('JSON' + json.dumps(out))""", BI.PCB], capture_output=True, text=True)
 
 
 # JLCPCB's fees as read off the ECP5-2ADC-2DAC board's cart (2026-10-09: 5 boards of 158 x 119 mm, six layers, JLC06161H-7628, ENIG, 2 assembled, the
-# same service as here); a line that grows with the board is scaled by area. The guide (ai-pcb-design, manufacturing) has the cart itemised.
+# same service as here); setup and stencil are half of its two sides'; a line that grows with the board is scaled by area. The guide (ai-pcb-design, manufacturing) has the cart itemised.
 AREA = 15.8 * 11.9
-FEES = dict(engineering=33.00, confirm=1.05, setup=51.50, stencil=16.54, labour=3.61, fixture=16.54, packaging=0.63, depanel=2.32)
+FEES = dict(engineering=33.00, confirm=1.05, setup=25.75, stencil=8.27, labour=3.61, fixture=16.54, packaging=0.63, depanel=2.32)
 BY_AREA = dict(board=13.20, ENIG=19.00, stackup=33.08)
 MARKUP, FEEDER, PAD, SMT_BOARD, JOINT, XRAY, DUTY, SHIP = 1.0066, 2.70, 0.0017, 1.49, 0.0157, 1.65, 0.35, (45, 70)
 
@@ -138,6 +138,7 @@ def cost(rows, P, boards, assembled, refresh, joints):
     L += [("US duty, 35 % (collected by JLCPCB)", goods * DUTY), ("shipping, $%d to $%d for about 1 kg (estimate)" % SHIP, sum(SHIP) / 2)]
     total = sum(v for _, v in L)
     asked = sorted(d[9] for d in detail if d[9])
+    ASKED[:] = [asked[0][:16].replace("T", " ")]
     M = ["# What an order costs", "", "%d boards, %d assembled. An estimate: the fees are another board's cart (`mfg/make_release.py` says which), the components are" % (boards, assembled),
          "JLCPCB's prices asked %s to %s." % (asked[0][:16], asked[-1][:16]), "", "| | USD |", "|---|---:|"] + ["| %s | %.2f |" % x for x in L] + ["| **delivered** | **%.0f** |" % total, "",
          "Goods $%.0f before duty and shipping; $%.0f for each assembled board, the bare ones included." % (goods, total / assembled), "",
@@ -169,15 +170,16 @@ def order(B, rows, boards, assembled, placed, over):
     b = dict(name=BI.NAME, rev=BI.REV, tag=TAG, w=FP.W, h=FP.H, boards=boards, assembled=assembled, placed=len(placed), lines=len(rows), stack=stack.NAME, thick=sum(t for _, _, t in stack.LAYERS), finish=stack.FINISH, pair=stack.PAIR,
              fine=VIAS, vias=" and ".join("%g/%g" % x for x in sorted({(v[2], v[3]) for v in B["vias"]})), holed=HOLED, open_from=min(h for h in holes if h > 0.3), over=over,
              # Parts whose rotation nothing here can compare with a drawing of JLCPCB's, or rests on one reading of it (second review, 2026-12-24): the assembler is told in words
-             balls=of("C2872261"), coils=of("C42411119"))
-    assert b["balls"] and b["coils"], "a part that the remark names is no longer on the board"
+             balls=of("C2872261"), coils=of("C42411119"), fets=of("C315567"))
+    assert b["balls"] and b["coils"] and b["fets"], "a part that the remark names is no longer on the board"
     return b
 
 
 def notes(b, short, total, goods, unchecked, moved):
     N = ["%s rev %s: THE ORDER AT JLCPCB (written %s)" % (BI.NAME, BI.REV, datetime.date.today().isoformat()), ""] + order_form.rows(b)
-    N += ["3. The parts page must find all %d lines, confirmed and in stock. Thin: %s." % (b["lines"], "; ".join(short) or "none"),
-          "4. The page Component Placements: look first at %s, then %s: their rotation is the one thing no check here could compare with a drawing. Then the" % (" ".join(b["balls"]), " ".join(b["coils"])),
+    N += ["3. The parts page must find all %d lines, confirmed and in stock. Thin at %s, when the stock was last asked: %s. INA226 (C2653870) goes fast: 44 are needed." % (b["lines"], ASKED[0], "; ".join(short) or "none"),
+          "4. The page Component Placements: look first at %s: the leads on their pads (JLCPCB draws them from another zero, and the list is moved there)." % " ".join(b["fets"]),
+          "   Then %s, and %s: their rotation is the one thing no check here could compare with a drawing. Then the" % (" ".join(b["balls"]), " ".join(b["coils"])),
           "   %d kinds in PLACEMENT_CHECKS.txt that no earlier preview has shown. %d parts were moved to JLCPCB's own zero and should sit on their pads." % (len(unchecked), len(moved)),
           "5. The price should be near $%.0f for the goods, $%.0f delivered (COST.md); a cart far from that means that a row above is set differently." % (goods, total),
           "6. When the production file comes, before confirming it: the %d holes under the chips that the PCB remark names are among the filled ones; no rail or tab stands at a connector." % (
@@ -187,7 +189,7 @@ def notes(b, short, total, goods, unchecked, moved):
     return order_form.check(text, b["zip"])
 
 
-VIAS, HOLED = [], {}
+VIAS, HOLED, ASKED = [], {}, []
 
 
 def main():
@@ -258,8 +260,9 @@ def main():
                 unchecked.setdefault((fp["short"], code), []).append(ref)
     if set(placed) != set(fitted):
         fail.append("not placed: " + " ".join(sorted(set(fitted) - set(placed))[:20]))
-    miss, hit = RC.simulate(coded, fps, FC.FITS, placed, B["aux"])
-    fail += miss
+    miss, hit, undrawn = RC.simulate(coded, fps, placed, B["aux"])
+    back, ways = RC.polarity(coded, fps, placed, B["aux"])
+    fail += miss + back + RC.blind(coded, fps, placed, B["aux"], moved)
     L = ["%s rev %s: what to look at in JLCPCB's placement preview" % (BI.NAME, BI.REV), "", "No earlier board's preview has shown these. Pin 1, or the polarity mark, should be where our silkscreen has it.", ""]
     for (fp, code), refs in unchecked.items():
         corr, conf, why = jlc_rotation.correction(fp, code)
@@ -267,7 +270,9 @@ def main():
         L += ["%-52s %-10s %3d: %s" % (fp, code, len(refs), " ".join(refs[:10]) + (" ..." if len(refs) > 10 else "")), "      turned %s: %s" % ((corr, why[:140]) if conf != "none" else (pred, pwhy) if pred is not None else (0, "as KiCad has it; " + pwhy))]
         if conf == "none" and pred is None and len(RC.pad_spots(fps[refs[0]])) > 2 and fp not in jlc_rotation.ROTATION_NA:
             fail.append("no rotation for %s %s (%s): read it off JLCPCB's drawing into mfg/jlc_rotation.py" % (code, fp, " ".join(refs[:4])))
-    L += ["", "Moved to the zero of JLCPCB's drawing (x right, y up, mm):"] + ["  %-7s %-10s %+.3f %+.3f" % m for m in moved] + ["", "%d parts: JLCPCB's drawing, placed by the list, lands on our pads by number." % len(hit)]
+    L += ["", "Moved to the zero of JLCPCB's drawing (x right, y up, mm):"] + ["  %-7s %-10s %+.3f %+.3f" % m for m in moved] + ["", "%d of %d parts: JLCPCB's drawing, placed by the list, lies on our pads, number for number (two-pad parts: place for place)." % (len(hit), len(coded))]
+    L += ["%d parts with two pads and a direction: + and - of JLCPCB's drawing over ours, or read by eye." % len(ways)]
+    L += ["Misses: " + x for x in miss + back] + ["JLCPCB publishes no drawing of %d, so look at them: %s" % (len(undrawn), " ".join(undrawn))]
     open(os.path.join(OUT, "PLACEMENT_CHECKS.txt"), "w").write("\n".join(L) + "\n")
     joints = [0, 0]
     for r in fitted:

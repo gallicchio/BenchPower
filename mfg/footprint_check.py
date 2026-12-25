@@ -95,6 +95,7 @@ LAND_OK = 0.15
 LAND_WARN = 0.50
 HOLE_NEAR = 0.30              # a board drill this close counts as "that hole"
 DATUM_OK = 0.10               # how far the two libraries' zeroes may differ
+GAIN = 0.10                   # ... and how much more of a pad may lie on ours for a shift that was not made (cover())
 
 # The quarter turn that laid each part's land pattern on our footprint, by
 # (LCSC code, bottom side): check() fills it and make_release.py prints it
@@ -375,7 +376,12 @@ def _cache_save():
     os.replace(tmp, CACHE)
 
 
+_refused = {}                   # codes that gave no answer in this run: not asked again
+
+
 def svgs(code, refresh=False):
+    if code in _refused:
+        raise RuntimeError(_refused[code])
     ent = _cache.get(code)
     if ent and not refresh:
         if (time.time() - ent["fetched_epoch"]) / 3600.0 < MAX_AGE_H:
@@ -400,7 +406,8 @@ def svgs(code, refresh=False):
         except Exception as e:                    # noqa: BLE001
             last = e
             time.sleep(2.0 * (attempt + 1))
-    raise RuntimeError("cannot fetch footprint for %s: %s" % (code, last))
+    _refused[code] = "cannot fetch footprint for %s: %s" % (code, last)
+    raise RuntimeError(_refused[code])
 
 
 def _attrs(tag):
@@ -562,6 +569,76 @@ def best_fit(jpads, kpads, mirror, by_name, hint=(0.0, 0.0)):
     return best
 
 
+def _box(p):
+    """Half a pad's width and height in the frame it is given in (a pad at an odd angle: the box round it)."""
+    a = math.radians(p.get("rot") or 0.0)
+    c, s = abs(math.cos(a)), abs(math.sin(a))
+    return (p["w"] * c + p["h"] * s) / 2, (p["w"] * s + p["h"] * c) / 2
+
+
+def cover(theirs, ours, by_name=True):
+    """How much of each pad they draw lies on ours of the same number (by_name False: on any of ours), of what could: the least over the pads, 0 to 1.
+    None if no pad can be compared. Pads we draw as polygons are left out while others are there: the board file gives only their anchor.
+
+    This, and not the distance of the centres, says whether a lead stands on its land: a SOT-23 drawn with longer pads has its centres 0.3 mm out on
+    both sides and covers 0.9, and a DFN-8 drawn from another zero covers nothing (AON7544, found by a review of the order files, 2026-12-24)."""
+    ours = [k for k in ours if k["type"] != "np_thru_hole" and any(x.endswith(".Cu") for x in k["layers"])]
+    plain = {k["number"] for k in ours if k["shape"] != "custom"}
+    if by_name and sum(j["number"] in plain for j in theirs) >= 3:
+        ours = [k for k in ours if k["number"] in plain]
+    least = None
+    for j in theirs:
+        ju, jv = _box(j)
+        best = None
+        for k in ours:
+            if by_name and k["number"] != j["number"]:
+                continue
+            ku, kv = _box(k)
+            w = min(j["x"] + ju, k["x"] + ku) - max(j["x"] - ju, k["x"] - ku)
+            h = min(j["y"] + jv, k["y"] + kv) - max(j["y"] - jv, k["y"] - kv)
+            c = max(w, 0) * max(h, 0) / (4 * min(ju * jv, ku * kv) or 1.0)
+            best = c if best is None else max(best, c)
+        if best is not None:
+            least = best if least is None else min(least, best)
+    return least
+
+
+def moved_by(pads, dx, dy):
+    return [dict(p, x=p["x"] + dx, y=p["y"] + dy) for p in pads]
+
+
+def best_shift(theirs, ours, by_name=True):
+    """(dx, dy, cover there, cover unmoved): where their pads, given in our frame, lie on ours best. The shifts tried are none, each pad's own way to ours
+    of the same number, and the mean of those ways; the smallest is taken of those that cover within 0.02 of the best."""
+    ways = []
+    for j in theirs:
+        near = [k for k in ours if not by_name or k["number"] == j["number"]]
+        if near:
+            k = min(near, key=lambda k: math.hypot(k["x"] - j["x"], k["y"] - j["y"]))
+            ways.append((k["x"] - j["x"], k["y"] - j["y"]))
+    now = cover(theirs, ours, by_name)
+    if now is None or not ways:
+        return 0.0, 0.0, now, now
+    tries = [(0.0, 0.0), (sum(w[0] for w in ways) / len(ways), sum(w[1] for w in ways) / len(ways))] + ways
+    got = [(cover(moved_by(theirs, *w), ours, by_name), w) for w in tries]
+    top = max(c for c, _ in got)
+    c, w = min((g for g in got if g[0] >= top - 0.02), key=lambda g: math.hypot(*g[1]))
+    return w[0], w[1], c, now
+
+
+def zero_of(lp, kpads, mirror, fit):
+    """(dx, dy): where their zero sits in our footprint, for the CPL to be moved there; (0, 0) if it need not be. A clean fit says it by its mean. One pad drawn
+    otherwise than ours spoils that mean, but it is no reason to leave the part where it is: then the shift is taken at which the pads lie on ours best."""
+    if not lp["pads"] or not fit["how"]:
+        return 0.0, 0.0
+    if fit["worst"] <= LAND_OK and math.hypot(fit["dx"], fit["dy"]) > DATUM_OK:
+        return fit["dx"], fit["dy"]
+    at = placed([(p["x"], p["y"]) for p in lp["pads"]], fit["deg"], mirror)
+    theirs = [dict(p, x=x, y=y, rot=p["rot"] + fit["deg"]) for p, (x, y) in zip(lp["pads"], at)]
+    dx, dy, there, now = best_shift(theirs, kpads, fit["how"] == "by name")
+    return (dx, dy) if there is not None and there > now + GAIN else (0.0, 0.0)
+
+
 def check(code, insts, board_drills, refresh=False, verbose=False):
     """One (board footprint, ordered part, side) group.  Returns problems."""
     lp, ts = land_pattern(code, refresh)
@@ -604,6 +681,7 @@ def check(code, insts, board_drills, refresh=False, verbose=False):
     if fit is None:
         fit = dict(deg=0, worst=0.0, at="", n=0, dx=0.0, dy=0.0, how="")
     deg, dx, dy = fit["deg"], fit["dx"], fit["dy"]
+    fit = dict(fit, zero=zero_of(lp, kpads, mirror, fit))
     FITS[(code, mirror)] = dict(fit)
     # and by footprint too: one code can sit on two footprints drawn differently
     FITS[(code, mirror, insts[0]["short"])] = dict(fit)
@@ -666,10 +744,13 @@ def check(code, insts, board_drills, refresh=False, verbose=False):
                              "look at"
                              % (fit["worst"], renamed["worst"], renamed["at"])))
     # ---- datum: the two libraries measure from different zeroes ----------
-    if math.hypot(dx, dy) > DATUM_OK:
+    zx, zy = fit["zero"]
+    if zx or zy:
         out.append(("datum", "their origin sits at (%+.3f, %+.3f) mm in our "
-                             "footprint; the JLCPCB CPL is %s"
-                             % (dx, dy, "moved there" if fit["worst"] <= LAND_OK else "NOT moved: the pads do not pair by number")))
+                             "footprint; the JLCPCB CPL is moved there" % (zx, zy)))
+    elif math.hypot(dx, dy) > DATUM_OK:
+        out.append(("datum", "the mean of the pads' centres is (%+.3f, %+.3f) mm off, but no shift "
+                             "lays more of them on ours: not moved" % (dx, dy)))
     if verbose:
         print("    %-34s origin (%g, %g), fetched %s"
               % (lp["package"], lp["origin"][0], lp["origin"][1], ts))

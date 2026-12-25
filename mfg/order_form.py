@@ -110,7 +110,8 @@ def check(text, zipped):
     bare = [z for z in zipped if "imped" not in z.lower()]
     if wrong or long == text or len(CON.check(long, zipped)[0]) != len(bad) + 1 or len(CON.check(text, bare)[0]) != len(bad) + (bare != zipped):
         bad = bad + ["tools/check_order_notes.py does not see its planted faults"]
-    return ["order notes: " + x for x in bad + notes]                   # a note is a row left out: this board's notes have every row
+    notes = [x for x in notes if not x.startswith("Via Plating Method ")]   # a row of the four-layer form (ai-pcb-design, fab-package-and-order.md)
+    return ["order notes: " + x for x in bad + notes]                   # a note is a row left out: this board's notes have every other row
 
 
 def impedance(b, copper):
