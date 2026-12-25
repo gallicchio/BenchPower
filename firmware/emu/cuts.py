@@ -45,7 +45,7 @@ walk_all = False
 
 
 def one(c):
-    from walk import answers, differ
+    from walk import answers, differ, leave
     import rules
     kind, what, _ = c
     nl = NL.Netlist()
@@ -55,12 +55,17 @@ def one(c):
     if r and not walk_all:
         return "%s %s" % (kind, what), c[2], "rule: " + r[0], round(time.time() - t, 1)
     try:
-        d = differ(good, answers(nl))
+        d = differ(good[0], answers(nl)) or differ(good[1], answers(nl, leave))
     except (subprocess.CalledProcessError, OSError):                    # the emulator was not built, or a file is gone: that says nothing about the cut
         raise
     except Exception as e:                                              # noqa: BLE001  the emulator itself gives up: noticed, and worth a look
         d = "the emulator: %s: %s" % (type(e).__name__, str(e)[:200])
     return "%s %s" % (kind, what), c[2], d, round(time.time() - t, 1)
+
+
+def later(ms):
+    from walk import answers, differ, leave
+    return differ(good[0], answers(None, late=ms)) or differ(good[1], answers(None, leave, ms))
 
 
 def start(g, everything):
@@ -77,12 +82,14 @@ if __name__ == "__main__":
     ap.add_argument("--walk-all", action="store_true", help="walk over the simulated board also where rules.py has seen the cut")
     ap.add_argument("name", nargs="*")
     a = ap.parse_args()
-    from walk import answers, differ
+    from walk import answers, differ, leave
     import emu
     os.environ["BENCHPOWER_EMU_SO"] = emu.frozen()                     # the workers' library stays as it is while the sources are worked on
-    g = answers()
-    assert differ(g, answers()) is None, "two good boards answer differently: " + differ(g, answers())
-    assert "it stopped" not in dict(g), g[-1]
+    g = answers(), answers(None, leave)
+    assert "it stopped" not in dict(g[0] + g[1]), (g[0][-1], g[1][-1])
+    with mp.get_context("forkserver").Pool(min(a.jobs, 6), start, (g, False)) as pool:                 # good boards at other moments: a difference there is chance, and would "notice" a cut that did nothing
+        chance = [x for x in pool.map(later, (0, 0.4, 1.3, 2.9, 7.7, 16.1)) if x]
+    assert not chance, "good boards answer differently: %s" % chance
     k, n = map(int, a.part.split("/"))
     todo = [c for c in cuts() if not a.name or any(x in "%s %s" % c[:2] for x in a.name)][k - 1::n]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

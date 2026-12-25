@@ -529,3 +529,65 @@ firmware's simulator, 15 of them on a stand-in, and each of six planted faults i
 without the table; if the check misses either, the release stops too.
 
 **The whole release was made once more in a scratch folder, not in `mfg/release/`,** in case an upload was under way. Parts list, placements, notes and cost came out byte for byte the same, and the Gerber zip and the drawing the same but for dates.
+
+
+## Prompt 21 (2026-12-24, 20:16 to 20:47, from the big-plans session, for Jason)
+
+Jason's words to that session, about 20:00:
+
+> Feel free to launch more design review type of agents for any of the boards that have not yet been ordered. [...] Just be sure to finish up around 11:30.
+
+What it passed on, in five messages (the words that asked for something):
+
+> is there a time after switch-on, or a number of readings, that could be allowed in firmware without giving up the protection that the hardware trip is for? If not, a line in the user's text is enough: which load at start-up a port accepts. [...] For the 12 V outputs the same question, with their own numbers. [...] No board change is asked for.
+
+> before the order, please run `sim/pi/dc.py` again with a finer grid [...] check that the program joins cells only where there is copper between them. [...] A via over its limit on this board is a reason to hold the order.
+
+> Put the two passed limits into COPPER.md with your sums, and the mended join (cells only where every point between them is copper) into ai-pcb-design [...] The firmware's cure of the USB-C trip needs one test that a real short is still cut off as fast as the hardware promises.
+
+> BenchPower: the order files are not right yet. Eight MOSFETs, Q3100, Q3101, Q3200, Q3201, Q3300, Q3301, Q3400, Q3401 (AON7544, C315567), would be placed 0.68 mm off their pads. [...] Better in the program than by hand: the zero taken from the pads that match by number, and `simulate()` failing on any offset that was not moved, with a planted fault. [...] Then make the release again [...] This is the last thing between Jason and the order of BenchPower, so please do it first and tell me when the new release stands.
+
+> Do not copy its method as it is. [...] Fit the lead pads 1 to 4 by number and leave the drain pad out: 0.68 mm, leads within 0.01 mm. [...] Two things of its release are worth taking: it now fails on a polarized two-pad part whose "+" is not read or does not lie on ours, and on any part whose pads' middle is over 0.15 mm off
+
+## Response 21 2026-12-24 20:16 - 21:35 Claude Opus 5.6
+
+**The order files are new, and those of 15:24 must not be used.** Their placement file would have put the eight MOSFETs of the four supplies (Q3100 to Q3401) 0.68 mm off, every lead beside its pad, and the supplies would hardly
+have worked unless someone at JLCPCB had moved them by eye. A reviewer of the big-plans session found it. The files of 20:55 are in `mfg/release/` and went to Jason; the reviewer's own program, which shares nothing with ours, now finds the eight on their pads.
+
+- **How it came about:** JLCPCB draws this part from another zero than our footprint. The program saw that, did not move the part because one pad is drawn differently, wrote so into a list, and then allowed for the same amount
+  in the check that should have caught it.
+- **A ninth part was moved,** the 5 V converter U210, by 0.08 mm: a small case of the same fault, which would probably have soldered well.
+- **Nothing else changed:** nine rows of the placement file; the parts list is the same byte for byte, the Gerbers but for their dates. The stock was asked again at 20:53, and no part is short.
+  The estimate is $990 delivered and not $1,034: the set-up had been counted for two sides.
+- **The check now forgives nothing** and looks at the finished file only. Every release puts the moved parts back, shifts every part by 0.5 mm and turns every part round, and stops if one of these goes unseen. It reads + and - from JLCPCB's
+  drawings (57 parts, none backwards). JLCPCB has no drawing of twelve parts: the eight data switches, which stay the ones to look at in the preview, and four resistors.
+
+**A board that charges its capacitors no longer trips its port.** ECP5-white-rabbit takes up to 3.9 A for 0.7 ms at its start, and the port's monitor judged by a third of a millisecond. A grace time would not have helped with a cable pushed
+into a live port, and averaging does nothing, because the chip compares after every single conversion. So the ports and the 12 V outputs now measure for 2.1 ms at a time, in which that start is 1.4 to 1.8 A.
+
+- **What it costs:** an overload lasts up to 4.4 ms and not 0.8. A short is still cut down to the fuse's own 2 to 4 A within a microsecond, then switched off within 4.4 ms, 2.8 with a low limit.
+- **What a port accepts at a start** is in `docs/COMMANDS.md`: the limit times 2.1 ms, which at 3 A is 1200 uF at 5 V or 520 uF at 12 V.
+- **Simulated, not measured:** the bench step "A board that starts" tries it on the real chip.
+
+**No via on the board is over its limit,** the highest at 0.93 A of 1.4. The program did join copper across gaps, as feared; it now joins only where there is copper between, and solves each of 67 paths on two grids that must agree. Two limits were
+passed on the finer grid, and I changed how they are judged, which Jason may want to know:
+
+- **The 12 V bus at the full 20 A** is 34 C by the formula for a lone strip in air, where 30 were allowed. With its own loss spread by two inner planes it is 6 C. The table shows both.
+- **Supply 1 to USB 5** loses 128 mV, where I had allowed a round 120. The limit is now 160, from the 4.75 V that USB-C asks at the socket.
+
+**The other findings of the evening** need no change of the board: the front says "3A or SUP1" at USB 5 to 8 and not that it can be 20 V, which now stands in the first lines of the README and the commands. All are listed in
+`design_reviews/README.md`.
+
+**The slow test run found one more old fault in the firmware, a harmless one:** a supply whose converter stops answering goes off, but the reason given was `FUSE` or `LOST`, by who noticed first. A supply has no fuse; it is `LOST` now, as the
+manual says. The order files have nothing to do with it.
+
+**What went wrong on the way:** I first called the firmware stage finished though one of its tests had failed: that test plugged a voltage in and gave the command in the same instant, and a port's reading may now be 2.3 ms old. Two of my
+new tests looked at one moment of the monitor's conversion only, so that a planted fault slipped through one time in ten; they now try nine moments, and 60 repeats caught every one.
+
+**The sweep that cuts every wire had one false "noticed" since it was written:** the wire that tells the controller that the PC is there. Nothing in it ever took the PC away; a chance difference in time had counted. It now does,
+the wire is noticed for the right reason, and the sweep begins with six good boards at shifted moments that must count as equal. The wire itself was always tested on a whole board.
+
+**The checks at the end:** 262 firmware tests, planted faults among them; 271 on the emulated controller; 1576 cut wires, none unnoticed; the bring-up rehearsed on the simulator; the simulations; the board's own checks. The board and its circuit
+were not touched. All of this is simulation: nothing has been measured yet.
+
+Commits: 680e031 (firmware, copper), af8bb0b (order files' program), and the one with this text; in ai-pcb-design 1542fc5, bc1cbed and e2c77cf. None is pushed.

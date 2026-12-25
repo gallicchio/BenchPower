@@ -667,8 +667,8 @@ static bool gone(unsigned o, why because, const char *what)
     dependents_off(o);
     empty(o);
     bool alarm = release(o, &ok);
-    if (because == WHY_FUSE && alarm)
-        because = WHY_LIMIT;
+    if (because == WHY_FUSE)                            /* off without having been told: by its monitor's alarm, or else by its fuse; and a supply has no fuse */
+        because = alarm ? WHY_LIMIT : o >= SUP1 ? WHY_LOST : WHY_FUSE;
     outlets[o].tripped = because;
     if (o >= SUP1)
         sup[o - SUP1].at = 0;

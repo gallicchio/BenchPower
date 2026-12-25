@@ -131,7 +131,7 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 | Release files (`mfg/make_release.py`) | made by `build.py`: gerbers, parts list, placement, notes for the form, cost, what to look at in the preview |
 | Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 15 steps with a runner, 19 for a person; rehearsed on the simulated board, planted faults found |
 | Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; the whole board by the author: 17. By two other models: GPT-6.3 Astra, in two sittings, 61 findings, 12 of them called blockers; Kimi K3.1 Pro, stopped at its cost limit, 42, none a blocker. All fixed or answered. Jason did not want to wait for Grok (2026-12-24), and asked for one more, of the concept and the whole board, by Claude Fable 5.2: order it; no blocker, no major finding; 13 minor ones, fixed or said, two left to him (a timer that the PC must feed, and commands on the debug UART). No person yet |
-| **The order** | Jason, 2026-12-24: 5 boards, 2 of them assembled; has 12 V supplies with XT60 plugs. Jason uploads `mfg/release/`, by `FABRICATION_NOTES.txt`: JLCPCB's form row by row, and the two remarks to paste, each within the 200 characters that the form takes. **The files are those made on 2026-12-24 at 15:24.** Against those of 12:33 only the notes differ, and two texts in the Gerber zip (the impedance table that "Impedance Control +-10%" asks for, and the remarks at length); parts list, placements and plots are the same. Files made before that noon are out of date: R359 and R409 were 100 k |
+| **The order** | Jason, 2026-12-24: 5 boards, 2 of them assembled; has 12 V supplies with XT60 plugs. Jason uploads `mfg/release/`, by `FABRICATION_NOTES.txt`: JLCPCB's form row by row, and the two remarks to paste, each within the 200 characters that the form takes. **The files are those made on 2026-12-24 at 20:55. Those of 15:24 and before must not be used:** their placement file puts the eight MOSFETs of the supplies 0.68 mm off their pads (`design_reviews/README.md`). Nine rows of it are new (the eight and U210); parts list and plots are the same. Files made before that noon are out of date: R359 and R409 were 100 k |
 
 ## 8. Risks, largest first
 
@@ -139,7 +139,7 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 2. **Size.** 1080 parts, of 109 order codes. Repeated tiles, laid once, keep it possible.
 3. **Four switching supplies beside USB.** Opposite ends of the board.
 4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
-5. **Cost.** About $723 of goods and $1,034 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $253 of it is duty). The brief guessed $700.
+5. **Cost.** About $690 of goods and $990 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $242 of it is duty). The brief guessed $700.
 6. **The USB-A sockets are rated 1.5 A** and the ports go to 2 A when asked (0.5 A after a reset).
 7. **Heat:** 4.5 W a supply at 60 W (*est.*), 1.8 W in the 5 V converter at 8 A.
 

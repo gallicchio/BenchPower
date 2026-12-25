@@ -165,11 +165,16 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   off after a reset, and debugprobe was written for an RP2040. A newer debugprobe may do this itself: `firmware/emu/test/test_probe.py` builds it without the file and says whether it still fails.
 - **A pull-up is sized against the chip's own pad,** which pulls down with 36 to 113 k in reset, in the boot ROM, and for as long as a program leaves the pin alone: 10 k, never 100 k (RUN, the boot line, the probes' SWDIO).
 - **A long check runs on a library that stays as it is:** `BENCHPOWER_EMU_SO=copy.so python3 firmware/emu/cuts.py`. Its workers build the emulator again when a source is newer, and one that does not compile counted as "noticed".
+- **A port's monitor is patient on purpose** (`PATIENT` in `firmware/src/monitor.c`): a board that charges its capacitors takes amperes for a millisecond. The chip compares its limit after every
+  single conversion, so averaging delays nothing; only the conversion's time does. The input, the 5 V rail and the supplies stay quick. A port's reading is therefore up to 2.3 ms old.
+- **JLCPCB places the zero of its own drawing, not ours.** The upload file is moved to it (`zero_of()` in `mfg/footprint_check.py`), and `simulate()` in `mfg/release_checks.py` judges the finished file without
+  knowing how it was made. The release of 2026-12-24 15:24 had eight transistors 0.68 mm off, because the check allowed for what it had been told. Never give a check the maker's excuses.
+- **A copper solve wants two grids** (`sim/pi/dc.py`): a coarse one joins copper across a gap and hides a via.
 - **The simulator's wiring comes from the schematic's netlist, the firmware's tables from `gen/pins.py`.** They were one source at first, and three planted faults went unseen.
 
 ### Outside this repository
 
-- **The driver** is in `~/mudd/lab-instrument-control/bench/`, uncommitted, for Jason to look at. It is listed in that repository's `README.md` and `AGENTS.md`.
+- **The driver** is in `~/mudd/lab-instrument-control/bench/`, on GitHub since 2026-12-24 (f80cdff). It is listed in that repository's `README.md` and `AGENTS.md`.
 - **`bringup/jacks.json` tells the bench's route layer what each jack gives and stands** (`gen/jacks.py`, at every build). The layer, in the same folder as the driver, still reads
   `benchpower.jacks.json`, which another session typed by hand; the generated file is meant to replace it. A USB-C port's figure there holds only while the port is fed from the 5 V rail.
 - **Nothing was switched on the bench,** and the mains strip has not been spoken to.

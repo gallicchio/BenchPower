@@ -125,16 +125,18 @@ def test_a_board_may_charge_its_capacitors(b, name, on, limit, uf, slew):
     ("USB5", ":PORT 5 ON", ":PORT:LIMit 5,1", 1.15, 5), ("USB5", ":PORT 5 ON", ":PORT:LIMit 5,0.8", 3.2, 2.9),
     ("OUT3", ":OUTPut 3 ON", ":OUTPut:LIMit 3,1", 1.15, 5), ("OUT3", ":OUTPut 3 ON", ":OUTPut:LIMit 3,0.8", 3.2, 2.9)])
 def test_an_overload_lasts_milliseconds(b, name, on, limit, amps, ms):
-    """What the patience costs, and no more: 4.4 ms at the most, 2.8 at four times the limit."""
+    """What the patience costs, and no more: 4.4 ms at the most, 2.8 at four times the limit. At any moment of the monitor's conversions."""
     b.do(limit)
-    b.do(on)
-    b.side("skip 100")
-    b.side("load %s 0 %g" % (name, amps))
-    b.side("skip %g" % ms)
-    assert not b.fed(name)
-    b.side("skip 60")
-    assert b.ask(on.replace(" ON", "").replace(" ", "? ")) == "TRIPPED,LIMIT"
-    b.errors()
+    for k in range(9):
+        b.do(on)
+        b.side("skip %g" % (100 + 0.53 * k))
+        b.side("load %s 0 %g" % (name, amps))
+        b.side("skip %g" % ms)
+        assert not b.fed(name)
+        b.side("skip 60")
+        assert b.ask(on.replace(" ON", "").replace(" ", "? ")) == "TRIPPED,LIMIT"
+        b.side("load %s 0" % name)
+        b.errors()
 
 
 @pytest.mark.parametrize("name,on,limit,holds,ms", [
@@ -145,16 +147,16 @@ def test_a_dead_short(b, name, on, limit, holds, ms):
     """The fuse has the current down to its own limit at once, whatever the monitor's patience; then the monitor switches off: after 2.8 ms at the most with a limit far below the fuse's,
     4.4 with the highest, and up to half a millisecond of the model's step. At any moment of the monitor's conversions."""
     b.do(limit)
-    for k in range(6):
+    for k in range(9):
         b.do(on)
-        b.side("skip %g" % (100 + 0.41 * k))
+        b.side("skip %g" % (100 + 0.53 * k))
         b.side("load %s 0.02" % name)
         b.side("skip 0.2")
         assert b.state()["outlets"][name][1] < 1.05 * holds
         b.side("skip %g" % (ms - 0.2))
         assert b.state()["outlets"][name][1] == 0                   # amperes: volts there are none in a short
         b.side("skip 60")
-        assert b.ask(on.replace(" ON", "").replace(" ", "? ")).startswith("TRIPPED")
+        assert b.ask(on.replace(" ON", "").replace(" ", "? ")) == "TRIPPED,LIMIT"        # and not the fuse, which would open by itself after 5 ms
         b.side("load %s 0" % name)
         b.side("skip 100")
         assert not b.fed(name)                                      # latched
@@ -940,6 +942,17 @@ def test_a_converter_is_known_only_by_what_it_reads_back(b):
     b.side("mute ok")
 
 
+def test_a_silent_converter_is_lost_whoever_notices(b):
+    """The command that asks it, or the look round that the firmware takes by itself: the reason is the same. A supply has no electronic fuse to blame."""
+    for wait in (0, 60):
+        b.do(":SUPPly:VOLTage 1,5"), b.do(":SUPPly 1 ON")
+        b.side("skip 30")
+        b.side("mute B 0x74 0"), b.side("skip %d" % wait)
+        b.send(":SUPPly:VOLTage 1,5")
+        assert b.ask(":SUPPly? 1") == "TRIPPED,LOST" and b.state()["converting"] == [0] * 4
+        b.side("mute ok"), b.errors()
+
+
 @pytest.mark.parametrize("volts,times", [(20, 1), (20, 2), (20, 20), (5, 1)])
 def test_a_wrong_bit_at_a_restart(b, volts, times):
     """One bit in the converter's answer makes 9.7 V of 20: with 5 A that would be 95 W. And 14 V of 5, which would be a ceiling nobody set."""
@@ -948,6 +961,7 @@ def test_a_wrong_bit_at_a_restart(b, volts, times):
     b.side("restart")
     b.side("skip 100")
     assert b.ask(":SUPPly? 1") == "TRIPPED,LOST" and b.state()["converting"] == [0] * 4
+    assert any("SUP1" in e and "after a restart" in e for _, e in b.errors())       # seen by the restart itself, and not by a look round afterwards
 
 
 def test_a_supply_whose_monitor_does_not_say(b):

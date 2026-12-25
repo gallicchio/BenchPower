@@ -55,7 +55,7 @@ def test_an_emulator_that_does_not_build_is_not_a_cut_that_was_noticed(monkeypat
     def build():
         raise subprocess.CalledProcessError(1, "gcc")
     monkeypatch.setattr(emu, "build", build)
-    monkeypatch.setattr(cuts, "good", [])
+    monkeypatch.setattr(cuts, "good", ([], []))
     monkeypatch.setattr(cuts, "walk_all", True)
     with pytest.raises(subprocess.CalledProcessError):
         cuts.one(("open", "U300.42", "DBG_TX"))

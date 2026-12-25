@@ -22,6 +22,7 @@ MUTANTS = [     # what is broken, the file, what stands there, what stands there
     ("a monitor averages, which delays no alarm", "monitor.c", "#define PATIENT 0x402f", "#define PATIENT 0x4217", "test_a_board_may_charge"),
     ("a port is more patient than it must be", "monitor.c", "#define PATIENT 0x402f", "#define PATIENT 0x4037", "test_an_overload_lasts"),
     ("a short lasts as long as a slower monitor lets it", "monitor.c", "#define PATIENT 0x402f", "#define PATIENT 0x403f", "test_a_dead_short"),
+    ("a silent converter is called a fuse", "outlet.c", "alarm ? WHY_LIMIT : o >= SUP1 ? WHY_LOST : WHY_FUSE", "alarm ? WHY_LIMIT : WHY_FUSE", "test_a_silent_converter_is_lost"),
     ("the 5 V rail's monitor is as patient as a port's", "monitor.c", "m < SUP1 ? PATIENT : QUICK", "PATIENT", "test_what_the_whole_unit_shares"),
     ("what the button switched off is blamed", "outlet.c", "    if (held_off())                                     /* the stop came down between", "    if (0)                                     /* the stop came down between", "test_button_at_any_moment"),
     ("the wire's rise is counted from the last look that found it low", "outlet.c", "if (high && (edge || !wire_up))", "if (!high || edge)", "test_button_at_any_moment"),

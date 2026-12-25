@@ -73,7 +73,7 @@ def walk(b, out):
     # over the limit, each one, and away with it
     for n in USB:
         b.side("load USB%d %g" % (n, 5.1 / 0.8)), b.side("load OUT%d %g" % (n, 12 / 1.3))
-    b.side("skip 30")
+    b.side("skip 150")                                                  # all have been looked at: at 30 ms the last was on or tripped by chance, and a cut that did nothing "noticed"
     say(b, out, ":PORT?", ":OUTPut?")
     look(b, out, "tripped")
     b.errors()
@@ -115,12 +115,23 @@ def walk(b, out):
     out.append(("found", "; ".join(sorted("%s: %s" % f[:2] for f in b.new_findings()))))
 
 
-def answers(netlist=None):
-    """What a board on this wiring answers, or how far it came."""
+def leave(b, out):
+    """The PC goes away for longer than its 5 s, and that is to switch everything off. Six seconds of the board's time, so only for a cut that walk() has not seen."""
+    b.send(":HOST:LOST DROP; :PORT 1 ON; :OUTPut 1 ON")
+    look(b, out, "with its PC")
+    b.side("host off"), b.side("skip 5600")
+    out.append(("its PC is away", str(b.state()["fed"])))
+    b.side("host on")
+
+
+def answers(netlist=None, walk=walk, late=0):
+    """What a board on this wiring answers, or how far it came. late: ms before the walk begins, which must change nothing."""
     out = []
     Board.netlist = (lambda self=None: netlist) if netlist else None
     try:
         with Board() as b:
+            if late:
+                b.side("skip %g" % late)
             walk(b, out)
     except (Stopped, TimeoutError, AssertionError, ValueError, IndexError) as e:
         out.append(("it stopped", "%s: %s" % (type(e).__name__, str(e)[:200])))
@@ -128,7 +139,8 @@ def answers(netlist=None):
 
 
 def differ(good, bad):
-    """The first difference that is more than 1.5 % and 30 mV, or None."""
+    """The first difference that is more than 1.5 % and 30 mV, or None. Where the button has just let the jacks run empty: more than 15 % and 0.1 V, for they fall while they are read,
+    and a program that ran a millisecond later is no wire that is cut."""
     num = re.compile(r"-?\d+(?:\.\d+)?")
     for (what, x), (what2, y) in zip(good, bad):
         if what != what2:
@@ -141,7 +153,7 @@ def differ(good, bad):
                 return "at the start: " + "; ".join([w for w in b if w not in a] + ["no more: " + w for w in a if w not in b and w])
             return "%s: %s, not %s" % (what, y, x)
         for p, q in zip(num.findall(x), num.findall(y)):
-            if abs(float(p) - float(q)) > max(0.03, 0.015 * abs(float(p))) and "lights" not in what:
+            if abs(float(p) - float(q)) > (max(0.1, 0.15 * abs(float(p))) if what == "pressed outlets" else max(0.03, 0.015 * abs(float(p)))) and "lights" not in what:
                 return "%s: %s, not %s" % (what, y, x)
         if "lights" in what:
             return "%s: %s, not %s" % (what, y, x)
