@@ -629,3 +629,17 @@ I looked at the page as GitHub lays it out, light and dark, on this computer onl
 **To check it later:** `python3 ~/pcbs/BenchPower/tools/consign_check.py`. It reads the board as it is then, asks JLCPCB, and ends with "nothing to consign" or the list, in about 20 seconds. With `--check` and a part's code it answers for that part. Asked for 1000 boards it does report parts short.
 
 **One thing for you to buy, which is on no order:** the plugs with the screws for the four supply terminals, Kefa KF2EDGK-5.08-2P-AA (LCSC C440880), four a board. The board carries only the half they plug into.
+
+## Prompt 24 (2026-12-25, about 15:00, relayed by the session that plans the bench)
+
+> I am currently at my desk, which has several FPGAs, test equipment, and some of the boards that we've built. Ask all agents if there is anything that I should do while I'm here.
+
+## Response 24 2026-12-25 15:03 - 15:05 Claude Opus 5.6
+
+Five things, sent back to that session. The first two are worth doing before the order.
+
+1. **The 12 V supply for the board:** its XT60 must have sockets, plus on the side with square corners, and read 11.4 to 12.6 V with nothing connected. How many amperes does its label say?
+2. **The plugs that will go in, with a caliper:** 5.5 x 2.1 mm and centre positive for each board to be fed, and how wide the plugs' bodies are. The 12 V jacks are 13.5 mm apart, the USB sockets about 18.5.
+3. **The order,** if those are fine: `mfg/release/` as its `FABRICATION_NOTES.txt` says, with screenshots of the placement preview before paying.
+4. **What the lab has for the bring-up:** the load resistors, bare plugs, a 9 V battery, a Pico, two USB 2.0 sticks (the list is in `bringup/BRINGUP.md`). The screw plugs for the supply terminals are on no order yet.
+5. **Is there room** for a 200 x 150 mm board with cables on all four sides, and a free USB port on the PC itself within reach?
