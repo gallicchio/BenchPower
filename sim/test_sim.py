@@ -9,13 +9,42 @@ import sys
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, "spice"), os.path.join(HERE, "field")]
+sys.path[:0] = [HERE, os.path.join(HERE, "spice"), os.path.join(HERE, "field"), os.path.join(HERE, "pi")]
 EM = os.path.expanduser("~/.local/micromamba/envs/em/bin/python")
 
 
 @pytest.mark.parametrize("name", ["i2c", "digital", "crosstalk", "short", "input", "loops", "ring", "eyes"])
 def test_the_board_as_it_is(name):
     assert not __import__(name).main()
+
+
+def plates(tmp_path, h, gap):
+    """Two plates of one net, `gap` mm apart, 2 A from one to the other: the copper joins them only through a via in each and a plane below. -> A in the fullest via"""
+    import json
+    import geom
+    import numpy as np
+    from circuit import Circuit
+    box = lambda x0, y0, x1, y1: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]                                    # noqa: E731
+    pad = lambda ref, x: dict(ref=ref, num="1", net="N", x=x, y=5.03, layers=["F.Cu"], drill=[0, 0], poly=box(x - .5, 4.53, x + .5, 5.53))   # noqa: E731
+    d = dict(layers=["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"], outline=[[box(0, 0, 20, 10)]], tracks=[], fps=[], pads=[pad("A1", 2.03), pad("A2", 18.03)],
+             vias=[["N", 8.03, 5.03, .25, .45, "F.Cu", "B.Cu"], ["N", 12.03, 5.03, .25, .45, "F.Cu", "B.Cu"]],
+             zones=[dict(net="N", layer="F.Cu", polys=[[box(1, 1, 10.03, 9)], [box(10.03 + gap, 1, 19, 9)]]), dict(net="N", layer="In1.Cu", polys=[[box(1, 1, 19, 9)]])])
+    f = tmp_path / "plates.json"
+    f.write_text(json.dumps(d))
+    B = geom.Board(str(f))
+    C = Circuit(B, ["N"], h=h)
+    C.solve(C.pad_cells("A1", ["1"]), [(C.pad_cells("A2", ["1"]), 2.0)])
+    m = C.models["N"]
+    return np.abs(C.edge_currents("N"))[m.kind == 2].max()
+
+
+@pytest.mark.parametrize("h", [0.1, 0.2, 0.3])
+def test_copper_is_not_joined_across_a_gap(tmp_path, monkeypatch, h):
+    """What hid a via at 3.2 A on ECP5-white-rabbit: cells side by side were joined whatever lies between them. With that planted the via carries next to nothing."""
+    import network
+    assert abs(plates(tmp_path, h, 0.26) - 2.0) < 0.01
+    monkeypatch.setattr(network.NetModel, "JOIN_ALL", True)
+    assert h < 0.2 or plates(tmp_path, h, 0.26) < 0.5
 
 
 def test_a_bus_with_weak_pull_ups():

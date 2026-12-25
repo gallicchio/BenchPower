@@ -35,12 +35,13 @@ static struct { uint16_t out, config, pol; } x[N_EXPANDER];
 bool in_command;
 static bool no_reset[N_EXPANDER], reset_at_config[N_EXPANDER], reset_in_command[N_EXPANDER], no_lock[4];
 static int mute_bus = -1, mute_addr, mute_reg;
-static struct { uint16_t config, mask, limit; bool alarm; double v, i; uint64_t next; } mon[N_MONITOR];
+static struct { uint16_t config, mask, limit; bool alarm; double v, i, sum, sum_i, left; bool bus; unsigned count; } mon[N_MONITOR];
 static struct { uint8_t r[8]; bool alive; double v; } conv[4];
 static struct { bool open; double v; uint64_t over, hot; } fuse[24];         /* 0 to 15 as the outlets; 20 to 23: a port's second fuse */
 static bool dropped, ctl_low;             /* the controller pulls ALLOFF_N down */
 static double alloff_v = 3.3, alloff_s = ALLOFF_S;      /* the wire's time constant: the board's, or what a test asks for ("wire") */
 static double jack_v[N_OUTLET];         /* the capacitors behind each fuse */
+static double out_v[N_OUTLET], out_i[N_OUTLET], rail_i, input_i;
 
 /* ALLOFF_N has 3.4 k and 100 nF (ALLOFF_S, from the netlist): it falls at once and rises in a third of a millisecond. The expanders come out of their reset at 0.7 of 3.3 V (TCA6416A, VIH at the most), and the
  * controller may read "high" from 0.8 V on (RP2350, VIL at the most): between the two it sees a wire that is up and chips that do not answer. */
@@ -87,9 +88,32 @@ static double converter_set(int s)
     return (0.045 + 1.129e-3 * (conv[s].r[0] | (conv[s].r[1] & 3) << 8)) / ratio[conv[s].r[4] & 3];
 }
 
+/* A board that charges its capacitors behind a switch of its own, as ECP5-white-rabbit does behind its TPS2121: it wakes at 2.65 V, waits, and lets them rise at its own rate. */
+static struct { double farad, slew, wait, waited, v, amps; } starts[N_OUTLET];
+static bool charging(void)
+{
+    for (unsigned o = 0; o < N_OUTLET; o++)
+        if (starts[o].farad > 0 && out_v[o] > 2.65 && starts[o].v < out_v[o] - 0.01)
+            return true;
+    return false;
+}
+static void run_start(unsigned o, double v, double dt)
+{
+    starts[o].amps = 0;
+    if (starts[o].farad <= 0)
+        return;
+    if (v < 2.65) {
+        starts[o].v = starts[o].waited = 0;
+    } else if ((starts[o].waited += dt) >= starts[o].wait && starts[o].v < v) {
+        const double up = fmin(starts[o].slew * dt, v - starts[o].v);
+        starts[o].v += up;
+        starts[o].amps = starts[o].farad * up / dt;
+    }
+}
+
 static double drawn(unsigned o, double v)
 {
-    double i = v > 0.05 ? load[o].amps * fmin(1, v / 0.5) : 0;
+    double i = (v > 0.05 ? load[o].amps * fmin(1, v / 0.5) : 0) + (v > 2.65 ? starts[o].amps : 0);
     return i + (load[o].ohms > 0 ? v / load[o].ohms : 0);
 }
 
@@ -109,7 +133,7 @@ static void run_fuse(int f, bool enabled, double from, double limit, double lock
     else
         fuse[f].v = fmin(from, fuse[f].v + 430 * dt);
     double i = drawn(o, fuse[f].v);
-    if (i > 2 * limit) {
+    if (i > 2 * limit || (fuse[f].hot && i > limit)) {          /* and once there, it stays at its limit until the load takes less */
         fuse[f].v *= limit / i;
         fuse[f].hot += (uint64_t)(dt * 1e6);
         if (fuse[f].hot > 5000)
@@ -134,21 +158,47 @@ static double jack(unsigned o, double feed, double dt)
     return fmax(jack_v[o], load[o].back);
 }
 
-static void convert(unsigned m, double v, double i, uint64_t now)
+/* An INA226, SBOS547C: a shunt conversion, which weighs all of its time alike (figure 5-1: the first zero at 1 / its time), then a bus conversion, and so on. The limit is compared
+ * after every single shunt conversion (figure 6-1); what can be read is the mean of as many as it was told to average. */
+static void convert(unsigned m, double v, double i, double dt)
 {
-    if (mon[m].config == 0 || now < mon[m].next)
+    static const double us[8] = {140, 204, 332, 588, 1100, 2116, 4156, 8244};
+    static const unsigned of[8] = {1, 4, 16, 64, 128, 256, 512, 1024};
+    const uint16_t c = mon[m].config;
+    if ((c & 7) != 7)
         return;
-    mon[m].next = now + 472;
-    mon[m].v = v;
-    mon[m].i = i;
-    double code = i * w_monitors[m].shunt_10uohm * 1e-5 / 2.5e-6;
-    if (mon[m].mask & 0x8000 && code > mon[m].limit)
-        mon[m].alarm = true;
-    else if (!(mon[m].mask & 1))
-        mon[m].alarm = false;
+    for (double rest = dt * 1e6; rest > 1e-6;) {
+        const double t = fmin(rest, mon[m].left);
+        rest -= t;
+        mon[m].left -= t;
+        if (!mon[m].bus)
+            mon[m].sum += i * t;
+        if (mon[m].left > 1e-6)
+            return;
+        if (!mon[m].bus) {
+            const double mean = mon[m].sum / us[c >> 3 & 7], code = mean * w_monitors[m].shunt_10uohm * 1e-5 / 2.5e-6;
+            mon[m].sum = 0;
+            mon[m].sum_i += mean;
+            if (mon[m].mask & 0x8000 && code > mon[m].limit)
+                mon[m].alarm = true;
+            else if (!(mon[m].mask & 1))
+                mon[m].alarm = false;
+        } else if (++mon[m].count >= of[c >> 9 & 7]) {
+            mon[m].v = v;
+            mon[m].i = mon[m].sum_i / mon[m].count;
+            mon[m].sum_i = mon[m].count = 0;
+        }
+        mon[m].bus = !mon[m].bus;
+        mon[m].left = us[mon[m].bus ? c >> 6 & 7 : c >> 3 & 7];
+    }
 }
-
-static double out_v[N_OUTLET], out_i[N_OUTLET], rail_i, input_i;
+static void convert_anew(unsigned m)                    /* a write to its configuration breaks off what runs */
+{
+    static const double us[8] = {140, 204, 332, 588, 1100, 2116, 4156, 8244};
+    mon[m].sum = mon[m].sum_i = mon[m].count = 0;
+    mon[m].bus = false;
+    mon[m].left = us[mon[m].config >> 3 & 7];
+}
 
 /* A USB2514B reads D+ and D- of each port as it comes out of its reset: both high, and that port is disabled until the next reset. The model has no boards on the
  * data lines, so it counts every port whose switch was closed at that moment. */
@@ -167,7 +217,7 @@ static void hubs_wake(void)
 
 /* A step: half a millisecond; and an eighth of the all-off wire's time constant while the button is down or the wire rises. With 3.4 k the wire passes from "the
  * controller reads high" to "the expanders answer" in 0.3 ms, which a step of 0.5 ms never showed (second review, 2026-12-24) */
-#define STEP_S (button || press_at || alloff_v < 3.25 ? alloff_s / 8 : 0.0005)
+#define STEP_S (button || press_at || alloff_v < 3.25 ? alloff_s / 8 : charging() ? 0.00005 : 0.0005)
 
 void model_physics(void)
 {
@@ -221,11 +271,12 @@ void model_physics(void)
             if (load[o].back > 23.5 && en)
                 conv[s].r[7] |= 0x20;
             input_i += out_v[o] * out_i[o] / 0.93 / v_in;
-            convert(o, out_v[o], out_i[o], then);
+            convert(o, out_v[o], out_i[o], dt);
         }
         for (unsigned o = 0; o < SUP1; o++) {
             bool c = o >= 4 && o < 8, en = wires.on(o);
             double v;
+            run_start(o, fmax(fuse[o].v, c ? fuse[16 + o].v : 0), dt);
             run_fuse((int)o, en, o < 8 ? 5.10 : v_in, o >= 8 ? FUSE_12V : c ? FUSE_USBC : FUSE_USBA, o < 8 ? 5.69 : 99, o, dt);
             v = fuse[o].v;
             if (c) {
@@ -247,11 +298,11 @@ void model_physics(void)
                 rail_i += out_i[o];
             if (o >= 8)
                 input_i += out_i[o];
-            convert(o, out_v[o], out_i[o], then);
+            convert(o, out_v[o], out_i[o], dt);
         }
         input_i += rail_i * 5.10 / 0.92 / v_in;
-        convert(MON_5V, 5.10, rail_i, then);
-        convert(MON_IN, v_in, input_i, then);
+        convert(MON_5V, 5.10, rail_i, dt);
+        convert(MON_IN, v_in, input_i, dt);
         for (unsigned l = 0; l < 24; l++)
             if (driven_low(w_cc[l / 6][l / 3 % 2][l % 3]))
                 breach("a CC pull-up driven low");
@@ -327,6 +378,7 @@ static void monitor_put(unsigned m, talk *t, uint8_t b)
             breach("an alarm cleared while its outlet's line is high: it comes on again");
         mon[m].config = v;
         mon[m].alarm = false;
+        convert_anew(m);
     } else if (t->w[0] == 6)
         mon[m].mask = v;
     else if (t->w[0] == 7)
@@ -665,7 +717,7 @@ void model_start(void)
     for (int s = 0; s < 4; s++)
         converter_reset(s);
     for (unsigned m = 0; m < N_MONITOR; m++)
-        mon[m].config = 0x4127;                                 /* the chip's power-up value */
+        mon[m].config = 0x4127, convert_anew(m);                /* the chip's power-up value */
     adc_reset(0);
     adc_reset(1);
 }
@@ -674,6 +726,8 @@ void model_start(void)
 static const char help[] =
     "load USB3 OHMS [AMPS]   what is connected: a resistor (0: none) and a constant current\n"
     "back USB3 VOLTS         a board that puts a voltage on the outlet\n"
+    "starts USB5 UF V/MS MS  a board that charges so much behind its own switch, so fast, so long after it has power; 0: none\n"
+    "starts together         all of them again, at the same moment\n"
     "vin N VOLTS             a voltage input\n"
     "bridge N M              two voltage inputs joined by solder\n"
     "cc N A|B OHMS           what a USB-C port's CC wire finds, 0: nothing\n"
@@ -718,7 +772,7 @@ const char *model_help(void) { return help; }
 bool model_side(char *s)
 {
     char c[16] = "", a[16] = "";
-    double v = 0, u = 0;
+    double v = 0, u = 0, w = 0;
     unsigned o;
     int n, m2;
     if (!model_says)
@@ -728,6 +782,11 @@ bool model_side(char *s)
         fprintf(model_says, "%s", help);
     else if (!strcmp(c, "load") && outlet_of(a, &o) && sscanf(s, "%*s %*s %lf %lf", &v, &u) >= 1)
         load[o].ohms = v, load[o].amps = u;
+    else if (!strcmp(c, "starts") && !strcmp(a, "together"))
+        for (o = 0; o < SUP1; o++)
+            starts[o].v = starts[o].waited = 0;
+    else if (!strcmp(c, "starts") && outlet_of(a, &o) && o < SUP1 && sscanf(s, "%*s %*s %lf %lf %lf", &v, &u, &w) == 3)
+        starts[o].farad = v * 1e-6, starts[o].slew = u * 1e3, starts[o].wait = w * 1e-3, starts[o].v = starts[o].waited = 0;
     else if (!strcmp(c, "back") && outlet_of(a, &o) && sscanf(s, "%*s %*s %lf", &v) == 1)
         load[o].back = v;
     else if (!strcmp(c, "bridge") && sscanf(s, "%*s %d %d", &n, &m2) == 2 && n >= 1 && n <= 16 && m2 >= 1 && m2 <= 16)
@@ -768,7 +827,7 @@ bool model_side(char *s)
     else if (!strcmp(c, "forget") && sscanf(s, "%*s %*s %i", &n) == 1) {
         for (unsigned m = 0; m < N_MONITOR; m++)
             if (w_monitors[m].bus == (*a == 'B') && w_monitors[m].addr == n)
-                mon[m].config = 0x4127, mon[m].mask = mon[m].limit = 0, mon[m].alarm = false;
+                mon[m].config = 0x4127, mon[m].mask = mon[m].limit = 0, mon[m].alarm = false, convert_anew(m);
     } else if (!strcmp(c, "drop") && sscanf(s, "%*s %d", &n) == 1 && n >= 1 && n <= N_EXPANDER)
         x[n - 1].out = x[n - 1].config = 0xffff, dropped = true;
     else if (!strcmp(s, "noreset ok"))

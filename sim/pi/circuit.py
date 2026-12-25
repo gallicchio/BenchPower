@@ -113,8 +113,11 @@ class Circuit:
         idx = idx[idx != source]
         Gr = G[idx][:, idx]
         v = np.zeros(self.n)
-        if len(idx) > 300000:
+        try:
             import pyamg
+        except ImportError:
+            pyamg = None                        # the direct solver manages: 12 V at 0.2 mm in half a minute
+        if len(idx) > 300000 and pyamg:
             ml = pyamg.smoothed_aggregation_solver(Gr.tocsr())
             v[idx] = ml.solve(I[idx], tol=1e-10, maxiter=500)
         else:

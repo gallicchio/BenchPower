@@ -5,8 +5,10 @@
 
 Each path is a resistive network (network.py): zone fills and pads as square cells, tracks as lines, vias as barrels with 18 um of
 copper, at 70 C. The solver is DroneChirp-TXR's sim/pi; the cases are this board's. Limits: 30 C of rise in a pour, taken as the track
-that would carry the whole current at its peak density (Brooks and Adam's fit to IPC-2152, no planes: the careful end); 1.8 A in a
-0.25 mm via (the same fit, 20 C), 1.4 A in a 0.2 mm one; and the drop each case names.
+that would carry the whole current at its peak density (Brooks and Adam's fit to IPC-2152, no planes: the careful end), and where
+that says more, 30 C with the pour's own loss spread by two inner planes (spread()); 1.8 A in a 0.25 mm via (the same fit, 20 C), 1.4 A in
+a 0.2 mm one; and the drop each case names. Every path is solved on two grids, which must agree: until 2026-12-24 cells were joined across
+gaps in the copper (network.py), and a grid of 0.4 mm said 0.89 A/mm where there are 1.17, and 106 mV where there are 129.
 """
 import multiprocessing, math, os, subprocess, sys
 import numpy as np
@@ -17,6 +19,23 @@ import geom, kienv, stack as S                                                  
 from circuit import Circuit                                                                                # noqa: E402
 VIA = {0.25: 1.8, 0.2: 1.4}
 MIL = 0.0254
+COARSER, APART = 1.5, 0.15                  # the second grid's cells, and how far its drop and its fullest via may be from the first's
+# A locked USB-C port at 3.3 A from its supply: 5.25 V at the most, 2 % less by the converter, 33 mV in the supply's shunt, 182 in the port's fuse and shunt, 18 from there
+# to the jack (below); USB-C asks 4.75 V there
+SUP_TO_USB = 160                            # mV
+
+
+def spread(B, m, amps):
+    """C over the air at the warmest place, from this copper's own loss: two inner planes of 15 um alone carry the heat along the board, 10 W/m2K takes it off each side."""
+    from scipy.signal import fftconvolve
+    from scipy.special import k0
+    kt, air, (x0, y0, x1, y1) = 390 * 2 * 15.2e-6 + 0.3 * 1.5e-3, 20, B.bbox
+    ny, nx = int(y1 - y0) + 1, int(x1 - x0) + 1                                                                # cells of 1 mm
+    H = np.zeros((ny, nx))
+    np.add.at(H, (np.clip((m.y[m.a] - y0).astype(int), 0, ny - 1), np.clip((m.x[m.a] - x0).astype(int), 0, nx - 1)), amps ** 2 / m.gc)
+    r = np.hypot(*np.mgrid[-ny + 1:ny, -nx + 1:nx]); r[ny - 1, nx - 1] = 0.3
+    T = fftconvolve(np.pad(H, ((ny, ny), (nx, nx)), mode="symmetric"), k0(r / ((kt / air) ** .5 * 1e3)) / (2 * np.pi * kt), "same")      # no heat leaves by the edges
+    return float(T[ny:2 * ny, nx:2 * nx].max())
 
 
 def rise(amps, width, thick, hop):
@@ -30,19 +49,19 @@ def cases():
     out = lambda n: ("U2%d00" % n, "5")                                                                    # noqa: E731
     usb = lambda n: ("U1%d00" % n, "5")                                                                    # noqa: E731
     # what, net, from, [(to, A)], grid mm, most mV. The amperes add up to what the firmware's budget lets through.
-    yield "12 V bus, 20 A: OUT 1 to 3 at 3, 3 and 2 A, the 5 V converter full, SUPPLY 4 at 60 W, SUPPLY 3 at 21 W", "12V", ("R205", "2"), [(out(1), 3), (out(2), 3), (out(3), 2), (("U210", "8"), 4.7), (("Q3400", "5"), 5.4), (("Q3300", "5"), 1.9)], 0.4, 120
-    yield "12 V bus: SUPPLY 1 to 3 at 60 W, OUT 8 at 3 A", "12V", ("R205", "2"), [(("Q3100", "5"), 5.4), (("Q3200", "5"), 5.4), (("Q3300", "5"), 5.4), (out(8), 3)], 0.4, 120
+    yield "12 V bus, 20 A: OUT 1 to 3 at 3, 3 and 2 A, the 5 V converter full, SUPPLY 4 at 60 W, SUPPLY 3 at 21 W", "12V", ("R205", "2"), [(out(1), 3), (out(2), 3), (out(3), 2), (("U210", "8"), 4.7), (("Q3400", "5"), 5.4), (("Q3300", "5"), 1.9)], 0.2, 120
+    yield "12 V bus: SUPPLY 1 to 3 at 60 W, OUT 8 at 3 A", "12V", ("R205", "2"), [(("Q3100", "5"), 5.4), (("Q3200", "5"), 5.4), (("Q3300", "5"), 5.4), (out(8), 3)], 0.2, 120
     for net, a, b in (("12V_XT", ("J200", "2"), ("F200", "1")), ("12V_IN", ("F200", "2"), ("Q200", "1")), ("12V_MID", ("Q200", "5"), ("Q201", "5")), ("12V_SW", ("Q201", "1"), ("R205", "1"))):
-        yield "input, 20 A: " + net, net, a, [(b, 20)], 0.15, 30
-    yield "5 V: USB 1 to 5 at 2 A", "5V", ("R235", "2"), [(usb(n), 2) for n in range(1, 6)], 0.4, 100
-    yield "5 V: USB 5 to 7 at 3.3 A", "5V", ("R235", "2"), [(usb(n), 3.3) for n in range(5, 8)], 0.4, 100
-    yield "5 V, the converter's side of its shunt", "5V_L", ("L230", "2"), [(("R235", "1"), 11)], 0.15, 20
+        yield "input, 20 A: " + net, net, a, [(b, 20)], 0.1, 30
+    yield "5 V: USB 1 to 5 at 2 A", "5V", ("R235", "2"), [(usb(n), 2) for n in range(1, 6)], 0.2, 100
+    yield "5 V: USB 5 to 7 at 3.3 A", "5V", ("R235", "2"), [(usb(n), 3.3) for n in range(5, 8)], 0.2, 100
+    yield "5 V, the converter's side of its shunt", "5V_L", ("L230", "2"), [(("R235", "1"), 11)], 0.1, 20
     yield "5 V, the converter's switch node", "SW_5V", ("U210", "6"), [(("L230", "1"), 11)], 0.1, 30
     for n in range(1, 5):
-        yield "SUPPLY %d to USB %d, 3.3 A" % (n, n + 4), "SUP%d" % n, ("R3%d06" % n, "2"), [(("U1%d01" % (n + 4), "5"), 3.3)], 0.25, 120
+        yield "SUPPLY %d to USB %d, 3.3 A" % (n, n + 4), "SUP%d" % n, ("R3%d06" % n, "2"), [(("U1%d01" % (n + 4), "5"), 3.3)], 0.1, SUP_TO_USB
         for net, x, y in (("S%d_SW1", ("L3%d00", "1"), ("Q3%d01", "5")), ("S%d_SW2", ("L3%d00", "2"), ("U3%d00", "25")), ("S%d_VO", ("R3%d06", "1"), ("U3%d00", "26"))):
             yield net % n + ", 6 A", net % n, (x[0] % n, x[1]), [((y[0] % n, y[1]), 6)], 0.1, 40
-        yield "SUPPLY %d to its jack, 5 A" % n, "SUP%d" % n, ("R3%d06" % n, "2"), [(("J3%d00" % n, "1"), 5)], 0.2, 60
+        yield "SUPPLY %d to its jack, 5 A" % n, "SUP%d" % n, ("R3%d06" % n, "2"), [(("J3%d00" % n, "1"), 5)], 0.1, 60
     # every outlet, not one of a kind: the blocks are alike and what the router laid across them is not (it had parted USB 6's 5 V and OUT 8's, 2026-12-23)
     for n in range(1, 9):
         usb_c = n > 4
@@ -53,7 +72,7 @@ def cases():
         yield "VBUS%d, %.1f A" % (n, amps), "VBUS%d" % n, None, to, 0.1, 40
         yield "P%d_SW, 3.0 A" % n, "P%d_SW" % n, ("U2%d00" % n, "6"), [(None, 3.0)], 0.1, 40
         yield "OUT%d, 3.0 A" % n, "OUT%d" % n, None, [(("J2%d00" % n, "1"), 3.0)], 0.1, 40
-    yield "3.3 V: 2 A to the far left", "3V3", ("L260", "2"), [(("U350", "11"), 0.3), (("U400", "11"), 0.3), (("U720", "1"), 0.5), (("U721", "1"), 0.5), (("U120", "10"), 0.4)], 0.4, 60
+    yield "3.3 V: 2 A to the far left", "3V3", ("L260", "2"), [(("U350", "11"), 0.3), (("U400", "11"), 0.3), (("U720", "1"), 0.5), (("U721", "1"), 0.5), (("U120", "10"), 0.4)], 0.2, 60
 
 
 def end(B, net, given, other):
@@ -71,7 +90,17 @@ B = None                                                                        
 
 
 def one(case):
-    """A case solved: its row of the table, whether it fails, and the line to print."""
+    """A case solved on two grids: its row of the table, whether it fails, and the line to print."""
+    row, fail, line, fine = solved(case)
+    if fine:
+        coarse = solved(case[:4] + (case[4] * COARSER,) + case[5:])[3]
+        for what, a, b, least in zip(("drop", "via"), fine, coarse or (0, 0), (2.0, 0.1)):                       # mV, A: under these a difference means nothing
+            if abs(a - b) > max(APART * a, least):
+                return row[:-1] + ("**TWO GRIDS DISAGREE**",), True, "BAD  %s: %s %.2f at %g mm and %.2f at %g" % (case[0], what, a, case[4], b, case[4] * COARSER)
+    return row, fail, line
+
+
+def solved(case):
     what, net, a, loads, h, most = case
     a = end(B, net, a, None)
     loads = [(end(B, net, b, None), i) for b, i in loads]
@@ -80,7 +109,7 @@ def one(case):
     try:
         v = C.solve(pads(a), [(pads(b), i) for b, i in loads])
     except RuntimeError:
-        return (what, "-", "-", "NOT CONNECTED"), True, "BAD  %s: not connected to its source" % what
+        return (what, "-", "-", "NOT CONNECTED"), True, "BAD  %s: not connected to its source" % what, None
     m, I = C.models[B.net(net)], np.abs(C.edge_currents(B.net(net)))
     drop = max(-np.nanmin(v[pads(b)]) for b, _ in loads) * 1e3
     total = sum(i for _, i in loads)
@@ -118,9 +147,10 @@ def one(case):
         k = int(np.argmax(I[br] / lim)); via, over = float(I[br][k]), float(I[br][k] / lim[k])
         vx, vy = np.array(m.x)[np.array(m.a)[br]], np.array(m.y)[np.array(m.a)[br]]
         where = " ".join(sorted({"(%.1f,%.1f)" % (vx[q], vy[q]) for q in np.argsort(-I[br] / lim)[:12] if I[br][q] > lim[q]}))
-    fail = drop > most or worst[0] > 30 or over > 1
-    row = (what, "%.0f mV of %.0f" % (drop, most), "%.0f C, %s" % worst if worst[1] else "-", "%.2f A" % via if br.any() else "-", "**OVER**" if fail else "ok")
-    return row, fail, "%-4s %-90s %6.1f mV of %3.0f   %4.0f C %-34s via %.2f A (%.0f %%) %s" % ("BAD" if fail else "ok", what, drop, most, worst[0], worst[1], via, 100 * over, where[:90])
+    real = spread(B, m, I) if worst[0] > 30 else worst[0]
+    fail = drop > most or real > 30 or over > 1
+    row = (what, "%.0f mV of %.0f" % (drop, most), ("%.0f C, %s" % worst if worst[1] else "-") + (" (**%.0f C** with its loss spread by two inner planes)" % real if worst[0] > 30 else ""), "%.2f A" % via if br.any() else "-", "**OVER**" if fail else "ok")
+    return row, fail, "%-4s %-90s %6.1f mV of %3.0f   %4.0f C %-34s via %.2f A (%.0f %%) %s" % ("BAD" if fail else "ok", what, drop, most, worst[0], worst[1], via, 100 * over, where[:90]), (drop, via)
 
 
 def main():
@@ -135,7 +165,7 @@ def main():
         for row, fail, line in pool.imap(one, list(cases())):
             rows.append(row); bad += fail
             print(line, flush=True)
-    text = "# The copper that carries amperes\n\nWritten by `sim/pi/dc.py` from the board as laid; do not edit. Copper at 70 C. The rise is the hottest place's by IPC-2152, as if there were no planes to spread it.\n\n"
+    text = "# The copper that carries amperes\n\nWritten by `sim/pi/dc.py` from the board as laid; do not edit. Copper at 70 C. The rise is the hottest place's by IPC-2152, as if there were no planes to spread it; 30 C are allowed, and where that is passed the copper's own loss is spread by two of the inner planes. A via of 0.25 mm may carry 1.8 A, one of 0.2 mm 1.4. Every path is solved on two grids (0.1 and 0.15 mm, the distributions 0.2 and 0.3), which must agree.\n\n"
     text += "| Path | Drop | Warmest pour | Most in one via | |\n|---|---|---|---|---|\n" + "".join("| %s |\n" % " | ".join(r) for r in rows)
     if len(sys.argv) < 2:
         open(os.path.join(ROOT, "docs", "COPPER.md"), "w").write(text)

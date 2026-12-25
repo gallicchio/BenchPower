@@ -252,3 +252,19 @@ Coordinates in the report are those of the board it saw (commit d2c030a).
 | 13 | The contacts' tracks | Fixed: a net class of 0.4 mm |
 | 14 | The hub crystals' long legs | Measured, and left: the longest is HC_XO, 16 mm and three vias, about 3 pF (estimate). The crystals want 10 pF, and 15 pF at each leg with the chip's few pF give 9 to 11: some 15 ppm (estimate) of the 500 that USB allows |
 | 15 | ALL OFF looks like BOOT and RESET | Fixed: a frame round it and the largest letters of the three |
+
+### By eye, across the boards, and the copper on a finer grid (2026-12-24, evening)
+
+Three reviewers of another session (Claude agents; one looked at pictures of this board, one at how Jason's boards connect to each other, one at the order files), and one question from it. The first
+two would order the board; the third had not finished when this was written. Neither found a fault that needs a change of the board.
+
+| # | Finding | Done |
+|---|---|---|
+| B1 (interfaces) | A board that charges its capacitors at its start trips its USB-C port: ECP5-white-rabbit takes 3.5 to 3.9 A for 0.7 ms, the port's monitor judged by 0.33 ms, and its limit goes to 3.3 A | Fixed in the firmware, for USB ports and 12 V outputs: a reading takes 2.1 ms, in which that start is 1.4 to 1.8 A. Averaging would not have helped: the chip compares its limit after every single conversion (SBOS547C, figure 6-1). An overload now lasts up to 4.4 ms (it was 0.8), a short as long, at the fuse's own limit; the input's and the 5 V rail's monitors are as quick as before. Tests with six planted faults; a bench step, "A board that starts" |
+| The same, what it costs | A short on a USB-C port whose limit is under 2.2 A, while the other ports really draw more than 5.8 A, now more likely takes the 5 V rail's monitor (10 A) with it, and everything goes off | Left: until the fuse's 4.2 A are cut off the rail is over its limit, and the converter would give up 0.26 ms later |
+| C1 (by eye) | The front says "3A or SUP1" at USB 5 to 8: neither 5 V, nor that it can be 20 V | In the first lines of `README.md` and `docs/COMMANDS.md`. The print waits for a rev B: "5V 3A / SUP1 20V" |
+| D1, D2 | Short necks: 0.41 mm at U210's pin 6, 0.54 mm in SUPPLY 2's output | Left: under 1 C and 20 mW (the reviewer's figures); `docs/COPPER.md` has both paths |
+| D3 to D5 | D300 has no name; some part numbers over vias; the printed date is a day old | Left for a rev B. What D300 says is now in `docs/COMMANDS.md` |
+| D1, D2 (interfaces) | USB-A is printed "5V 2A" and its socket is rated 1.5 A; the barrel jacks' pin is 2.0 mm | The first is in the README. For the second: leads with a plug of 5.5 x 2.1 mm, not 2.5 |
+| The copper on a finer grid | `sim/pi/dc.py` joined cells across gaps in the copper, as ECP5-white-rabbit's copy did, where that hid a via at 3.2 A | Mended: cells are joined only where all between them is copper; each path is solved on two grids that must agree; the fault is planted (`sim/test_sim.py`). **No via is over its limit** (0.93 A of 1.4 at the most). The 12 V bus at 20 A is denser than it was said to be, 1.14 A/mm and not 0.89: 34 C by the formula for a lone strip, 6 C with its loss spread by two planes. SUPPLY 1 to USB 5 drops 128 mV and not 106: allowed are 160, from USB-C's 4.75 V at the jack |
+

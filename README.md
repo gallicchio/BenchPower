@@ -15,7 +15,7 @@ computed or from a data sheet, and the firmware has run on a simulated board onl
 ## What it does
 
 - **8 USB ports** (4 USB-A, 4 USB-C) on a hub. Each is switched, current-limited and measured; its data can be cut, or have D+ and D- exchanged; a
-  USB-C port's CC wires are set and read.
+  USB-C port's CC wires are set and read. **A USB-C port gives 5 V, and up to 20 V when you connect it to a supply and unlock it:** the print beside it says only "3A or SUP1".
 - **4 programmable supplies** with a set voltage and current limit, on barrel jacks and screw terminals. Each can feed a USB-C port instead, to ramp a board up gently.
 - **8 switched 12 V outputs,** each with a limit and a monitor.
 - **16 voltage inputs and 8 floating contacts,** for reading a board and pressing its buttons.

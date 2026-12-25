@@ -24,7 +24,13 @@ The line's form, the error queue and `*IDN?` are the same on BenchRF.
 :PORT:LIMit? 3                  → 0.900
 ```
 
-**The limit is hardware.** Each outlet's monitor compares every reading with it and pulls the outlet's own enable low, within about a millisecond, whether the firmware runs or not. The outlet stays off until it is switched on again.
+**A USB-C port gives 5 V, or what its supply gives, up to 20 V:** it is locked to 5 V until you name the supply and unlock it (`:PORT:SOURce`, `:PORT:UNLock`, below). The front of the unit prints only "3A or SUP1" there.
+
+**The limit is hardware.** Each outlet's monitor compares every reading with it and pulls the outlet's own enable low, whether the firmware runs or not. The outlet stays off until it is switched on again.
+
+- **How long an overload lasts:** a reading of a port or a 12 V output is the mean of 2.1 ms. Four times the limit is off after 2.8 ms at the most, a current just over it after 4.4. In a short the outlet's electronic fuse has the current down to its own limit within a microsecond (about 2.3 A at USB-A, 3.9 at USB-C, 4.0 at a 12 V output), and that is all that flows until the monitor switches off.
+- **A board may charge its capacitors when it starts.** Above its limit an outlet lets a charge pass: the limit times 2.1 ms, less what the board draws beside it. At 3 A that is 6.3 mC, or 1200 uF at 5 V and 520 uF at 12 V; at the 0.5 A after `*RST` 1 mC, or 200 uF at 5 V. The current itself may stay over 3.4 A at a USB-C port, 2 A at USB-A or 3.5 A at a 12 V output for 1 ms, and twice that not at all, or the fuse opens. A board that needs more gets a higher limit, or a slower start.
+- **Bare capacitors** (no switch or resistor before them) are not pushed onto an outlet that is on: plug in, then switch on, and they fill at 0.43 V/ms.
 Two more monitors do the same for the whole board (input over 21 A, 5 V rail over 10 A: everything off). The firmware looks round all 22 of them, whether each still holds its limit: an outlet whose monitor has lost it goes off, and nothing is switched on while a shared one does not answer.
 
 Power without data, or data exchanged (a board whose D+ and D- are swapped):
@@ -122,7 +128,7 @@ The lock's comparator tests itself, with nothing plugged in: the port's own supp
 :MEASure:VOLTage? USB1          → ...
 :MEASure:CURRent? OUT3          → ...
 :MEASure:POWer? SUP2            → ...
-:MEASure:PEAK? USB1             → ...           # the largest current since this was last asked, or since it was switched on
+:MEASure:PEAK? USB1             → ...           # the largest reading since this was last asked, or since it was switched on: a mean of 2.1 ms at ports and outputs, 0.3 at supplies
 :MEASure:ALL?                   → USB1,...      # name, V, A of all twenty-two
 :MEASure:INput? 3               → ...           # a voltage input: V, the mean of 10 readings (10 ms)
 :MEASure:INput? 3,200           → ...           # of 200
@@ -173,6 +179,8 @@ Every outlet that is on counts with its *limit*, not with what it draws: no boar
 :HUB:RESet A                    # the hub of USB1 to USB4; C: of USB5 to USB8
 :LIGHt:FIND USB6                # blinks white until the next one, or NONE
 ```
+
+**The light with no name,** between RESET and VOLTS IN, is the unit's own: green, the PC is there; blue, it is not; yellow, errors wait to be read; red, everything went off and that stop still holds.
 
 **A probe's three wires stay at 3.3 V,** behind 100 ohm, when the board they go to is switched off here: as with any debug probe, some 20 mA flow into that board's pins unless they bear it. Unplug the probe's cable from a board that will be off for long.
 

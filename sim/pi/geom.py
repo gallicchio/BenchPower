@@ -72,6 +72,17 @@ class Board:
         x0, y0 = x0 - margin, y0 - margin
         return Grid(x0, y0, int(math.ceil((x1 - x0 + margin) / h)), int(math.ceil((y1 - y0 + margin) / h)), h)
 
+    def grid_of(self, net, h, margin=1.0):
+        """The board's grid, cut to the cells that one net's copper needs."""
+        g = self.grid(h)
+        q = [p for (n, _), polys in self.zones.items() if n == net for rings in polys for p in rings[0]]
+        q += [p for t in self.tracks.get(net, []) for p in ((t[1], t[2]), (t[3], t[4]))] + [v[:2] for v in self.vias.get(net, [])]
+        q += [p for d in self.pads.get(net, []) for p in (d["poly"] or [(d["x"], d["y"])])]
+        q = np.array([(p[0], p[1]) for p in q])
+        (i0, j0), (i1, j1) = g.ij(q[:, 0].min() - margin, q[:, 1].min() - margin), g.ij(q[:, 0].max() + margin, q[:, 1].max() + margin)
+        i0, j0, i1, j1 = max(i0, 0), max(j0, 0), min(i1 + 1, g.ny), min(j1 + 1, g.nx)
+        return Grid(g.x0 + j0 * h, g.y0 + i0 * h, j1 - j0, i1 - i0, h)
+
     # ---- rasters -------------------------------------------------------------------------------------------------
     @staticmethod
     def _poly(draw, g, ring, fill):
@@ -124,6 +135,36 @@ class Board:
                     for c in (a, b):
                         dr.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=1)
         acc |= np.asarray(im, bool)
+        return acc
+
+    def copper(self, g, net, layer, pads=True, vias=True):
+        """As mask(), for a very fine grid: each piece is drawn in a picture of its own size, not of the board's."""
+        acc = np.zeros((g.ny, g.nx), bool)
+
+        def piece(rings):
+            q = [np.array([g.px(x, y) for x, y in r]) for r in rings if len(r) >= 3]
+            if not q:
+                return
+            x0, y0 = (max(int(math.floor(v)) - 1, 0) for v in q[0].min(axis=0))
+            x1, y1 = (int(math.ceil(v)) + 2 for v in q[0].max(axis=0))
+            im = Image.new("1", (min(x1, g.nx) - x0, min(y1, g.ny) - y0), 0)
+            dr = ImageDraw.Draw(im)
+            for k, r in enumerate(q):
+                dr.polygon([tuple(v) for v in r - (x0, y0)], fill=int(k == 0))
+            a = np.asarray(im, bool)
+            acc[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] |= a
+        for rings in self.zones.get((net, layer), []):
+            piece(rings)
+        if pads:
+            for p in self.pads.get(net, []):
+                if self.pad_on(p, layer) and p["poly"]:
+                    piece([p["poly"]])
+        if vias:
+            li = S.LAYERS.index(layer)
+            turn = [(math.cos(k * math.pi / 16), math.sin(k * math.pi / 16)) for k in range(32)]
+            for x, y, drl, dia, t, b in self.vias.get(net, []):
+                if S.LAYERS.index(t) <= li <= S.LAYERS.index(b):
+                    piece([[(x + dia / 2 * c, y + dia / 2 * s) for c, s in turn]])
         return acc
 
     def any_copper(self, g, layer, nets=None, tracks=True):

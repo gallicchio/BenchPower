@@ -97,6 +97,87 @@ def test_short_circuit(b):
     assert b.errors()[0][0] == 101
 
 
+@pytest.mark.parametrize("name,on,limit,uf,slew", [
+    ("USB5", ":PORT 5 ON", ":PORT:LIMit 5,3", 551, 7),              # ECP5-white-rabbit behind its TPS2121: 3.9 A for 0.7 ms
+    ("USB5", ":PORT 5 ON", ":PORT:LIMit 5,2", 551, 7),
+    ("USB2", ":PORT 2 ON", ":PORT:LIMit 2,0.5", 100, 10),           # 1 A for half a millisecond, at the limit of every start
+    ("OUT5", ":OUTPut 5 ON", ":OUTPut:LIMit 5,3", 400, 7),          # 2.8 A for 1.7 ms, and 0.5 A beside it
+])
+def test_a_board_may_charge_its_capacitors(b, name, on, limit, uf, slew):
+    """At any moment of the monitor's conversions, when the outlet is switched on and when the board is plugged into one that is on."""
+    b.do(limit)
+    if name == "OUT5":
+        b.side("load OUT5 0 0.5")
+    for k in range(9):
+        b.side("starts %s %d %g %.3f" % (name, uf, slew, 1 + 0.27 * k))
+        b.do(on)
+        b.side("skip 100")
+        assert b.fed(name)
+        b.side("starts %s %d %g %.3f" % (name, uf, slew, 0.27 * k))         # the next board, or the same one again
+        b.side("skip 20")
+        assert b.fed(name)
+        b.do(on.replace("ON", "OFF"))
+        b.side("skip 30")
+    assert b.errors() == []
+
+
+@pytest.mark.parametrize("name,on,limit,amps,ms", [
+    ("USB5", ":PORT 5 ON", ":PORT:LIMit 5,1", 1.15, 5), ("USB5", ":PORT 5 ON", ":PORT:LIMit 5,0.8", 3.2, 2.9),
+    ("OUT3", ":OUTPut 3 ON", ":OUTPut:LIMit 3,1", 1.15, 5), ("OUT3", ":OUTPut 3 ON", ":OUTPut:LIMit 3,0.8", 3.2, 2.9)])
+def test_an_overload_lasts_milliseconds(b, name, on, limit, amps, ms):
+    """What the patience costs, and no more: 4.4 ms at the most, 2.8 at four times the limit."""
+    b.do(limit)
+    b.do(on)
+    b.side("skip 100")
+    b.side("load %s 0 %g" % (name, amps))
+    b.side("skip %g" % ms)
+    assert not b.fed(name)
+    b.side("skip 60")
+    assert b.ask(on.replace(" ON", "").replace(" ", "? ")) == "TRIPPED,LIMIT"
+    b.errors()
+
+
+@pytest.mark.parametrize("name,on,limit,holds,ms", [
+    ("USB1", ":PORT 1 ON", ":PORT:LIMit 1,0.5", 2.33, 2.9), ("USB1", ":PORT 1 ON", ":PORT:LIMit 1,2", 2.33, 4.9),
+    ("USB5", ":PORT 5 ON", ":PORT:LIMit 5,0.5", 3.85, 2.9), ("USB5", ":PORT 5 ON", ":PORT:LIMit 5,3.3", 3.85, 4.9),
+    ("OUT8", ":OUTPut 8 ON", ":OUTPut:LIMit 8,1", 4.04, 2.9), ("OUT8", ":OUTPut 8 ON", ":OUTPut:LIMit 8,3.5", 4.04, 4.9)])
+def test_a_dead_short(b, name, on, limit, holds, ms):
+    """The fuse has the current down to its own limit at once, whatever the monitor's patience; then the monitor switches off: after 2.8 ms at the most with a limit far below the fuse's,
+    4.4 with the highest, and up to half a millisecond of the model's step. At any moment of the monitor's conversions."""
+    b.do(limit)
+    for k in range(6):
+        b.do(on)
+        b.side("skip %g" % (100 + 0.41 * k))
+        b.side("load %s 0.02" % name)
+        b.side("skip 0.2")
+        assert b.state()["outlets"][name][1] < 1.05 * holds
+        b.side("skip %g" % (ms - 0.2))
+        assert b.state()["outlets"][name][1] == 0                   # amperes: volts there are none in a short
+        b.side("skip 60")
+        assert b.ask(on.replace(" ON", "").replace(" ", "? ")).startswith("TRIPPED")
+        b.side("load %s 0" % name)
+        b.side("skip 100")
+        assert not b.fed(name)                                      # latched
+        b.errors()
+
+
+def test_what_the_whole_unit_shares_stays_quick(b):
+    """The 5 V converter gives up 0.26 ms after its limit: three boards that start at the same moment, 10.8 A for 1.3 ms, are stopped by the rail's own monitor, as before."""
+    for p in (5, 6, 7):
+        b.do(":PORT:LIMit %d,2.6" % p)
+        b.do(":PORT %d ON" % p)
+    b.side("skip 100")
+    for p in (5, 6, 7):
+        b.side("starts USB%d 900 4 3" % p)
+        b.side("skip 20")
+    assert all(b.fed("USB%d" % p) for p in (5, 6, 7))               # one after another they may
+    b.side("starts together")
+    b.side("skip 60")
+    assert not any(b.fed("USB%d" % p) for p in (5, 6, 7))
+    assert b.ask(":STOP?") == "1,RAIL5"
+    b.errors()
+
+
 def test_swap_only_while_disconnected(b):
     b.do(":PORT 1 ON")
     b.do(":PORT:SWAP 1,ON")
@@ -364,7 +445,9 @@ def test_restart_changes_nothing(b):
 def test_restart_after_a_trip_switches_nothing_on(b):
     b.do(":PORT 2 ON")
     b.side("skip 60")
-    b.side("load USB2 5")                           # it trips in hardware
+    b.side("load USB2 5")
+    b.side("skip 4.4")                              # it trips in hardware
+    assert not b.fed("USB2")
     b.side("restart")                               # and the firmware starts before it has seen that
     b.side("skip 200")
     assert not b.fed("USB2")
@@ -897,6 +980,7 @@ def test_a_jack_is_safe_before_it_is_used_again(b):
     b.do(":PORT 5 OFF")
     assert b.volts("USB5") < 5.6                    # before the command has answered
     b.side("back USB5 12")
+    b.side("skip 3")                                # what its monitor says is up to 2.3 ms old
     b.do(":PORT:SOURce 5,RAIL")
     assert b.fails(":PORT 5 ON") == 104 and not b.fed("USB5")
     assert b.fails(":PORT 5 OFF") == -221

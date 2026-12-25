@@ -44,10 +44,18 @@ def _seg_poly(x1, y1, x2, y2, poly, n=24):
     return _pt_poly(x1 + t * (x2 - x1), y1 + t * (y2 - y1), poly), t
 
 
+FINE = 5            # looks between the centres of two cells: every h / FINE. Odd, so that a cell's centre is one of them
+
+
 class NetModel:
+    """A cell is one whose centre lies in copper, and two of them are joined where all that lies between their centres is copper too. Until 2026-12-24 two cells side by side were
+    joined whatever lay between them, and every outline was drawn half a cell too large: a gap narrower than two cells was closed. ECP5-white-rabbit's copy of this program missed
+    a via at 3.2 A that way. JOIN_ALL = True is that fault, planted: test_gap.py."""
+    JOIN_ALL = False
+
     def __init__(self, B, net, h=0.1, temp_c=20.0, layers=None):
         self.B, self.net, self.h, self.temp_c = B, net, h, temp_c
-        g = self.g = B.grid(h)
+        g = self.g = B.grid_of(net, h)
         layers = layers or S.LAYERS
         self.layers = layers
         rho = S.rho(temp_c)
@@ -55,8 +63,26 @@ class NetModel:
         self.mask, self.idx = {}, {}
         xs, ys, ls, zc = [], [], [], []
         n = 0
+        gf = type(g)(g.x0, g.y0, g.nx * FINE, g.ny * FINE, h / FINE)
+        mid = FINE // 2
+        between = {}
         for li, l in enumerate(S.LAYERS):
-            m = B.mask(g, net, l) if l in layers else np.zeros((g.ny, g.nx), bool)
+            if l not in layers:
+                m = np.zeros((g.ny, g.nx), bool)
+            elif self.JOIN_ALL:
+                m = B.mask(g, net, l)
+            else:
+                f = B.copper(gf, net, l)
+                m = f[mid::FINE, mid::FINE].copy()
+                right, down, slant, back = (np.ones(s, bool) for s in ((g.ny, g.nx - 1), (g.ny - 1, g.nx), (g.ny - 1, g.nx - 1), (g.ny - 1, g.nx - 1)))
+                at = lambda i, j, ny, nx: f[i::FINE, j::FINE][:ny, :nx]                                   # noqa: E731
+                for k in range(1, FINE):
+                    right &= at(mid, mid + k, g.ny, g.nx - 1)
+                    down &= at(mid + k, mid, g.ny - 1, g.nx)
+                    slant &= at(mid + k, mid + k, g.ny - 1, g.nx - 1)
+                    back &= at(mid + k, mid + FINE - k, g.ny - 1, g.nx - 1)
+                between[l] = right, down, slant, back
+                del f
             zm = B.mask(g, net, l, pads=False, vias=False) if (l in layers and (net, l) in B.zones) else None
             self.mask[l] = m
             zc.append(zm[m] if zm is not None else np.zeros(int(m.sum()), bool))
@@ -78,10 +104,12 @@ class NetModel:
             gs = 1.0 / S.sheet_r(l, temp_c)
             # the isotropic nine-point stencil: 2/3 of the sheet conductance to each side neighbour, 1/6 to each
             # corner one (a uniform sheet keeps its resistance; a one-cell diagonal spoke stays joined)
-            for a, b, wgt, ln in ((ix[:, :-1], ix[:, 1:], 2 / 3, h), (ix[:-1, :], ix[1:, :], 2 / 3, h),
-                                  (ix[:-1, :-1], ix[1:, 1:], 1 / 6, h * math.sqrt(2)),
-                                  (ix[:-1, 1:], ix[1:, :-1], 1 / 6, h * math.sqrt(2))):
+            for way, (a, b, wgt, ln) in enumerate(((ix[:, :-1], ix[:, 1:], 2 / 3, h), (ix[:-1, :], ix[1:, :], 2 / 3, h),
+                                                   (ix[:-1, :-1], ix[1:, 1:], 1 / 6, h * math.sqrt(2)),
+                                                   (ix[:-1, 1:], ix[1:, :-1], 1 / 6, h * math.sqrt(2)))):
                 ok = (a >= 0) & (b >= 0)
+                if l in between:
+                    ok &= between[l][way]
                 A.append(a[ok]); Bn.append(b[ok]); G.append(np.full(ok.sum(), gs * wgt)); K.append(np.zeros(ok.sum(), int))
                 Lk.append(np.full(ok.sum(), ln)); Wk.append(np.full(ok.sum(), h * wgt * ln / h)); Ly.append(np.full(ok.sum(), li))
         # ---- extra nodes (track ends off copper) ----------------------------------------------------------------

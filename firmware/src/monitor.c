@@ -3,7 +3,12 @@
 
 /* INA226 data sheet, SBOS547C, tables 7-2 to 7-15 */
 enum { R_CONFIG = 0, R_SHUNT = 1, R_BUS = 2, R_MASK = 6, R_LIMIT = 7, R_MAKER = 0xfe };
-#define CONFIG 0x4017               /* no averaging, bus 140 us, shunt 332 us, both for ever: a limit acts within two rounds of 0.47 ms */
+/* No averaging: the limit is compared after every single shunt conversion all the same (figure 6-1), so only the conversion's own time decides how long a current may last.
+ * QUICK, for the input, the 5 V rail and the supplies: shunt 332 us, bus 140 us. PATIENT, for ports and 12 V outputs: shunt 2.116 ms. A board that charges its capacitors
+ * behind a switch of its own takes amperes for under a millisecond (3.9 A for 0.7 ms: ECP5-white-rabbit); 332 us of that were over any limit. An overload is off within 2.8 ms
+ * at four times the limit, within 4.4 ms just over it; until then, and in a short, the electronic fuse holds the current. */
+#define QUICK 0x4017
+#define PATIENT 0x402f
 #define MASK 0x8001                 /* alarm on shunt over-voltage, latched */
 #define MASK_ALARM 0x0010
 #define SHUNT_LSB 2.5e-6f
@@ -33,6 +38,8 @@ static bool get(unsigned m, uint8_t reg, uint16_t *v)
 
 static float ohms(unsigned m) { return monitors[m].shunt_10uohm * 1e-5f; }
 
+static uint16_t config_of(unsigned m) { return m < SUP1 ? PATIENT : QUICK; }
+
 /* The INA237 has the same pins and other registers. It is told by its maker's number, which is somewhere else (3Eh); it is not
  * supported yet, and an unknown chip counts as missing, so that nothing is switched on without a limit. */
 bool monitor_answers(unsigned m)
@@ -46,7 +53,7 @@ bool monitor_start(unsigned m)
     uint16_t c;
     if (!monitor_answers(m) || !get(m, R_CONFIG, &c))
         return false;
-    return c == CONFIG || put(m, R_CONFIG, CONFIG);         /* a write would clear an alarm */
+    return c == config_of(m) || put(m, R_CONFIG, config_of(m));         /* a write would clear an alarm */
 }
 
 float monitor_limit_most(unsigned m) { return 0x7fff * SHUNT_LSB / ohms(m); }
@@ -64,7 +71,7 @@ bool monitor_limit(unsigned m, float amps)
 bool monitor_holds(unsigned m, float amps)
 {
     uint16_t c, v;
-    return get(m, R_CONFIG, &c) && c == CONFIG && get(m, R_LIMIT, &v) && v == (uint16_t)(amps * ohms(m) / SHUNT_LSB + 0.5f);
+    return get(m, R_CONFIG, &c) && c == config_of(m) && get(m, R_LIMIT, &v) && v == (uint16_t)(amps * ohms(m) / SHUNT_LSB + 0.5f);
 }
 
 float monitor_limit_now(unsigned m)
