@@ -684,7 +684,7 @@ Nothing here changes the board or the order files.
 
 (The session at that board says that Jason also told it directly: "I approve of BenchPower using the OWL board.")
 
-## Response 27 2026-12-25 20:55 - 23:30 Claude Opus 5.6
+## Response 27 2026-12-25 20:55 - 23:42 Claude Opus 5.6
 
 **Our firmware has run on a real RP2354A for the first time, and that found three faults that no simulation had shown.** All three are fixed, and the chip has confirmed each cure.
 
@@ -702,10 +702,8 @@ chip. The ordinary `benchpower.uf2` never goes onto another board. The session a
 - **A recovery that could not work:** I called that fixed, and the fourth run disproved it. Our recovery reset the block first and freed the wires afterwards, and an input that no pin feeds is low for the block: taking its pins away is the next START
   without a STOP. This order was older than today, so that no recovery of a bus could have worked on a real board. Now the block stays in reset until its pins are back. In the fifth run both buses came back after either wire was held low and after a START
   without a STOP.
-- **The firmware's own tests on the chip:** 137 of 138 passed. The other one, a cycle of 6 s, ran into my script's limit of 20 s: the firmware's clock stands still there while the model computes, and the same cycle takes 19 s on the emulated chip. That
-  explains it but is not shown on the chip: the owl had gone back to its own work before a last short run.
-- **I2C itself works:** some 20000 transfers over the chip's own I2C blocks, 52000 bytes there and back, none wrong, and 200 in a row on each bus. All of BenchPower's switches hang on these. It took four runs because my test rig was at fault in the
-  first three: nobody played the bus, then two writes in the wrong order, then the partner left before the STOP. The rig is tried here first now, against a model that fails as the chip did.
+- **The firmware's own tests on the chip:** all 138 passed. One of them, a cycle of 6 s, first ran into my script's limit of 20 s: the firmware's clock stands still there while the model computes, and the same cycle takes 19 s on the emulated chip. With a
+  limit of 90 s it passed in a sixth, short run.
 
 **One check of mine was too strict:** "data connected to a port that is off" also reported the 2.4 us in which a wire settles after both let go at once. It asks for 20 us now, and the planted fault that it is there for is still caught.
 

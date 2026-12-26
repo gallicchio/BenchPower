@@ -149,8 +149,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **`:STOP` and the button latch.** Nothing goes on until `:STOP:CLEar` comes with the number that `:STOP?` gave, so that a stop nobody has seen cannot be cleared; after a restart the firmware finds out from the expanders whether it was so.
 - **No part is blamed while the all-off wire is low, or was a moment ago.** Its rise is slow (RC), and each chip sees it end at another time.
 - **The firmware also runs on a real RP2354A,** on another board, with every pin shut and BenchPower as a model beside it: [`firmware/owl/`](firmware/owl/README.md). A change of `hal_rp2350.c`, `main.c` or
-  `usb_descriptors.c` is worth a run there until the board exists. Five runs on 2026-12-25 found three faults that every simulation had passed (USB, and I2C twice); all are fixed and the cures
-  confirmed there. 137 of the 138 firmware tests passed; the last one ran into the script's time limit and was not repeated. Never load `benchpower.uf2` onto another board: it drives its pins.
+  `usb_descriptors.c` is worth a run there until the board exists. Six runs on 2026-12-25 found three faults that every simulation had passed (USB, and I2C twice); all are fixed and the cures
+  confirmed there. All 138 firmware tests passed there, one of them only when the script waited longer. Never load `benchpower.uf2` onto another board: it drives its pins.
 - **Three kinds of simulation, for three kinds of fault:** `firmware/test/` (fast, the firmware's logic), `firmware/emu/` (the compiled program, at the chips' pins, by KiCad's netlist),
   `sim/` (the copper and the analogue side). A change of the circuit wants `firmware/build.py --emu` and `--cuts`; a change of the copper wants `sim/test_sim.py`, and `sim/field/` again
   if it touches a USB pair or a converter.

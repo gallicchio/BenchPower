@@ -84,7 +84,7 @@ Fifth run, the same evening: 63 points in 73 s, none differs; then the firmware'
 
 - **Shown on the chip:** the bus comes back, on A and B, after SDA was held low, after SCL was, and after a START without its STOP: that costs one transfer of 1.6 ms, and the next is right.
 - **137 of the 138 tests passed.** The other one, a cycle of 6 s under `:HOST:WATCH`, got no answer within the script's 20 s. The firmware's clock stands still while the model works, and the same cycle takes 19.0 s on the emulated chip;
-  the script waits 90 s now. This explains it; that test has not been run on the chip again.
+  the script waits 90 s now. With that it passed on the chip too, in a sixth run of four tests.
 
 ## What it cannot show
 
