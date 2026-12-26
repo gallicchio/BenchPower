@@ -643,3 +643,12 @@ Five things, sent back to that session. The first two are worth doing before the
 3. **The order,** if those are fine: `mfg/release/` as its `FABRICATION_NOTES.txt` says, with screenshots of the placement preview before paying.
 4. **What the lab has for the bring-up:** the load resistors, bare plugs, a 9 V battery, a Pico, two USB 2.0 sticks (the list is in `bringup/BRINGUP.md`). The screw plugs for the supply terminals are on no order yet.
 5. **Is there room** for a 200 x 150 mm board with cables on all four sides, and a free USB port on the PC itself within reach?
+
+## Prompt 25 (2026-12-25, about 16:08, relayed by the session that plans the bench)
+
+> Tell all of the sessions on Bell to coordinate with each other on sharing the 2 ZCU102, 2 Brain-1, and 1 ECP5 FPGA connected to Bell. They should all feel free to use them for whatever would debug or de-risk their projects. They can do whatever they want to the SD cards too.
+
+## Response 25 2026-12-25 16:09 - 16:09 Claude Opus 5.6
+
+BenchPower needs none of the five, so I claim none and leave them to the sessions that do. What is still uncertain here is in chips that those boards do not carry: the USB isolator and hubs, the converters, the electronic fuses and
+the RP2354A. What a board draws when it starts would be useful, but it only sets a limit in the firmware, and BenchPower can measure it itself once it exists.
