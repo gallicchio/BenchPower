@@ -343,7 +343,10 @@ def usb(log, b, expected):
         w.open()
         b._drain()
         log.is_("a reset by the PC in the middle", b.ask("*OPC?") == "1", "answers again")
-        control(node_of(w.serial)[2], 0x21, 2, 0, 2)                    # what `picotool reboot -f` sends: into the program
+        try:
+            control(node_of(w.serial)[2], 0x21, 2, 0, 2)                # what `picotool reboot -f` sends: into the program
+        except OSError as x:                                            # it is gone before it has said yes
+            log.note("the request to start again ended with", str(x))
         w.again()
         b._drain()
         log.is_("the reset interface: start again", b.ask("*OPC?") == "1" and b.side("who")["hangs"] == 0, "back after %.2f s" % w.back_after[-1])
