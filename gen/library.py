@@ -38,6 +38,11 @@ def rpa0010a():
     return "Texas_RPA0010A_VQFN-HR-10_3x3mm", "TI RPA0010A, TPS56A37 (SLVSHC9 page 27)", P, (3.0, 3.0)
 
 
+# The mask opens this much past a ball's land. TI draws up to 0.05; JLCPCB asks 0.10 mm of mask between two openings, or makes one opening of them, and 0.09 mm from an opening to
+# the next track (its capabilities page, 2026-12-26). At 0.4 mm pitch, with 0.108 mm to the tracks, 0.04 left 0.090 and 0.068; this leaves 0.140 and 0.093. tools/plotted.py measures it.
+BALL_MASK = 0.015
+
+
 def yfp0012():
     """TS5USBC402: TI drawing 4223498/B (SCDS375A page 23), not solder-mask defined."""
     P = [("%s%d" % (r, c + 1), "disc", -0.6 + 0.4 * c, y, 0.23) for r, y in zip("ABC", (-0.4, 0.0, 0.4)) for c in range(4)]
@@ -111,7 +116,7 @@ def write(name, desc, pads, body, margin=0.25):
     for p in pads:
         if p[1] == "disc":
             _, _, x, y, d = p
-            out.append('\t(pad "%s" smd circle (at %.4f %.4f) (size %.4f %.4f) (layers "F.Cu" "F.Mask" "F.Paste") (solder_mask_margin 0.04))' % (p[0], x, y, d, d))
+            out.append('\t(pad "%s" smd circle (at %.4f %.4f) (size %.4f %.4f) (layers "F.Cu" "F.Mask" "F.Paste") (solder_mask_margin %g))' % (p[0], x, y, d, d, BALL_MASK))
             xs.append(abs(x) + d / 2); ys.append(abs(y) + d / 2)
             continue
         rs = p[1]
