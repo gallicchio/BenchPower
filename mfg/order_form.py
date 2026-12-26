@@ -101,7 +101,8 @@ def rows(b):
 
 def monitors(b):
     """Where the current monitors come from: the regular chip ran out at JLCPCB on 2026-12-26. Jason that night: "I need to consign other things, so can't I just
-    consign these too? If not, switch to the more expensive grade with a note to switch back if the less expensive ones become available." """
+    consign these too? If not, switch to the more expensive grade with a note to switch back if the less expensive ones become available."
+    That the placement holds for C2653835 as well was tried that night: JLCPCB's drawing of it, placed by the same list, lies on our pads at all 22 (release_checks.simulate)."""
     n = len(b["monitors"]) * b["assembled"]
     return ["   THE CURRENT MONITOR, INA226AIDGSR (C49851): %d are needed, all from one source, because JLCPCB does not add shelf stock to sent-in parts. On the day of the order:" % n,
             "   a. JLCPCB has %d of C49851 free again: take them from its shelf. Nothing has to be sent." % n,

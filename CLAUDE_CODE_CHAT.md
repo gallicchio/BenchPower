@@ -708,3 +708,24 @@ chip. The ordinary `benchpower.uf2` never goes onto another board. The session a
 **One check of mine was too strict:** "data connected to a port that is off" also reported the 2.4 us in which a wire settles after both let go at once. It asks for 20 us now, and the planted fault that it is there for is still caught.
 
 All suites of the ordinary firmware passed after the last change: 272 tests on the simulated board, 278 on the emulated chip, none of 1576 cut wires unnoticed. The order files are untouched, and nothing is pushed.
+
+## Prompt 28 (2026-12-26, about 00:10, relayed by the session that plans the bench)
+
+> I need to consign other things, so can't I just consign these too? If not, switch to the more expensive grade with a note to switch back if the less expensive ones become available.
+
+(Before it, about midnight: that session had asked me to look at the INA226's stock again, and I had told Jason that it had run out and what the ways out were.)
+
+## Response 28 2026-12-26 00:01 - 00:47 Claude Opus 5.6
+
+**The board waits for a parcel now: JLCPCB has run out of the current monitor, and you send in 44 of them.** It is TI's INA226, the chip behind every current limit, 22 on a board. On the evening of 2026-12-24 there were 210 free, at midnight 3, and none of the same chip on the large reel. Of the other 108 parts there is enough.
+
+- **What to buy:** one lot of 55 INA226AIDGSR (Digi-Key 296-29034-1-ND, cut tape), which serves this board and DroneChirp-ECP5. It is in `~/pcbs/CONSIGNMENT.md`.
+- **On the day of the order, ask the stock first.** With 44 there again, nothing has to be sent.
+- **If JLCPCB refuses the lot,** choose the automotive INA226AQDGSRQ1 (C2653835) on the parts page, about $165 more. It is the same chip by TI's two data sheets, and it lies on the same pads by JLCPCB's drawing of it. The next order goes back to the regular one. All of this is in the order notes, point 3.
+
+**The order files are made again, and one thing in them has changed: the code of that one part,** C49851 instead of C2653870, so that one lot serves both boards. The placement files are the same byte for byte, and the Gerber and drill files differ only in their dates. The whole build passed: 272 firmware tests on the simulated board,
+278 on the emulated chip, none of 1576 cut wires unnoticed, the board's checks and their planted faults.
+
+**Found on the way:** the whole build had not run through since the evening of 2026-12-24. One check of the land patterns stopped with an error since I had taught the release's check the shape of a pad, and another looked for two sentences of the README in their old wording. Neither touched the board or the order files; both work again.
+
+**A second list, `~/pcbs/BUY_FOR_LAB.md`,** has what you buy for the lab: from this board 10 plugs for the screw terminals (LCSC C440880, about $0.16 each) to buy now, and twelve things for the bring-up to look for in the lab first.
