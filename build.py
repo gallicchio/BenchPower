@@ -8,7 +8,7 @@
 
 Steps that do not need each other run side by side, at most JOBS at once; each one's output is printed whole when it ends.
 
-Needs KiCad 10 (tools/kienv.py finds it), numpy and scipy, and for the firmware cmake and arm-none-eabi-gcc 12 or later (firmware/build.py
+Needs KiCad 10 (tools/kienv.py finds it), numpy and scipy, for tools/plotted.py a python with shapely, and for the firmware cmake and arm-none-eabi-gcc 12 or later (firmware/build.py
 gets the Pico SDK). No router and no network: the routes (gen/routes.json), the tiles (gen/place/tiles.json) and the order codes
 (gen/passives.json) are kept, and tools/route.py, gen/place/solve.py and tools/pick_passives.py make them again when the design asks.
 """
@@ -49,6 +49,8 @@ STEPS = [
     ("firmware", "bringup/run.py --sim", ["bringup/run.py --write"]),
     ("release", "mfg/make_release.py", ["board", "firmware"]),
     ("release", "mfg/check_lands.py %s mfg/lands.json --report mfg/release/FOOTPRINT_CHECK.txt" % PCB, ["mfg/make_release.py"]),
+    ("release", "tools/plotted.py", ["mfg/make_release.py"]),
+    ("release", "tools/plotted.py --planted", ["mfg/make_release.py"]),
 ]
 
 
