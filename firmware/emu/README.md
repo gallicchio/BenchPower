@@ -23,7 +23,7 @@ It needs gcc, `arm-none-eabi-addr2line`, pytest, a built `firmware/build/benchpo
 | `walk.py`, `cuts.py` | a walk through everything the board can do, on a board with one wire cut |
 | `test/test_life.py` | from an empty chip to a program; the boot button; USB; hangs; a restart in the middle of a write; timing at the corners |
 | `test/test_wiring.py` | 25 faults in the netlist (swapped, joined, missing, wrong value): each has to be noticed |
-| `test/test_target_mutants.py` | `hal_rp2350.c` and `main.c` broken in seven places, built again and run here: each has to be noticed |
+| `test/test_target_mutants.py` | `hal_rp2350.c` and `main.c` broken in eight places, built again and run here: each has to be noticed |
 | `probe.py`, `test/test_probe.py` | a probe (U350 or U400) as the emulated chip, the controller empty beside it; a CMSIS-DAP host; nine planted faults |
 | `test/test_*_as_simulated.py` | the tests of `firmware/test`, the examples of `docs/COMMANDS.md` and the bench's steps, on this board |
 
@@ -65,6 +65,9 @@ characters are forgotten after a second, with error -360.
 While the firmware was made ready for a real chip ([`../owl`](../owl/README.md)): a PC program that asks many questions and stops reading held the main loop up for 2 s with each answer, ten minutes for
 300 of them, and `:HOST:WATCH` with it (`test_a_pc_that_stops_reading_holds_nothing_up`); and the product's name on USB was cut after 31 characters. Both are mended.
 
+**The first run on a real RP2354A** ([`../owl`](../owl/README.md)) found what this emulator could not: with a dead I2C bus the unit answered at its new USB address after 6 ms instead of 2, because the emulated PC waited as
+long as it took. It measures that now (`test_a_pc_finds_it_at_its_new_address`), and its I2C block and converter are corrected by what the chip did.
+
 And in the emulator: it isolated the pads again at every restart. The data sheet says that only a reset of the whole chip does (RP2350, 9.7): after the watchdog they stay as they were. It has the
 access control of the pads' registers now (10.6), bus faults, the DMA's plain transfers, the frequency counter, and what a peripheral gives to a pad that is shut.
 
@@ -72,7 +75,7 @@ access control of the pads' registers now (10.6), bus faults, the DMA's plain tr
 
 Raspberry Pi's own, from [pico-bootrom-rp2350](https://github.com/raspberrypi/pico-bootrom-rp2350) (BSD-3-Clause), 32 KB, not kept in this repository. Put the
 combined image at `firmware/.deps/bootrom.bin`; the one used here has the SHA-256 `c5f9c48c...59c84bc` (`BOOT_ROM` in `firmware/build.py`). It came by way of the emulator
-picoem's repository, which says that it is Raspberry Pi's; it was not compared with a chip. The program calls functions in it, and every test starts in it.
+picoem's repository; it is the `bootrom-combined.bin` of Raspberry Pi's release A4, and a chip of that revision has the same but for the four bytes of the revision's number (read out on 2026-12-25). The program calls functions in it, and every test starts in it.
 
 ## Assumptions
 

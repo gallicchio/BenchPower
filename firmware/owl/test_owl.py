@@ -48,6 +48,7 @@ PLANTED = [     # what is broken, the file, what stands there, what stands there
     ("no isolation and no lock: a pin moves", "guard.c", "SAFE | PADS_BANK0_GPIO0_ISO_BITS;  /*", "0x42; accessctrl_hw->pads_bank0 = KEY; break;  /*", "pads driven"),
     ("two pins have each other's function", "guard.c", "    io_bank0_hw->io[pin].ctrl = fn <<", "    io_bank0_hw->io[pin == 18 ? 19 : pin == 19 ? 18 : pin].ctrl = fn <<", "every pin has the function"),
     ("the clock for the converters is half of what it should be", "guard.c", "div << CLOCKS_CLK_GPOUT0_DIV_INT_LSB", "div * 2 << CLOCKS_CLK_GPOUT0_DIV_INT_LSB", "the converters' clock at GPIO 21"),
+    ("a bit of what comes over I2C is wrong", "partner.c", "at.mine = at.sh >> (7 - at.bit) & 1;", "at.mine = at.bit == 3 || (at.sh >> (7 - at.bit) & 1);", "every byte arrives"),
     ("a pin of the SPI is given to another block", "guard.c", "    io_bank0_hw->io[pin].ctrl = fn <<", "    io_bank0_hw->io[pin].ctrl = (pin == 10 ? GPIO_FUNC_SIO : fn) <<", "240 clocks"),
 ]
 
@@ -68,7 +69,7 @@ def test_each_planted_fault_is_seen(tmp_path):
         r = subprocess.run(["cmake", "--build", out, "-j", "6"], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         assert r.returncode == 0, "%s: %s" % (what, r.stdout[-3000:])
         path.write_text(text)
-        code, text, _ = run("--only", "look,waves", elf=os.path.join(out, "benchpower_owl.elf"), out=tmp_path / ("r%d" % k))
+        code, text, _ = run("--only", "look,chip,waves", elf=os.path.join(out, "benchpower_owl.elf"), out=tmp_path / ("r%d" % k))
         if code == 0 or not re.search("DIFFERENT.*" + re.escape(who), text):
             unseen.append("%s: %s" % (what, text[-1500:]))
     assert not unseen, "\n".join(unseen)

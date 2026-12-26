@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 
+import netlist as NL
 import pytest
 from emu import ELF, elf_segments
 from emuboard import KNOWN, Board, Emu
@@ -190,6 +191,31 @@ def test_a_pc_that_stops_reading_holds_nothing_up(b):
     b.more()
     b.rx = b""
     assert b.ask("*OPC?") == "1" and [c for c, _ in b.errors()] == [102]
+
+
+@pytest.mark.parametrize("dead", [(), ("I2CA_SDA",), ("I2CA_SCL", "I2CB_SCL")])
+def test_a_pc_finds_it_at_its_new_address(dead):
+    """After SET_ADDRESS a device has 2 ms until it answers at the new address (USB 2.0, 9.2.6.3), and Linux waits 10 before it asks there. On a real RP2354A it was too late
+    nearly every time while the I2C transfers ran into their limit, 2 ms then (firmware/owl, 2026-12-25): a unit with a dead bus must still be found, to say so."""
+    nl = NL.Netlist()
+    for wire in dead:
+        nl.short(wire, "GND", 1)
+    with Emu(nl) as e:
+        worst = e.variable("usb_address_late", ct.c_uint64)
+        if not dead:
+            for n in range(1, 9):
+                e.ask(":PORT %d ON; :OUTPut %d ON; *OPC?" % (n, n))
+        late = []
+        for k in range(12):                                             # at any moment of the loop
+            e.run(0.0137 * k % 0.05)
+            worst.value = 0
+            e.lib.emu_usb_bus_reset()
+            assert e.until(lambda: e.lib.emu_usb_state() == 3, 1)
+            e.enumerate()
+            late.append(worst.value / 12e6)
+        print(dead, ["%.2f" % x for x in late])
+        assert e.ask("*IDN?").startswith("Gallicchio") and max(late) < 2
+        assert not [f for f in e.findings() if f[0] == "usb"]
 
 
 def test_the_stack_has_room(b):

@@ -37,8 +37,9 @@ extern void real_hal_leds(const uint32_t *grb, unsigned n), real_hal_poll(void),
 extern void real_hal_write(const char *s, size_t n), real_hal_debug_write(const char *s, size_t n);
 
 /* what the chip did that it should not have: counted here, asked for with "counts" */
-static struct { unsigned i2c_answered, i2c_slow, spi_bits, pin_level, drain; } wrong;
-static struct { unsigned n; uint32_t least, most; } i2c_us[4];
+static struct { unsigned i2c_answered, i2c_data, i2c_slow, spi_bits, pin_level, drain; } wrong;
+static struct { unsigned n; uint32_t least, most; } i2c_us[4];                              /* transfers that nobody answered */
+static struct { unsigned n, bytes; } i2c_done[4];
 
 /* ---- time: the chip's, without what the model takes, and with what a test skips */
 static unsigned depth;
@@ -182,21 +183,58 @@ static void talk(void *x)
         t->r[k] = chip_read(t->bus, k + 1 == t->nr);
     chip_stop(t->bus);
 }
-bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
+/* The transfer itself, with the second processor as the other end if there is one. What the firmware then gets is the model's answer; what went over the wires is
+ * compared here. Every eighth time nobody answers, as with a chip that is dead. */
+static bool transfer_for_real(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr, bool answers)
 {
-    static uint8_t nothing[256];
+    partner.answers = answers;
+    partner.addr = addr;
+    partner.n_got = partner.n_gave = partner.starts = partner.stops = 0;
+    uint8_t give = partner.give;
+    partner_at(2 * (int)bus);
+    const bool there = partner_there || bus >= 2;
     const uint64_t from = time_us_64();
-    const bool answered = real_hal_i2c(bus, addr, w, nw, nothing, nr < sizeof nothing ? nr : sizeof nothing);
-    const uint32_t us = (uint32_t)(time_us_64() - from), wire = (uint32_t)(nw + nr + 1 + (nw && nr)) * (bus < 2 ? 23 : 100);
-    if (nw || nr) {
-        wrong.i2c_answered += answered;                 /* nobody is there: it has to say so, and soon */
-        wrong.i2c_slow += us > (bus < 2 ? 200 : 2000);
+    const bool ok = real_hal_i2c(bus, addr, w, nw, r, nr);
+    const uint32_t us = (uint32_t)(time_us_64() - from);
+    partner_at(-1);
+    if (!there)                                         /* the emulated chip: the block sees no STOP, and gives up when the firmware's patience ends */
+        return wrong.i2c_answered += ok, ok;
+    wrong.i2c_answered += ok != answers;
+    if (answers && ok) {
+        bool same = partner.n_got == nw && partner.n_gave == nr && partner.starts == 1u + (nw && nr) && partner.stops == 1;
+        for (size_t k = 0; k < nw && same; k++)
+            same = partner.got[k] == w[k];
+        for (size_t k = 0; k < nr && same; k++)
+            same = r[k] == (give = (uint8_t)(give * 5 + 0x35));
+        wrong.i2c_data += !same;
+        i2c_done[bus].bytes += nw + nr;
+    }
+    const uint32_t bits = 9 * (1 + (answers ? (uint32_t)(nw + nr) + (nw && nr) : 0));
+    wrong.i2c_slow += us > (bus < 2 ? 400 + bits * 4 : 400 + bits * 13);
+    if (!answers) {
         if (!i2c_us[bus].n++ || us < i2c_us[bus].least)
             i2c_us[bus].least = us;
         if (us > i2c_us[bus].most)
             i2c_us[bus].most = us;
     }
-    while (time_us_64() - from < wire)                  /* the time that it would have taken with somebody there */
+    i2c_done[bus].n++;
+    return ok;
+}
+bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
+{
+    static uint8_t nothing[256];
+    static unsigned nth;
+    const uint64_t from = time_us_64();
+    const size_t n = nr < sizeof nothing ? nr : sizeof nothing;
+    if (nw || nr) {
+        nth++;
+        if (partner_there || bus >= 2 || nth % 64 == 0) /* without a partner now and then is enough: it takes until the firmware's patience ends */
+            transfer_for_real(bus, addr, w, nw, nothing, n, nth % 8);
+    }
+    const uint32_t wire = (uint32_t)(nw + nr + 1 + (nw && nr)) * (bus < 2 ? 23 : 100), took = (uint32_t)(time_us_64() - from);
+    if (took > wire)                                    /* the time that it takes with somebody there, no less and no more */
+        held += took - wire;
+    while (time_us_64() - from < wire)
         tight_loop_contents();
     transfer t = {bus, addr, w, nw, r, nr, false};
     ask_model(talk, &t);
@@ -336,6 +374,7 @@ static void power_on(void *x)
 }
 void hal_init(void)
 {
+    partner_start();
     real_hal_init();
     ask_model(power_on, NULL);
 }
@@ -413,7 +452,9 @@ static void scope(unsigned pin, const char *what, unsigned n, unsigned every)
     if (!strcmp(what, "leds"))
         real_hal_leds(lights, 3);
     else if (!strcmp(what, "i2ca") || !strcmp(what, "i2cb") || !strcmp(what, "qw1") || !strcmp(what, "qw2"))
-        real_hal_i2c(what[0] == 'i' ? (what[3] == 'b' ? BUS_B : BUS_A) : what[2] == '2' ? BUS_QW2 : BUS_QW1, 0x55, &byte, 1, NULL, 0);
+        transfer_for_real(what[0] == 'i' ? (what[3] == 'b' ? BUS_B : BUS_A) : what[2] == '2' ? BUS_QW2 : BUS_QW1, 0x55, &byte, 1, NULL, 0, false);
+    else if (!strcmp(what, "reada") || !strcmp(what, "readb"))      /* one byte there, and two back without a STOP between */
+        transfer_for_real(what[4] == 'b' ? BUS_B : BUS_A, 0x55, &byte, 1, in, 2, true);
     else if (!strcmp(what, "spi1") || !strcmp(what, "spi2"))
         real_hal_adc_spi(what[3] == '2', out, in, sizeof out);
     else if (!strcmp(what, "uart"))
@@ -594,9 +635,9 @@ static void side(void *x)
             owl_says("%s%u", n ? ", " : "", real_code[n / 16][n % 16]);
         owl_says("]}");
     } else if (!strcmp(a, "counts")) {
-        owl_says("{\"i2c_answered\": %u, \"i2c_slow\": %u, \"spi_bits\": %u, \"pin_level\": %u, \"drain\": %u, \"i2c\": [", wrong.i2c_answered, wrong.i2c_slow, wrong.spi_bits, wrong.pin_level, wrong.drain);
+        owl_says("{\"partner\": %d, \"turns\": %lu, \"i2c_answered\": %u, \"i2c_data\": %u, \"i2c_slow\": %u, \"spi_bits\": %u, \"pin_level\": %u, \"drain\": %u, \"i2c\": [", partner_there, (unsigned long)partner.turns, wrong.i2c_answered, wrong.i2c_data, wrong.i2c_slow, wrong.spi_bits, wrong.pin_level, wrong.drain);
         for (n = 0; n < 4; n++)
-            owl_says("%s[%u, %lu, %lu]", n ? ", " : "", i2c_us[n].n, (unsigned long)i2c_us[n].least, (unsigned long)i2c_us[n].most);
+            owl_says("%s[%u, %u, %u, %lu, %lu]", n ? ", " : "", i2c_done[n].n, i2c_done[n].bytes, i2c_us[n].n, (unsigned long)i2c_us[n].least, (unsigned long)i2c_us[n].most);
         owl_says("]}");
     } else if (!strcmp(a, "loop")) {                    /* since it was last asked: rounds of the main loop, their mean and longest; the longest that nobody fed the watchdog */
         owl_says("{\"rounds\": %lu, \"mean_us\": %.1f, \"most_us\": %lu, \"gap_us\": %lu, \"stack\": %u}", (unsigned long)rounds.n, rounds.n ? (double)rounds.sum / rounds.n : 0.0,

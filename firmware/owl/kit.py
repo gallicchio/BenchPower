@@ -48,6 +48,7 @@ def make():
     site = os.path.dirname(os.path.dirname(pytest.__file__))
     for m in ("pytest", "_pytest", "pluggy", "iniconfig", "packaging", "pygments"):
         shutil.copytree(os.path.join(site, m), os.path.join(KIT, "pytools", m), ignore=skip)
+    shutil.copy(os.path.join(site, "py.py"), os.path.join(KIT, "pytools"))              # Debian's pytest asks for it
     shutil.copy(os.path.join(OUT, "benchpower_owl.uf2"), KIT)
     with tarfile.open(KIT + ".tar.gz", "w:gz") as t:
         t.add(KIT, os.path.basename(KIT))

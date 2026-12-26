@@ -5,6 +5,9 @@
 #include "emu.h"
 
 u8 usb_dpram[4096];
+u64 usb_address_late;             /* the longest from the end of SET_ADDRESS to an answer at the new address, in ticks; the standard allows 2 ms (USB 2.0, 9.2.6.3), Linux and Windows wait 10 */
+static u64 addressed;            /* when that was; 0: it has the address */
+static int address_due;
 static u32 addr_ctrl, main_ctrl, sie_ctrl, sie_status, buff_status, abort_r, abort_done, stall_arm, muxing, usbpwr, inte, intf, sof_rd;
 static bool sof_flag;
 static u32 which_half;              /* BUFF_CPU_SHOULD_HANDLE: the half that was done last, a bit an end point */
@@ -41,7 +44,10 @@ void usb_write(u32 r, u32 v, int op, int size)
     (void)size;
     if (op < 0) return;             /* a write to the DPRAM: the controller looks at it when a packet comes */
     switch (r) {
-    case 0x00: addr_ctrl = with(addr_ctrl, v, op); break;
+    case 0x00:
+        addr_ctrl = with(addr_ctrl, v, op);
+        if (addressed && (int)(addr_ctrl & 127) == address_due) { if (now - addressed > usb_address_late) usb_address_late = now - addressed; addressed = 0; }
+        break;
     case 0x40: main_ctrl = with(main_ctrl, v, op); attach_check(); break;
     case 0x4c: sie_ctrl = with(sie_ctrl, v, op); attach_check(); break;
     case 0x50: if (op != 2) sie_status &= ~(v & 0xff0f0810); break;             /* written with a 1: cleared */
@@ -139,6 +145,7 @@ static bool control_step(u64 *spent)        /* one transaction of the control tr
     if (host.stage == 0 || host.stage == 4) return false;
     if (now > host.patience) { host.stage = 4; host.result = 2; return false; }
     if (host.stage == 1) {
+        if (addressed && now - addressed > MS(10)) { finding("usb", "no answer at the new address 10 ms after SET_ADDRESS: a PC resets it and begins again"); addressed = 0; }
         if ((int)(addr_ctrl & 127) != host.addr || !(main_ctrl & 1) || !chip_usb_clock()) { *spent = US(20); return true; }
         if (sie_status & S_SETUP) finding("usb", "a SETUP packet comes before the last one was read");
         memcpy(usb_dpram, host.setup, 8);
@@ -177,7 +184,7 @@ static bool control_step(u64 *spent)        /* one transaction of the control tr
     if (in && host.want) r = packet(0, 1, buf, 0, true); else r = packet(0, 0, buf, 0, true);
     *spent = wire(0);
     if (r == STALLED) { host.stage = 4; host.result = 1; }
-    else if (r >= 0) { host.stage = 4; host.result = 0; if (host.setup[0] == 0 && host.setup[1] == 5) host.addr = host.setup[2]; }
+    else if (r >= 0) { host.stage = 4; host.result = 0; if (host.setup[0] == 0 && host.setup[1] == 5) { host.addr = address_due = host.setup[2]; addressed = now; } }
     return true;
 }
 

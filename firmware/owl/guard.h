@@ -22,6 +22,22 @@ void owl_clock_out(uint pin, uint src, uint32_t div);
 #define adc_gpio_init(pin) owl_analog(pin)
 #define clock_gpio_init(pin, src, div) owl_clock_out(pin, src, div)
 
+/* the Qwiic buses' waits and looks: with one processor the partner has its turn in them (partner.c) */
+#ifdef OWL_HAL
+#include "hardware/timer.h"
+#include "owl.h"
+static inline void owl_wait_us(uint32_t us)
+{
+    const uint64_t end = time_us_64() + us;
+    do
+        partner_turn();
+    while (time_us_64() < end);
+}
+static inline bool owl_get(uint pin) { partner_turn(); partner_turn(); return gpio_get(pin); }
+#define busy_wait_us(us) owl_wait_us(us)
+#define gpio_get(pin) owl_get(pin)
+#endif
+
 /* hal.h's functions by another name: owl.c has the ones that the firmware calls, does with these what the board's firmware does, and then asks the model */
 #ifdef OWL_HAL
 #define hal_i2c real_hal_i2c

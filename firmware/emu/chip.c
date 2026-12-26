@@ -361,7 +361,7 @@ static void sar_write(u32 r, u32 v)
         double x = ch < 4 ? board_analog(p) : 0.706;
         double ref = board_analog(-1);                              /* ADC_AVDD */
         sar.result = x <= 0 ? 0 : x >= ref ? 4095 : (int)(x / ref * 4096);
-        sar.ready = now + 96ull * t;
+        sar.ready = now + (96ull + 20) * t;     /* 96 and the start: one after the other took 2.500 us, the program's part included (owl/) */
     }
     if (v & 8) stop("the ADC running by itself is not modelled");
     sar.cs = v & 0x1fff003u;
@@ -463,7 +463,7 @@ static void iic_step(void *x)
         int v = iic_level(q, 0);
         if (q->bit < 8) {
             if (q->reading && !q->addressing) q->sh = (u8)(q->sh << 1 | v);
-            else if (v != (q->sh >> (7 - q->bit) & 1)) {
+            else if (!v && q->sh >> (7 - q->bit) & 1) {                     /* it let go, and somebody else holds the wire. A wire that is high though it pulls is not looked at (owl/, on the chip) */
                 q->abrt = 1u << 12;                                    /* ARB_LOST */
                 goto abort;
             }
@@ -501,8 +501,8 @@ static void iic_step(void *x)
         iic_go(q);
         return;
     case IP_STOP_HIGH:
+        if (!iic_level(q, 0)) q->raw |= 1u << 9;                       /* STOP_DET is what it sees at its pins: with inputs that stay high the chip never said it (owl/) */
         iic_pin(q, 0, 0);
-        q->raw |= 1u << 9;
         q->active = false;
         iic_irq(q);
         iic_in(q, iic_l(q), IP_BUF);

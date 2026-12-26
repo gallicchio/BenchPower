@@ -18,7 +18,7 @@ set(CORE analog board board_tables commands errors inputs lines monitor outlet p
 list(TRANSFORM CORE PREPEND ${SRC}/)
 list(TRANSFORM CORE APPEND .c)
 set(OURS ${CORE} ${SRC}/hal_rp2350.c ${SRC}/main.c ${SRC}/usb_descriptors.c)
-set(THEIRS ${CMAKE_CURRENT_LIST_DIR}/guard.c ${CMAKE_CURRENT_LIST_DIR}/owl.c ${TEST}/board_model.c)
+set(THEIRS ${CMAKE_CURRENT_LIST_DIR}/guard.c ${CMAKE_CURRENT_LIST_DIR}/owl.c ${CMAKE_CURRENT_LIST_DIR}/partner.c ${TEST}/board_model.c)
 set(RESET ${PICO_SDK_PATH}/src/rp2_common/pico_stdio_usb/reset_interface.c)
 add_executable(benchpower_owl ${OURS} ${THEIRS} ${RESET})
 target_include_directories(benchpower_owl PRIVATE ${CMAKE_CURRENT_LIST_DIR} ${SRC} ${TEST} ${PICO_SDK_PATH}/src/rp2_common/pico_stdio_usb/include)

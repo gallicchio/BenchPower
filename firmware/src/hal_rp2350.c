@@ -42,7 +42,8 @@ _Static_assert(48000000 % MCLK_HZ == 0, "the ADCs' clock is no whole fraction of
 #define DBG_UART UART_INSTANCE((PIN_DBG_TX + 4) / 8 % 2)   /* UART0 at 0, 12, 16, 28; UART1 at 4, 8, 20, 24 */
 #define DBG_BAUD 115200
 #define I2C_HZ 400000
-#define I2C_PATIENCE_US 2000
+#define I2C_PATIENCE_US 1500        /* buses A and B: their longest transfer takes 0.3 ms, and a PC is not to wait longer than 2 ms for the USB (USB 2.0, 9.2.6.3) */
+#define QWIIC_PATIENCE_US 2000      /* a board in a Qwiic socket may hold the clock */
 #define I2C_STOP_US 50              /* from an address that nobody answers to the end of the STOP: 5 us at 400 kHz */
 #define MUX_SETTLE_US 400           /* 100 k and 1 nF at a level's divider, then 100 pF at the output: four times 100 us */
 
@@ -84,7 +85,7 @@ static void low(uint pin) { gpio_set_dir(pin, GPIO_OUT); }
 
 static bool clock_up(uint scl)      /* a slow part may hold it: 2 ms at the most */
 {
-    uint64_t end = time_us_64() + I2C_PATIENCE_US;
+    uint64_t end = time_us_64() + QWIIC_PATIENCE_US;
     rel(scl);
     while (!gpio_get(scl))
         if (time_us_64() > end)
@@ -193,8 +194,10 @@ static void bus_free(uint sda, uint scl)
     gpio_set_function(scl, GPIO_FUNC_I2C);
 }
 
+static void usb_task(void);
 bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
 {
+    usb_task();                                         /* on a dead bus each transfer takes 1.5 ms, and a PC gives up a device that is silent for 10 */
     if (bus >= BUS_QW1)
         return soft_i2c(&qwiic[bus - BUS_QW1], addr, w, nw, r, nr);
     i2c_inst_t *i = bus == BUS_A ? i2c0 : i2c1;
@@ -311,7 +314,7 @@ void hal_watch(void)
 bool hal_reboot_asked(void) { return reboot_asked; }
 bool hal_host(void) { return tud_mounted() && !tud_suspended(); }
 
-void hal_poll(void)
+static void usb_task(void)
 {
     static bool inside;
     if (!inside && tud_inited()) {              /* TinyUSB's task is not to be entered twice */
@@ -319,6 +322,11 @@ void hal_poll(void)
         tud_task();
         inside = false;
     }
+}
+
+void hal_poll(void)
+{
+    usb_task();
     if (!watching)
         return;
     /* The reset interface asks for "reboot into the program" by loading the watchdog with 100 ms, which the next feed would undo:

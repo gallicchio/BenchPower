@@ -31,16 +31,32 @@ firmware's clock stands while it computes.
 
 What a peripheral gives to its pad can be read inside the chip (`IO_BANK0_GPIOn_STATUS`), though the pad is shut. The DMA copies that register every 53 ns: a logic analyser without a wire.
 
+The I2C blocks look at their own wires: without a STOP at its pins a transfer never ends for them. So the chip's second processor, which the firmware leaves alone, plays the bus and a chip on it
+(`partner.c`), and the bytes that go there and back are compared. The emulated chip has one processor: there only the two Qwiic buses have a partner.
+
 A line that begins with the byte 1 is for this program and not for the firmware (`side()` in `owl.c`): `who`, `pins`, `scope 10 spi1 1500 8`, `hang`, and all that the simulator understands.
 
 | File | |
 |---|---|
 | `guard.c`, `guard.h` | the pins, before and during |
 | `owl.c`, `model.h` | the layer between the firmware, the chip and the model |
+| `partner.c` | the second processor as a chip on an I2C bus |
 | `owlboard.py` | the serial port with the interface of `../test/simboard.py`, so that `../test`'s tests run there; or the emulated chip in its place |
 | `run.py` | the stages: `look`, `chip`, `waves`, `usb`, `suite` (every test of `../test/test_board.py` and `test_docs.py`), `faults` |
 | `kit.py`, `expected.json` | the kit, and what the board's own firmware does on the emulated board, for `run.py` to compare with |
-| `test_owl.py` | the promises above, on the emulated chip; five planted faults |
+| `test_owl.py` | the promises above, on the emulated chip; six planted faults |
+
+## What it has found
+
+First run, 2026-12-25, chip revision A4: 44 points in 43 s; the board's owner loaded it and put the owl's own program back. Three stages broke off in the PC's script.
+
+- **In the firmware:** a PC that had given the unit its address found nobody there and began again, nearly every time. The new address counts only when TinyUSB's task runs, and the main loop came to it
+  every 54 ms, because each I2C transfer ran into its limit of 2 ms. On BenchPower that would be a dead bus, just when the PC is to be told of it: 6 ms on the emulated board, where the standard allows 2. Now the
+  task runs before each transfer, and buses A and B are given up after 1.5 ms (`emu/test/test_life.py`, `test_a_pc_finds_it_at_its_new_address`).
+- **In the emulator:** its PC waited for the new address as long as it took. Its I2C block took a high wire for a lost arbitration while it pulled low, and saw its STOP without a look at the pins. One conversion after the
+  other takes 2.5 us, not 2.0.
+- **The boot ROM** is Raspberry Pi's published A4 image but for the four bytes with its revision's number.
+- **As assumed:** the clocks, the SPI frames, the lights' times, the UART, SYNC, the converters' clock, the watchdog, the way into the bootloader after three hangs. A page of settings takes 33 to 37 ms, and the tests assume 45.
 
 ## What it cannot show
 
