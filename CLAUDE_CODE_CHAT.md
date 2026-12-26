@@ -715,7 +715,7 @@ All suites of the ordinary firmware passed after the last change: 272 tests on t
 
 (Before it, about midnight: that session had asked me to look at the INA226's stock again, and I had told Jason that it had run out and what the ways out were.)
 
-## Response 28 2026-12-26 00:01 - 00:47 Claude Opus 5.6
+## Response 28 2026-12-26 00:01 - 00:40 Claude Opus 5.6
 
 **The board waits for a parcel now: JLCPCB has run out of the current monitor, and you send in 44 of them.** It is TI's INA226, the chip behind every current limit, 22 on a board. On the evening of 2026-12-24 there were 210 free, at midnight 3, and none of the same chip on the large reel. Of the other 108 parts there is enough.
 
