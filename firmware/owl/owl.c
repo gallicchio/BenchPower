@@ -490,6 +490,7 @@ static void scope(unsigned pin, const char *what, unsigned n, unsigned every)
     const uint64_t t = time_us_64();
     dma_channel_configure(ch, &c, samples, &io_bank0_hw->io[pin].status, n, true);
     busy_wait_us(2);
+    const uint64_t did = time_us_64();
     if (!strcmp(what, "leds"))
         real_hal_leds(lights, 3);
     else if (!strcmp(what, "i2ca") || !strcmp(what, "i2cb") || !strcmp(what, "qw1") || !strcmp(what, "qw2"))
@@ -506,12 +507,13 @@ static void scope(unsigned pin, const char *what, unsigned n, unsigned every)
         real_hal_analog(0, 5), real_hal_analog(0, 10), real_hal_analog(0, 0);
     else if (strcmp(what, "none"))
         owl_says("{\"error\": \"scope what?\"} ");
+    const uint32_t did_us = (uint32_t)(time_us_64() - did);
     while (dma_channel_is_busy(ch))
         real_hal_poll();
     const uint32_t took = (uint32_t)(time_us_64() - t);
     dma_channel_unclaim(ch);
     dma_timer_unclaim(timer);
-    owl_says("{\"hz\": %lu, \"every\": %u, \"n\": %u, \"took_us\": %lu, \"runs\": \"", (unsigned long)clock_get_hz(clk_sys), every, n, (unsigned long)took);
+    owl_says("{\"hz\": %lu, \"every\": %u, \"n\": %u, \"took_us\": %lu, \"did_us\": %lu, \"runs\": \"", (unsigned long)clock_get_hz(clk_sys), every, n, (unsigned long)took, (unsigned long)did_us);
     for (unsigned k = 0, from = 0; k <= n; k++) {
 #define TWO(s) (((s) >> IO_BANK0_GPIO0_STATUS_OUTTOPAD_LSB & 1) | ((s) >> IO_BANK0_GPIO0_STATUS_OETOPAD_LSB & 1) << 1)
         if (k < n && TWO(samples[k]) == TWO(samples[from]))
@@ -725,11 +727,18 @@ static void side(void *x)
         return;
     } else if (!strcmp(a, "row") && sscanf(s, "%*s %15s %u", b, &n) == 2 && n && n <= 200) {
         in_a_row(b[0] == 'b' ? BUS_B : BUS_A, n);
-    } else if (!strcmp(a, "stray")) {                   /* a START that no STOP follows, at the inputs only; and then four transfers */
-        const unsigned bus = sscanf(s, "%*s %15s", b) == 1 && b[0] == 'b' ? BUS_B : BUS_A;
+    } else if (!strcmp(a, "stray")) {                   /* stray a|b [sda|scl]: a START that no STOP follows, or a wire held low during a transfer, at the inputs only; and then four transfers */
+        char held_low[16] = "";
+        const unsigned bus = sscanf(s, "%*s %15s %15s", b, held_low) >= 1 && b[0] == 'b' ? BUS_B : BUS_A;
         const uint sda = 2 * bus;
         const struct { uint pin; bool high; } edges[] = {{sda, false}, {sda + 1, false}, {sda, true}, {sda + 1, true}};
-        for (n = 0; n < 4; n++)
+        if (held_low[0]) {
+            const uint8_t w = 0x5a;
+            owl_level(held_low[2] == 'l' ? sda + 1 : sda, false);
+            real_hal_i2c(bus, 0x55, &w, 1, NULL, 0);
+            owl_level(held_low[2] == 'l' ? sda + 1 : sda, true);
+        }
+        for (n = 0; n < 4 && !held_low[0]; n++)
             owl_level(edges[n].pin, edges[n].high), busy_wait_us(3);
         owl_says("{\"then\": [");
         for (n = 0; n < 4; n++) {

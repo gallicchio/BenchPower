@@ -384,18 +384,18 @@ typedef struct {
 static iic_t iics[2];
 enum { IP_START, IP_LOW, IP_HIGH, IP_STOP_LOW, IP_STOP_HIGH, IP_BUF, IP_RESTART_LOW, IP_RESTART_HIGH };
 static void iic_pin(iic_t *q, int scl, int low) { for (int p = 2 * q->k + scl; p < 30; p += 4) per_set(p, F_I2C, 0, low); }
-static int iic_level(iic_t *q, int scl)
+static int iic_level(iic_t *q, int scl)         /* "the logical OR of these GPIO inputs" (data sheet 9.4): with no pin of its own a wire is low */
 {
-    int v = 1;
-    for (int p = 2 * q->k + scl; p < 30; p += 4) if ((io_ctrl[p] & 31) == F_I2C && !pin_in[p]) v = 0;
+    int v = 0;
+    for (int p = 2 * q->k + scl; p < 30; p += 4) if ((io_ctrl[p] & 31) == F_I2C && pin_in[p]) v = 1;
     return v;
 }
 /* A START at its pins, whoever made it, and the bus is taken until a STOP (data sheet 12.2.8): then it begins nothing, and switching it off and on, as the SDK does before every
- * transfer, does not help, only its reset. On a real chip 8490 transfers in a row waited in vain after one STOP that it had not seen (owl/, third run, 2026-12-25). */
+ * transfer, does not help, only its reset. SDA's pin given to another block is such a START too (fourth run). On a real chip 8490 transfers in a row waited in vain after one STOP that it had not seen (owl/, third run, 2026-12-25). */
 static void iic_edge(int p)
 {
     iic_t *q = &iics[p >> 1 & 1];
-    if ((io_ctrl[p] & 31) != F_I2C || in_reset(RST_I2C0 + q->k)) return;
+    if (in_reset(RST_I2C0 + q->k)) return;
     u8 is = (u8)(iic_level(q, 0) | iic_level(q, 1) << 1), was = q->was;
     q->was = is;
     if ((is & 2) && (was & 2) && ((is ^ was) & 1)) q->busy = !(is & 1);
@@ -1136,7 +1136,7 @@ static void per_write(u32 a, u32 v, int op)
     case 0x40018000 >> 15: if (r == 8) psm_wdsel = v; else { *cell(a) = v; if (v) note(a, 'w'); } return;
     case 0x40020000 >> 15: if (r == 0) resets_write(v); else *cell(a) = v; return;
     case 0x40028000 >> 15:
-        if (r < 0xf0) { if (r & 4) { io_ctrl[r >> 3] = v; pad_drive((int)(r >> 3)); chip_pad_changed((int)(r >> 3)); if ((r >> 3 & 3) == 1) uart_look(&uarts[((r >> 3) + 3) / 8 % 2]); } return; }
+        if (r < 0xf0) { if (r & 4) { io_ctrl[r >> 3] = v; pad_drive((int)(r >> 3)); chip_pad_changed((int)(r >> 3)); iic_edge((int)(r >> 3)); if ((r >> 3 & 3) == 1) uart_look(&uarts[((r >> 3) + 3) / 8 % 2]); } return; }
         if (r >= 0x230 && r < 0x240) { intr[(r - 0x230) / 4] &= ~(v & 0xcccccccc); io_irq(); return; }
         if (r >= 0x248 && r < 0x258) { inte[(r - 0x248) / 4] = v; io_irq(); return; }
         if (r >= 0x260 && r < 0x270) { intf[(r - 0x260) / 4] = v; io_irq(); return; }

@@ -23,7 +23,7 @@ It needs gcc, `arm-none-eabi-addr2line`, pytest, a built `firmware/build/benchpo
 | `walk.py`, `cuts.py` | a walk through everything the board can do, on a board with one wire cut |
 | `test/test_life.py` | from an empty chip to a program; the boot button; USB; hangs; a restart in the middle of a write; timing at the corners |
 | `test/test_wiring.py` | 25 faults in the netlist (swapped, joined, missing, wrong value): each has to be noticed |
-| `test/test_target_mutants.py` | `hal_rp2350.c` and `main.c` broken in nine places, built again and run here: each has to be noticed |
+| `test/test_target_mutants.py` | `hal_rp2350.c` and `main.c` broken in ten places, built again and run here: each has to be noticed |
 | `probe.py`, `test/test_probe.py` | a probe (U350 or U400) as the emulated chip, the controller empty beside it; a CMSIS-DAP host; nine planted faults |
 | `test/test_*_as_simulated.py` | the tests of `firmware/test`, the examples of `docs/COMMANDS.md` and the bench's steps, on this board |
 
@@ -68,6 +68,7 @@ While the firmware was made ready for a real chip ([`../owl`](../owl/README.md))
 **The first run on a real RP2354A** ([`../owl`](../owl/README.md)) found what this emulator could not: with a dead I2C bus the unit answered at its new USB address after 6 ms instead of 2, because the emulated PC waited as
 long as it took. It measures that now (`test_a_pc_finds_it_at_its_new_address`), and its I2C block and converter are corrected by what the chip did.
 The third run found the second: a block that has seen a START without its STOP takes the bus for busy until it is reset, and the firmware did not reset it (`test_a_start_without_its_stop`).
+The fourth found why the reset did not help: an input that no pin feeds is low, and taking the pins from the running block is such a START.
 
 And in the emulator: it isolated the pads again at every restart. The data sheet says that only a reset of the whole chip does (RP2350, 9.7): after the watchdog they stay as they were. It has the
 access control of the pads' registers now (10.6), bus faults, the DMA's plain transfers, the frequency counter, and what a peripheral gives to a pad that is shut.

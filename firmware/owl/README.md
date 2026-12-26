@@ -69,9 +69,16 @@ Third run, the same evening: 55 points, the `faults` stage to its end for the fi
 
 - **In the firmware:** the I2C block had seen a START and not its STOP. It takes the bus for busy then, waits with both wires high, and switching it off and on before each transfer, as the SDK does, does not help.
   Our `hal_i2c()` reset the block only when a wire was low or the block at work, so it never got the bus back. On BenchPower one such START, from whatever pulls at the wires, would have switched all 16 outputs off, and no
-  command had brought them back before a restart. Now every transfer that runs into its time limit is followed by the block's reset, and nothing goes off (`emu/test/test_life.py`, `test_a_start_without_its_stop`; the emulated block knows a
-  busy bus now).
+  command had brought them back before a restart. Now every transfer that runs into its time limit is followed by the block's reset (`emu/test/test_life.py`, `test_a_start_without_its_stop`; the emulated block knows a busy bus now).
 - **In this directory:** how the START lost its STOP. The SDK's read is back with the last byte, before the STOP, and the partner left the bus at once.
+
+Fourth run, the same evening: 59 points.
+
+- **Shown on the chip:** the firmware's transfers over the real I2C blocks. Some 20000 of them, 52000 bytes there and back, and 200 in a row on each bus with nothing between them: none wrong.
+- **In the firmware:** the reset did not bring the bus back. After it the wires were freed by hand, and for that the pins are taken from the block. An input that no pin feeds is low for it (data sheet 9.4), so that this was the next START
+  without a STOP. That order was older than the reset after a time limit: no recovery of a bus can have worked on a real chip before. Now the block is held in reset until its pins are back. The emulated chip follows the data
+  sheet there now, and failed as the real one did before the order was changed.
+- **In this directory:** the scope looked too often beside a loop that asks the timer, and lost samples (SYNC's pulse); `picotool` was called before the PC had given the new USB device its owner.
 
 ## What it cannot show
 

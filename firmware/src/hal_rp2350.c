@@ -194,6 +194,16 @@ static void bus_free(uint sda, uint scl)
     gpio_set_function(scl, GPIO_FUNC_I2C);
 }
 
+/* The block stands still until its pins are back. An input that no pin feeds is low for it (data sheet 9.4), so that taking SDA away is a START, no STOP follows, and it
+ * takes the bus for busy until its next reset: with the reset first, a bus never came back on a real chip (firmware/owl, 2026-12-25). */
+static void bus_afresh(unsigned bus)
+{
+    i2c_inst_t *i = bus == BUS_A ? i2c0 : i2c1;
+    i2c_deinit(i);
+    bus == BUS_A ? bus_free(PIN_I2CA_SDA, PIN_I2CA_SCL) : bus_free(PIN_I2CB_SDA, PIN_I2CB_SCL);
+    i2c_init(i, I2C_HZ);
+}
+
 static void usb_task(void);
 bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
 {
@@ -214,8 +224,7 @@ bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r
             return false;
         /* Still in the middle of its transfer, or a wire is held low: afresh. Or it waits with both wires high and will wait for ever: it has seen a START and
          * no STOP, takes the bus for busy, and only its reset ends that (on a real chip, firmware/owl, 2026-12-25) */
-        i2c_init(i, I2C_HZ);
-        bus == BUS_A ? bus_free(PIN_I2CA_SDA, PIN_I2CA_SCL) : bus_free(PIN_I2CB_SDA, PIN_I2CB_SCL);
+        bus_afresh(bus);
     }
     return ok;
 }
@@ -488,10 +497,8 @@ void hal_init(void)
     irq_set_enabled(UART_IRQ_NUM(DBG_UART), true);
     uart_set_irq_enables(DBG_UART, true, false);
     gpio_init(PIN_ADC_DRDY_N);
-    i2c_init(i2c0, I2C_HZ);
-    i2c_init(i2c1, I2C_HZ);
-    bus_free(PIN_I2CA_SDA, PIN_I2CA_SCL);
-    bus_free(PIN_I2CB_SDA, PIN_I2CB_SCL);
+    bus_afresh(BUS_A);
+    bus_afresh(BUS_B);
     /* The TPS55288 reads a low only under 0.4 V (SLVSF01B 6.5), and a pad is guaranteed to 0.5 V at the current of its setting: at the default 4 mA the 3.3 mA
      * of the 1 k pull-ups could leave 0.41 V. At 12 mA it is 0.14 V at the most (second review, 2026-12-24) */
     const uint8_t buses[] = {PIN_I2CA_SDA, PIN_I2CA_SCL, PIN_I2CB_SDA, PIN_I2CB_SCL};

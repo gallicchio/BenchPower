@@ -182,6 +182,9 @@ def chip(log, b, expected):
             x = b.side("row %s 200" % bus)
             log.is_("bus %s: 200 transfers with nothing between them" % bus.upper(), x["ok"] == 200 and x["data"] == 0 and x["starts"] == 400 and x["stops"] == 200, x, "all right, 400 STARTs, 200 STOPs")
         for bus in "ab":
+            for wire in ("sda", "scl"):
+                x = b.side("stray %s %s" % (bus, wire))["then"]
+                log.is_("bus %s comes back after %s was held low" % (bus.upper(), wire.upper()), all(ok for ok, _ in x), x, "[answered, us] of the four transfers after it; all")
             x = b.side("stray %s" % bus)["then"]
             log.is_("bus %s comes back after a START that no STOP followed" % bus.upper(), all(ok for ok, _ in x[1:]), x, "[answered, us] of four transfers; all but the first")
             log.note("and the block had taken the bus for busy", "yes, the first gave up after %d us" % x[0][1] if not x[0][0] else "no: the first was answered in %d us" % x[0][1])
@@ -195,7 +198,7 @@ def waves(log, b, expected):
 
     def see(pin, what, n, every=8):
         dt, runs, l8 = owlboard.waves(b.side("scope %d %s %d %d" % (PINS[pin], what, n, every)))
-        if l8 * 1e6 > 40:
+        if l8 * 1e6 > (40 if every == 8 else 90):                       # it is noticed after a round of the main loop
             late.append("%s %s: %.0f us" % (pin, what, l8 * 1e6))
         return dt, runs
 
@@ -259,15 +262,18 @@ def waves(log, b, expected):
     dt, r = see("TX", "uart", 3000)
     d = driven(r)
     log.is_("the debug UART's bits", len(d) == 9 and all(near(t, 1e6 / 115200, 0.02) for _, t in d), ["%.2f" % t for _, t in d], "nine edges, 8.68 us")
-    dt, r = see("SYNC", "sync", 600)
+    x = b.side("scope %d sync 200 40" % PINS["SYNC"])                   # not oftener: beside the loop that waits for the timer the DMA lost samples at every 8 clocks
+    dt, r, _ = owlboard.waves(x)
+    s = dt * 1e6
     lows = [t * 1e6 for _, o, t in r if not o]
-    log.is_("the converters' SYNC pulse", len(lows) == 1 and 4 - s < lows[0] < 7, ["%.2f us" % x for x in lows], "5 us, or up to one less: the SDK's wait counts whole microseconds")
+    log.is_("the converters' SYNC pulse", len(lows) == 1 and 4 - s < lows[0] < 7, ["%.2f us" % y for y in lows], "5 us, or up to one less: the SDK's wait counts whole microseconds")
+    log.note("the whole call by the chip's timer", "%d us" % x["did_us"])
     dt, r = see("S0", "mux", 16000, 20)
     highs = [t * 1e6 for _, o, t in r if o]
     log.is_("a multiplexer's select line waits for its input to settle", len(highs) == 1 and 400 < highs[0] < 450, ["%.0f us" % x for x in highs], "400 us")
     if not b.side("counts")["partner"]:                                 # nobody at the I2C: it waits until its patience ends, long after the last sample
         late = [x for x in late if "i2c" not in x]
-    log.is_("the samples came at the rate that was asked for", not late, late or "all within 40 us", "all within 40 us")
+    log.is_("the samples came at the rate that was asked for", not late, late or "all in time", "all within 40 us, the slower ones 90")
 
 
 # ---- the PC's side
@@ -441,7 +447,11 @@ def faults(log, b, expected, picotool=None):
     in_rom(log, b, "after the third the ROM's bootloader takes over")
     if picotool and b.wire.real:
         import subprocess
-        r = subprocess.run([*picotool.split(), "reboot", "--ser", b.wire.serial], capture_output=True, text=True)
+        for _ in range(5):                                              # the PC gives the new USB device its owner a moment after it is there (fourth run)
+            time.sleep(2)
+            r = subprocess.run([*picotool.split(), "reboot", "--ser", b.wire.serial], capture_output=True, text=True)
+            if r.returncode == 0:
+                break
         log.note("picotool reboot", (r.stdout + r.stderr).strip())
         b.wire.close()
         b.wire.open()
