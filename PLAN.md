@@ -138,7 +138,7 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 1. **480 Mbit/s through an isolator, two hubs and a data switch on a first board.** The controller hangs on hub 0 and the probes behind one hub more, neither through a data switch: if they work and a port does not, the fault is in that port's switch or hub.
 2. **Size.** 1080 parts, of 109 order codes. Repeated tiles, laid once, keep it possible.
 3. **Four switching supplies beside USB.** Opposite ends of the board.
-4. **Stock.** The INA226 went from 1,363 to oversold in a day. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
+4. **Stock.** The INA226 went from 1,363 to oversold in a day, and from 210 on 2026-12-24 to 3 on 2026-12-26: 44 are needed. The automotive version, INA226AQDGSRQ1 (C2653835), is the same chip and had 2,375. The INA237 has the same pins but other registers; the firmware takes only the INA226 so far.
 5. **Cost.** About $690 of goods and $990 delivered for 5 boards with 2 assembled (*est.*, `mfg/make_release.py`; $242 of it is duty). The brief guessed $700.
 6. **The USB-A sockets are rated 1.5 A** and the ports go to 2 A when asked (0.5 A after a reset).
 7. **Heat:** 4.5 W a supply at 60 W (*est.*), 1.8 W in the 5 V converter at 8 A.

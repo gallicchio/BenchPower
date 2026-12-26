@@ -184,6 +184,6 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **The driver** is in `~/mudd/lab-instrument-control/bench/`, on GitHub since 2026-12-24 (f80cdff). It is listed in that repository's `README.md` and `AGENTS.md`.
 - **`bringup/jacks.json` tells the bench's route layer what each jack gives and stands** (`gen/jacks.py`, at every build). The layer, in the same folder as the driver, still reads
   `benchpower.jacks.json`, which another session typed by hand; the generated file is meant to replace it. A USB-C port's figure there holds only while the port is fed from the 5 V rail.
-- **`~/pcbs/CONSIGNMENT.md` lists what each board needs sent to JLCPCB.** This one needs nothing (2026-12-24); `python3 tools/consign_check.py` asks JLCPCB again. When the board is ordered, take its section out.
+- **`~/pcbs/CONSIGNMENT.md` lists what each board needs sent to JLCPCB.** **One part of this one has run out (2026-12-26 00:01): the INA226AIDGST, C2653870, 3 free of the 44 needed.** The other 108 are there. Jason chooses between the same chip in its automotive version (INA226AQDGSRQ1, C2653835, 2375 free, 44 for $194 instead of $29; a new release) and sending 44 in. `python3 tools/consign_check.py` asks JLCPCB again. When the board is ordered, take its section out.
 - **For Jason to buy, and not on the order:** the plugs for the supplies' screw terminals, Kefa KF2EDGK-5.08-2P-AA (LCSC C440880), four a board.
 - **Nothing was switched on the bench,** and the mains strip has not been spoken to.
