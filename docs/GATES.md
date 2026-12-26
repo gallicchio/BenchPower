@@ -12,6 +12,8 @@ one opening, D+ beside D-, with nothing but 0.17 mm of bare glass to hold the so
 
 - **The cure:** 0.015 mm in place of 0.04 (`BALL_MASK` in `gen/library.py`): a web of 0.140 mm, and 0.093 mm to the tracks. In the order's files one aperture changes, on the top solder mask
   (the silkscreen's cut-out uses it too). Copper, holes, parts and places are the same, byte for byte but for the dates.
+- **A second tool agrees** (2026-12-26): ECP5-white-rabbit's `tools/mask_dams.py`, whose rules were written apart from `tools/plotted.py` but which reads the Gerbers with the same reader,
+  finds 0.090 and 0.068 mm in the old files, and 0.140 and 0.093 mm with no fault in the new ones.
 - **It had been seen once.** The review of 2026-12-24 named the 0.09 mm in the last line of its finding F1. That finding was about the chips' rotation, the answer dealt with the rotation, and the last line was
   passed over.
 
