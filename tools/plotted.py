@@ -344,7 +344,7 @@ def edge(d, j):
 
 def mask(d, j, want):
     out, n, least, close, narrow = [], 0, (9.0, ""), (9.0, ""), collections.defaultdict(list)
-    big = {(t.pad, l) for l in LAYERS for t in d[l] if t.pad and t.kind == "flash" and t.shape.area > 0.13}      # a heat pad's vias show on the far side too, and stay covered there
+    leads = STRtree([h for h in d["PTH"] if h.area > math.pi * 0.151 ** 2])      # all parts stand on the top: below, a pad is open where a lead comes through; a heat pad's far side stays covered
     for l, m in (("F_Cu", "F_Mask"), ("B_Cu", "B_Mask")):
         parts = shapely.get_parts(shapely.union_all([t.shape for t in d[m]])); open_ = Near(parts)
         who = Near([t.shape for t in d[m]])
@@ -354,10 +354,10 @@ def mask(d, j, want):
             if t.pad and t.pad[1] is not None and t.kind == "flash":
                 by[t.pad].append(t.shape)
         for pad, shapes in by.items():
-            if (pad, l) not in big and any((pad, k) in big for k in LAYERS):
+            g = shapely.union_all(shapes)
+            if l == "B_Cu" and not len(leads.query(g, predicate="intersects")):
                 continue
             n += 1
-            g = shapely.union_all(shapes)
             c = g.intersection(open_.at(g)).area / g.area
             if c < 0.5 and want.get(pad) is not None:
                 out.append("%s.%s on %s is open over only %.0f %%" % (*pad, l, 100 * c))
@@ -497,6 +497,8 @@ def plant(d, want, cpl):
     c = d["PTH"][k].centroid
     d["PTH"][k] = translate(d["PTH"][k], 0.05, 0); out.append(("rings", "hole (%.2f, %.2f)" % (c.x + 0.05, c.y)))      # a hole drilled 0.05 mm beside its pad
     d["B_Cu"].append(dot(0.2, 75.0, 0.2)); out.append(("edge", "from the edge"))
+    m = pad("J200", "2", "B_Cu").shape
+    d["B_Mask"] = [t for t in d["B_Mask"] if not t.shape.contains(m.centroid)]; out.append(("mask", "J200.2 on B_Cu is open over only"))      # a plug's pin covered below
     m = pad("C413", "1").shape
     d["F_Mask"] = [t for t in d["F_Mask"] if not t.shape.contains(m.centroid)]; out.append(("mask", "C413.1 on F_Cu is open over only"))
     d["F_Mask"] = [t if not (t.pad and t.pad[0] == "U1202") else t._replace(shape=t.shape.buffer(0.04)) for t in d["F_Mask"]]
@@ -527,7 +529,7 @@ def main():
     r, ret = check(d, want, names, cpl)
     for k, (bad, n) in r.items():
         print("%-8s %s  [%s]" % (k, "ok" if not bad else "%d FAULTS" % len(bad), n))
-        for b in bad[:12]:
+        for b in bad[:12] + (["... and %d more" % (len(bad) - 12)] if len(bad) > 12 else []):
             print("         " + b)
     print("returns  the farthest ground hole from a hole of a fast pair: " + ", ".join("%.2f mm %s %s" % x for x in ret[-5:]) + "  [%d holes]" % len(ret))
     return 1 if any(b for b, _ in r.values()) else 0
