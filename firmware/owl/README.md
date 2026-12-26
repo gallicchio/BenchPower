@@ -40,7 +40,8 @@ A line that begins with the byte 1 is for this program and not for the firmware 
 |---|---|
 | `guard.c`, `guard.h` | the pins, before and during |
 | `owl.c`, `model.h` | the layer between the firmware, the chip and the model |
-| `partner.c` | the second processor as a chip on an I2C bus |
+| `partner.c`, `partner_turn.h` | the second processor as a chip on an I2C bus |
+| `try_partner.c`, `test_partner.py` | the same against a model of the RP2350's I2C block, on the PC: nothing else tries it on buses A and B before a real chip does |
 | `owlboard.py` | the serial port with the interface of `../test/simboard.py`, so that `../test`'s tests run there; or the emulated chip in its place |
 | `run.py` | the stages: `look`, `chip`, `waves`, `usb`, `suite` (every test of `../test/test_board.py` and `test_docs.py`), `faults` |
 | `kit.py`, `expected.json` | the kit, and what the board's own firmware does on the emulated board, for `run.py` to compare with |
@@ -57,6 +58,12 @@ First run, 2026-12-25, chip revision A4: 44 points in 43 s; the board's owner lo
   other takes 2.5 us, not 2.0.
 - **The boot ROM** is Raspberry Pi's published A4 image but for the four bytes with its revision's number.
 - **As assumed:** the clocks, the SPI frames, the lights' times, the UART, SYNC, the converters' clock, the watchdog, the way into the bootloader after three hangs. A page of settings takes 33 to 37 ms, and the tests assume 45.
+
+Second run, the same evening: stopped by a time limit of the PC's after 84 of the 139 firmware tests, none of which had failed (17 s each on the chip).
+
+- **The fault above is gone:** no "error -32" from the PC's kernel in 95 starts. The whole `usb` stage passed, 3000 questions and their answers among it: 2.1 ms in the middle, 9.3 at the most.
+- **In this directory:** the partner gave SDA back before SCL, and the I2C block, which moves SDA 0.3 us after SCL falls, saw somebody else's START and gave the bus up after two clocks: no transfer on buses A and B was right.
+  The order is turned round, a turn is shorter, and `test_partner.py` holds both against a model that fails as the chip did. The board's firmware had no part in it, but its transfers over the real I2C blocks are still to be shown.
 
 ## What it cannot show
 

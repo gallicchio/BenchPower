@@ -173,6 +173,7 @@ def chip(log, b, expected):
     b.do("*RST"), b.errors()
     w = b.side("counts")
     log.is_("the second processor plays a chip on the buses", w["partner"] == b.wire.real, w["partner"], "1 on the real chip, 0 on the emulated one, which has no second processor")
+    log.note("a turn of it", "%d ns in the mean (0: there is none); in the model of try_partner.c turns up to 470 ns work" % w["turn_ns"])
     log.is_("every I2C transfer ends as its partner has it: an answer, or none", w["i2c_answered"] == 0 and sum(x[0] for x in w["i2c"][:2 if w["partner"] else 4]) > 100, w["i2c"], "0 wrong")
     log.is_("and every byte arrives, both ways", w["i2c_data"] == 0 and (w["i2c"][0][1] > 1000 and w["i2c"][1][1] > 1000 or not w["partner"]), "%d wrong; bytes on the four buses: %s" % (w["i2c_data"], [x[1] for x in w["i2c"]]))
     log.is_("one that nobody answers is given up soon", w["i2c_slow"] == 0, "bus A %d to %d us, bus B %d to %d us" % tuple(w["i2c"][0][3:] + w["i2c"][1][3:]))
@@ -233,8 +234,8 @@ def waves(log, b, expected):
                 after = b.side("counts")
             d = [(1 - oe, t * 1e6) for oe, _, t in clk][1:-1]
             lows, highs = [t for o, t in d if not o], [t for o, t in d if o]
-            log.is_("bus %s: a byte there and two back, with no STOP between" % bus, after["i2c_data"] == before["i2c_data"] and after["i2c_answered"] == before["i2c_answered"] and 45 <= len(lows) <= 47
-                    and min(lows) > 1.3 - s and min(highs) > 0.6 - s, "%d clocks, low %.2f to %.2f us, high %.2f to %.2f" % (len(lows), min(lows), max(lows), min(highs), max(highs)))
+            log.is_("bus %s: a byte there and two back, with no STOP between" % bus, after["i2c_data"] == before["i2c_data"] and after["i2c_answered"] == before["i2c_answered"] and 45 <= len(lows) <= 47 and highs
+                    and min(lows) > 1.3 - s and min(highs) > 0.6 - s, "%d clocks, low %.2f to %.2f us, high %.2f to %.2f" % (len(lows), min(lows or [0]), max(lows or [0]), min(highs or [0]), max(highs or [0])))
     dt, r = see("SCK", "spi1", 1500)
     d = driven(r)
     up = [t for o, t in d if o]

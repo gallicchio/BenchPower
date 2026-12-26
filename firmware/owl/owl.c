@@ -40,6 +40,7 @@ extern void real_hal_write(const char *s, size_t n), real_hal_debug_write(const 
 static struct { unsigned i2c_answered, i2c_data, i2c_slow, spi_bits, pin_level, drain; } wrong;
 static struct { unsigned n; uint32_t least, most; } i2c_us[4];                              /* transfers that nobody answered */
 static struct { unsigned n, bytes; } i2c_done[4];
+static struct { uint32_t turns, us; } partner_took;
 
 /* ---- time: the chip's, without what the model takes, and with what a test skips */
 static unsigned depth;
@@ -193,9 +194,12 @@ static bool transfer_for_real(unsigned bus, uint8_t addr, const uint8_t *w, size
     uint8_t give = partner.give;
     partner_at(2 * (int)bus);
     const bool there = partner_there || bus >= 2;
+    const uint32_t turns = partner.turns;
     const uint64_t from = time_us_64();
     const bool ok = real_hal_i2c(bus, addr, w, nw, r, nr);
     const uint32_t us = (uint32_t)(time_us_64() - from);
+    if (partner_there)
+        partner_took.turns += partner.turns - turns, partner_took.us += us;
     partner_at(-1);
     if (!there)                                         /* the emulated chip: the block sees no STOP, and gives up when the firmware's patience ends */
         return wrong.i2c_answered += ok, ok;
@@ -635,7 +639,7 @@ static void side(void *x)
             owl_says("%s%u", n ? ", " : "", real_code[n / 16][n % 16]);
         owl_says("]}");
     } else if (!strcmp(a, "counts")) {
-        owl_says("{\"partner\": %d, \"turns\": %lu, \"i2c_answered\": %u, \"i2c_data\": %u, \"i2c_slow\": %u, \"spi_bits\": %u, \"pin_level\": %u, \"drain\": %u, \"i2c\": [", partner_there, (unsigned long)partner.turns, wrong.i2c_answered, wrong.i2c_data, wrong.i2c_slow, wrong.spi_bits, wrong.pin_level, wrong.drain);
+        owl_says("{\"partner\": %d, \"turn_ns\": %lu, \"i2c_answered\": %u, \"i2c_data\": %u, \"i2c_slow\": %u, \"spi_bits\": %u, \"pin_level\": %u, \"drain\": %u, \"i2c\": [", partner_there, partner_took.turns ? (unsigned long)(1000ull * partner_took.us / partner_took.turns) : 0ul, wrong.i2c_answered, wrong.i2c_data, wrong.i2c_slow, wrong.spi_bits, wrong.pin_level, wrong.drain);
         for (n = 0; n < 4; n++)
             owl_says("%s[%u, %u, %u, %lu, %lu]", n ? ", " : "", i2c_done[n].n, i2c_done[n].bytes, i2c_us[n].n, (unsigned long)i2c_us[n].least, (unsigned long)i2c_us[n].most);
         owl_says("]}");
