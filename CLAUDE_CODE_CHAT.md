@@ -675,3 +675,31 @@ made-up chip with eight planted faults at every build. The shared guide had the 
 **Two slips of mine on the way:** I said at first that both ZCU102s were free, from a list I had cut off; both were claimed, and I asked before touching one. And I read once from the I2C multiplexer, which also writes to it; the kernel has set it again since.
 
 Nothing here changes the board or the order files.
+
+## Prompt 27 (2026-12-25, about 20:55, relayed by the session that plans the bench)
+
+> I plugged in an OWLternatingCurrent board
+
+> They can compare hashes of files to see if they are looking at the same files. See if they can work together to program OWLternatingCurrent in a safe way to test the code that needs testing.
+
+(The session at that board says that Jason also told it directly: "I approve of BenchPower using the OWL board.")
+
+## Response 27 2026-12-25 20:55 - 22:34 Claude Opus 5.6
+
+**Our firmware has run on a real RP2354A for the first time, and that found a fault that no simulation had shown.** It is fixed. The third of three runs is under way.
+
+The owl board has the same controller as BenchPower. `firmware/owl/` builds our firmware for it with every pin shut: the pads stay isolated and their registers are locked before the program starts, and BenchPower itself is a model beside it on the
+chip. The ordinary `benchpower.uf2` never goes onto another board. The session at that board does every load, compares the flash, and puts the owl's own program back; it did so twice, verified.
+
+- **The fault:** when a PC connects, it gives the unit an address and looks for it there. Our firmware served USB too rarely when I2C transfers ran into their time limit, and Linux found nobody. On BenchPower that would be a dead I2C bus, just when USB is
+  needed to find out. On the emulated board it answered after 6 ms, where the standard allows 2; now under 2 ms with a dead bus, 0.13 ms on a healthy board. On the chip the kernel's errors came in 6 of 9 starts in the first run, and in none of 95 in
+  the second.
+- **Why the simulation had missed it:** its PC waited as long as the firmware took. It is as impatient as the standard now. Its I2C block and analog converter are corrected by what the chip did as well.
+- **Confirmed on the chip:** clocks, SPI, the lights' timing, the debug UART, saving settings (33 to 38 ms), USB from the names to 3000 questions in a row, the watchdog, and the way into the bootloader after three hangs. The boot ROM is the one in our
+  emulator but for the 4 bytes of its revision's number. 84 of the 139 firmware tests ran there, none failed; a time limit on that PC ended the run.
+- **Not shown yet:** transfers over the chip's real I2C blocks, on which all of BenchPower's switches hang. In both runs my test rig was at fault: first nobody played the bus, then the second processor played it with two writes in the wrong order. The rig
+  is now tried here first, against a model that fails as the chip did.
+
+**One check of mine was too strict:** "data connected to a port that is off" also reported the 2.4 us in which a wire settles after both let go at once. It asks for 20 us now, and the planted fault that it is there for is still caught.
+
+All suites of the ordinary firmware passed after the fix: 272 tests on the simulated board, 276 on the emulated chip, none of 1576 cut wires unnoticed. The order files are untouched, and nothing is pushed.

@@ -243,7 +243,10 @@ def main():
     ap.add_argument("--owl-test", action="store_true", help="and its tests, on the emulated chip")
     a = ap.parse_args()
     if a.owl or a.owl_test:
-        return owl() or a.owl_test and run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", os.path.join(HERE, "owl")]).returncode
+        owl()
+        if a.owl_test:                                                  # run() stops with the report when one fails
+            print(run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", os.path.join(HERE, "owl")]).strip())
+        return 0
     if a.probe:
         return probe()
     if a.emu or a.cuts:
