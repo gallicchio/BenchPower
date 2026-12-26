@@ -59,7 +59,7 @@ First run, 2026-12-25, chip revision A4: 44 points in 43 s; the board's owner lo
 - **The boot ROM** is Raspberry Pi's published A4 image but for the four bytes with its revision's number.
 - **As assumed:** the clocks, the SPI frames, the lights' times, the UART, SYNC, the converters' clock, the watchdog, the way into the bootloader after three hangs. A page of settings takes 33 to 37 ms, and the tests assume 45.
 
-Second run, the same evening: stopped by a time limit of the PC's after 84 of the 139 firmware tests, none of which had failed (17 s each on the chip).
+Second run, the same evening: stopped by a time limit of the PC's after 84 of the 138 firmware tests, none of which had failed (17 s each on the chip).
 
 - **The fault above is gone:** no "error -32" from the PC's kernel in 95 starts. The whole `usb` stage passed, 3000 questions and their answers among it: 2.1 ms in the middle, 9.3 at the most.
 - **In this directory:** the partner gave SDA back before SCL, and the I2C block, which moves SDA 0.3 us after SCL falls, saw somebody else's START and gave the bus up after two clocks: no transfer on buses A and B was right.
@@ -79,6 +79,12 @@ Fourth run, the same evening: 59 points.
   without a STOP. That order was older than the reset after a time limit: no recovery of a bus can have worked on a real chip before. Now the block is held in reset until its pins are back. The emulated chip follows the data
   sheet there now, and failed as the real one did before the order was changed.
 - **In this directory:** the scope looked too often beside a loop that asks the timer, and lost samples (SYNC's pulse); `picotool` was called before the PC had given the new USB device its owner.
+
+Fifth run, the same evening: 63 points in 73 s, none differs; then the firmware's own tests, 138 in 17 minutes.
+
+- **Shown on the chip:** the bus comes back, on A and B, after SDA was held low, after SCL was, and after a START without its STOP: that costs one transfer of 1.6 ms, and the next is right.
+- **137 of the 138 tests passed.** The other one, a cycle of 6 s under `:HOST:WATCH`, got no answer within the script's 20 s. The firmware's clock stands still while the model works, and the same cycle takes 19.0 s on the emulated chip;
+  the script waits 90 s now.
 
 ## What it cannot show
 

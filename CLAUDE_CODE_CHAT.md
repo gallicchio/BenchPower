@@ -686,7 +686,7 @@ Nothing here changes the board or the order files.
 
 ## Response 27 2026-12-25 20:55 - 23:08 Claude Opus 5.6
 
-**Our firmware has run on a real RP2354A for the first time, and that found three faults that no simulation had shown.** The first is fixed and confirmed on the chip. The other two are fixed in simulation, and the fifth run is to confirm them.
+**Our firmware has run on a real RP2354A for the first time, and that found three faults that no simulation had shown.** All three are fixed, and the chip has confirmed each cure.
 
 The owl board has the same controller as BenchPower. `firmware/owl/` builds our firmware for it with every pin shut: the pads stay isolated and their registers are locked before the program starts, and BenchPower itself is a model beside it on the
 chip. The ordinary `benchpower.uf2` never goes onto another board. The session at that board does every load, compares the flash, and puts the owl's own program back, verified each time.
@@ -696,11 +696,14 @@ chip. The ordinary `benchpower.uf2` never goes onto another board. The session a
   the second.
 - **Why the simulation had missed it:** its PC waited as long as the firmware took. It is as impatient as the standard now. Its I2C block and analog converter are corrected by what the chip did as well.
 - **Confirmed on the chip:** clocks, SPI, the lights' timing, the debug UART, saving settings (33 to 38 ms), USB from the names to 3000 questions in a row, the watchdog, and the way into the bootloader after three hangs. The boot ROM is the one in our
-  emulator but for the 4 bytes of its revision's number. 84 of the 139 firmware tests ran there, none failed; a time limit on that PC ended the run.
+  emulator but for the 4 bytes of its revision's number. 84 of the 138 firmware tests ran there, none failed; a time limit on that PC ended the run.
 - **A bus that was never given back:** once the I2C block has seen a START without its STOP it takes the bus for busy, and our firmware reset it only when a wire was low. About 8000 transfers in a row timed out on the chip. On the
   simulated BenchPower one such START on either bus switched all 16 outputs off for good. Now the block is reset after every transfer that times out.
 - **A recovery that could not work:** I called that fixed, and the fourth run disproved it. Our recovery reset the block first and freed the wires afterwards, and an input that no pin feeds is low for the block: taking its pins away is the next START
-  without a STOP. This order was older than today, so that no recovery of a bus could have worked on a real board. Now the block stays in reset until its pins are back.
+  without a STOP. This order was older than today, so that no recovery of a bus could have worked on a real board. Now the block stays in reset until its pins are back. In the fifth run both buses came back after either wire was held low and after a START
+  without a STOP.
+- **The firmware's own tests on the chip:** 137 of 138 passed. The other one, a cycle of 6 s, ran into my script's limit of 20 s: the firmware's clock stands still there while the model computes, and the same cycle takes 19 s on the emulated chip. A last
+  short run with more patience is to show it.
 - **I2C itself works:** some 20000 transfers over the chip's own I2C blocks, 52000 bytes there and back, none wrong, and 200 in a row on each bus. All of BenchPower's switches hang on these. It took four runs because my test rig was at fault in the
   first three: nobody played the bus, then two writes in the wrong order, then the partner left before the STOP. The rig is tried here first now, against a model that fails as the chip did.
 
