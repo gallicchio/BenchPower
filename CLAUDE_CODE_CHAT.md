@@ -729,3 +729,26 @@ All suites of the ordinary firmware passed after the last change: 272 tests on t
 **Found on the way:** the whole build had not run through since the evening of 2026-12-24. One check of the land patterns stopped with an error since I had taught the release's check the shape of a pad, and another looked for two sentences of the README in their old wording. Neither touched the board or the order files; both work again.
 
 **A second list, `~/pcbs/BUY_FOR_LAB.md`,** has what you buy for the lab: from this board 10 plugs for the screw terminals (LCSC C440880, about $0.16 each) to buy now, and twelve things for the bring-up to look for in the lab first.
+
+## Prompt 29 (2026-12-26, 07:47)
+
+> Make sure INA226AIDGSR is on the consignment list. Is anything else holding me back from ordering?
+
+## Response 29 2026-12-26 07:47 - 07:50 Claude Opus 5.6
+
+**It is on the list, and now with BenchPower's own number.** Last night only DroneChirp-ECP5's row was in a table, with 7; BenchPower's 48 stood in the text. The list's check reads the new row: still needed.
+
+**Nothing else stands in the way.** The other 108 parts were in stock at 07:48, the order files are made and checked twice, and every check passes.
+
+**A correction:** I had written "buy 55 now". JLCPCB wants the parts registered first: it reviews the price within two business days, you pay the deposit, and only then may the parcel go. It also wants a purchase record that backs the price, so if the form insists on one, buy before you register.
+
+**What the wait costs, and the ways round it:**
+
+| | Ready to order | Cost |
+|---|---|---|
+| Send them in (what you chose) | 2 to 5 weeks, by the pod's notes | about $100 to $150 for 48, the parcel, at least $10 handling |
+| JLCPCB buys them for you (Global Sourcing) | 9 to 15 days by its help page | its quote |
+| The automotive version | today | $194 for 44 |
+| The regular chip comes back | unknown: 0 free at midnight, 7 at 07:50, 44 needed | $21 |
+
+**Worth measuring meanwhile,** because the board cannot be changed after the order: how wide the bodies of the 12 V barrel plugs are. The jacks are 13.5 mm apart.
