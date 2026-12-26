@@ -6,7 +6,7 @@ enum { R_CONFIG = 0, R_SHUNT = 1, R_BUS = 2, R_MASK = 6, R_LIMIT = 7, R_MAKER = 
 /* No averaging: the limit is compared after every single shunt conversion all the same (figure 6-1), so only the conversion's own time decides how long a current may last.
  * QUICK, for the input, the 5 V rail and the supplies: shunt 332 us, bus 140 us. PATIENT, for ports and 12 V outputs: shunt 2.116 ms. A board that charges its capacitors
  * behind a switch of its own takes amperes for under a millisecond (3.9 A for 0.7 ms: ECP5-white-rabbit); 332 us of that were over any limit. An overload is off within 2.8 ms
- * at four times the limit, within 4.4 ms just over it; until then, and in a short, the electronic fuse holds the current. */
+ * at four times the limit, within 4.4 ms just over it (10 % more with the slowest chip its sheet allows; a real one was 1.8 % slow); until then, and in a short, the electronic fuse holds the current. */
 #define QUICK 0x4017
 #define PATIENT 0x402f
 #define MASK 0x8001                 /* alarm on shunt over-voltage, latched */
@@ -53,7 +53,7 @@ bool monitor_start(unsigned m)
     uint16_t c;
     if (!monitor_answers(m) || !get(m, R_CONFIG, &c))
         return false;
-    return c == config_of(m) || put(m, R_CONFIG, config_of(m));         /* a write would clear an alarm */
+    return c == config_of(m) || put(m, R_CONFIG, config_of(m));         /* not written without need: by the sheet's text that clears an alarm. A real one kept it (test/real_ina226): only monitor_alarm() and monitor_armed() are sure to */
 }
 
 float monitor_limit_most(unsigned m) { return 0x7fff * SHUNT_LSB / ohms(m); }

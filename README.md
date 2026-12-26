@@ -71,7 +71,7 @@ All commands are in [`docs/COMMANDS.md`](docs/COMMANDS.md).
 | **USB power** | 5.1 V, 8 A in all; 1.5 A a USB-A port, 3 A a USB-C port | 60 mV lost in the copper with five ports at 2 A ([`docs/COPPER.md`](docs/COPPER.md)) | |
 | **Programmable supplies** | 0.8 to 20 V; 5 A from 1.1 V up; 60 W each | phase margin 62° or more alone, 51° with 2200 µF on the output, 28° with 10 mF ([`sim/spice/loops.py`](sim/spice/loops.py)) | |
 | **12 V outputs** | 3 A each, 8 A in all | 56 mV lost along the 12 V bus at 20 A ([`docs/COPPER.md`](docs/COPPER.md)) | |
-| **An overload is off within** | 4.4 ms just over the limit, 2.8 ms at four times it | a dead short: the fuses' inputs stay under 26 V of the 28 they bear ([`sim/spice/short.py`](sim/spice/short.py)) | |
+| **An overload is off within** | 4.4 ms just over the limit, 2.8 ms at four times it (a tenth more with the slowest chip) | a dead short: the fuses' inputs stay under 26 V of the 28 they bear ([`sim/spice/short.py`](sim/spice/short.py)) | |
 | **Heat,** no fan, room at 25 °C | chips under 150 °C | 110 °C at the hottest, with three supplies at 60 W and 5 V at 8 A; in a room of 40 °C the firmware stops that load ([`sim/thermal.py`](sim/thermal.py)) | |
 | **Voltage inputs** | ±35 V into 1 MΩ; survive −44 to +60 V | | |
 | **Contacts** | 60 V, 0.8 A, floating (0.45 A at 85 °C) | | |
@@ -112,8 +112,10 @@ jacks, the lights and some chips had no model, so their bodies are built after t
 
 ## How it was checked before the first order
 
-- **The firmware runs on two simulated boards.** 263 tests use a model of every chip on the buses, wired by the schematic's netlist. Another 271 run the compiled binary
+- **The firmware runs on two simulated boards.** 272 tests use a model of every chip on the buses, wired by the schematic's netlist. Another 272 run the compiled binary
   on an emulated RP2354A. Then wires are cut and parts left out one at a time, 1576 in all: each is noticed, or is listed with the reason why it does no harm.
+- **The chip behind every limit was tried for real,** an INA226 on an AMD ZCU102 board, with this firmware's own driver: [24 points](firmware/test/real_ina226/README.md). It corrected our model once,
+  where the data sheet contradicts itself. The firmware did not have to change.
 - **The bring-up is rehearsed.** The [12 steps for the first board](bringup/BRINGUP.md) run on the simulated one at every build.
 - **Every check has a planted fault** that shows it can fail.
 - **Four AI models reviewed it:** Claude Opus 5.6, GPT-6.3 Astra, Kimi K3.1 Pro and Claude Fable 5.2. Each finding and what was done about it is in

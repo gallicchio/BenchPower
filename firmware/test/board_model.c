@@ -159,7 +159,8 @@ static double jack(unsigned o, double feed, double dt)
 }
 
 /* An INA226, SBOS547C: a shunt conversion, which weighs all of its time alike (figure 5-1: the first zero at 1 / its time), then a bus conversion, and so on. The limit is compared
- * after every single shunt conversion (figure 6-1); what can be read is the mean of as many as it was told to average. */
+ * after every single shunt conversion (figure 6-1); what can be read is the mean of as many as it was told to average. Compared with a real one on 2026-12-25 (real_ina226/): a write to the
+ * configuration does NOT clear a latched alarm, though the sheet's text says so (its table of the register does not). To write one under a live line stays a breach here, for a chip that follows the text. */
 static void convert(unsigned m, double v, double i, double dt)
 {
     static const double us[8] = {140, 204, 332, 588, 1100, 2116, 4156, 8244};
@@ -377,7 +378,8 @@ static void monitor_put(unsigned m, talk *t, uint8_t b)
         if (mon[m].alarm && on_line(m))
             breach("an alarm cleared while its outlet's line is high: it comes on again");
         mon[m].config = v;
-        mon[m].alarm = false;
+        if (v & 0x8000)                                         /* its reset */
+            mon[m].config = 0x4127, mon[m].mask = mon[m].limit = 0, mon[m].alarm = false;
         convert_anew(m);
     } else if (t->w[0] == 6)
         mon[m].mask = v;

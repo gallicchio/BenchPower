@@ -652,3 +652,26 @@ Five things, sent back to that session. The first two are worth doing before the
 
 BenchPower needs none of the five, so I claim none and leave them to the sessions that do. What is still uncertain here is in chips that those boards do not carry: the USB isolator and hubs, the converters, the electronic fuses and
 the RP2354A. What a board draws when it starts would be useful, but it only sets a limit in the firmware, and BenchPower can measure it itself once it exists.
+
+## Prompt 26 (2026-12-25, 16:53)
+
+> All of the Claude sessions and agents on bell should coordinate with each other on sharing the 2 ZCU102, 2 Brain-1, and 1 ECP5 FPGA connected to bell. They should all feel free to use them for whatever would debug or de-risk their projects. They can do whatever they want to the SD cards too. I give all sessions permission for this. I'll tell the other sessions this explicitly.
+
+## Response 26 2026-12-25 16:53 - 17:25 Claude Opus 5.6
+
+Response 25 was wrong: one of these boards does help. The ZCU102 carries 18 INA226 power monitors, the chip that enforces every current limit on BenchPower, and I had only simulated that chip from its data sheet.
+
+**The real chip corrected my simulation in one place, and our firmware needs no change.** I ran our own driver and 24 questions on one INA226 of the first ZCU102, in agreement with the RabbitEars and ECP5-white-rabbit sessions, from 17:08 to 17:12.
+Its registers are back as they were and the board is released.
+
+- **What was wrong:** writing the monitor's configuration does not clear an alarm, although the data sheet's text says it does. The simulator followed that text. The firmware clears alarms by reading the mask register, which works on the real chip.
+- **What it confirmed:** an alarm comes after a single conversion, whatever averaging is set; the alarm pin goes low, stays low and lets go only when the mask is read; it alarms only over the limit; 6000 readings in a row, none garbled.
+- **Speed:** 1.8 % slower than nominal, where the data sheet allows 10 %. "Off within 4.4 ms" can be a tenth longer on the slowest chip, which the manual and the README now say.
+- **What it does not prove:** one chip at room temperature, and the overload was made by lowering the limit, not by raising the current.
+
+**All firmware suites pass against the corrected simulator:** 272 tests on the simulated board, 272 on the emulated controller, and none of 1576 cut wires unnoticed. The program is in `firmware/test/real_ina226/` with its results, and is tried on a
+made-up chip with eight planted faults at every build. The shared guide had the same wrong rule from me; it is corrected (6a2430a there, not pushed).
+
+**Two slips of mine on the way:** I said at first that both ZCU102s were free, from a list I had cut off; both were claimed, and I asked before touching one. And I read once from the I2C multiplexer, which also writes to it; the kernel has set it again since.
+
+Nothing here changes the board or the order files.

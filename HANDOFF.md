@@ -169,6 +169,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   single conversion, so averaging delays nothing; only the conversion's time does. The input, the 5 V rail and the supplies stay quick. A port's reading is therefore up to 2.3 ms old.
 - **JLCPCB places the zero of its own drawing, not ours.** The upload file is moved to it (`zero_of()` in `mfg/footprint_check.py`), and `simulate()` in `mfg/release_checks.py` judges the finished file without
   knowing how it was made. The release of 2026-12-24 15:24 had eight transistors 0.68 mm off, because the check allowed for what it had been told. Never give a check the maker's excuses.
+- **One of the board's chips has been tried for real: the INA226,** on a ZCU102 that is on `bell` (`firmware/test/real_ina226/`, 2026-12-25), with our own `monitor.c`. The ZCU102 has TCA6416A expanders too, but they
+  switch its supplies: only read them. Claim a board in `bench_claims.py` before using it; five are shared by all sessions (Jason, 2026-12-25).
 - **A copper solve wants two grids** (`sim/pi/dc.py`): a coarse one joins copper across a gap and hides a via.
 - **The README's pictures are made on a copy of the board** (`tools/render_3d.py`), because the order was checked with the files as they are. The better connector bodies are in `tools/render3d/bodies.py`; `gen/models3d.py`
   still writes the plain boxes into `hardware/lib/`.
