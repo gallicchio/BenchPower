@@ -802,3 +802,24 @@ ECP5-white-rabbit an oscillator's pads were turned by 90 degrees, and because JL
 - **The other footprints:** 1072 parts stand on footprints that JLCPCB's own drawing was laid on, and 5 footprints have no pads. No footprint is left that nothing has compared.
 - **It stays:** `mfg/check_lands.py` (the shared tool) and its table `mfg/lands.json` are now steps of the build, and a footprint that nothing has compared stops it. The release step was
   run by itself on the finished files; the release was not made again.
+
+## Prompt 33 (2026-12-26, 11:27, relayed by bell-kid-pcb-big-plans)
+
+> I'll be away for a few hours. All Claude sessions will need to use their best judgements to keep making progress. Tell this to the other agents too.
+
+(Added by that session, not by Jason: this approves nothing that the rules make a session ask him about; and heavy jobs should run under a memory limit, because `bell` ran out of memory at 10:36.)
+
+## Response 33 2026-12-26 11:27 - 11:52 Claude Opus 5.6
+
+**Please don't order from the present files yet: I found a fault in them, and the fix is ready for your yes.**
+
+- **The fault:** the solder mask between the balls of the eight USB switch chips (TS5USBC402) is 0.090 mm wide. JLCPCB's least is 0.10 mm, and it removes a narrower strip, so all 12 balls of each chip
+  would share one opening, D+ beside D-. That makes solder bridges under those chips more likely. The same openings also came nearer to tracks (0.068 mm) than the 0.09 mm that JLCPCB asks.
+- **The fix:** openings 0.05 mm smaller across. That leaves 0.140 mm of mask and 0.093 mm to the tracks. In the order package one aperture changes, on the top mask, and with it the silkscreen's cut-out.
+  Copper, holes, parts list and placements are the same.
+- **Checked:** the board checks, DRC and the release checks pass on the corrected copy. The firmware tests were not run again; the circuit is the same.
+- **How it was found:** I went through the shared guide's gates one by one (`docs/GATES.md`). Four had never been asked here. A new check, `tools/plotted.py`, reads the zip that is uploaded and tests it as the
+  fab's needles do: all 3579 pads are on their right nets, nothing is joined that should not be, and no net hangs on a neck under 0.10 mm.
+- **My miss:** the review of 2026-12-24 had named the 0.09 mm in the last line of a finding on something else. I answered the finding and not that line. I looked for other such lines: the only one had been dealt with.
+
+The fix is on the branch `mask-web`; `mfg/release/` is untouched. It costs no time, because the current monitors have to be sent in first.

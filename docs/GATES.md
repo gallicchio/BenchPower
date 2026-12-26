@@ -56,4 +56,4 @@ one opening, D+ beside D-, with nothing but 0.17 mm of bare glass to hold the so
 | Drop on the extracted copper; the fullest via | `sim/pi/dc.py`: 1.05 A in one, 1.8 allowed |
 | Pair skew | `pairs` in `tools/check_board.py`: 2.5 mm |
 | Hole to other copper inside the board | `tools/plotted.py`: 0.205 mm at the least; JLCPCB asks 0.20 |
-| Gates that had never run | Each script runs in `build.py` and has planted faults; `tools/plotted.py --planted` plants 17 |
+| Gates that had never run | Each script runs in `build.py` and has planted faults; `tools/plotted.py --planted` plants 18 |
