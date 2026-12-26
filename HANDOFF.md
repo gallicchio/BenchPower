@@ -112,6 +112,10 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 **`PLAN.md` section 7 says where things stand; this section says what is not in it.** Start with `AGENTS.md`, then `python3 build.py`.
 
+**Waiting for Jason (2026-12-26): the files in `mfg/release/` should not be ordered as they are.** The solder mask between the balls of the eight TS5USBC402 is narrower than JLCPCB makes
+([docs/GATES.md](docs/GATES.md)). The cure is the branch `mask-web`: one aperture of the top mask, checked, with its release made in the worktree `build/maskfix`. On his yes: merge the branch, take that
+release (or make it again), look at `git diff`, remove the worktree, and take this paragraph out.
+
 ### For BenchRF's agent: what changed from GPiBridge's controller block
 
 - **The part is the same:** RP2354A, Raspberry Pi's minimal circuit, their regulator copper (`gen/rpi_minimal/`, extracted as GPiBridge does), 12 MHz ABM8 crystal, 1 k in series with XOUT.
