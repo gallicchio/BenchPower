@@ -10,8 +10,8 @@ this one. This page goes through it one by one, as that list now asks: which scr
 between two balls. JLCPCB's least is 0.10 mm (its capabilities page), and of a narrower one it makes a single opening (its page on solder mask; both read 2026-12-26). All 12 balls would have stood in
 one opening, D+ beside D-, with nothing but 0.17 mm of bare glass to hold the solder apart. The same openings came within 0.068 mm of tracks between the balls; the capabilities page asks 0.09.
 
-- **The cure, ready on the branch `mask-web` and waiting for the owner's word:** 0.015 mm in place of 0.04 (`BALL_MASK` in `gen/library.py`): a web of 0.140 mm, and 0.093 mm to the tracks.
-  Only the top solder mask changes; no copper, hole, part or place does. Until it is merged the release step fails, as it should.
+- **The cure:** 0.015 mm in place of 0.04 (`BALL_MASK` in `gen/library.py`): a web of 0.140 mm, and 0.093 mm to the tracks. In the order's files one aperture changes, on the top solder mask
+  (the silkscreen's cut-out uses it too). Copper, holes, parts and places are the same, byte for byte but for the dates.
 - **It had been seen once.** The review of 2026-12-24 named the 0.09 mm in the last line of its finding F1. That finding was about the chips' rotation, the answer dealt with the rotation, and the last line was
   passed over.
 
@@ -56,4 +56,4 @@ one opening, D+ beside D-, with nothing but 0.17 mm of bare glass to hold the so
 | Drop on the extracted copper; the fullest via | `sim/pi/dc.py`: 1.05 A in one, 1.8 allowed |
 | Pair skew | `pairs` in `tools/check_board.py`: 2.5 mm |
 | Hole to other copper inside the board | `tools/plotted.py`: 0.205 mm at the least; JLCPCB asks 0.20 |
-| Gates that had never run | Each script runs in `build.py` and has planted faults; `tools/plotted.py --planted` plants 17 |
+| Gates that had never run | Each script runs in `build.py` and has planted faults; `tools/plotted.py --planted` plants 18 |
