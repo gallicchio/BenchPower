@@ -696,7 +696,7 @@ chip. The ordinary `benchpower.uf2` never goes onto another board. The session a
   the second.
 - **Why the simulation had missed it:** its PC waited as long as the firmware took. It is as impatient as the standard now. Its I2C block and analog converter are corrected by what the chip did as well.
 - **Confirmed on the chip:** clocks, SPI, the lights' timing, the debug UART, saving settings (33 to 38 ms), USB from the names to 3000 questions in a row, the watchdog, and the way into the bootloader after three hangs. The boot ROM is the one in our
-  emulator but for the 4 bytes of its revision's number. 84 of the 138 firmware tests ran there, none failed; a time limit on that PC ended the run.
+  emulator but for the 4 bytes of its revision's number.
 - **A bus that was never given back:** once the I2C block has seen a START without its STOP it takes the bus for busy, and our firmware reset it only when a wire was low. About 8000 transfers in a row timed out on the chip. On the
   simulated BenchPower one such START on either bus switched all 16 outputs off for good. Now the block is reset after every transfer that times out.
 - **A recovery that could not work:** I called that fixed, and the fourth run disproved it. Our recovery reset the block first and freed the wires afterwards, and an input that no pin feeds is low for the block: taking its pins away is the next START
