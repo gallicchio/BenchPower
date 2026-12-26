@@ -309,9 +309,15 @@ void model_physics(void)
                 breach("a CC pull-up driven low");
         if (out_v[0] < 0)
             breach("impossible");
-        for (unsigned o = 0; o < 8; o++)
-            if (!dropped && !wires.apart(o) && !line(w_enable[o]) && !(o >= 4 && line(w_psv[o - 4])))
+        static uint64_t joined[8];                      /* since when; both lines may let go in one byte, and the data switch's wire rises for 2.4 us (emulated board, 2026-12-25) */
+        for (unsigned o = 0; o < 8; o++) {
+            if (dropped || wires.apart(o) || line(w_enable[o]) || (o >= 4 && line(w_psv[o - 4])))
+                joined[o] = 0;
+            else if (!joined[o])
+                joined[o] = then;
+            else if (then - joined[o] >= 20)
                 breach("data connected to a port that is off");
+        }
         dt = fmin(STEP_S, (double)(now - then) * 1e-6);
     } while (now > then + 20);
 }

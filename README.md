@@ -112,7 +112,7 @@ jacks, the lights and some chips had no model, so their bodies are built after t
 
 ## How it was checked before the first order
 
-- **The firmware runs on two simulated boards.** 272 tests use a model of every chip on the buses, wired by the schematic's netlist. Another 272 run the compiled binary
+- **The firmware runs on two simulated boards.** 272 tests use a model of every chip on the buses, wired by the schematic's netlist. Another 276 run the compiled binary
   on an emulated RP2354A. Then wires are cut and parts left out one at a time, 1576 in all: each is noticed, or is listed with the reason why it does no harm.
 - **The chip behind every limit was tried for real,** an INA226 on an AMD ZCU102 board, with this firmware's own driver: [24 points](firmware/test/real_ina226/README.md). It corrected our model once,
   where the data sheet contradicts itself. The firmware did not have to change.
