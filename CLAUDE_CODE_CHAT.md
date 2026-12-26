@@ -770,3 +770,16 @@ All suites of the ordinary firmware passed after the last change: 272 tests on t
 **A correction:** JLCPCB asks for a purchase record only if it questions the declared price.
 
 The barrel plugs are off the list of open things.
+
+## Prompt 31 (2026-12-26, 09:02)
+
+> I have had Digi-Key ship directly to JLCPCB. A student did this consignment procedure. It was a pain, but worked.
+
+## Response 31 2026-12-26 09:02 - 09:02 Claude Opus 5.6
+
+**Then your plan stands: consign the INA226 with the other parts.** Your order went through, so the forum post was wrong at least there; I have put that into the shared notes. The work is mostly in doing the procedure at all, and one more part in the same Digi-Key order adds little to it.
+
+- **One Digi-Key order for all the boards you decide on** spreads the freight and the $10 minimum.
+- **The ECP5 FPGA in a parcel of its own:** it is the one part with an export number that JLCPCB's terms may refuse, and it should not hold up the rest.
+- **Global Sourcing stays the way for a single part** when nothing else is being sent.
+- If the student still has the notes or the e-mails of that order, they would save the next one some work.
