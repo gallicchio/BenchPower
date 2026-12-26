@@ -6,6 +6,7 @@
     python3 firmware/build.py --test        both, and every test
     python3 firmware/build.py --emu         the compiled program on the emulated board (emu/README.md): 8 processes, some two minutes
     python3 firmware/build.py --cuts        the same board with every wire cut, one at a time: six minutes
+    python3 firmware/build.py --owl         the same firmware for another board's RP2354A, with every pin shut (owl/README.md); --owl-test tests it
     python3 firmware/build.py --probe       build-probe/debugprobe.uf2, Raspberry Pi's debugprobe for the two debug probes (fetches it, and
                                             a second Pico SDK, from GitHub the first time)
 
@@ -93,17 +94,17 @@ def uf2(binary, family=0xE48BFF59):
                     + data[256 * k:256 * k + 256] + bytes(220) + struct.pack("<I", 0x0AB16F30) for k in range(n))
 
 
-def target():
+def target(src=HERE, out=OUT, name="benchpower", more=()):
     sdk()
-    run(["cmake", "-S", HERE, "-B", OUT, "-DPICO_TOOLCHAIN_PATH=/usr", "-DCMAKE_BUILD_TYPE=Release"])
-    log = run(["cmake", "--build", OUT, "-j", str(os.cpu_count() or 4)])
+    run(["cmake", "-S", src, "-B", out, "-DPICO_TOOLCHAIN_PATH=/usr", "-DCMAKE_BUILD_TYPE=Release", *more])
+    log = run(["cmake", "--build", out, "-j", str(os.cpu_count() or 4)])
     warnings = [x for x in log.splitlines() if "warning" in x.lower()]
     if warnings:
         sys.exit("warnings:\n" + "\n".join(warnings))
-    elf, image = os.path.join(OUT, "benchpower.elf"), os.path.join(OUT, "benchpower.bin")
+    elf, image, load = (os.path.join(out, name + x) for x in (".elf", ".bin", ".uf2"))
     run(["arm-none-eabi-objcopy", "-O", "binary", elf, image])
     data = open(image, "rb").read()
-    with open(os.path.join(OUT, "benchpower.uf2"), "wb") as f:
+    with open(load, "wb") as f:
         f.write(uf2(data))
     size = {}
     for line in run(["arm-none-eabi-size", "-A", elf]).splitlines():
@@ -113,7 +114,21 @@ def target():
     ram = sum(n for n, at in size.values() if 0x20000000 <= at < 0x20082000 and n)
     stack = sum(n for k, (n, at) in size.items() if k.startswith(".stack"))
     print("%s: flash %d bytes of %d (%.1f %%), RAM %d of %d (%.1f %%), the stack's %d among them" % (
-        rel(os.path.join(OUT, "benchpower.uf2")), len(data), FLASH_SIZE, 100 * len(data) / FLASH_SIZE, ram, RAM_SIZE, 100 * ram / RAM_SIZE, stack), flush=True)
+        rel(load), len(data), FLASH_SIZE, 100 * len(data) / FLASH_SIZE, ram, RAM_SIZE, 100 * ram / RAM_SIZE, stack), flush=True)
+
+
+def owl():
+    """The same firmware for the RP2354A of another board, with every pin shut: owl/README.md. Its name says from what it was made."""
+    tables()
+    git = lambda *a: run(["git", "-C", ROOT, *a]).strip()
+    build = git("rev-parse", "--short", "HEAD") + ("+" if git("status", "--porcelain", "--", "firmware") else "")
+    out = os.path.join(HERE, "build-owl")
+    target(os.path.join(HERE, "owl"), out, "benchpower_owl", ["-DOWL_BUILD=" + build])
+    print("made from %s" % build)
+    sys.path.insert(0, os.path.join(HERE, "owl"))
+    import kit
+    kit.make()
+    return 0
 
 
 PROBE = {"debugprobe": ("https://github.com/raspberrypi/debugprobe.git", "262f9625d75a2bad8d76cc228ee5e21ca3a64d3a", ["freertos"]),
@@ -224,7 +239,11 @@ def main():
     ap.add_argument("--emu", action="store_true", help="only the tests on the emulated board")
     ap.add_argument("--cuts", action="store_true", help="only the emulated board with every wire cut")
     ap.add_argument("--probe", action="store_true", help="the debug probes' firmware, and nothing else")
+    ap.add_argument("--owl", action="store_true", help="the firmware for another board's RP2354A, with every pin shut (owl/README.md)")
+    ap.add_argument("--owl-test", action="store_true", help="and its tests, on the emulated chip")
     a = ap.parse_args()
+    if a.owl or a.owl_test:
+        return owl() or a.owl_test and run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", os.path.join(HERE, "owl")]).returncode
     if a.probe:
         return probe()
     if a.emu or a.cuts:

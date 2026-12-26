@@ -34,6 +34,12 @@ enable, a locked port above 5.9 V, ...), and every test ends by asking for the c
 runs the compiled `benchpower.elf` on a model of the RP2354A, wired pin by pin as KiCad's netlist says ([`emu/README.md`](emu/README.md)): the board's own three files
 as well, the buses' timing, USB, the watchdog and the flash. `--cuts` cuts or leaves out each of the board's wires and parts in turn, 1576 of them, and asks whether it is noticed.
 
+## On a real chip, before the board exists
+
+    python3 firmware/build.py --owl
+
+builds the same firmware for the RP2354A of another board, with every pin shut and BenchPower itself as a model on the same chip: [`owl/README.md`](owl/README.md). It is no firmware for this board.
+
 ## The two debug probes
 
     python3 firmware/build.py --probe        writes build-probe/debugprobe.uf2

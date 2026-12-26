@@ -157,7 +157,7 @@ def test_a_restart_asked_for_over_usb_changes_no_output(b):
     assert b.until(lambda: b.lib.emu_usb_state() != 3, 1, 0.002)
     b.boot()
     b.run(0.2)
-    assert b.names["product"].startswith("BenchPower")
+    assert b.names["product"] == "BenchPower USB hub and power unit"
     assert [c for c, _ in b.errors()] == [105] and b.state()["fed"] == s["fed"]
 
 
@@ -173,6 +173,23 @@ def test_the_watchdog_is_fed_in_time_whatever_the_board_does(b):
     b.errors()
     print({k: "%.2f ms" % v for k, v in worst.items()})
     assert max(worst.values()) * 1000 < WATCHDOG_US / 4, worst
+
+
+def test_a_pc_that_stops_reading_holds_nothing_up(b):
+    """A program that asks 300 times and hangs. Each answer that finds no room waited 2 s for it, one after the other, and the loop with them: ten minutes in which no
+    watch ran out (found 2026-12-25, while the firmware was made ready for a real PC)."""
+    b.do(":HOST:WATCH 3"), b.do(":OUTPut 1 ON")
+    b.lib.emu_usb_refuse(1)
+    b.send("\n".join(["*IDN?"] * 300))
+    b.run(2)
+    assert b.fed("OUT1") and b.lib.emu_usb_got() >= 4096                # what it can hold is full, and the watch has not run out
+    b.run(8)
+    assert not b.fed("OUT1")
+    b.lib.emu_usb_refuse(0)                                             # it goes on reading: what waited comes, then the answers are its own again
+    b.run(0.1)
+    b.more()
+    b.rx = b""
+    assert b.ask("*OPC?") == "1" and [c for c, _ in b.errors()] == [102]
 
 
 def test_the_stack_has_room(b):

@@ -1,0 +1,47 @@
+# firmware/owl: the board's firmware on a real RP2354A, before the board exists
+
+BenchPower has not been made yet. Another board on Jason's desk has the same chip, an RP2354A, and nothing to do with BenchPower: an
+[OWLternatingCurrent](https://github.com/gallicchio/OWLternatingCurrent) ("the owl"). This program is BenchPower's firmware for that chip, to see what no emulator can prove: USB on a real
+PC, the clocks, the flash, the watchdog, the ROM, the chip's I2C, SPI, PIO, ADC and UART.
+
+    python3 firmware/build.py --owl                     build-owl/benchpower_owl.uf2, and build-owl/benchpower-owl-kit(.tar.gz) with all that the other computer needs
+    python3 firmware/build.py --owl-test                the same, and everything below on the emulated chip first
+    python3 firmware/owl/run.py --serial NUMBER         on the computer with the owl: six stages, some three minutes (an estimate)
+
+**It is no firmware for BenchPower:** its board is a model. And `benchpower.uf2` must never go onto another board: it drives its pins.
+
+## What it does to the board it runs on
+
+| | |
+|---|---|
+| Pins | None of the 30 is ever driven. Before anything else runs, `guard.c` makes each pad an input with the pull-down of a chip in reset, isolates it (RP2350 data sheet, 9.7), takes the pads' registers away from both processors, the DMA and the debugger, and locks that until the next reset (10.6). A later write to a pad's register is a bus fault, and the watchdog starts the program again |
+| Flash | The program from 0x10000000 (170 KB), and the settings' sector at 0x100FF000. Nothing in the second megabyte: the owl keeps its calibration in the last sector |
+| OTP | Never. There is no code that could |
+| Left alone | after 180 s without a line from the PC it goes into the ROM's bootloader; so it does after three hangs, or six starts in a row that came to nothing |
+
+After it the owl's own firmware needs a real reset (its cable out and in, or RUN): the pads' isolation outlives a restart by the watchdog, and a program that sets up a pad with the
+SDK's functions clears it, but one that relies on the state after a reset does not.
+
+## How it works
+
+`src/` is compiled as it is, all of it. Two headers put themselves before `hal_rp2350.c` and `main.c`: the SDK's functions that write to a pad become `guard.c`'s, which set the
+pin's function and note what the pad would have been; and the functions of `hal.h` get the name `real_...`. `owl.c` has the ones that the firmware calls: each runs the real one on the
+chip's own hardware, counts what that did that it should not have, and then asks `../test/board_model.c`, the simulator's model of the board, for the answer. The model has a stack of its own, and the
+firmware's clock stands while it computes.
+
+What a peripheral gives to its pad can be read inside the chip (`IO_BANK0_GPIOn_STATUS`), though the pad is shut. The DMA copies that register every 53 ns: a logic analyser without a wire.
+
+A line that begins with the byte 1 is for this program and not for the firmware (`side()` in `owl.c`): `who`, `pins`, `scope 10 spi1 1500 8`, `hang`, and all that the simulator understands.
+
+| File | |
+|---|---|
+| `guard.c`, `guard.h` | the pins, before and during |
+| `owl.c`, `model.h` | the layer between the firmware, the chip and the model |
+| `owlboard.py` | the serial port with the interface of `../test/simboard.py`, so that `../test`'s tests run there; or the emulated chip in its place |
+| `run.py` | the stages: `look`, `chip`, `waves`, `usb`, `suite` (every test of `../test/test_board.py` and `test_docs.py`), `faults` |
+| `kit.py`, `expected.json` | the kit, and what the board's own firmware does on the emulated board, for `run.py` to compare with |
+| `test_owl.py` | the promises above, on the emulated chip; five planted faults |
+
+## What it cannot show
+
+Anything outside the chip: a rise time, a pull-up, a real chip's answer, two USB hubs before the port. That is what the emulated board, `sim/` and the bring-up are for.

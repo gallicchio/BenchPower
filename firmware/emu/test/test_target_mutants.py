@@ -14,6 +14,7 @@ MUTANTS = [     # what is broken, the file, what stands there, what stands there
     ("no pull-up at the debug UART's input", "hal_rp2350.c", "    gpio_pull_up(PIN_DBG_RX);\n", "", "test_an_empty_debug_socket and 32000"),
     ("characters that found no room are forgotten", "hal_rp2350.c", "/* full: the line that this belongs to is spoilt */\n        dbg_lost = true;", "\n", "test_more_than_the_board_can_keep"),
     ("a character without a stop bit is taken", "hal_rp2350.c", "        if (d & (UART_UARTDR_BE_BITS | UART_UARTDR_PE_BITS | UART_UARTDR_FE_BITS | 0x80)) {", "        if (0) {", "test_a_damaged_line"),
+    ("each answer waits anew for a PC that has stopped reading", "hal_rp2350.c", "} else if (unread || time_us_64()", "} else if (time_us_64()", "test_a_pc_that_stops_reading"),
     ("the debug UART is never read", "main.c", "(c = hal_debug_get()) != -1;", "(c = hal_debug_get()) != -1 && 0;", "test_the_debug_uart_takes"),
     ("the ROM takes over with the outputs on, though they are to drop", "hal_rp2350.c", "    if (kept.drop_with_host || kept.watch_s) {", "    if (0) {", "test_the_rom_keeps and True and command"),
     ("the ROM takes over with the outputs on, under a watch", "hal_rp2350.c", "    if (kept.drop_with_host || kept.watch_s) {", "    if (kept.drop_with_host) {", "test_the_rom_keeps and watch and command"),

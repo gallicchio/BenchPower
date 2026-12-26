@@ -19,6 +19,8 @@ static bool irq_line[64], irq_dirty;
 
 /* ---- memory */
 static u32 fault_at;
+static u32 bus_error, bfar;               /* an access that the bus has refused (ACCESSCTRL): with nothing else switched on it becomes a hard fault */
+void cpu_bus_error(u32 a) { bus_error = a; }
 static inline u32 rd32(u32 a)
 {
     u32 o = a - 0x20000000u;
@@ -1018,7 +1020,14 @@ void cpu_run(u64 until)
                 continue;
             }
         }
+        const u32 at = PC;
         step();
+        if (bus_error) {
+            bfar = bus_error;
+            bus_error = 0;
+            if (cpu.active[3] || cpu.active[2]) { stop("the processor locks up: a bus error at %08x inside a fault, near %08x", bfar, at); return; }
+            enter(3, at);
+        }
     }
 }
 
@@ -1044,6 +1053,9 @@ u32 ppb_read(u32 a)
     case 0xe000ed0c: return 0xfa050000 | (cpu.aircr & 0x6700);
     case 0xe000ed14: return cpu.ccr;
     case 0xe000ed24: return cpu.shcsr;
+    case 0xe000ed28: return bfar ? 0x8200 : 0;                                  /* CFSR: precise, and BFAR holds */
+    case 0xe000ed2c: return bfar ? 1u << 30 : 0;                                /* HFSR: forced */
+    case 0xe000ed38: return bfar;
     case 0xe000ed88: return cpu.cpacr;
     case 0xe000ed8c: return cpu.nsacr;
     case 0xe000ef34: return cpu.fpccr;
@@ -1133,6 +1145,7 @@ void ppb_byte(u32 a, u32 v)                                     /* the prioritie
 void cpu_reset(u32 vtor)
 {
     memset(&cpu, 0, sizeof cpu);
+    bus_error = bfar = 0;
     memset(irq_line, 0, sizeof irq_line);
     memset(mpu, 0, sizeof mpu);
     cpu.secure = true;

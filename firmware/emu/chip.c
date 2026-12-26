@@ -30,7 +30,7 @@ static void note(u32 a, char rw)
 int chip_unmodelled(int i, u32 *a, u32 *n) { if (i >= n_odd) return 0; *a = odd[i].a; *n = odd[i].n; return odd[i].rw; }
 
 /* ---- resets */
-enum { RST_ADC = 0, RST_I2C0 = 4, RST_I2C1 = 5, RST_IO = 6, RST_PADS = 9, RST_PIO0 = 11, RST_PLL_SYS = 14, RST_PLL_USB = 15, RST_SPI0 = 18, RST_SPI1 = 19, RST_TIMER0 = 23, RST_TIMER1 = 24, RST_UART0 = 26, RST_UART1 = 27, RST_USB = 28 };
+enum { RST_ADC = 0, RST_DMA = 2, RST_I2C0 = 4, RST_I2C1 = 5, RST_IO = 6, RST_PADS = 9, RST_PIO0 = 11, RST_PLL_SYS = 14, RST_PLL_USB = 15, RST_SPI0 = 18, RST_SPI1 = 19, RST_TIMER0 = 23, RST_TIMER1 = 24, RST_UART0 = 26, RST_UART1 = 27, RST_USB = 28 };
 static u32 resets;
 static bool in_reset(int b) { return resets >> b & 1; }
 static void block_reset(int b);
@@ -166,6 +166,8 @@ static void wd_set(u32 us)
 
 /* ---- pads and the function select */
 static u32 pad[30], io_ctrl[30], pad_latch[30], intr[4], inte[4], intf[4];
+static u32 acc_lock = 4, acc_pads = 0xfc;       /* ACCESSCTRL: who may still write to it, and who may reach the pads' registers */
+static bool pads_shut(u32 a) { if ((acc_pads & 0x18) == 0x18) return false; cpu_bus_error(a); return true; }
 bool chip_pad_listens(int g) { return pad[g] >> 6 & 1; }
 static bool pin_in[30], level_was[30];
 static struct { u8 out, oe; } per[30][12];      /* what each function wants of a pin */
@@ -179,20 +181,30 @@ static void io_irq(void)
     for (int i = 0; i < 4; i++) on |= ((intr[i] & inte[i]) | intf[i]) != 0;
     cpu_irq(21, on && !in_reset(RST_IO));
 }
-static void pad_drive(int p)
+u32 chip_drove;                     /* the pads that have ever been an output */
+static void pad_wants(int p, int *to, int *te)      /* what stands at the pad's own inputs: the STATUS register shows it, isolated or not */
 {
-    u32 f = io_ctrl[p] & 31, pd = pad[p];
+    u32 f = io_ctrl[p] & 31;
     int out = 0, oe = 0;
     if (f == F_SIO) { out = sio_out >> p & 1; oe = sio_oe >> p & 1; }
-    else if (f == F_CLOCK) oe = p == 21 && gpout_hz() > 0;
+    else if (f == F_CLOCK && p == 21 && gpout_hz() > 0) { oe = 1; out = (int)((u64)((double)now * gpout_hz() / 6e9) & 1); }
     else if (f < 12) { out = per[p][f].out; oe = per[p][f].oe; }
     u32 oo = io_ctrl[p] >> 12 & 3, eo = io_ctrl[p] >> 14 & 3;
     out = oo == 1 ? !out : oo == 2 ? 0 : oo == 3 ? 1 : out;
-    oe = eo == 1 ? !oe : eo == 2 ? 0 : eo == 3 ? 1 : oe;
+    *to = out;
+    *te = eo == 1 ? !oe : eo == 2 ? 0 : eo == 3 ? 1 : oe;
+}
+static void pad_drive(int p)
+{
+    u32 pd = pad[p];
+    int out, oe;
+    pad_wants(p, &out, &oe);
+    if ((io_ctrl[p] & 31) == F_CLOCK) out = 0;  /* its edges are not played */
     if (pd >> 7 & 1) oe = 0;
     u32 want = (u32)(oe ? 1 + out : 0) | (pd >> 3 & 1) << 2 | (pd >> 2 & 1) << 3 | (pd & 0x30);
     if (pd >> 8 & 1) want = pad_latch[p];       /* isolated: the pad keeps what it had */
     else pad_latch[p] = want;
+    if (want & 3) chip_drove |= 1u << p;
     board_gpio(p, (want & 3) == 0 ? -1 : (int)(want & 3) - 1, (int)(want >> 2 & 3) | (int)(want & 0x30));
 }
 static bool pad_input(int p)
@@ -573,8 +585,14 @@ typedef struct {
 } uart_t;
 static uart_t uarts[2];
 u64 chip_uart_chars[2][2];          /* [uart][0 sent, 1 taken] */
-static void uart_out(uart_t *u) { for (int p = 0; p < 30; p += 4) if ((p + 4) / 8 % 2 == u->k) per_set(p, F_UART, u->lcr & 1 ? 0 : u->level, 1); }
+static void uart_look(uart_t *u);
+static void uart_out(uart_t *u)
+{
+    for (int p = 0; p < 30; p += 4) if ((p + 4) / 8 % 2 == u->k) per_set(p, F_UART, u->lcr & 1 ? 0 : u->level, 1);
+    if (u->cr >> 7 & 1) { if (u->level && !(u->lcr & 1)) u->wait_high = false; else uart_look(u); }     /* LBE: what it sends comes in again, whatever the pins do */
+}
 static int uart_rx_pin(uart_t *u) { for (int p = 1; p < 30; p += 4) if ((p + 3) / 8 % 2 == u->k && (io_ctrl[p] & 31) == F_UART) return p; return -1; }
+static int uart_level(uart_t *u) { if (u->cr >> 7 & 1) return u->lcr & 1 ? 0 : u->level; int p = uart_rx_pin(u); return p >= 0 ? pin_in[p] : 1; }
 static u64 uart_bit(uart_t *u) { u64 d = (u64)u->ibrd * 64 + u->fbrd; return d ? (u64)t_peri * d / 4 : (u64)t_peri * 16; }        /* 16 clocks a bit, and the divisor has six bits behind the point */
 double chip_uart_baud(int k) { u64 b = uart_bit(&uarts[k]); return b ? 12e9 / (double)b : 0; }
 static int uart_depth(uart_t *u) { return u->lcr >> 4 & 1 ? 32 : 1; }
@@ -632,7 +650,7 @@ static void uart_idle(void *x) { uart_t *u = x; if (u->nr) { u->ris |= 0x40; uar
 static void uart_rx_step(void *x)
 {
     uart_t *u = x;
-    int p = uart_rx_pin(u), v = p >= 0 ? pin_in[p] : 1;
+    int v = uart_level(u);
     if (u->rbit == 0) {
         if (v) { u->receiving = false; return; }        /* half a bit later it is high again: no start bit */
         u->rsh = 0;
@@ -656,8 +674,7 @@ static void uart_rx_step(void *x)
 }
 static void uart_look(uart_t *u)
 {
-    int p = uart_rx_pin(u);
-    if (p < 0 || pin_in[p] || u->receiving || u->wait_high || (u->cr & 0x201) != 0x201 || in_reset(RST_UART0 + u->k)) return;
+    if (uart_level(u) || u->receiving || u->wait_high || (u->cr & 0x201) != 0x201 || in_reset(RST_UART0 + u->k)) return;
     u->receiving = true;
     u->rbit = 0;
     u->rn = 1 + 5 + (int)(u->lcr >> 5 & 3) + (int)(u->lcr >> 1 & 1) + 1;
@@ -667,7 +684,7 @@ static void uart_edge(int p, bool v)
 {
     if ((p & 3) != 1) return;
     uart_t *u = &uarts[(p + 3) / 8 % 2];
-    if (uart_rx_pin(u) != p) return;
+    if (uart_rx_pin(u) != p || u->cr >> 7 & 1) return;
     if (v) u->wait_high = false; else uart_look(u);
 }
 static u32 uart_read(uart_t *u, u32 r)
@@ -928,12 +945,62 @@ static void pio_write(u32 r, u32 v)
 }
 u32 chip_led_bit_ns10(void) { sm_t *s = &pio.sm[0]; return s->clkdiv >> 8; }
 
+/* ---- DMA: words, paced by its own timers or by nothing; no chains, no rings, no interrupts */
+static struct { u32 rd, wr, n, again, ctrl; event ev; } dma[16];
+static u32 dma_timer[4];
+extern u32 emu_rd32(u32 a);
+extern void emu_wr32(u32 a, u32 v);
+static u64 dma_gap(int k)
+{
+    const u32 t = dma[k].ctrl >> 17 & 63, x = t >= 0x3b && t < 0x3f ? dma_timer[t - 0x3b] : 0x10001;
+    if (t < 0x3b) stop("DMA: the request %u is not modelled", t);
+    return x >> 16 ? (u64)t_sys * (x & 0xffff) / (x >> 16) : MS(1);
+}
+static void dma_step(void *arg)
+{
+    const int k = (int)(intptr_t)arg;
+    emu_wr32(dma[k].wr, emu_rd32(dma[k].rd));
+    if (dma[k].ctrl >> 4 & 1) dma[k].rd += 4;
+    if (dma[k].ctrl >> 6 & 1) dma[k].wr += 4;
+    if (--dma[k].n) event_at(&dma[k].ev, dma[k].ev.at + dma_gap(k), dma_step, arg);
+}
+/* the four orders in which a channel's registers appear, 0: read, 1: write, 2: count, 3: control; the last of each four starts it */
+static const u8 dma_what[16] = {0, 1, 2, 3, 3, 0, 1, 2, 3, 2, 0, 1, 3, 1, 2, 0};
+static u32 dma_read(u32 r)
+{
+    if (r < 0x400) { const int k = (int)(r >> 6), w = dma_what[r >> 2 & 15]; return w == 0 ? dma[k].rd : w == 1 ? dma[k].wr : w == 2 ? dma[k].n : dma[k].ctrl | (u32)(dma[k].n && dma[k].ev.heap) << 26; }
+    if (r >= 0x440 && r < 0x450) return dma_timer[(r - 0x440) / 4];
+    return r == 0x464 ? 0 : *cell(0x50000000 + r);
+}
+static void dma_write(u32 r, u32 v)
+{
+    if (r < 0x400) {
+        const int k = (int)(r >> 6), w = dma_what[r >> 2 & 15];
+        if (w == 0) dma[k].rd = v; else if (w == 1) dma[k].wr = v; else if (w == 2) dma[k].again = v & 0xfffffff; else dma[k].ctrl = v & 0x3ffffff;
+        if ((r >> 2 & 3) != 3 || !(dma[k].ctrl & 1) || !dma[k].again) return;
+        if ((dma[k].ctrl >> 2 & 3) != 2) stop("DMA: only words are modelled");
+        dma[k].n = dma[k].again;
+        event_at(&dma[k].ev, now + dma_gap(k), dma_step, (void *)(intptr_t)k);
+        return;
+    }
+    if (r >= 0x440 && r < 0x450) { dma_timer[(r - 0x440) / 4] = v; return; }
+    if (r == 0x464) { for (int k = 0; k < 16; k++) if (v >> k & 1) { event_off(&dma[k].ev); dma[k].n = 0; } return; }
+    *cell(0x50000000 + r) = v;
+}
+/* the frequency counter: at once, and exact */
+static u32 counted_khz(u32 src)
+{
+    const u32 t = src == 1 ? pll_ticks(0) : src == 2 ? pll_ticks(1) : src == 5 ? (xosc_stable() ? 1000 : 0) : src == 8 ? t_ref : src == 9 ? t_sys : src == 10 ? t_peri : src == 11 ? t_usb : src == 12 ? adc_ticks() : 0;
+    return t ? 12000000u / t : 0;
+}
+
 /* ---- a block's reset */
 static void block_reset(int b)
 {
     switch (b) {
     case RST_IO: for (int p = 0; p < 30; p++) io_ctrl[p] = 31; memset(intr, 0, sizeof intr); memset(inte, 0, sizeof inte); memset(intf, 0, sizeof intf); io_irq(); pads_all(); break;
-    case RST_PADS: for (int p = 0; p < 30; p++) { pad[p] = 0x116; pad_latch[p] = 2u << 2 | 0x10; } pads_all(); break;
+    case RST_PADS: for (int p = 0; p < 30; p++) pad[p] = 0x16 | (pad[p] & 0x100); pads_all(); break;     /* ISO is not this reset's, and what it holds stays held (9.7) */
+    case RST_DMA: for (int k = 0; k < 16; k++) event_off(&dma[k].ev); memset(dma, 0, sizeof dma); memset(dma_timer, 0, sizeof dma_timer); break;
     case RST_ADC: memset(&sar, 0, sizeof sar); break;
     case RST_SPI0: case RST_SPI1: {
         spi_t *s = &spis[b - RST_SPI0];
@@ -994,6 +1061,7 @@ static u32 per_read(u32 a)
         case 0x50: case 0x5c: case 0x68: case 0x74: return 1;
         case 0x54: case 0x60: case 0x6c: return *cell(a) | (*cell(a) >> 11 & 1) << 28;
         case 0x88: return 0;
+        case 0xa4: return 1u << 4; case 0xa8: return counted_khz(*cell(0x400100a0)) << 5;
         }
         return *cell(a);
     case 0x40018000 >> 15: return r == 8 ? psm_wdsel : r == 12 ? 0x1ffffff : *cell(a);
@@ -1002,14 +1070,16 @@ static u32 per_read(u32 a)
         if (r < 0xf0) {
             int p = (int)(r >> 3);
             if (r & 4) return io_ctrl[p];
-            return (u32)pin_in[p] << 17 | (u32)((pad_latch[p] & 3) == 2) << 9 | (u32)((pad_latch[p] & 3) != 0) << 13;
+            int out, oe;
+            pad_wants(p, &out, &oe);
+            return (u32)(pad[p] >> 6 & 1 && board_gpio_level(p) == 1) << 17 | (u32)out << 9 | (u32)oe << 13;
         }
         if (r >= 0x230 && r < 0x240) return intr[(r - 0x230) / 4];
         if (r >= 0x248 && r < 0x258) return inte[(r - 0x248) / 4];
         if (r >= 0x260 && r < 0x270) return intf[(r - 0x260) / 4];
         if (r >= 0x278 && r < 0x288) return (intr[(r - 0x278) / 4] & inte[(r - 0x278) / 4]) | intf[(r - 0x278) / 4];
         return *cell(a);
-    case 0x40038000 >> 15: return r >= 4 && r < 0x7c ? pad[(r - 4) / 4] : *cell(a);
+    case 0x40038000 >> 15: if (pads_shut(a)) return 0; return r >= 4 && r < 0x7c ? pad[(r - 4) / 4] : *cell(a);
     case 0x40048000 >> 15:
         if (r == 4) return (u32)xosc_stable() << 31 | xosc_on << 12;
         return *cell(a);
@@ -1031,6 +1101,8 @@ static u32 per_read(u32 a)
         if (r < 0x48) { u32 k = r / 12; return r % 12 == 0 ? (tick_ctrl[k] & 1) | (tick_ctrl[k] & 1) << 1 : r % 12 == 4 ? tick_cycles[k] : 0; }
         return 0;
     case 0x50200000 >> 15: return pio_read(r);
+    case 0x50000000 >> 15: return dma_read(r);
+    case 0x40060000 >> 15: if (r == 0) return acc_lock; if (r == 0x70) return acc_pads; break;
     }
     if (boot_block(a)) return boot_read(a);
     note(a, 'r');
@@ -1059,6 +1131,7 @@ static void per_write(u32 a, u32 v, int op)
         *cell(a) = v;
         return;
     case 0x40038000 >> 15:
+        if (pads_shut(a)) return;
         if (r >= 4 && r < 0x7c) { pad[(r - 4) / 4] = v & 0x1ff; pad_drive((int)(r - 4) / 4); chip_pad_changed((int)(r - 4) / 4); } else *cell(a) = v;
         return;
     case 0x40048000 >> 15:
@@ -1105,6 +1178,13 @@ static void per_write(u32 a, u32 v, int op)
         }
         return;
     case 0x50200000 >> 15: pio_write(r, v); return;
+    case 0x50000000 >> 15: dma_write(r, v); return;
+    case 0x40060000 >> 15:                                      /* a write needs 0xacce above it; from a master that is locked out it is ignored without a word */
+        if (r != 0 && r != 8 && r != 0x70) break;
+        if (v >> 16 != 0xacce) { cpu_bus_error(a); return; }
+        if (acc_lock & 1) return;
+        if (r == 0) acc_lock |= v & 0xb; else if (r == 0x70) acc_pads = v & 0xff; else if (v & 1) acc_pads = 0xfc;
+        return;
     }
     (void)op;
     if (boot_block(a)) { boot_write(a, v); return; }
@@ -1217,6 +1297,8 @@ void chip_reset(int cause)
     memset(tick_cycles, 0, sizeof tick_cycles);
     for (int k = 0; k < 2; k++) for (int b = 0; b < N_BLOCK; b++) if (store[k][b]) memset(store[k][b], 0, 0x1000);
     if (!cause) { xosc_on = 0; xosc_ready = NEVER; }
+    if (!cause) for (int p = 0; p < 30; p++) pad[p] = 0x116, pad_latch[p] = 2u << 2 | 0x10;
+    if (!cause || psm_wdsel >> 22 & 1) acc_lock = 4, acc_pads = 0xfc;
     if (!cause) psm_wdsel = 0;      /* it outlives the watchdog's reset: the ROM (at 0x3e2e) looks there for what was reset, and starts over with everything if it finds nothing */
     sio_out = sio_oe = 0;
     spinlocks = 0;

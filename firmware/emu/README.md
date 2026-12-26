@@ -23,7 +23,7 @@ It needs gcc, `arm-none-eabi-addr2line`, pytest, a built `firmware/build/benchpo
 | `walk.py`, `cuts.py` | a walk through everything the board can do, on a board with one wire cut |
 | `test/test_life.py` | from an empty chip to a program; the boot button; USB; hangs; a restart in the middle of a write; timing at the corners |
 | `test/test_wiring.py` | 25 faults in the netlist (swapped, joined, missing, wrong value): each has to be noticed |
-| `test/test_target_mutants.py` | `hal_rp2350.c` and `main.c` broken in six places, built again and run here: each has to be noticed |
+| `test/test_target_mutants.py` | `hal_rp2350.c` and `main.c` broken in seven places, built again and run here: each has to be noticed |
 | `probe.py`, `test/test_probe.py` | a probe (U350 or U400) as the emulated chip, the controller empty beside it; a CMSIS-DAP host; nine planted faults |
 | `test/test_*_as_simulated.py` | the tests of `firmware/test`, the examples of `docs/COMMANDS.md` and the bench's steps, on this board |
 
@@ -59,6 +59,14 @@ Raspberry Pi's own probe, and nothing reads that pin.
 
 In the firmware, while the debug UART was written: a plug going into its socket is a start bit, and what follows it is not a line of anybody's. Such
 characters are forgotten after a second, with error -360.
+
+## What it has found (2026-12-25)
+
+While the firmware was made ready for a real chip ([`../owl`](../owl/README.md)): a PC program that asks many questions and stops reading held the main loop up for 2 s with each answer, ten minutes for
+300 of them, and `:HOST:WATCH` with it (`test_a_pc_that_stops_reading_holds_nothing_up`); and the product's name on USB was cut after 31 characters. Both are mended.
+
+And in the emulator: it isolated the pads again at every restart. The data sheet says that only a reset of the whole chip does (RP2350, 9.7): after the watchdog they stay as they were. It has the
+access control of the pads' registers now (10.6), bus faults, the DMA's plain transfers, the frequency counter, and what a peripheral gives to a pad that is shut.
 
 ## The boot ROM
 

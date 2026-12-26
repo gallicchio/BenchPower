@@ -332,15 +332,19 @@ void hal_poll(void)
 
 void hal_write(const char *s, size_t n)
 {
+    static bool unread;                         /* the host has stopped reading: nothing waits for it again before it has taken something */
     uint64_t last = time_us_64();
     while (n && tud_mounted()) {
         uint32_t k = tud_cdc_write(s, n);
         s += k;
         n -= k;
-        if (k)
+        if (k) {
             last = time_us_64();
-        else if (time_us_64() - last > 2000000)
-            return;                             /* the host has stopped reading */
+            unread = false;
+        } else if (unread || time_us_64() - last > 2000000) {
+            unread = true;
+            return;
+        }
         tud_cdc_write_flush();
         if (n)
             hal_poll();

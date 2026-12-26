@@ -52,6 +52,7 @@ extern u32 cpu_tick;                /* ticks a clock cycle takes */
 void cpu_reset(u32 vtor);
 void cpu_run(u64 until);
 void cpu_irq(int irq, bool level);  /* an interrupt line */
+void cpu_bus_error(u32 a);          /* the bus refuses the access that is under way */
 u32 ppb_read(u32 a);
 void ppb_write(u32 a, u32 v);
 

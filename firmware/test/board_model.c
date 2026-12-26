@@ -907,7 +907,7 @@ bool model_side(char *s)
         fprintf(model_says, ", \"probes\": [[%u, %u], [%u, %u]], \"hubs\": [%d, %d], \"strapped\": [%u, %u], \"lights\": [", probe_starts[0], probe_boots[0], probe_starts[1], probe_boots[1], line(W_HUBA_RST_N), line(W_HUBC_RST_N),
                 hub_strapped[0], hub_strapped[1]);
         for (n = 0; n < N_LED; n++)
-            fprintf(model_says, "%s%u", n ? ", " : "", lights[n]);
+            fprintf(model_says, "%s%u", n ? ", " : "", (unsigned)lights[n]);
         fprintf(model_says, "]}");
     } else
         return front_side(s);

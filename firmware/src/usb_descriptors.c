@@ -53,7 +53,7 @@ const uint8_t *tud_descriptor_configuration_cb(uint8_t index)
 
 const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t langid)
 {
-    static uint16_t desc[32];
+    static uint16_t desc[1 + 40];
     const char *const strings[N_STR] = {[STR_MAKER] = FW_MAKER, [STR_PRODUCT] = FW_MODEL " USB hub and power unit", [STR_SERIAL] = hal_serial(),
                                         [STR_PORT] = FW_MODEL " commands", [STR_RESET] = "Reset"};
     unsigned n = 0;
@@ -64,7 +64,7 @@ const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t langid)
     } else {
         if (index >= N_STR)
             return NULL;
-        while (strings[index][n] && n < 31) {
+        while (strings[index][n] && n < sizeof desc / sizeof *desc - 1) {
             desc[1 + n] = (uint8_t)strings[index][n];
             n++;
         }
