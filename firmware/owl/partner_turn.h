@@ -1,5 +1,5 @@
 /* partner_turn.h: one turn of the partner on an I2C bus (partner.c; tried against a model of the RP2350's I2C block by test_partner.py). Whoever includes it
- * says how a wire is looked at and set: let_go(pin), wire(pin, high).
+ * says how a wire is looked at and set, let_go(pin) and wire(pin, high), and where its memory is, PARTNER_MEMORY.
  *
  * The order of the two writes matters. The block lets SDA change 0.3 us after SCL falls, so one turn often finds both changed. If SDA went back first, the block
  * would see it move while SCL is still high: a START of somebody else, and it gives the bus up after two clocks (seen on the owl, second run, 2026-12-25).
@@ -14,7 +14,7 @@ static struct {
     bool scl_was, sda_was, from_was, mine;                  /* from_was: what the other end did with SDA; mine: this end lets SDA go */
     unsigned phase, bit;
     uint8_t sh;
-} at = {.now = -1};
+} at PARTNER_MEMORY = {.now = -1};
 
 static inline void __attribute__((always_inline)) turn(void)
 {

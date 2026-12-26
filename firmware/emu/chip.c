@@ -215,6 +215,7 @@ static bool pad_input(int p)
 }
 static void pio_input(void);
 static void uart_edge(int p, bool v);
+static void iic_edge(int p);
 static u64 pin_since[32];           /* when a pad's input last changed */
 void chip_pad_changed(int p)
 {
@@ -224,6 +225,7 @@ void chip_pad_changed(int p)
     level_was[p] = v;
     pin_since[p] = now;
     uart_edge(p, v);
+    iic_edge(p);
     u32 sh = (u32)(p & 7) * 4;
     intr[p >> 3] = (intr[p >> 3] & ~(3u << sh)) | (v ? 2u : 1u) << sh;
     intr[p >> 3] |= (v ? 8u : 4u) << sh;
@@ -373,8 +375,8 @@ typedef struct {
     u16 tx[16], rx[16];
     int nt, nr, bit, phase;
     u32 cmd;
-    bool active, addressing, reading, wait_high, aborted;
-    u8 sh;
+    bool active, addressing, reading, wait_high, aborted, busy;
+    u8 sh, was;                     /* busy: a START was seen, and no STOP yet. was: the wires, SDA in bit 0 */
     event ev, held;
     u64 waited;
     int k;                          /* which of the two */
@@ -387,6 +389,16 @@ static int iic_level(iic_t *q, int scl)
     int v = 1;
     for (int p = 2 * q->k + scl; p < 30; p += 4) if ((io_ctrl[p] & 31) == F_I2C && !pin_in[p]) v = 0;
     return v;
+}
+/* A START at its pins, whoever made it, and the bus is taken until a STOP (data sheet 12.2.8): then it begins nothing, and switching it off and on, as the SDK does before every
+ * transfer, does not help, only its reset. On a real chip 8490 transfers in a row waited in vain after one STOP that it had not seen (owl/, third run, 2026-12-25). */
+static void iic_edge(int p)
+{
+    iic_t *q = &iics[p >> 1 & 1];
+    if ((io_ctrl[p] & 31) != F_I2C || in_reset(RST_I2C0 + q->k)) return;
+    u8 is = (u8)(iic_level(q, 0) | iic_level(q, 1) << 1), was = q->was;
+    q->was = is;
+    if ((is & 2) && (was & 2) && ((is ^ was) & 1)) q->busy = !(is & 1);
 }
 static u32 iic_h(iic_t *q) { return ((q->con >> 1 & 3) == 1 ? q->hcnt[0] : q->hcnt[1]) + q->spk + 3; }    /* data sheet 12.2.14: +SPKLEN+7 with the filter's 4 in our rise */
 static u32 iic_l(iic_t *q) { return ((q->con >> 1 & 3) == 1 ? q->lcnt[0] : q->lcnt[1]) + 1; }
@@ -422,7 +434,7 @@ static void iic_next_byte(iic_t *q)
 static void iic_go(iic_t *q)
 {
     if (q->active || !(q->enable & 1) || !q->nt || in_reset(RST_I2C0 + q->k) || q->aborted) return;
-    if (iic_level(q, 0) == 0 || iic_level(q, 1) == 0) { event_at(&q->ev, now + US(1), iic_step, q); q->phase = IP_BUF; return; }     /* waits for a free bus */
+    if (iic_level(q, 0) == 0 || iic_level(q, 1) == 0 || (q->busy && q->phase != IP_RESTART_HIGH)) { event_at(&q->ev, now + US(1), iic_step, q); q->phase = IP_BUF; return; }     /* waits for a free bus */
     q->active = true;
     q->raw |= 1u << 10;
     q->addressing = true;
@@ -1011,7 +1023,7 @@ static void block_reset(int b)
         iic_t *q = &iics[b - RST_I2C0];
         event_off(&q->ev); event_off(&q->held); memset(q, 0, sizeof *q);
         q->k = b - RST_I2C0;
-        q->con = 0x65; q->tar = 0x55; q->hcnt[0] = 0x28; q->lcnt[0] = 0x2f; q->hcnt[1] = 6; q->lcnt[1] = 0xd; q->hold = 1; q->spk = 7; q->mask = 0x8ff;
+        q->was = 3; q->con = 0x65; q->tar = 0x55; q->hcnt[0] = 0x28; q->lcnt[0] = 0x2f; q->hcnt[1] = 6; q->lcnt[1] = 0xd; q->hold = 1; q->spk = 7; q->mask = 0x8ff;
         iic_pin(q, 0, 0); iic_pin(q, 1, 0); cpu_irq(36 + q->k, false);
         break; }
     case RST_UART0: case RST_UART1: {

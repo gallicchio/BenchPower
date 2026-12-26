@@ -201,17 +201,20 @@ bool hal_i2c(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r
     if (bus >= BUS_QW1)
         return soft_i2c(&qwiic[bus - BUS_QW1], addr, w, nw, r, nr);
     i2c_inst_t *i = bus == BUS_A ? i2c0 : i2c1;
-    bool ok = (!nw || i2c_write_timeout_us(i, addr, w, nw, nr > 0, I2C_PATIENCE_US) == (int)nw) &&
-              (!nr || i2c_read_timeout_us(i, addr, r, nr, false, I2C_PATIENCE_US) == (int)nr);
+    const int wrote = nw ? i2c_write_timeout_us(i, addr, w, nw, nr > 0, I2C_PATIENCE_US) : 0;
+    const int got = nr && wrote == (int)nw ? i2c_read_timeout_us(i, addr, r, nr, false, I2C_PATIENCE_US) : 0;
+    const bool ok = wrote == (int)nw && got == (int)nr, late = wrote == PICO_ERROR_TIMEOUT || got == PICO_ERROR_TIMEOUT;
     if (!ok) {                                          /* a chip that does not answer: the block makes a STOP by itself, and the SDK does not always wait for it */
         const uint64_t end = time_us_64() + I2C_STOP_US;
         while (i->hw->status & I2C_IC_STATUS_MST_ACTIVITY_BITS && time_us_64() < end)
             tight_loop_contents();
         busy_wait_us(2);                                /* the bus stays free for 1.3 us */
         const unsigned sda = bus == BUS_A ? PIN_I2CA_SDA : PIN_I2CB_SDA, scl = bus == BUS_A ? PIN_I2CA_SCL : PIN_I2CB_SCL;
-        if (!(i->hw->status & I2C_IC_STATUS_MST_ACTIVITY_BITS) && gpio_get(sda) && gpio_get(scl))
+        if (!late && !(i->hw->status & I2C_IC_STATUS_MST_ACTIVITY_BITS) && gpio_get(sda) && gpio_get(scl))
             return false;
-        i2c_init(i, I2C_HZ);                            /* still in the middle of its transfer, or a wire is held low: afresh */
+        /* Still in the middle of its transfer, or a wire is held low: afresh. Or it waits with both wires high and will wait for ever: it has seen a START and
+         * no STOP, takes the bus for busy, and only its reset ends that (on a real chip, firmware/owl, 2026-12-25) */
+        i2c_init(i, I2C_HZ);
         bus == BUS_A ? bus_free(PIN_I2CA_SDA, PIN_I2CA_SCL) : bus_free(PIN_I2CB_SDA, PIN_I2CB_SCL);
     }
     return ok;

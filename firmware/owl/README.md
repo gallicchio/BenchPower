@@ -63,7 +63,15 @@ Second run, the same evening: stopped by a time limit of the PC's after 84 of th
 
 - **The fault above is gone:** no "error -32" from the PC's kernel in 95 starts. The whole `usb` stage passed, 3000 questions and their answers among it: 2.1 ms in the middle, 9.3 at the most.
 - **In this directory:** the partner gave SDA back before SCL, and the I2C block, which moves SDA 0.3 us after SCL falls, saw somebody else's START and gave the bus up after two clocks: no transfer on buses A and B was right.
-  The order is turned round, a turn is shorter, and `test_partner.py` holds both against a model that fails as the chip did. The board's firmware had no part in it, but its transfers over the real I2C blocks are still to be shown.
+  The order is turned round, a turn is shorter, and `test_partner.py` holds both against a model that fails as the chip did. The board's firmware had no part in it.
+
+Third run, the same evening: 55 points, the `faults` stage to its end for the first time (hangs, bootloader, silence: as assumed); four transfers on buses A and B went right, and then none began any more.
+
+- **In the firmware:** the I2C block had seen a START and not its STOP. It takes the bus for busy then, waits with both wires high, and switching it off and on before each transfer, as the SDK does, does not help.
+  Our `hal_i2c()` reset the block only when a wire was low or the block at work, so it never got the bus back. On BenchPower one such START, from whatever pulls at the wires, would have switched all 16 outputs off, and no
+  command had brought them back before a restart. Now every transfer that runs into its time limit is followed by the block's reset, and nothing goes off (`emu/test/test_life.py`, `test_a_start_without_its_stop`; the emulated block knows a
+  busy bus now).
+- **In this directory:** how the START lost its STOP. The SDK's read is back with the last byte, before the STOP, and the partner left the bus at once.
 
 ## What it cannot show
 

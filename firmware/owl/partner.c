@@ -14,7 +14,8 @@
 #include "hardware/timer.h"
 #include "pico/platform.h"
 
-volatile partner_t partner = {.sda = -1, .on = -1};
+#define PARTNER_MEMORY __scratch_x("partner")         /* what the second processor looks at all the time is not in the first one's way */
+volatile partner_t partner PARTNER_MEMORY = {.sda = -1, .on = -1};
 bool partner_there;
 
 #define HIGH_BIT (1u << IO_BANK0_GPIO0_CTRL_INOVER_LSB)     /* INOVER is 2 for low and 3 for high: one bit, set and cleared by itself, for the first processor writes there too */
@@ -62,12 +63,13 @@ void partner_start(void)            /* data sheet 5.3: the ROM's handshake with 
                 return;
         k = sio_hw->fifo_rd == say[k] ? k + 1 : 0;
     }
-    busctrl_hw->priority = BUSCTRL_BUS_PRIORITY_PROC1_BITS;             /* the first one asks the I2C block and the timer all the time, by the same bridge */
     partner_there = true;
 }
 
 bool partner_at(int sda)            /* -1: at no bus */
 {
+    if (partner_there)                  /* the first one asks the I2C block and the timer all the time, by the same bridge; and the DMA must not lose samples there */
+        busctrl_hw->priority = sda < 0 ? 0 : BUSCTRL_BUS_PRIORITY_PROC1_BITS | BUSCTRL_BUS_PRIORITY_DMA_R_BITS | BUSCTRL_BUS_PRIORITY_DMA_W_BITS;
     partner.sda = (int8_t)sda;
     for (const uint64_t end = time_us_64() + 100; partner.on != sda;) {
         partner_turn();

@@ -20,7 +20,7 @@ def built(tmp_path, change=()):
         (tmp_path / f).write_text(open(os.path.join(HERE, f)).read())
     exe = str(tmp_path / "try_partner")
     subprocess.run(["cc", "-O2", "-Wall", "-Wextra", "-Werror", str(tmp_path / "try_partner.c"), "-o", exe], check=True)
-    return lambda speed: json.loads(subprocess.run([exe, *map(str, speed), "800"], stdout=subprocess.PIPE, text=True, check=True, timeout=60).stdout)
+    return lambda speed, *more: json.loads(subprocess.run([exe, *map(str, speed), "800", *more], stdout=subprocess.PIPE, text=True, check=True, timeout=60).stdout)
 
 
 def test_every_transfer_is_right(tmp_path):
@@ -53,3 +53,9 @@ def test_the_model_does_what_the_chip_did(tmp_path):
         r = go(speed)
         print(r)
         assert r["right"] - r["unanswered"] == 0 and r["clocks"][0] <= 2 and r["low_us"] < 1.3, (speed, r)
+
+
+def test_who_leaves_before_the_stop_leaves_the_bus_taken(tmp_path):
+    """Third run on the owl: the SDK's read is back before the STOP, and the partner left. After four good transfers none began any more. until_stop() in owl.c waits now."""
+    r = built(tmp_path)((12, 25, 25), "hasty")
+    assert r["never"] > 700, r

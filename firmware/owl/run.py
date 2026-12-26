@@ -174,9 +174,17 @@ def chip(log, b, expected):
     w = b.side("counts")
     log.is_("the second processor plays a chip on the buses", w["partner"] == b.wire.real, w["partner"], "1 on the real chip, 0 on the emulated one, which has no second processor")
     log.note("a turn of it", "%d ns in the mean (0: there is none); in the model of try_partner.c turns up to 470 ns work" % w["turn_ns"])
-    log.is_("every I2C transfer ends as its partner has it: an answer, or none", w["i2c_answered"] == 0 and sum(x[0] for x in w["i2c"][:2 if w["partner"] else 4]) > 100, w["i2c"], "0 wrong")
+    log.is_("every I2C transfer ends as its partner has it: an answer, or none", w["i2c_answered"] == 0 and sum(x[0] for x in w["i2c"][:2 if w["partner"] else 4]) > 100, "%d wrong; %s" % (w["i2c_answered"], w["i2c"]), "0 wrong")
     log.is_("and every byte arrives, both ways", w["i2c_data"] == 0 and (w["i2c"][0][1] > 1000 and w["i2c"][1][1] > 1000 or not w["partner"]), "%d wrong; bytes on the four buses: %s" % (w["i2c_data"], [x[1] for x in w["i2c"]]))
     log.is_("one that nobody answers is given up soon", w["i2c_slow"] == 0, "bus A %d to %d us, bus B %d to %d us" % tuple(w["i2c"][0][3:] + w["i2c"][1][3:]))
+    if w["partner"]:
+        for bus in "ab":
+            x = b.side("row %s 200" % bus)
+            log.is_("bus %s: 200 transfers with nothing between them" % bus.upper(), x["ok"] == 200 and x["data"] == 0 and x["starts"] == 400 and x["stops"] == 200, x, "all right, 400 STARTs, 200 STOPs")
+        for bus in "ab":
+            x = b.side("stray %s" % bus)["then"]
+            log.is_("bus %s comes back after a START that no STOP followed" % bus.upper(), all(ok for ok, _ in x[1:]), x, "[answered, us] of four transfers; all but the first")
+            log.note("and the block had taken the bus for busy", "yes, the first gave up after %d us" % x[0][1] if not x[0][0] else "no: the first was answered in %d us" % x[0][1])
     log.is_("SPI reads ones, inputs read what they are told, open drains are never high", not (w["spi_bits"] or w["pin_level"] or w["drain"]), {k: w[k] for k in ("spi_bits", "pin_level", "drain")}, "all 0")
 
 
@@ -213,9 +221,10 @@ def waves(log, b, expected):
     log.is_("their times against the WS2812B-2020's sheet", bool(zero and one) and min(zero) > 0.22 - s and max(zero) < 0.38 + s and min(one) > 0.58 - s and max(one) < 1.0 + s and min(low0 + low1) > 0.58 - s
             and max(low0 + low1) < 1.0 + s, "0: high %.2f to %.2f us, 1: %.2f to %.2f, low %.2f to %.2f" % (min(zero), max(zero), min(one), max(one), min(low0 + low1), max(low0 + low1)) if zero and one else "nothing")
 
-    for bus, what, n, least_low, least_high, hz in (("A", "i2ca", 1500, 1.3, 0.6, 400e3), ("B", "i2cb", 1500, 1.3, 0.6, 400e3), ("1", "qw1", 6000, 4.7, 4.0, 100e3), ("2", "qw2", 6000, 4.7, 4.0, 100e3)):
-        dt, clk = see("SCL_" + bus, what, n)
-        _, sda = see("SDA_" + bus, what, n)
+    for bus, what, n, least_low, least_high, hz in (("A", "i2ca", 800, 1.3, 0.6, 400e3), ("B", "i2cb", 800, 1.3, 0.6, 400e3), ("1", "qw1", 2000, 4.7, 4.0, 100e3), ("2", "qw2", 2000, 4.7, 4.0, 100e3)):
+        every, s = (15, 0.1) if hz == 400e3 else (24, 0.16)               # not oftener: the DMA reads by the bridge that the partner needs
+        dt, clk = see("SCL_" + bus, what, n, every)
+        _, sda = see("SDA_" + bus, what, n, every)
         d = [(1 - oe, t * 1e6) for oe, _, t in clk][1:-1]                # open drain: driven is low
         lows, highs = [t for o, t in d if not o], [t for o, t in d if o]
         never = not any(oe and o for oe, o, _ in clk + sda)
@@ -230,12 +239,12 @@ def waves(log, b, expected):
         for bus, what in (("A", "reada"), ("B", "readb")):
             for _ in range(2):
                 before = b.side("counts")
-                _, clk = see("SCL_" + bus, what, 4000)
+                _, clk = see("SCL_" + bus, what, 2200, 15)
                 after = b.side("counts")
             d = [(1 - oe, t * 1e6) for oe, _, t in clk][1:-1]
             lows, highs = [t for o, t in d if not o], [t for o, t in d if o]
             log.is_("bus %s: a byte there and two back, with no STOP between" % bus, after["i2c_data"] == before["i2c_data"] and after["i2c_answered"] == before["i2c_answered"] and 45 <= len(lows) <= 47 and highs
-                    and min(lows) > 1.3 - s and min(highs) > 0.6 - s, "%d clocks, low %.2f to %.2f us, high %.2f to %.2f" % (len(lows), min(lows or [0]), max(lows or [0]), min(highs or [0]), max(highs or [0])))
+                    and min(lows) > 1.2 and min(highs) > 0.5, "%d clocks, low %.2f to %.2f us, high %.2f to %.2f" % (len(lows), min(lows or [0]), max(lows or [0]), min(highs or [0]), max(highs or [0])))
     dt, r = see("SCK", "spi1", 1500)
     d = driven(r)
     up = [t for o, t in d if o]

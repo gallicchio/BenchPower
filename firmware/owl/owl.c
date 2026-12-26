@@ -16,6 +16,7 @@
 #include "commands.h"
 #include "hal.h"
 #include "hal_target.h"
+#include "hardware/i2c.h"
 #include "hardware/adc.h"
 #include "hardware/clocks.h"
 #include "hardware/dma.h"
@@ -186,6 +187,16 @@ static void talk(void *x)
 }
 /* The transfer itself, with the second processor as the other end if there is one. What the firmware then gets is the model's answer; what went over the wires is
  * compared here. Every eighth time nobody answers, as with a chip that is dead. */
+/* The SDK's read is back with the last byte, before the STOP. The partner stays until that is over: a block that has not seen its STOP takes the bus for busy from then on (third run) */
+static void until_stop(unsigned bus)
+{
+    const uint64_t end = time_us_64() + 100;
+    if (partner_there && bus < 2)
+        while ((i2c_get_hw(bus == BUS_A ? i2c0 : i2c1)->status & I2C_IC_STATUS_MST_ACTIVITY_BITS || !partner.stops) && time_us_64() < end)
+            tight_loop_contents();
+    if (partner_there)
+        busy_wait_us(3);
+}
 static bool transfer_for_real(unsigned bus, uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr, bool answers)
 {
     partner.answers = answers;
@@ -200,6 +211,7 @@ static bool transfer_for_real(unsigned bus, uint8_t addr, const uint8_t *w, size
     const uint32_t us = (uint32_t)(time_us_64() - from);
     if (partner_there)
         partner_took.turns += partner.turns - turns, partner_took.us += us;
+    until_stop(bus);
     partner_at(-1);
     if (!there)                                         /* the emulated chip: the block sees no STOP, and gives up when the firmware's patience ends */
         return wrong.i2c_answered += ok, ok;
@@ -428,6 +440,31 @@ static void send_said(void)
     said = 0;
 }
 
+/* n transfers with nothing between them, a byte there and two back */
+static void in_a_row(unsigned bus, unsigned n)
+{
+    unsigned ok = 0, data = 0;
+    uint8_t give = partner.give;
+    partner.answers = true, partner.addr = 0x55;
+    partner.n_got = partner.n_gave = partner.starts = partner.stops = 0;
+    partner_at(2 * (int)bus);
+    const uint64_t from = time_us_64();
+    for (unsigned k = 0; k < n; k++) {
+        const uint8_t w = (uint8_t)(k * 37 + 1);
+        uint8_t r[2] = {0};
+        const bool is = real_hal_i2c(bus, 0x55, &w, 1, r, 2);
+        ok += is;
+        if (is) {
+            const uint8_t one = (uint8_t)(give * 5 + 0x35), two = (uint8_t)(one * 5 + 0x35);
+            data += partner.got[k] != w || r[0] != one || r[1] != two;
+        }
+        give = partner.give;
+    }
+    const uint32_t us = (uint32_t)(time_us_64() - from);
+    until_stop(bus);
+    owl_says("{\"n\": %u, \"ok\": %u, \"data\": %u, \"starts\": %lu, \"stops\": %lu, \"us\": %lu}", n, ok, data, (unsigned long)partner.starts, (unsigned long)partner.stops, (unsigned long)us);
+    partner_at(-1);
+}
 /* A logic analyser: the DMA copies one pin's STATUS register into memory at a fixed rate, while the firmware's own function does something with that pin.
  * It shows what the chip gives to the pad, and whether it would drive it. */
 static uint32_t samples[16384];
@@ -686,6 +723,22 @@ static void side(void *x)
         settle(n);
         tud_connect();
         return;
+    } else if (!strcmp(a, "row") && sscanf(s, "%*s %15s %u", b, &n) == 2 && n && n <= 200) {
+        in_a_row(b[0] == 'b' ? BUS_B : BUS_A, n);
+    } else if (!strcmp(a, "stray")) {                   /* a START that no STOP follows, at the inputs only; and then four transfers */
+        const unsigned bus = sscanf(s, "%*s %15s", b) == 1 && b[0] == 'b' ? BUS_B : BUS_A;
+        const uint sda = 2 * bus;
+        const struct { uint pin; bool high; } edges[] = {{sda, false}, {sda + 1, false}, {sda, true}, {sda + 1, true}};
+        for (n = 0; n < 4; n++)
+            owl_level(edges[n].pin, edges[n].high), busy_wait_us(3);
+        owl_says("{\"then\": [");
+        for (n = 0; n < 4; n++) {
+            uint8_t w = 0x5a, r[2];
+            const uint64_t from = time_us_64();
+            const bool ok = transfer_for_real(bus, 0x55, &w, 1, r, 2, true);
+            owl_says("%s[%d, %lu]", n ? ", " : "", ok, (unsigned long)(time_us_64() - from));
+        }
+        owl_says("]}");
     } else if (!strcmp(a, "hang") || !strcmp(a, "trespass")) {
         owl_says("{\"%s\": 1}", a);
         send_said();

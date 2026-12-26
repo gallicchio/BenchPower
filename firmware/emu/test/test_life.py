@@ -218,6 +218,32 @@ def test_a_pc_finds_it_at_its_new_address(dead):
         assert not [f for f in e.findings() if f[0] == "usb"]
 
 
+@pytest.mark.parametrize("bus", ["I2CA", "I2CB"])
+def test_a_start_without_its_stop(bus):
+    """Something pulls at both wires so that the controller's block sees a START and no STOP: it takes the bus for busy, and only a reset of the block ends that. Nothing goes off, and nobody
+    has to know. On a real RP2354A our firmware never got the bus back (firmware/owl, third run, 2026-12-25)."""
+    nl, wires = NL.Netlist(), [bus + "_SDA", bus + "_SCL"]
+    for w in wires:
+        nl.short(w, "GND", 1e9)
+    res = nl.passive()[0]
+    at = [next(k for k, r in enumerate(res) if r[2] == 1e9 and w in r[:2]) for w in wires]
+    with Emu(nl) as e:
+        for n in range(1, 9):
+            assert e.ask(":PORT %d ON; :OUTPut %d ON; *OPC?" % (n, n)) == "1"
+        for k in range(8):
+            e.run(0.0037 * k % 0.01)
+            quiet = 0
+            while quiet < 8:                                            # between two transfers
+                e.run(2e-6)
+                quiet = quiet + 1 if min(e.volts(w) for w in wires) > 3 else 0
+            for i, ohm in ((0, 1), (1, 1), (0, 1e9), (1, 1e9)):
+                e.lib.emu_res_set(at[i], ohm)
+                e.run(1.5e-6)
+            e.run(0.05)
+            assert [e.ask(":PORT? %d" % n) + e.ask(":OUTPut? %d" % n) for n in range(1, 9)] == ["ONON"] * 8, (k, e.ask(":SYSTem:ERRor?"))
+        assert e.ask(":SYSTem:ERRor?").startswith("0")
+
+
 def test_the_stack_has_room(b):
     """Painted first; then the lowest byte that anything has written, after a run through the commands with interrupts between them."""
     top, size = symbol("__StackTop"), 4096
