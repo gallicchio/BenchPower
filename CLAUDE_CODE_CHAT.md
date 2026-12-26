@@ -752,3 +752,21 @@ All suites of the ordinary firmware passed after the last change: 272 tests on t
 | The regular chip comes back | unknown: 0 free at midnight, 7 at 07:50, 44 needed | $21 |
 
 **Worth measuring meanwhile,** because the board cannot be changed after the order: how wide the bodies of the 12 V barrel plugs are. The jacks are 13.5 mm apart.
+
+## Prompt 30 (2026-12-26, 08:30)
+
+> I have a wide variety of plug sizes. If I need to skip some sockets or by thinner plugs, I'll do that later. I general, what are the advantages and disadvantages between consignment and having Digikey ship to them directly versus the global sourcing?
+
+## Response 30 2026-12-26 08:30 - 08:33 Claude Opus 5.6
+
+**For ordinary parts such as this chip, try Global Sourcing first. Consign what JLCPCB cannot buy, what you already own, or a parcel of many expensive parts.**
+
+- **Global Sourcing:** JLCPCB buys the part from a supplier that you pick from its list. No parcel, no customs, no freight. 1 to 3 business days of review, then 9 to 20 business days (another of its pages says 9 to 15 days). Its price has a mark-up that shows only in your account, it cannot be cancelled once paid, and leftovers stay there for your next orders.
+- **Consigning:** the distributor's price, and you choose the exact part. But you register it, pay the freight, 2 % handling (at least $10 a parcel) and a deposit of duty and 13 % tax until the parts are used, and you bear the loss on the way. JLCPCB does not test the parts. Getting leftovers back costs 30 % of their value, at least $30.
+- **Digi-Key straight to JLCPCB:** not certain to work. JLCPCB's pages do not forbid it, one person wrote in June 2026 that Digi-Key does not ship there, and Digi-Key's own pages could not be read. If it does not, the parts come to you first and you send them on.
+
+**For the INA226:** look at the Global Sourcing price for 48 in your account. Well under $194, take it; near $194, take the automotive version, which is there today.
+
+**A correction:** JLCPCB asks for a purchase record only if it questions the declared price.
+
+The barrel plugs are off the list of open things.
