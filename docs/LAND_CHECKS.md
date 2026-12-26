@@ -1,6 +1,6 @@
 # Do the parts fit their footprints?
 
-Written by `tools/check_lands.py`. 110 kinds of part on 53 footprints: 0 errors, 22 notes.
+Written by `tools/check_lands.py`. 110 kinds of part on 53 footprints: 0 errors, 21 notes.
 
 ```
 note  3u3            C42411119  L_Abracon_AOTA-B201610_RPi                     land: worst pad-centre miss 0.299 mm (pad 2) at 0 deg, 2 pad(s) matched by name
@@ -14,7 +14,6 @@ note  SMF20A         C353298    D_SOD-123F                                     l
 note  4u7            C167230    L_Changjiang_FXL1040                           land: worst pad-centre miss 0.250 mm (pad 1) at 0 deg, 2 pad(s) matched by name
 note  3u3            C408483    L_Sunlord_MWSA1004S                            land: worst pad-centre miss 0.250 mm (pad 1) at 0 deg, 2 pad(s) matched by name
 note  USB2514B       C16251     QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVia PADS: part has 37 pad position(s), footprint has 45  [the extra positions are the thermal vias in our ground pad]
-note  INA226         C2653870   MSOP-10_3x3mm_P0.5mm                           land: worst pad-centre miss 0.250 mm (pad 1) at 90 deg, 10 pad(s) matched by name
 note  74HC4067       C179326    TSSOP-24_4.4x7.8mm_P0.65mm                     land: worst pad-centre miss 0.160 mm (pad 12) at 90 deg, 24 pad(s) matched by name
 note  TCA9539        C131972    TSSOP-24_4.4x7.8mm_P0.65mm                     land: worst pad-centre miss 0.160 mm (pad 12) at 90 deg, 24 pad(s) matched by name
 note  AON7544        C315567    VSON-8_3.3x3.3mm_P0.65mm_NexFET                land: worst pad-centre miss 0.405 mm (pad 5) at 90 deg, 5 pad(s) matched by name

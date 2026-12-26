@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every footprint the model uses, measured by KiCad: pads (number, x, y, w, h, drill, shape) and courtyard, at rot 0.
+"""Every footprint the model uses, measured by KiCad: pads (number, x, y, w, h, drill, unplated hole?, custom or plain shape) and courtyard, at rot 0.
 
     python3 tools/fp_dump.py      writes build/footprints.json (runs itself under KiCad's Python)
 """
@@ -28,7 +28,8 @@ for f in names:
     pads = []
     for p in fp.Pads():
         b = p.GetBoundingBox()
-        pads.append([p.GetNumber(), mm(b.GetCenter().x), mm(b.GetCenter().y), mm(b.GetWidth()), mm(b.GetHeight()), mm(p.GetDrillSize().x), p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH])
+        pads.append([p.GetNumber(), mm(b.GetCenter().x), mm(b.GetCenter().y), mm(b.GetWidth()), mm(b.GetHeight()), mm(p.GetDrillSize().x), p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH,
+                     "custom" if p.GetShape() == pcbnew.PAD_SHAPE_CUSTOM else "plain"])
     cy = fp.GetCourtyard(pcbnew.F_CrtYd)
     if cy.OutlineCount():
         b = cy.BBox()

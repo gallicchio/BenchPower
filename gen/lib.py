@@ -89,7 +89,7 @@ EFUSE = ic("TPS259474L", """5 IN ana; 6 OUT ana; 8 GND gnd; 1 EN ana; 2 OVLO ana
            OWN + "Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm", "C2864845", mpn="TPS259474LRPWR", desc="electronic fuse, latching", cite="SLVSFC9C",
            spec=dict(EN=dict(abs_v=6.5), OVLO=dict(abs_v=6.5)))
 INA = ic("INA226", "10 IN+ ana; 9 IN- ana; 8 VBUS ana; 6 VS pwr; 7 GND gnd; 2 A0 ana; 1 A1 ana; 4 SDA od; 5 SCL in; 3 ALERT od",
-         "Package_SO:MSOP-10_3x3mm_P0.5mm", "C2653870", dom="VS", mpn="INA226AIDGST", sup=dict(VS=(2.7, 5.5, 6.0)), ma=dict(VS=0.35),
+         "Package_SO:MSOP-10_3x3mm_P0.5mm", "C49851", dom="VS", mpn="INA226AIDGSR", sup=dict(VS=(2.7, 5.5, 6.0)), ma=dict(VS=0.35),
          spec=dict(ALERT=dict(abs_v=6.0), SDA=dict(abs_v=6.0)), desc="current and voltage monitor (INA237AIDGSR fits too)", cite="SBOS547C")
 TPS55288 = ic("TPS55288", """3 VIN pwr; 4 EN ana; 1 DR1L ana; 2 DR1H ana; 22 BOOT1 ana; 23 SW1 ana; 21,25 SW2 ana; 20 BOOT2 ana
     11,26 VOUT ana; 12 ISP ana; 13 ISN ana; 14 FB_INT nc; 5 SCL in; 6 SDA od; 7 DITH ana; 8 FSW ana; 15 MODE ana; 16 CDC nc

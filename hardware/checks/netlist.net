@@ -21647,7 +21647,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -21664,7 +21664,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -21881,7 +21881,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -21898,7 +21898,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -22115,7 +22115,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -22132,7 +22132,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -22349,7 +22349,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -22366,7 +22366,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -34491,7 +34491,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -34508,7 +34508,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -34801,7 +34801,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -34818,7 +34818,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -35111,7 +35111,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -35128,7 +35128,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -35421,7 +35421,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -35438,7 +35438,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -45475,7 +45475,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -45492,7 +45492,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -45675,7 +45675,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -45692,7 +45692,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -45875,7 +45875,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -45892,7 +45892,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -46075,7 +46075,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -46092,7 +46092,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -52939,7 +52939,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -52956,7 +52956,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -53091,7 +53091,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -53108,7 +53108,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -53243,7 +53243,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -53260,7 +53260,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -53395,7 +53395,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -53412,7 +53412,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -53547,7 +53547,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -53564,7 +53564,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -53699,7 +53699,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -53716,7 +53716,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -53851,7 +53851,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -53868,7 +53868,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -54003,7 +54003,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -54020,7 +54020,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -63542,7 +63542,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -63559,7 +63559,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")
@@ -63764,7 +63764,7 @@
 			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
 			(fields
 				(field
-					(name "LCSC") "C2653870")
+					(name "LCSC") "C49851")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
 				(field
@@ -63781,7 +63781,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2653870")
+				(value "C49851")
 			)
 			(property
 				(name "Sheetname")

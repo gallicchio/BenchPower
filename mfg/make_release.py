@@ -170,14 +170,14 @@ def order(B, rows, boards, assembled, placed, over):
     b = dict(name=BI.NAME, rev=BI.REV, tag=TAG, w=FP.W, h=FP.H, boards=boards, assembled=assembled, placed=len(placed), lines=len(rows), stack=stack.NAME, thick=sum(t for _, _, t in stack.LAYERS), finish=stack.FINISH, pair=stack.PAIR,
              fine=VIAS, vias=" and ".join("%g/%g" % x for x in sorted({(v[2], v[3]) for v in B["vias"]})), holed=HOLED, open_from=min(h for h in holes if h > 0.3), over=over,
              # Parts whose rotation nothing here can compare with a drawing of JLCPCB's, or rests on one reading of it (second review, 2026-12-24): the assembler is told in words
-             balls=of("C2872261"), coils=of("C42411119"), fets=of("C315567"))
-    assert b["balls"] and b["coils"] and b["fets"], "a part that the remark names is no longer on the board"
+             balls=of("C2872261"), coils=of("C42411119"), fets=of("C315567"), monitors=of("C49851"))
+    assert b["balls"] and b["coils"] and b["fets"] and b["monitors"], "a part that the remark or the notes name is no longer on the board"
     return b
 
 
 def notes(b, short, total, goods, unchecked, moved):
     N = ["%s rev %s: THE ORDER AT JLCPCB (written %s)" % (BI.NAME, BI.REV, datetime.date.today().isoformat()), ""] + order_form.rows(b)
-    N += ["3. The parts page must find all %d lines, confirmed and in stock. Thin at %s, when the stock was last asked: %s. INA226 (C2653870) goes fast: 44 are needed." % (b["lines"], ASKED[0], "; ".join(short) or "none"),
+    N += ["3. The parts page must find all %d lines, confirmed and in stock. Thin at %s, when the stock was last asked: %s." % (b["lines"], ASKED[0], "; ".join(short) or "none")] + order_form.monitors(b) + [
           "4. The page Component Placements: look first at %s: the leads on their pads (JLCPCB draws them from another zero, and the list is moved there)." % " ".join(b["fets"]),
           "   Then %s, and %s: their rotation is the one thing no check here could compare with a drawing. Then the" % (" ".join(b["balls"]), " ".join(b["coils"])),
           "   %d kinds in PLACEMENT_CHECKS.txt that no earlier preview has shown. %d parts were moved to JLCPCB's own zero and should sit on their pads." % (len(unchecked), len(moved)),

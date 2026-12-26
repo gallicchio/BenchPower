@@ -99,6 +99,17 @@ def rows(b):
     return out
 
 
+def monitors(b):
+    """Where the current monitors come from: the regular chip ran out at JLCPCB on 2026-12-26. Jason that night: "I need to consign other things, so can't I just
+    consign these too? If not, switch to the more expensive grade with a note to switch back if the less expensive ones become available." """
+    n = len(b["monitors"]) * b["assembled"]
+    return ["   THE CURRENT MONITOR, INA226AIDGSR (C49851): %d are needed, all from one source, because JLCPCB does not add shelf stock to sent-in parts. On the day of the order:" % n,
+            "   a. JLCPCB has %d of C49851 free again: take them from its shelf. Nothing has to be sent." % n,
+            "   b. It has not, and ours have arrived there: choose them for this line from the parts that you sent in (~/pcbs/CONSIGNMENT.md has the lot).",
+            "   c. It has not, and JLCPCB refuses to take ours: choose INA226AQDGSRQ1 (C2653835) for this line, the same chip in its automotive grade, about $165 more.",
+            "      Go back to C49851 for the next order as soon as it is in stock. The board, the placement and the firmware are the same for all three."]
+
+
 def check(text, zipped):
     """The faults of the finished notes against the form, and of the Gerber zip (zipped: the names in it), which must hold the impedance table that +-10% asks for.
     And whether the check can still see one: its own planted faults, a remark of ours made too long, and our zip without its table."""
