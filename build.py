@@ -27,6 +27,7 @@ STEPS = [
     ("model", "tools/check_pins.py", ["gen/build_model.py"]),
     ("model", "tools/fp_dump.py", ["gen/build_model.py"]),
     ("model", "tools/check_lands.py", ["tools/fp_dump.py"]),
+    ("model", "mfg/check_lands.py --self-test", []),
     ("schematic", "gen/draw.py", ["model"]),
     ("schematic", "tools/readme_figures.py pdf", ["gen/draw.py"]),
     ("schematic", "gen/firmware_tables.py", ["model"]),
@@ -47,6 +48,7 @@ STEPS = [
     ("firmware", "bringup/run.py --write", ["firmware/build.py --test"]),
     ("firmware", "bringup/run.py --sim", ["bringup/run.py --write"]),
     ("release", "mfg/make_release.py", ["board", "firmware"]),
+    ("release", "mfg/check_lands.py %s mfg/lands.json --report mfg/release/FOOTPRINT_CHECK.txt" % PCB, ["mfg/make_release.py"]),
 ]
 
 

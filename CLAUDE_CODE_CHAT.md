@@ -783,3 +783,22 @@ The barrel plugs are off the list of open things.
 - **The ECP5 FPGA in a parcel of its own:** it is the one part with an export number that JLCPCB's terms may refuse, and it should not hold up the rest.
 - **Global Sourcing stays the way for a single part** when nothing else is being sent.
 - If the student still has the notes or the e-mails of that order, they would save the next one some work.
+
+## Prompt 32 (2026-12-26, 11:20, relayed by bell-ECP5-white-rabbit)
+
+> If there is another agent working on these, that agent should do this check. Otherwise you do this check.
+
+(The check, in that session's words: compare the footprints that nothing has compared with their parts; on BenchPower that is the TS5USBC402's ball grid. The reason: on
+ECP5-white-rabbit an oscillator's pads were turned by 90 degrees, and because JLCPCB has no drawing of that part, the footprint check printed a "?" and passed.)
+
+## Response 32 2026-12-26 11:20 - 11:22 Claude Opus 5.6
+
+**The TS5USBC402's footprint is right, on all 8 places. Nothing on the board changes, and the order files are untouched.**
+
+- **Checked against** TI's outline drawing of the chip (4223498/B, data sheet page 22), not the land pattern that the footprint was drawn from. That drawing shows the balls from below, so
+  it was turned over top to bottom first. All 12 balls then lie on the pads of their own numbers.
+- **The nets too:** read from the finished board, each ball carries the signal that TI's top-view pinout (page 3) gives it, and the silkscreen dots stand at ball A1.
+- **The check can fail:** the drawing not turned over, turned over the wrong way, or moved by 0.05 mm is refused.
+- **The other footprints:** 1072 parts stand on footprints that JLCPCB's own drawing was laid on, and 5 footprints have no pads. No footprint is left that nothing has compared.
+- **It stays:** `mfg/check_lands.py` (the shared tool) and its table `mfg/lands.json` are now steps of the build, and a footprint that nothing has compared stops it. The release step was
+  run by itself on the finished files; the release was not made again.

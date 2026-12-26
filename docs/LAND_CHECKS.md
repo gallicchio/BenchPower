@@ -5,7 +5,7 @@ Written by `tools/check_lands.py`. 110 kinds of part on 53 footprints: 0 errors,
 ```
 note  3u3            C42411119  L_Abracon_AOTA-B201610_RPi                     land: worst pad-centre miss 0.299 mm (pad 2) at 0 deg, 2 pad(s) matched by name
 note  RP2354A        C41378174  RP2350A_QFN-60_7x7mm_P0.4mm_RPi                PADS: part has 61 pad position(s), footprint has 69  [the extra positions are the thermal vias in our ground pad]
-note  TS5USBC402     C2872261   Texas_YFP0012_DSBGA-12_1.2x1.6mm_P0.4mm        NET: cannot fetch footprint for C2872261: easyeda said no for C2872261  [EasyEDA has no pattern; ours is TI's own (SCDS375A page 23)]
+note  TS5USBC402     C2872261   Texas_YFP0012_DSBGA-12_1.2x1.6mm_P0.4mm        NET: cannot fetch footprint for C2872261: easyeda said no for C2872261  [EasyEDA has no pattern; ours is TI's own (SCDS375A page 23), and mfg/check_lands.py lays the balls of the outline drawing (page 22) on it]
 note  220u           C72497     CP_Elec_8x10                                   land: worst pad-centre miss 0.474 mm (pad 1) at 0 deg, 2 pad(s) matched by name
 note  SS34           C8678      D_SMA                                          land: worst pad-centre miss 0.200 mm (pad 2) at 0 deg, 2 pad(s) matched by name
 note  SMBJ15A        C188412    D_SMB                                          land: worst pad-centre miss 0.210 mm (pad 2) at 0 deg, 2 pad(s) matched by name

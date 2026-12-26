@@ -16,7 +16,7 @@ import blocks, footprint_check as fc, model, sch                                
 # looked at by a person or an agent, with the reason it is right as it is: (code, tag) -> why
 VIAS = "the extra positions are the thermal vias in our ground pad"
 SEEN = {("C41378174", "PADS"): VIAS, ("C16251", "PADS"): VIAS,
-        ("C2872261", "NET"): "EasyEDA has no pattern; ours is TI's own (SCDS375A page 23)",
+        ("C2872261", "NET"): "EasyEDA has no pattern; ours is TI's own (SCDS375A page 23), and mfg/check_lands.py lays the balls of the outline drawing (page 22) on it",
         ("C5203998", "NET"): "EasyEDA has no pattern; an 0402 resistor",
         ("C2760081", "PADS"): "JLCPCB draws the drain as four leads and a tab and joins the sources; ours is one drain pad",
         ("C2760081", "LAND"): "the miss is the drain pad's centre, for the same reason; the source and gate leads line up"}

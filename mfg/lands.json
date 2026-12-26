@@ -1,0 +1,9 @@
+{
+ "Texas_YFP0012_DSBGA-12_1.2x1.6mm_P0.4mm": {
+  "source": "TI 4223498/B, PACKAGE OUTLINE (SCDS375A page 22). Its ball view is from below, row C at the top: turned over here, top to bottom, as the body view above it has ball A1's corner top left. A ball is a 0.23 mm disc; 0.16 is the square inside it",
+  "terminals": [
+   ["A1", -0.6, -0.4, 0.16, 0.16], ["A2", -0.2, -0.4, 0.16, 0.16], ["A3", 0.2, -0.4, 0.16, 0.16], ["A4", 0.6, -0.4, 0.16, 0.16],
+   ["B1", -0.6, 0, 0.16, 0.16], ["B2", -0.2, 0, 0.16, 0.16], ["B3", 0.2, 0, 0.16, 0.16], ["B4", 0.6, 0, 0.16, 0.16],
+   ["C1", -0.6, 0.4, 0.16, 0.16], ["C2", -0.2, 0.4, 0.16, 0.16], ["C3", 0.2, 0.4, 0.16, 0.16], ["C4", 0.6, 0.4, 0.16, 0.16]]
+ }
+}
