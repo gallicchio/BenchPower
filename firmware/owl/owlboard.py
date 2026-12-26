@@ -18,6 +18,9 @@ import types
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+PATIENCE = 90       # seconds for an answer. The firmware's clock stands still while the model works: a cycle of 6 s takes 19 s on the emulated chip, more on the real one (fifth run)
+
+
 class Serial:
     """The board's serial port, through every time that it goes away and comes back."""
     real = True
@@ -182,21 +185,21 @@ class Board:
     def _now(self):
         return time.monotonic() if self.wire.real else self.wire.e.us * 1e-6
 
-    def line(self, timeout=20):
+    def line(self, timeout=PATIENCE):
         end = self._now() + timeout
         while b"\n" not in self.buf.split(b"\1")[0]:
             self._more(end)
         out, self.buf = self.buf.split(b"\n", 1)
         return out.decode()
 
-    def bytes(self, n, timeout=20):
+    def bytes(self, n, timeout=PATIENCE):
         end = self._now() + timeout
         while len(self.buf) < n:
             self._more(end)
         out, self.buf = self.buf[:n], self.buf[n:]
         return out
 
-    def ask(self, line, timeout=20):
+    def ask(self, line, timeout=PATIENCE):
         self.send(line)
         return self.line(timeout)
 
@@ -208,7 +211,7 @@ class Board:
         for _ in range(3):                                              # and the main loop has come round to it
             self.side("left")
 
-    def uart_line(self, timeout=20):
+    def uart_line(self, timeout=PATIENCE):
         end = self._now() + timeout
         while b"\n" not in self.ubuf:
             got = bytes.fromhex(self.side("caught")["uart"])
