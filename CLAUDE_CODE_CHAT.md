@@ -823,3 +823,27 @@ ECP5-white-rabbit an oscillator's pads were turned by 90 degrees, and because JL
 - **My miss:** the review of 2026-12-24 had named the 0.09 mm in the last line of a finding on something else. I answered the finding and not that line. I looked for other such lines: the only one had been dealt with.
 
 The fix is on the branch `mask-web`; `mfg/release/` is untouched. It costs no time, because the current monitors have to be sent in first.
+
+## Prompt 34 (2026-12-26, about 15:57, relayed by bell-kid-pcb-big-plans)
+
+> Merge into main. Tell the other bell agents that they should merge into main. Any other branch will almost certainly go unnoticed and ignored and will diverge from main, which is the only branch I look at.
+
+## Prompt 35 (2026-12-26, 15:59)
+
+> Yes, Merge.
+
+(To the question whether to merge the solder-mask fix into main and replace the order files in `mfg/release/` with the corrected ones.)
+
+## Response 34 and 35 2026-12-26 15:58 - 16:10 Claude Opus 5.6
+
+**The solder mask fix is merged, and the order files in `mfg/release/` are the corrected ones, made at 16:08.** The whole build ran again on main and passed.
+
+- **What changed in the zip:** one opening size, 0.31 to 0.26 mm, on the top solder mask and in the silkscreen's cut-out for it. The copper and drill data, the parts list and the placement files are the same as before.
+- **Measured in the new zip:** 0.140 mm of mask between the balls (JLCPCB's least is 0.10) and 0.093 mm to the nearest track (0.09). ECP5-white-rabbit's `mask_dams.py` gives the same two distances and
+  0 faults; it found 160 in the old files.
+- **Tests:** 272 on the simulated board and 278 on the emulated chip pass, and all 18 planted faults in the order-file check are found.
+- **Branches:** `mask-web` and its working copy are gone; main is the only one. The old files are kept in `build/OLD_release_do_not_order`, outside git.
+- **A correction:** I had said again and again, here and in the chat, that nothing of BenchPower is pushed. It has been pushed from this computer several times, last on 2026-12-26 at 00:09, though not by this
+  session. GitHub therefore lacks everything since, this fix and the change to INA226AIDGSR included.
+
+**Still before the order:** the 55 INA226AIDGSR must reach JLCPCB (it had 5 at 11:27 to 11:45; the order needs 44).

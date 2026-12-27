@@ -112,7 +112,7 @@ Everything at once would ask 406 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 | **All** | **1080** | **129.36** | |
 <!-- /parts -->
 
-JLCPCB's prices on the day of the release, for two boards' worth. The rest of an order (boards, stencil, feeders for 74 codes that are not Basic, minimum quantities, duty, shipping) is in `mfg/release/COST.md`: about $723 of goods and $1,034 delivered for 5 boards with 2 assembled; $420 of the goods is the same however many are assembled.
+JLCPCB's prices on the day of the release, for two boards' worth. The rest of an order (boards, stencil, feeders for 74 codes that are not Basic, minimum quantities, duty, shipping) is in `mfg/release/COST.md`: about $682 of goods and $978 delivered for 5 boards with 2 assembled (2026-12-26); $372 of the goods (boards, stencil, feeders) is the same however many are assembled.
 
 ## 7. Order of work, and where it stands
 
@@ -131,7 +131,7 @@ JLCPCB's prices on the day of the release, for two boards' worth. The rest of an
 | Release files (`mfg/make_release.py`) | made by `build.py`: gerbers, parts list, placement, notes for the form, cost, what to look at in the preview |
 | Bench tests ([`bringup/`](bringup/BRINGUP.md)) | 15 steps with a runner, 19 for a person; rehearsed on the simulated board, planted faults found |
 | Reviews ([`design_reviews/`](design_reviews/README.md)) | the circuit: 13 findings; the layout: 15; the whole board by the author: 17. By two other models: GPT-6.3 Astra, in two sittings, 61 findings, 12 of them called blockers; Kimi K3.1 Pro, stopped at its cost limit, 42, none a blocker. All fixed or answered. Jason did not want to wait for Grok (2026-12-24), and asked for one more, of the concept and the whole board, by Claude Fable 5.2: order it; no blocker, no major finding; 13 minor ones, fixed or said, two left to him (a timer that the PC must feed, and commands on the debug UART). No person yet |
-| **The order** | Jason, 2026-12-24: 5 boards, 2 of them assembled; has 12 V supplies with XT60 plugs. Jason uploads `mfg/release/`, by `FABRICATION_NOTES.txt`: JLCPCB's form row by row, and the two remarks to paste, each within the 200 characters that the form takes. **The files are those made on 2026-12-24 at 20:55. Those of 15:24 and before must not be used:** their placement file puts the eight MOSFETs of the supplies 0.68 mm off their pads (`design_reviews/README.md`). Nine rows of it are new (the eight and U210); parts list and plots are the same. Files made before that noon are out of date: R359 and R409 were 100 k |
+| **The order** | Jason, 2026-12-24: 5 boards, 2 of them assembled; has 12 V supplies with XT60 plugs. Jason uploads `mfg/release/`, by `FABRICATION_NOTES.txt`: JLCPCB's form row by row, and the two remarks to paste, each within the 200 characters that the form takes. **The files are those made on 2026-12-26 at 16:08; use no older ones.** Those of 2026-12-26 00:33 and before have too little solder mask between the balls of the eight TS5USBC402 (`docs/GATES.md`); those before 2026-12-26 also name the current monitor that JLCPCB no longer has; those of 2026-12-24 15:24 and before put the eight MOSFETs of the supplies 0.68 mm off their pads (`design_reviews/README.md`), and before that noon R359 and R409 were 100 k |
 
 ## 8. Risks, largest first
 
