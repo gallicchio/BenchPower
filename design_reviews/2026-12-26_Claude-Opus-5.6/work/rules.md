@@ -18,6 +18,9 @@ Only what needed a new look is listed. "F n" is a finding of `../REPORT.md`.
 | BenchRF | A socket's own nets under its steel shell | **F12** (`work/under_shell.py`) |
 | BenchRF | A nut on an edge jack bends the board | No threaded jack here |
 | panthalassa | Paste on places that are left empty | None are: every pad with paste gets a part |
+| ECP5-white-rabbit | A jack's own line under its metal | Barrel jacks: a plastic body, three terminals that go straight down; over the output's copper stands only the output's own terminal. XT60, screw terminals: plastic. USB-A: the shell is raised |
+| ECP5-white-rabbit | Over-voltage limits, coils and clamps of TPS61022, LM61460, TPS2121 | None of these chips here |
+| panthalassa | Output raised by the ripple at a feedback pin; LP5907 with over 10 uF | The 5 V converter makes its ripple inside (D-CAP3); no LP5907 here |
 | DroneSAR | A supply pushed on to the plug fills the bus through the reverse-polarity transistor's body diode, 70 to 145 A there | Not here: 0.2 uF stand before Q201, whose body diode points the other way and whose gate rises slowly; all the cans are behind it |
 | DroneSAR | A comparator that does not let go at the normal voltage | **F6** |
 | CostasLink-FMC | Silkscreen past the outline | No text. Outlines of the connectors that overhang, as they should |
