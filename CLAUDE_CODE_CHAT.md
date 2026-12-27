@@ -908,3 +908,35 @@ The report is `design_reviews/2026-12-26_Claude-Opus-5.6/REPORT.md`: 12 findings
 **Nothing has been ordered, and the board is unchanged.** The order files are still those of 16:08, and with them you must set "Bake Components" to Yes by hand.
 
 Shall I put the six improvements into the BenchPower board and replace the order files in `mfg/release/` with new ones made from it?
+
+## Prompt 38 (2026-12-26, 21:51)
+
+> Yes, put the improvements in, but be sure they don't break anything
+
+## Response 38 2026-12-26 21:51 - 22:06 Claude Opus 5.6
+
+**The six improvements are in the BenchPower board, there are new order files, and I found nothing that they broke.** Use the files in `mfg/release/` made today at 22:03, not the ones from 16:08. The board now has 2026-12-26 printed on it.
+
+**What I compared, old order files against new:**
+
+| | Result |
+|---|---|
+| Tracks, vias, holes | none lost on any layer; 137 ground vias and seven alignment marks added |
+| Copper areas | none cut into more pieces; the largest lost under 1 % |
+| New vias | at least 0.33 mm from any other net, 1.4 mm from the nearest USB pair |
+| Parts | one of 1080 changed: the ferrite bead is now the 0.47 ohm resistor (85,000 in stock) |
+| Voltage drop, heat, USB signals | same figures as before |
+
+Every stage of the build passed again: KiCad's rules, 272 tests on the simulated board, 280 on the emulated chip, and all the checks of the order files. A separate program from ECP5-white-rabbit also finds no fault in the solder mask. All of this is calculation and simulation; no board exists yet to measure.
+
+**One thing did go wrong, and I fixed it.** My alignment marks had pushed several parts' names off the print, including U1803, a chip JLCPCB has to X-ray. I moved four marks by 1 to 3 mm and its name is back. Eight small resistors and capacitors no longer have a printed name; the assembly drawing still shows them.
+
+**I also read the ai-pcb-design files I had skipped:** most of those on KiCad, firmware, the router, the build, simulation and bench work, but only the rule titles for RF, analog, field solves and a few others. They ask for no change to this board. I added three lessons there.
+
+**For the order:**
+- "Bake Components" is now Yes in the notes, and the remark asks for the USB-C shell legs to be soldered.
+- The estimate is $993 delivered for 5 boards, 2 assembled.
+- The INA226 current monitors are still what holds it up: JLCPCB had 8 at 16:54 and you need 44.
+- Before paying, check in the placement preview how the eight USB switch chips and the three small coils are turned.
+
+Everything is committed in main on this computer, not pushed.

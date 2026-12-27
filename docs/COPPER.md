@@ -10,8 +10,8 @@ Written by `sim/pi/dc.py` from the board as laid; do not edit. Copper at 70 C. T
 | input, 20 A: 12V_IN | 6 mV of 30 | 1 C, F.Cu at (132, 22), 3.03 A/mm | 1.02 A | ok |
 | input, 20 A: 12V_MID | 5 mV of 30 | 1 C, F.Cu at (133, 30), 1.97 A/mm | 0.69 A | ok |
 | input, 20 A: 12V_SW | 6 mV of 30 | 1 C, F.Cu at (133, 38), 4.34 A/mm | 1.05 A | ok |
-| 5 V: USB 1 to 5 at 2 A | 60 mV of 100 | 17 C, In3.Cu at (114, 116), 0.51 A/mm | 0.63 A | ok |
-| 5 V: USB 5 to 7 at 3.3 A | 34 mV of 100 | 13 C, In3.Cu at (148, 145), 0.40 A/mm | 0.93 A | ok |
+| 5 V: USB 1 to 5 at 2 A | 60 mV of 100 | 17 C, In3.Cu at (157, 113), 0.51 A/mm | 0.63 A | ok |
+| 5 V: USB 5 to 7 at 3.3 A | 34 mV of 100 | 13 C, In3.Cu at (152, 122), 0.40 A/mm | 0.93 A | ok |
 | 5 V, the converter's side of its shunt | 4 mV of 20 | 0 C, F.Cu at (174, 118), 1.24 A/mm | - | ok |
 | 5 V, the converter's switch node | 24 mV of 30 | 1 C, F.Cu at (184, 121), 2.70 A/mm | - | ok |
 | SUPPLY 1 to USB 5, 3.3 A | 128 mV of 160 | 16 C, B.Cu at (165, 22), 2.23 A/mm | 0.56 A | ok |
@@ -70,4 +70,4 @@ Written by `sim/pi/dc.py` from the board as laid; do not edit. Copper at 70 C. T
 | VBUS8, 3.3 A | 10 mV of 40 | 3 C, B.Cu at (155, 135), 1.27 A/mm | 0.33 A | ok |
 | P8_SW, 3.0 A | 5 mV of 40 | 0 C, F.Cu at (110, 29), 1.44 A/mm | - | ok |
 | OUT8, 3.0 A | 5 mV of 40 | 1 C, F.Cu at (110, 21), 1.21 A/mm | 0.30 A | ok |
-| 3.3 V: 2 A to the far left | 14 mV of 60 | 1 C, In3.Cu at (128, 78), 0.10 A/mm | 0.50 A | ok |
+| 3.3 V: 2 A to the far left | 14 mV of 60 | 1 C, In3.Cu at (117, 89), 0.10 A/mm | 0.50 A | ok |

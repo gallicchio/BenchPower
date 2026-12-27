@@ -8319,60 +8319,6 @@
 			)
 		)
 		(comp
-			(ref "FB100")
-			(value "600R")
-			(footprint "Inductor_SMD:L_0603_1608Metric")
-			(fields
-				(field
-					(name "Footprint") "Inductor_SMD:L_0603_1608Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "BenchPower")
-				(part "FerriteBead")
-				(description "Ferrite bead")
-			)
-			(property
-				(name "Sheetname")
-				(value "the PC's cable, the isolator, the hubs")
-			)
-			(property
-				(name "Sheetfile")
-				(value "upstream.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "L ferrite bead inductor filter")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Inductor_* L_* *Ferrite*")
-			)
-			(sheetpath
-				(names "/the PC's cable, the isolator, the hubs/")
-				(tstamps "/5ce8fd84-74fb-7f1c-502a-a8a0b30720e6/")
-			)
-			(tstamps "25d9a3d1-73a0-4f4c-e08d-d7dab79e8551")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "J100")
 			(value "USB-C")
 			(footprint "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
@@ -8563,6 +8509,66 @@
 				(tstamps "/5ce8fd84-74fb-7f1c-502a-a8a0b30720e6/")
 			)
 			(tstamps "63ff41f7-85e0-163b-23a9-c5cdc4ac1484")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R102")
+			(value "0R47")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C326953")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "BenchPower")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C326953")
+			)
+			(property
+				(name "Sheetname")
+				(value "the PC's cable, the isolator, the hubs")
+			)
+			(property
+				(name "Sheetfile")
+				(value "upstream.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/the PC's cable, the isolator, the hubs/")
+				(tstamps "/5ce8fd84-74fb-7f1c-502a-a8a0b30720e6/")
+			)
+			(tstamps "417aa900-648a-7ac1-cbbc-bb27ee80da43")
 			(units
 				(unit
 					(name "A")
@@ -84069,7 +84075,7 @@
 				(pintype "power_in")
 			)
 			(node
-				(ref "FB100")
+				(ref "R102")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -84299,11 +84305,6 @@
 			(name "PC_VBUS")
 			(class "PC")
 			(node
-				(ref "FB100")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
 				(ref "J100")
 				(pin "A4")
 				(pinfunction "VBUS_A4")
@@ -84325,6 +84326,11 @@
 				(ref "J100")
 				(pin "B9")
 				(pinfunction "VBUS_B9")
+				(pintype "passive")
+			)
+			(node
+				(ref "R102")
+				(pin "1")
 				(pintype "passive")
 			)
 		)

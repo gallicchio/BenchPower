@@ -6,7 +6,7 @@
 	(paper "User" 410 644)
 	(title_block
 		(title "BenchPower: isolated USB hub and power unit")
-		(date "2026-12-23")
+		(date "2026-12-26")
 		(rev "A")
 		(company "Jason Gallicchio and Claude")
 		(comment 1 "Drawn by gen/draw.py and gen/sch_root.py from the model: a view, not the source")

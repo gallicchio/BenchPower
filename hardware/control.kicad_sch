@@ -3,7 +3,7 @@
 	(paper "User" 881 428)
 	(title_block
 		(title "BenchPower: the controller, the expanders, the multiplexers")
-		(date "2026-12-23")
+		(date "2026-12-26")
 		(rev "A")
 		(company "Jason Gallicchio and Claude")
 		(comment 1 "Drawn by gen/sheets.py from the model (gen/blocks.py): a view, not the source")

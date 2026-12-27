@@ -27,7 +27,7 @@ It is one of two boards of a bench that runs itself. The other is [BenchRF](http
 - **8 USB ports, 4 USB-A and 4 USB-C.** Each is switched, limited and measured by itself. Its data can be cut while the power stays on, or have D+ and D−
   exchanged for a board that has them the wrong way round. A USB-C port's CC wires are set and read.
 - **4 programmable supplies,** each with a voltage, a current limit and a ramp, on a barrel jack and a pluggable screw terminal. A supply can feed a USB-C port instead
-  of the 5 V. **Unlocked by a command, such a port gives up to 20 V;** the print beside it says only "3A or SUP1".
+  of the 5 V. **Unlocked by a command, such a port gives up to 20 V;** the print beside it says "5V 3A / SUP1 20V".
 - **8 switched 12 V outputs,** each with its own limit and meter.
 - **16 voltage inputs and 8 floating contacts,** to read a board's rails and press its buttons.
 - **2 debug probes** (SWD and UART, on Raspberry Pi's 3-pin debug sockets) **and 2 Qwiic buses,** all at 3.3 V.
@@ -78,7 +78,7 @@ All commands are in [`docs/COMMANDS.md`](docs/COMMANDS.md).
 | **Isolation** | a 5 mm gap; **60 V is all we claim until it is tested** | | |
 | **Input** | 12 V, 20 A, XT60 | plugged in live, 35.6 V at the worst across a switch that bears 40 ([`sim/spice/input.py`](sim/spice/input.py)) | |
 | **Board** | 200 × 150 mm, six layers, 1080 parts, all on top; five M3 holes, no enclosure yet | | |
-| **Cost** | about $990 delivered for 5 boards, 2 of them assembled by JLCPCB (estimate, 2026-12-24) | | |
+| **Cost** | about $990 delivered for 5 boards, 2 of them assembled by JLCPCB (estimate, 2026-12-26) | | |
 
 Where each value on the board comes from: [`docs/DESIGN_NUMBERS.md`](docs/DESIGN_NUMBERS.md).
 

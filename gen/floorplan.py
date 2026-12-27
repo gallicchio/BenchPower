@@ -9,6 +9,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "place")]
 W, H, RADIUS = 200.0, 150.0, 3.0
 HOLES = [(4.5, 4.5), (195.5, 4.5), (4.5, 145.5), (195.5, 145.5), (62.0, 80.0)]                    # M3
+# Dots for the placing machine's camera: 1 mm of copper in a 2 mm opening of the mask, 5 mm from the edge (JLCPCB's page asks that). Three in an L for the whole board, and
+# one at each end of the two rows of 0.4 mm ball grids (U1102 to U1402, U1503 to U1803), where they push no part's name away.
+FIDUCIALS = [(5.5, 11.0), (189.5, 5.5), (10.0, 144.0), (25.9, 122.75), (81.4, 122.75), (104.6, 130.35), (160.35, 130.6)]
 # tile, its instance (added to the references' numbers), its top left corner on the board, its turn (counter-clockwise)
 PLACED = []
 for n in range(8):

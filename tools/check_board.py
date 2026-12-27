@@ -14,6 +14,7 @@
     regulators  the switching node of each RP2354A's core regulator one piece of the front's copper from the pin to the coil, with no via in it
     screws      nothing but ground within 3.5 mm of a mounting hole's middle on the two outsides: a washer is that wide, and solder mask is paint
     shells      no track or via under a USB-C socket's metal shell on the front but ground and the socket's own nets
+    dots        three fiducials at least, not in one line, 5 mm from the edge, each the only copper in its opening of the mask
 
 --planted runs each check on the board with a fault put in, and fails if it is not found. Runs inside KiCad's Python.
 """
@@ -22,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "gen"), os.path.join(ROOT, "gen", "place")]
 # What one process does, in the order of the report: each loads the board (4 s) and they run side by side, which is three times as fast as one after another.
-GROUPS = ["barrier", "pairs,bypass", "power", "loops,sense,edge", "regulators,screws,shells,heat,values,nets,necks", "fills"]
+GROUPS = ["barrier", "pairs,bypass", "power", "loops,sense,edge", "regulators,screws,shells,dots,heat,values,nets,necks", "fills"]
 if "--inside" not in sys.argv:
     import subprocess, kienv
     runs = [subprocess.Popen(kienv.python() + [os.path.abspath(__file__), "--inside", g] + sys.argv[1:], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE) for g in GROUPS]
@@ -450,6 +451,32 @@ def shells(board):
     return out, "%d USB-C sockets" % n
 
 
+def dots(board):
+    """The placing machine's marks: a dot of copper without a net in an opening of the mask that bares nothing else."""
+    import floorplan as FP
+    out, at = [], []
+    rounds = [g for g in board.GetDrawings() if g.GetClass() == "PCB_SHAPE" and g.GetShape() == pcbnew.SHAPE_T_CIRCLE and g.IsSolidFill()]
+    for g in rounds:
+        if g.GetLayer() != pcbnew.F_Cu:
+            continue
+        c, r = g.GetCenter(), g.GetRadius()
+        x, y = B(c)
+        holes = [m.GetRadius() for m in rounds if m.GetLayer() == pcbnew.F_Mask and m.GetCenter() == c]
+        if not holes or max(holes) < 1.9 * r:
+            out.append("the dot at (%.1f, %.1f) has no opening twice as wide" % (x, y)); continue
+        if min(x, y, FP.W - x, FP.H - y) < 5:
+            out.append("the dot at (%.1f, %.1f) stands under 5 mm from the edge" % (x, y))
+        ring = pcbnew.SHAPE_POLY_SET(); ring.NewOutline()
+        for k in range(48):
+            ring.Append(int(c.x + max(holes) * math.cos(k * math.pi / 24)), int(c.y + max(holes) * math.sin(k * math.pi / 24)))
+        out += ["%s, in the opening of the dot at (%.1f, %.1f)" % (w, x, y) for w in foreign(board, ring, (pcbnew.F_Cu,), set())]
+        at.append((x, y))
+    wide = max([abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2 for a in at for b in at for c in at], default=0)
+    if wide < 0.25 * FP.W * FP.H:
+        out.append("%d dots, and no three of them span a quarter of the board" % len(at))
+    return out, "%d fiducials" % len(at)
+
+
 def fills(board):
     """The pours in the file are what KiCad makes of them under the project's rules: whoever opens the board and fills them changes nothing."""
     zones = [(z, l) for z in board.Zones() if not z.GetIsRuleArea() for l in z.GetLayerSet().Seq()]
@@ -539,7 +566,7 @@ def nets(board):
 
 
 CHECKS = [("barrier", barrier), ("pairs", pairs), ("bypass", bypass), ("power", power), ("loops", loops), ("sense", sense), ("edge", edge),
-          ("regulators", regulators), ("screws", screws), ("shells", shells), ("heat", heat), ("values", values), ("nets", nets), ("necks", necks), ("fills", fills)]          # fills alone: it fills the pours anew
+          ("regulators", regulators), ("screws", screws), ("shells", shells), ("dots", dots), ("heat", heat), ("values", values), ("nets", nets), ("necks", necks), ("fills", fills)]          # fills alone: it fills the pours anew
 assert ",".join(GROUPS).split(",") == [n for n, _ in CHECKS]
 
 
@@ -574,6 +601,8 @@ def plant(board):
     track("3V3", (60, 77.5), (64, 77.5), pcbnew.B_Cu)
     q = board.FindFootprintByReference("J1500").GetPosition(); x, y = B(q)
     track("ALLOFF_N", (x - 4, y), (x + 4, y), pcbnew.F_Cu)
+    import floorplan
+    x, y = floorplan.FIDUCIALS[0]; track("GND", (x - 0.9, y - 0.9), (x - 0.9, y + 0.9), pcbnew.F_Cu)      # a ground track inside a fiducial's opening
 
 
 def main():

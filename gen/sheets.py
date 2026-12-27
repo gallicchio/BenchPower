@@ -741,7 +741,7 @@ def draw_upstream(c):
     v = (ps[0][0] + 2 * G, ps[0][1])
     grounds(j, ["A1", "A12", "B1", "B12", "SH"])
     tag(v[0] + G, v[1], "PC_VBUS", size=0.8)
-    fb = ser(part("FB", "PC_VBUS", "PC_5V"), v[0], v[1], lead=5 * G)
+    fb = ser(part("R", "PC_VBUS", "PC_5V"), v[0], v[1], lead=5 * G)
     W(fb, (fb[0] + 12 * G, fb[1]))
     flagged("PC_5V", fb[0] + 2 * G, fb[1])
     down(part("C", "PC_5V", "PC_GND", "4u7"), fb[0] + 5 * G, fb[1])

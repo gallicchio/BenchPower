@@ -173,6 +173,30 @@ def references(s, fps):
     return shown
 
 
+def under_shells(board, P, B, fps, s):
+    """Ink under each USB-C socket. Its grounded steel shell lies on the mask, and under its front edge run the port's own power (20 V at USB 5 to 8), whose two pairs of pins
+    are joined there, and D-. Mask alone is paint: the ink is a second layer. In the socket's frame: from the pads' openings to 0.4 mm past the copper, clear of the two pegs."""
+    n = 0
+    for ref, fp in fps.items():
+        if "TYPE-C-31-M-12" not in fp.GetFPIDAsString():
+            continue
+        a = math.radians(fp.GetOrientationDegrees()); cx, cy = B(fp.GetPosition())
+        at = lambda x, y: P(cx + x * math.cos(a) + y * math.sin(a), cy - x * math.sin(a) + y * math.cos(a))      # noqa: E731, B023
+        ink = pcbnew.SHAPE_POLY_SET(); ink.NewOutline()
+        for x, y in ((-3.0, -3.16), (3.0, -3.16), (3.0, -2.2), (-3.0, -2.2)):
+            ink.Append(at(x, y))
+        for p in fp.Pads():
+            if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                hole = pcbnew.SHAPE_POLY_SET(); hole.NewOutline(); r = pcbnew.ToMM(p.GetDrillSize().x) / 2 + 0.15; q = B(p.GetPosition())
+                for k in range(32):
+                    hole.Append(P(q[0] + r * math.cos(k * math.pi / 16), q[1] + r * math.sin(k * math.pi / 16)))
+                ink.BooleanSubtract(hole)
+        ink.Fracture()
+        g = pcbnew.PCB_SHAPE(board); g.SetShape(pcbnew.SHAPE_T_POLY); g.SetPolyShape(ink); g.SetLayer(TOP); g.SetFilled(True); g.SetWidth(0)
+        board.Add(g); s.take(TOP, s.box(g.GetBoundingBox()), ref + " ink"); n += 1
+    assert n == 5, "%d USB-C sockets" % n
+
+
 def draw(board, P, B, fps, where, date):
     s = Silk(board, P, B)
     for fp in fps.values():                                                              # off the silkscreen until each has found its place
@@ -182,6 +206,9 @@ def draw(board, P, B, fps, where, date):
         if f.GetReference() not in fps:
             for layer in (TOP, BOT):
                 s.take(layer, s.box(f.Pads()[0].GetBoundingBox(), 1.5), f.GetReference() + " screw")
+    for x, y in FP.FIDUCIALS:
+        s.take(TOP, (x - 1.3, y - 1.3, x + 1.3, y + 1.3), "a fiducial")
+    under_shells(board, P, B, fps, s)
     _, dots, none = pin_marks.add(board, pcbnew)
     for ref, x, y, _ in dots:
         s.take(TOP, (x - 50 - 0.4, y - 30 - 0.4, x - 50 + 0.4, y - 30 + 0.4), ref + " pin 1")
@@ -214,7 +241,7 @@ def draw(board, P, B, fps, where, date):
     s.row(["USB %d" % n for n in P4], [at("J1%d00" % n) for n in P4], (-8, -14, 14, 2), 1.5, prefer=(3.5, -4), sizes=(1.3, 1.1, 1.0))
     s.row(["USB %d" % (n + 4) for n in P4], [at("J1%d00" % (n + 4)) for n in P4], (-8, -16, 8, -4), 1.5, prefer=(0, -6), sizes=(1.3, 1.1, 1.0))
     s.row(["5V 2A"] * 4, [at("J1%d00" % n) for n in P4], (-8, -14, 14, 2), 1.0, prefer=(3.5, -2.5), sizes=(0.8,))
-    s.row(["3A or SUP%d" % n for n in P4], [at("J1%d00" % (n + 4)) for n in P4], (-9, -16, 9, -4), 1.0, prefer=(0, -5), sizes=(0.8,))
+    s.row(["5V 3A / SUP%d 20V" % n for n in P4], [at("J1%d00" % (n + 4)) for n in P4], (-9, -16, 9, -4), 1.0, prefer=(0, -5), sizes=(0.8,))
     s.row(["OUT %d" % n for n in range(1, 9)], [at("J2%d00" % n) for n in range(1, 9)], (-7, 3, 7, 14), 1.5, prefer=(0, 5.5), sizes=(1.3, 1.1, 1.0))
     s.row(["12V 3A"] * 8, [at("J2%d00" % n) for n in range(1, 9)], (-7, 3, 7, 14), 1.0, prefer=(0, 7.5), sizes=(0.8,))
     # each supply's name beside its screw terminal, as the commands have it, and a line between one supply and the next

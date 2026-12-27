@@ -24,7 +24,7 @@ The line's form, the error queue and `*IDN?` are the same on BenchRF.
 :PORT:LIMit? 3                  → 0.900
 ```
 
-**A USB-C port gives 5 V, or what its supply gives, up to 20 V:** it is locked to 5 V until you name the supply and unlock it (`:PORT:SOURce`, `:PORT:UNLock`, below). The front of the unit prints only "3A or SUP1" there.
+**A USB-C port gives 5 V, or what its supply gives, up to 20 V:** it is locked to 5 V until you name the supply and unlock it (`:PORT:SOURce`, `:PORT:UNLock`, below). The front of the unit prints "5V 3A / SUP1 20V" there.
 
 **The limit is hardware.** Each outlet's monitor compares every reading with it and pulls the outlet's own enable low, whether the firmware runs or not. The outlet stays off until it is switched on again.
 

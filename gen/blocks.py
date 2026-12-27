@@ -81,7 +81,8 @@ def upstream(c):
     k = Cell(c, 100, "upstream")
     k.add(lib.USBC_J, GND=PCG, VBUS="PC_VBUS", CC1="PC_CC1", CC2="PC_CC2", D_P="PC_DP", D_N="PC_DM", SHIELD=PCG)
     k.R("5k1", "PC_CC1", PCG); k.R("5k1", "PC_CC2", PCG)
-    k.two(lib.BEAD, "PC_VBUS", "PC_5V")
+    k.two(lib.R_PLUG, "PC_VBUS", "PC_5V")          # a cable pushed in live rings the ceramics: 5.7 V at the most (estimate), with the bead that stood here until 2026-12-26 6.9; U100 bears 6.5.
+    # The bead had up to 0.45 ohm as well. 10 uF would have helped less and passed the 10 uF that USB allows (design_reviews/2026-12-26_Claude-Opus-5.6, F3)
     k.add(lib.USBLC6, IO1="PC_DP", IO2="PC_DM", GND=PCG, VBUS="PC_5V")
     k.C("4u7", "PC_5V", PCG, "0603"); k.C("100n", "PC_5V", PCG)
     k.add(lib.ADUM3165, VBUS1="PC_5V", GND1=PCG, VDD1="PC_VDD1", XI1="PC_XI", XO1="PC_XO", UD_P="PC_DP", UD_N="PC_DM",

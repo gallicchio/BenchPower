@@ -3,7 +3,7 @@
 	(paper "User" 1058 507)
 	(title_block
 		(title "BenchPower: the programmable supplies")
-		(date "2026-12-23")
+		(date "2026-12-26")
 		(rev "A")
 		(company "Jason Gallicchio and Claude")
 		(comment 1 "Drawn by gen/sheets.py from the model (gen/blocks.py): a view, not the source")

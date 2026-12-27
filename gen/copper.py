@@ -540,6 +540,7 @@ def guards():
                 yield min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])
     return [("F.Cu", r, False) for r in out(GUARD)] + [("F.Cu", (ux - 1.3, uy - 5.3, ux + 1.3, uy - 1.2), False) for ux, uy in FUSES] + [("F.Cu", (ux - 1.3, uy - 7.4, ux + 0.9, uy - 5.3), True) for ux, uy in FUSES] + [("F.Cu", r, True) for r in out(NECKS)] + [("B.Cu", r, False) for r in LANES] \
         + [(l, (x - SCREW, y - SCREW, x + SCREW, y + SCREW), True) for x, y in FP.HOLES for l in ("F.Cu", "B.Cu")] + [("F.Cu", FUSE, False)] \
+        + [("F.Cu", (x - 1.3, y - 1.3, x + 1.3, y + 1.3), True) for x, y in FP.FIDUCIALS] \
         + PINCH + [("F.Cu", r, False) for r in SHUNTS]
 
 

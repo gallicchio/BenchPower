@@ -113,8 +113,18 @@ def place(board, comps, nets, where):
         seed("hole%d" % k)
         fp = load("MountingHole:MountingHole_3.2mm_M3")
         fp.SetReference("H%d" % (k + 1)); fp.Reference().SetLayer(pcbnew.F_Fab); fp.SetValue("M3"); fp.SetPosition(P(x, y)); fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_BOARD_ONLY)
+        for pad in fp.Pads():
+            pad.SetLocalClearance(mm(0.5))                                     # the 12 V plane stood 0.2 mm from the hole's wall, which is all that JLCPCB asks, and a steel screw goes in
         board.Add(fp)
     return fps, info
+
+
+def fiducials(board, cu):
+    """Dots without a net and without a part; the pour stays out of the opening."""
+    for k, (x, y) in enumerate(FP.FIDUCIALS):
+        for layer, d in ((pcbnew.F_Cu, 1.0), (pcbnew.F_Mask, 2.0)):
+            s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_CIRCLE); s.SetLayer(layer); s.SetCenter(P(x, y)); s.SetEnd(P(x + d / 2, y)); s.SetFilled(True); s.SetWidth(0); board.Add(s)
+        cu.bare(["F.Cu"], [(x + 1.3 * math.cos(a * math.pi / 12), y + 1.3 * math.sin(a * math.pi / 12)) for a in range(24)], "fiducial %d" % (k + 1), empty=True)
 
 
 class Copper:
@@ -161,10 +171,10 @@ class Copper:
         return z
 
 
-    def bare(self, layers, pts, name):
-        """No pour here, on these layers; tracks, vias and pads as they like."""
+    def bare(self, layers, pts, name, empty=False):
+        """No pour here, on these layers; tracks, vias and pads as they like, unless the place is to be empty."""
         z = pcbnew.ZONE(self.b); z.SetIsRuleArea(True); z.SetZoneName(name)
-        z.SetDoNotAllowTracks(False); z.SetDoNotAllowVias(False); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(True)
+        z.SetDoNotAllowTracks(empty); z.SetDoNotAllowVias(empty); z.SetDoNotAllowPads(empty); z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(True)
         ls = pcbnew.LSET()
         for n in layers:
             ls.AddLayer(self.layer[n])
@@ -252,6 +262,34 @@ def join_islands(board, v):
     return done, crowded
 
 
+def stitch(board, v, least=6.0):
+    """A ground via wherever the ground of both outsides is farther than this from one: an empty corner's pour hung on nothing for 23 mm, a quarter wave at 1.6 GHz (estimate),
+    on a bench with receivers. Only where both outsides are ground all round the via, so it cuts no other net's pour."""
+    fills = [[z.GetFilledPolysList(l) for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetname() == "GND" and z.IsOnLayer(l)] for l in (pcbnew.F_Cu, pcbnew.B_Cu)]
+    near = {}
+    def hold(x, y):
+        near.setdefault((int(x // least), int(y // least)), []).append((x, y))
+    for t in board.GetTracks():
+        if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND":
+            hold(*B(t.GetPosition()))
+    for f in board.GetFootprints():
+        for p in f.Pads():
+            if p.GetNetname() == "GND" and p.GetDrillSize().x:
+                hold(*B(p.GetPosition()))
+    n, r = 0, [(1.0 * math.cos(k * math.pi / 4), 1.0 * math.sin(k * math.pi / 4)) for k in range(8)] + [(0, 0)]
+    for j in range(int(FP.H)):
+        for i in range(int(FP.W)):
+            x, y = 0.75 + i, 0.75 + j
+            if x > FP.W - 1.5 or y > FP.H - 1.5 or x < 1.5 or y < 1.5 or any(math.hypot(x - a, y - b) < 5 for a, b in FP.HOLES):
+                continue
+            c = (int(x // least), int(y // least))
+            if any(math.hypot(x - a, y - b) < least for u in (-1, 0, 1) for w in (-1, 0, 1) for a, b in near.get((c[0] + u, c[1] + w), ())):
+                continue
+            if all(any(ps.Contains(P(x + dx, y + dy)) for ps in side) for dx, dy in r for side in fills) and v.put("GND", x, y, stack.VIA):
+                hold(x, y); n += 1
+    return n
+
+
 def stackup_text():
     """The stack-up as KiCad stores it in (setup ...): without it the Gerber job file gives the factory KiCad's default dielectrics, 0.274 mm each
     (found on BenchRF by a design review, 2026-12-23)."""
@@ -290,7 +328,9 @@ def main():
     seed("copper")
     cu = Copper(board, info)
     cu.lock = router is not None
-    v = copper.planned(cu, pads_of(fps), where, fills=router is None)
+    dots = [("fiducial", "", "fiducial", x, y, 2.4, 2.4, 0, False) for x, y in FP.FIDUCIALS]      # to whoever places a via, a pad of no net
+    v = copper.planned(cu, pads_of(fps) + dots, where, fills=router is None)
+    fiducials(board, cu)
     if not planned:
         copper.routes(cu, router[1:] if router else None)
     if router:
@@ -319,6 +359,7 @@ def main():
         v.at += [(t.GetNetname(), *B(t.GetPosition()), pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu)), pcbnew.ToMM(t.GetDrillValue())) for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
         n, crowded = join_islands(board, v)
         print("   pieces of ground pour joined by a via of their own: %d; no room in %d" % (n, len(crowded)) + "".join("\n      " + c for c in crowded))
+        print("   ground vias where the outer ground was farther than 6 mm from one: %d" % stitch(board, v))
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     if not planted_short():                                                    # either net may win, so one line or two
         raise SystemExit("the check for shorts does not find a planted one")

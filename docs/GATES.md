@@ -40,7 +40,7 @@ one opening, D+ beside D-, with nothing but 0.17 mm of bare glass to hold the so
 | 11 | Each rail's width against its current | `sim/pi/dc.py` ([COPPER.md](COPPER.md)); `power` in `tools/check_board.py` |
 | 13, 14 | No one-pin nets; the sums against the netlist | `gen/model.py`, `gen/design.py` |
 | 15 | Paste | `tools/plotted.py`: 3809 paste openings, all on their pads, and none missing |
-| **15** | Fiducials | **None on the board, and this table did not say so until 2026-12-26.** JLCPCB sets its own on the rails that it adds, and GPiBridge, with a 0.4 mm QFN, was assembled so. Seven are drawn and checked, for Jason to decide: [the review of that day](../design_reviews/2026-12-26_Claude-Opus-5.6/REPORT.md), finding 2 |
+| **15** | Fiducials | **Seven, since 2026-12-26:** three in an L for the board, four at the ends of the two rows of 0.4 mm ball grids, 1 mm of copper in a 2 mm opening. `dots` in `tools/check_board.py` asks the board file, `marks` in `tools/plotted.py` the Gerbers: whole discs, no net's name, nothing else in the opening. Until that day there were none, and this table did not say so |
 | **16** | Copper balance | **New: `tools/plotted.py`.** Layer against partner: 73 and 90 %, 94 and 95, 90 and 91. No layer's quarters differ by more than 20 points |
 | 19 | Clock lengths against the last revision | The first revision |
 | **20** | Every class binds its nets | **New: `tools/plotted.py`:** 12 patterns, all bind |
@@ -48,7 +48,7 @@ one opening, D+ beside D-, with nothing but 0.17 mm of bare glass to hold the so
 | 22, 24 to 32 | RF lines | None here. The fastest are the USB pairs, 480 Mbit/s: `sim/field/` |
 | 23 | Every page filled | The one PDF is looked at |
 | 33 | Ground under accurate analog lines | `sense` in `tools/check_board.py` holds the monitors' lines to their shunts; In1 is ground, whole, under the top |
-| **34** | The plotted copper against the copper that was checked | **New: `tools/plotted.py`** reads the zip that is uploaded, without KiCad, and tests it as the fab's needles do: 3579 pads, 633 nets, 3956 plated holes; every net whole, no two joined |
+| **34** | The plotted copper against the copper that was checked | **New: `tools/plotted.py`** reads the zip that is uploaded, without KiCad, and tests it as the fab's needles do: 3579 pads, 633 nets, 4093 plated holes; every net whole, no two joined |
 | **35** | Necks opened, the nets joined again | **New: `tools/plotted.py`,** with every layer 0.05 mm smaller all round: no net falls apart. (`necks` in `tools/check_board.py` asked it of tracks only) |
 
 ## The gates without numbers
@@ -59,4 +59,4 @@ one opening, D+ beside D-, with nothing but 0.17 mm of bare glass to hold the so
 | Drop on the extracted copper; the fullest via | `sim/pi/dc.py`: 1.05 A in one, 1.8 allowed |
 | Pair skew | `pairs` in `tools/check_board.py`: 2.5 mm |
 | Hole to other copper inside the board | `tools/plotted.py`: 0.205 mm at the least; JLCPCB asks 0.20 |
-| Gates that had never run | Each script runs in `build.py` and has planted faults; `tools/plotted.py --planted` plants 19 |
+| Gates that had never run | Each script runs in `build.py` and has planted faults; `tools/plotted.py --planted` plants 22 |

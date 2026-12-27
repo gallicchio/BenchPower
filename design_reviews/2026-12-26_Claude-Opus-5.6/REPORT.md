@@ -8,7 +8,7 @@ this time: the 26 files of the shared guide that apply, read whole and asked of 
 **Order it. No fault was found that stops the order,** and none that would keep a board from working.
 
 - **One line of the order form was wrong: "Bake Components" must be Yes (F1).** Whoever orders with the files of 16:08 sets it by hand.
-- **Six small improvements of the board are drawn, built and checked in a copy** (F2, F3, F4, F7, F9, F12), and wait for Jason's yes. They need new order files.
+- **Six small improvements of the board are drawn, built and checked in a copy** (F2, F3, F4, F7, F9, F12), and wait for Jason's yes. They need new order files. *(In the board since that evening, with order files of 22:03: section 7.)*
 - The current monitors (INA226) are still missing at JLCPCB, so there is time for them.
 
 ## 2. Findings
@@ -62,4 +62,29 @@ here F2) and the narrowest web of mask, 0.09 mm (its D6), which was found again 
 - Nothing is measured: no board exists. Loop stability, temperatures, the eye of the USB pairs and F3, F5 and F6 are the bench's.
 - How JLCPCB's machine turns the eight data switches and the three small coils: only their placement preview shows it.
 - The bending is a beam's arithmetic, not a model of the board with its parts.
-- The guide's files on routing programs, simulation, firmware and the bench were not read again.
+- The guide's files on routing programs, simulation, firmware and the bench were not read again. *(Read that evening, section 7.)*
+
+## 7. Afterwards: the six improvements in the board, and how it was shown that they break nothing
+
+Jason, 21:51: "Yes, put the improvements in, but be sure they don't break anything". The patch of section 3 went into the board, with three changes:
+
+- **The four small marks stand elsewhere,** by 1 to 3 mm: at their first places they had pushed eleven parts' names off the print, U1803's among them, which the assembly remark names. Eight resistors and capacitors have lost their printed name now, two others have gained one; the assembly drawing has all of them.
+- **Tracks and vias are forbidden round each mark,** and `tools/plotted.py marks` asks the Gerbers for whole discs without a net's name (two boards had been bitten that day). Two planted faults more: 22.
+- **The printed date** is 2026-12-26.
+
+**What came and went,** from the plotted files alone, the order files of 16:08 against those of 22:03 ([`work/before_after.py`](work/before_after.py)):
+
+| | |
+|---|---|
+| Tracks, vias, pads, holes | none gone, on any layer; new: 137 ground vias, seven marks. The pads of FB100 are R102's |
+| Pours | none in more pieces than before; the greatest loss 67 mm2 of 11,954 (12 V) |
+| The new vias | 0.33 mm or more from every other net, 1.4 mm from the nearest track of a USB pair |
+| Parts list, placement | one line: R102, 0.47 ohm, C326953, 85,030 in stock, in FB100's place |
+| Outline, unplated holes, mask and paste of every other part | the same |
+
+- **Every stage of the build ran again and passed:** 272 tests on the simulated board, 280 on the emulated chip, KiCad's rules with nothing left, 22 planted faults of 22 in the plotted files. A second program (ECP5-white-rabbit's `mask_dams.py`) finds no fault in the mask.
+- **Drop and heating of every power path are the same to the digit** (`docs/COPPER.md`), and so are the hottest chip, 110 C, and the eight USB eyes.
+- **The resistor bears its pulse:** 4 to 7 A for a few microseconds, 35 to 55 uJ, 3 K in its film (estimate, [`work/pulse.py`](work/pulse.py)). In use 28 mV and 2 mW of 100.
+- **The rest of the shared guide was read:** kicad, firmware-and-gateware, at-the-bench, router-and-closure whole or nearly, most of generators-and-build and circuit-and-system; of field solves, analog, RF, FPGA tools, agent-ops and working only the rules' titles. Nothing in them asks for a change of this board.
+
+`patches/board.patch` is the patch as the review left it, with the marks at their first places; the board's own files are the truth.

@@ -58,6 +58,7 @@ C22 = C("22u", "1206", "C12891")
 FUSE = F("25A", "2410", "C49305069")
 NTC = two_pin("TH", "10k NTC", "0402", "C77131")
 BEAD = FB("600R", "0603")
+R_PLUG = R("0R47", "0603", "C326953")          # damps the PC's 5 V when its cable is pushed in
 
 # ---- the isolator and the hubs ---------------------------------------------------------------------------------------
 ADUM3165 = ic("ADuM3165", """1 VBUS1 pwr; 3 VDD1 ana

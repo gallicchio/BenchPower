@@ -40,7 +40,7 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 | 2026-12-23 | GPT-6.3 Astra, in two sittings, started through GitHub's Copilot CLI: [report](2026-12-23_GPT-6.3-Astra/REPORT.md) | commit bb62cd9, then 3ecaaa5 with the first 25 findings fixed: the whole board | do not order, both times; 25 findings and then 36 more, two of them blockers; all answered below. It took 4,741 credits (about $47) |
 | 2026-12-23 | Kimi K3.1 Pro, through OpenRouter, with five helpers of its own: [report](2026-12-23_Kimi-K3.1-Pro/REPORT.md) and [theirs](2026-12-23_Kimi-K3.1-Pro/work) | commit cc9fa95: the whole board | do not order. Stopped by us after 36 minutes, when it had cost $16.77 and passed its limit of $15, so its report is unfinished: 9 findings in it and 33 in its helpers' reports; all answered below |
 | 2026-12-24 | Claude Fable 5.2, in the author's session but another model, with eight helpers that had only the brief: [report](2026-12-24_Claude-Fable-5.2/REPORT.md) and [theirs](2026-12-24_Claude-Fable-5.2/work) | commit c70f50c: the concept, the parts, and the whole board again | **order it.** No blocker, no major finding; 13 minor and 5 notes. One resistor's value and the assembly remark changed, the rest is firmware and the manual; two are left open for the owner |
-| 2026-12-26 | the author again (Claude Opus 5.6), with the shared guide's rules in hand and what five other boards' reviews found that day: [report](2026-12-26_Claude-Opus-5.6/REPORT.md) | commit bccf7f8 and its order files: from the concept to the pads, and the mechanical side | **order it,** with one line of the form changed (baking); 12 findings, none that would keep a board from working; six small improvements of the board wait for the owner's yes |
+| 2026-12-26 | the author again (Claude Opus 5.6), with the shared guide's rules in hand and what five other boards' reviews found that day: [report](2026-12-26_Claude-Opus-5.6/REPORT.md) | commit bccf7f8 and its order files: from the concept to the pads, and the mechanical side | **order it,** with one line of the form changed (baking); 12 findings, none that would keep a board from working; six small improvements of the board, put in the same evening at the owner's word |
 
 No person has reviewed it yet.
 
@@ -49,22 +49,22 @@ No person has reviewed it yet.
 ### From the concept to the pads, by the author again (2026-12-26)
 
 Asked for by the owner: "another big top to bottom design review yourself, from concept all the way down to PCB pads and mechanical issues". Commit `bccf7f8`. [Report](2026-12-26_Claude-Opus-5.6/REPORT.md).
-**"Drawn" below means: built and checked in a copy, and in [`board.patch`](2026-12-26_Claude-Opus-5.6/patches/board.patch); not in the board or its order files until Jason says so.**
+**The six improvements of the board (F2, F3, F4, F7, F9, F12) are in it since that evening, at Jason's word: "put the improvements in, but be sure they don't break anything".** How that was shown: section 7 of the report.
 
 | # | Severity | Finding | Done |
 |---|---|---|---|
-| F1 | major for the order | "Bake Components: No", though the 21 lights of a board are moisture level 5a | Yes, about $8, in `mfg/order_form.py`; a check holds the row to the parts. The order files of 16:08 still say No: set it by hand, or take newer files |
-| F2 | minor | No fiducials; the table of gates did not say so | Said there now. Drawn: seven, with a check |
-| F3 | minor | A PC's cable pushed in live: 5.3 to 6.9 V at a pin that bears 6.5 (estimate) | Drawn: 0.47 ohm in the bead's place, 5.7 V at the most |
-| F4 | minor | The 12 V and 3.3 V planes 0.2 mm from the screw holes' walls | Drawn: 0.5 mm |
+| F1 | major for the order | "Bake Components: No", though the 21 lights of a board are moisture level 5a | Yes, about $8, in `mfg/order_form.py`; a check holds the row to the parts. The order files of 16:08 still said No |
+| F2 | minor | No fiducials; the table of gates did not say so | Fixed: seven, with a check of the board file and one of the Gerbers |
+| F3 | minor | A PC's cable pushed in live: 5.3 to 6.9 V at a pin that bears 6.5 (estimate) | Fixed: 0.47 ohm in the bead's place (R102), 5.7 V at the most |
+| F4 | minor | The 12 V and 3.3 V planes 0.2 mm from the screw holes' walls | Fixed: 0.5 mm |
 | F5 | minor | The edge with the USB sockets bends 2.7 to 4.3 mm under 10 N on a plug (estimate) | Rubber feet, in the bring-up's list and the shopping list |
 | F6 | minor | A port's lock may stay open after its supply stood high while the port was off | In the manual, both simulators and a bench step that writes down which it is |
-| F7 | note | The print "3A or SUP1" | Drawn: "5V 3A / SUP1 20V" |
+| F7 | note | The print "3A or SUP1" | Fixed: "5V 3A / SUP1 20V" |
 | F8 | minor | Nobody asked for the USB-C sockets' shell legs to be soldered; they have no paste | Asked for in the remark and the assembly notes |
-| F9 | note | Ground pours up to 23 mm from a via | Drawn: 137 vias |
+| F9 | note | Ground pours up to 23 mm from a via | Fixed: 137 vias; 14 mm at the most |
 | F10 | note | `tools/plotted.py` passed a covered leg beside an open one | Mended, with a planted fault |
 | F11 | note | The front does not say that the barrel jacks are centre positive | Left for a rev B; the back does |
-| F12 | minor | Under the USB-C sockets' grounded steel shells runs the ports' own power, up to 20 V, under solder mask alone | Drawn: ink over it, with a check |
+| F12 | minor | Under the USB-C sockets' grounded steel shells runs the ports' own power, up to 20 V, under solder mask alone | Fixed: ink over it, with a check |
 
 ### The concept, the parts and the whole board again, by Claude Fable 5.2 (2026-12-24)
 
@@ -287,7 +287,7 @@ change of the board.
 | C3 (order files) | Connectors stand over all four edges; the remark does not say which may have rails | Left: the remark asks for rails and tabs clear of them, and the production file is confirmed by Jason, as `FABRICATION_NOTES.txt` says |
 | B1 (interfaces) | A board that charges its capacitors at its start trips its USB-C port: ECP5-white-rabbit takes 3.5 to 3.9 A for 0.7 ms, the port's monitor judged by 0.33 ms, and its limit goes to 3.3 A | Fixed in the firmware, for USB ports and 12 V outputs: a reading takes 2.1 ms, in which that start is 1.4 to 1.8 A. Averaging would not have helped: the chip compares its limit after every single conversion (SBOS547C, figure 6-1). An overload now lasts up to 4.4 ms (it was 0.8), a short as long, at the fuse's own limit; the input's and the 5 V rail's monitors are as quick as before. Tests with six planted faults; a bench step, "A board that starts" |
 | The same, what it costs | A short on a USB-C port whose limit is under 2.2 A, while the other ports really draw more than 5.8 A, now more likely takes the 5 V rail's monitor (10 A) with it, and everything goes off | Left: until the fuse's 4.2 A are cut off the rail is over its limit, and the converter would give up 0.26 ms later |
-| C1 (by eye) | The front says "3A or SUP1" at USB 5 to 8: neither 5 V, nor that it can be 20 V | In the first lines of `README.md` and `docs/COMMANDS.md`. The print waits for a rev B: "5V 3A / SUP1 20V" |
+| C1 (by eye) | The front says "3A or SUP1" at USB 5 to 8: neither 5 V, nor that it can be 20 V | In the first lines of `README.md` and `docs/COMMANDS.md`. The print, on 2026-12-26: "5V 3A / SUP1 20V" |
 | D1, D2 | Short necks: 0.41 mm at U210's pin 6, 0.54 mm in SUPPLY 2's output | Left: under 1 C and 20 mW (the reviewer's figures); `docs/COPPER.md` has both paths |
 | D3 to D5 | D300 has no name; some part numbers over vias; the printed date is a day old | Left for a rev B. What D300 says is now in `docs/COMMANDS.md` |
 | D1, D2 (interfaces) | USB-A is printed "5V 2A" and its socket is rated 1.5 A; the barrel jacks' pin is 2.0 mm | The first is in the README. For the second: leads with a plug of 5.5 x 2.1 mm, not 2.5 |

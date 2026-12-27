@@ -3,7 +3,7 @@
 	(paper "User" 389 501)
 	(title_block
 		(title "BenchPower: the 12 V input and the rails")
-		(date "2026-12-23")
+		(date "2026-12-26")
 		(rev "A")
 		(company "Jason Gallicchio and Claude")
 		(comment 1 "Drawn by gen/sheets.py from the model (gen/blocks.py): a view, not the source")

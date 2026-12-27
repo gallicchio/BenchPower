@@ -11,6 +11,8 @@ The copper of each layer is put together from the plotted flashes, strokes and r
     holes       from a plated hole's wall to another net's copper 0.20 mm on every layer; from an unplated one's to any copper 0.20 mm
     rings       copper round every plated hole on both outsides: 0.07 mm at least
     edge        copper 0.29 mm from the outline
+    shell       under a USB-C socket's steel shell no copper but ground, unless silkscreen ink lies over it
+    marks       every 2 mm opening of the mask without a pad bares one whole 1 mm disc of copper without a net's name, no paste, no ink; there are seven
     mask        every pad is open on its side; 0.10 mm of mask between two nets' openings: of a narrower web JLCPCB makes one opening ("will automatically remove
                 the solder mask dams", its page on solder mask; the limit is on its capabilities page, both read 2026-12-26); no opening bares two nets; and from
                 an opening to another net's copper under the mask 0.09 mm (the same capabilities page)
@@ -178,10 +180,26 @@ def drill(text):
     return out
 
 
+def inked(things):
+    """The same layer without its clear shapes: each is taken from what was drawn before it."""
+    clear = [(i, t.shape) for i, (dark, t) in enumerate(things) if not dark]
+    if not clear:
+        return things
+    tree, out = STRtree([s for _, s in clear]), []
+    for i, (dark, t) in enumerate(things):
+        if dark:
+            cut = [clear[k][1] for k in tree.query(t.shape, predicate="intersects") if clear[k][0] > i]
+            s = t.shape.difference(shapely.union_all(cut)) if cut else t.shape
+            if not s.is_empty:
+                out.append((True, t._replace(shape=s)))
+    return out
+
+
 def read(path):
     z = zipfile.ZipFile(path)
     t = {n.split("-", 1)[1]: z.read(n).decode() for n in z.namelist() if n.startswith("BenchPower-")}
-    d = {n: gerber(t[n + ".gbr"]) for n in LAYERS + ["F_Mask", "B_Mask", "F_Paste", "B_Paste", "Edge_Cuts"]}
+    d = {n: gerber(t[n + ".gbr"]) for n in LAYERS + ["F_Mask", "B_Mask", "F_Paste", "B_Paste", "F_Silkscreen", "Edge_Cuts"]}
+    d["F_Silkscreen"] = inked(d["F_Silkscreen"])                             # KiCad takes the mask's openings out of the ink in clear
     assert all(dark for things in d.values() for dark, _ in things), "something is plotted in clear"
     d = {n: [s for _, s in v] for n, v in d.items()}
     d["PTH"], d["NPTH"] = drill(t["PTH.drl"]), drill(t["NPTH.drl"])
@@ -426,6 +444,52 @@ def balance(d, outer):
     return out, share
 
 
+def shell(d, j, named):
+    """Under each USB-C socket's steel shell (HRO's drawing: 8.94 mm wide), from its pads' openings to its mouth, no copper but ground unless ink lies over it. BenchRF's question
+    (2026-12-26): check_board.py leaves out the socket's own nets, and those are the ones that run there."""
+    out, total, refs = [], 0, sorted({t.pad[0] for t in d["F_Cu"] if t.pad and t.pad[0] in ("J100", "J1500", "J1600", "J1700", "J1800")})
+    for ref in refs:
+        lands = [t for t in d["F_Cu"] if t.pad and t.pad[0] == ref and t.kind == "flash"]
+        pins = shapely.union_all([t.shape for t in lands if t.pad[1] not in (None, "SH", "")]); legs = shapely.union_all([t.shape for t in lands if t.pad[1] == "SH"])
+        x0, y0, x1, y1 = pins.bounds; mx, my = (x0 + x1) / 2, (y0 + y1) / 2; dx, dy = legs.centroid.x - mx, legs.centroid.y - my      # the mouth is on the legs' side of the pins
+        if abs(dy) > abs(dx):
+            under = box(mx - 4.47, y1 + 0.17, mx + 4.47, y1 + 7) if dy > 0 else box(mx - 4.47, y0 - 7, mx + 4.47, y0 - 0.17)      # ink stays 0.16 mm from a pad
+        else:
+            under = box(x1 + 0.17, my - 4.47, x1 + 7, my + 4.47) if dx > 0 else box(x0 - 7, my - 4.47, x0 - 0.17, my + 4.47)
+        under = under.difference(shapely.union_all([t.shape for t in lands]).buffer(0.17, Q))
+        ink = shapely.union_all([t.shape for t in d["F_Silkscreen"] if t.shape.intersects(under)])
+        for k in j.trees["F_Cu"].query(under, predicate="intersects"):
+            n, g = named.get(j.group("F_Cu", k)), j.tile["F_Cu"][k].intersection(under)
+            if n in ("GND", "PC_GND"):
+                continue
+            total += g.area
+            if g.difference(ink).area > 0.02:
+                out.append("%s runs bare under the shell of %s at %s, %.2f mm2" % (n, ref, where(g.difference(ink)), g.difference(ink).area))
+    if len(refs) != 5:
+        out.append("%d USB-C sockets, not 5" % len(refs))
+    return out, "%d sockets; %.1f mm2 of their own copper under the shells, all under ink" % (len(refs), total)
+
+
+def marks(d):
+    """The placing machine's marks as they are plotted. A sister board's had lost their copper on the way to the Gerbers, and others' carried the name of the net drawn before them
+    (CostasLink-FMC, BenchRF, 2026-12-26). Looked for in the mask, not in the generator's list."""
+    out, at = [], []
+    for o in shapely.get_parts(shapely.union_all([t.shape for t in d["F_Mask"] if not t.pad])):
+        x0, y0, x1, y1 = o.bounds
+        if abs(x1 - x0 - 2) > 0.1 or abs(y1 - y0 - 2) > 0.1:
+            continue
+        c = o.centroid; at.append((c.x, c.y)); inside = o.buffer(-0.02)
+        cu = [t for t in d["F_Cu"] if t.shape.intersects(inside)]
+        parts = [] if not cu else [g for g in shapely.get_parts(shapely.union_all([t.shape for t in cu]).intersection(inside)) if g.area > 1e-4]
+        if len(parts) != 1 or len(parts[0].interiors) or parts[0].symmetric_difference(Point(c.x, c.y).buffer(0.5, Q)).area > 0.02:
+            out.append("the mark at %s is not one whole 1 mm disc: %d pieces, %.2f mm2 of 0.79" % (where(o), len(parts), sum(g.area for g in parts)))
+        out += ["the mark at %s has the name of %s" % (where(o), n) for n in sorted({t.net for t in cu if t.net})]
+        out += ["%s in the mark at %s" % (l, where(o)) for l in ("F_Paste", "F_Silkscreen") if any(t.shape.intersects(inside) for t in d[l])]
+    if len(at) != 7:
+        out.append("%d marks, not 7" % len(at))
+    return out, "%d marks, each one whole disc without a net" % len(at)
+
+
 def classes(names, pats=None):
     pats = pats if pats is not None else [p["pattern"] for p in json.load(open(os.path.join(ROOT, "hardware", "BenchPower.kicad_pro")))["net_settings"]["netclass_patterns"]]
     return ["%s binds no net" % p for p in pats if not any(fnmatch.fnmatchcase(n, p) for n in names)], len(pats)
@@ -469,6 +533,8 @@ def check(d, want, names, cpl, pats=None):
     r["balance"] = bad, "; ".join("%s %.0f %% (%s)" % (l, np.mean(share[l]), " ".join("%.0f" % x for x in share[l])) for l in LAYERS)
     bad, n = classes(names, pats)
     r["classes"] = bad, "%d patterns" % n
+    r["shell"] = shell(d, j, named)
+    r["marks"] = marks(d)
     return r, returns(d, j, named)
 
 
@@ -509,6 +575,11 @@ def plant(d, want, cpl):
     d["F_Mask"].append(Thing(m.union(pad("R1507", "2").shape).convex_hull, "", ("R1507", None), "flash")); out.append(("mask", "one opening bares 2 nets"))
     k = next(i for i, t in enumerate(d["F_Paste"]) if t.pad and t.pad[0] == "R1607")
     d["F_Paste"][k] = d["F_Paste"][k]._replace(shape=translate(d["F_Paste"][k].shape, 0.3, 0.3)); out += [("paste", "F_Paste: paste of R1607"), ("paste", "R1607.")]
+    under = Point(97.25, 6.0)                                                                         # the plotted y goes up
+    d["F_Silkscreen"] = [t for t in d["F_Silkscreen"] if not (t.kind == "region" and t.shape.contains(under))]; out.append(("shell", "VBUS5 runs bare under the shell of J1500"))      # one socket's ink forgotten
+    lost, named = Point(5.5, 139.0), Point(189.5, 144.5)
+    d["F_Cu"] = [t if not t.shape.intersects(named) or t.kind != "stroke" else t._replace(net="OUT1") for t in d["F_Cu"] if t.kind != "stroke" or not t.shape.buffer(0.01).contains(lost)]
+    out += [("marks", "0 pieces, 0.00 mm2 of 0.79"), ("marks", "has the name of OUT1")]              # one without copper, one under a net's name
     out.append(("parts", "%s has pads and is not placed" % cpl[7]["Designator"]))
     d["In4_Cu"] = [t for t in d["In4_Cu"] if t.kind != "region"]; out.append(("balance", "In1_Cu has"))
     return d, cpl[:7] + cpl[8:], ["*_DP", "NOBODY_*"], out + [("classes", "NOBODY_*")]

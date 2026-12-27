@@ -3,7 +3,7 @@
 	(paper "User" 772 544)
 	(title_block
 		(title "BenchPower: the PC's cable, the isolator, the hubs")
-		(date "2026-12-23")
+		(date "2026-12-26")
 		(rev "A")
 		(company "Jason Gallicchio and Claude")
 		(comment 1 "Drawn by gen/sheets.py from the model (gen/blocks.py): a view, not the source")
@@ -699,161 +699,6 @@
 				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.794)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "BenchPower:FerriteBead"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "FB"
-				(at -3.81 0.635 90)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "FerriteBead"
-				(at 3.81 0 90)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at -1.778 0 90)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Ferrite bead"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "L ferrite bead inductor filter"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Inductor_* L_* *Ferrite*"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "FerriteBead_0_1"
-				(polyline
-					(pts
-						(xy -2.7686 0.4064)
-						(xy -1.7018 2.2606)
-						(xy 2.7686 -0.3048)
-						(xy 1.6764 -2.159)
-						(xy -2.7686 0.4064)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 1.27)
-						(xy 0 1.2954)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -1.27)
-						(xy 0 -1.2192)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "FerriteBead_1_1"
-				(pin passive line
-					(at 0 3.81 270)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 2.54)
 					(name ""
 						(effects
 							(font
@@ -2880,16 +2725,17 @@
 		(instances (project "BenchPower" (path "/a3668339-960e-a82b-9fc2-f7cc6543549c" (reference "#PWR") (unit 1)))))
 	(global_label "PC_VBUS" (shape passive) (at 71.1200 87.6300 0) (fields_autoplaced yes) (effects (font (size 0.80 0.80)) (justify left)) (uuid "26afacfe-2e6c-6919-dad2-57d5e1f818a5")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 71.1200 87.6300 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(symbol (lib_id "BenchPower:FerriteBead") (at 85.0900 88.9000 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
-		(uuid "25d9a3d1-73a0-4f4c-e08d-d7dab79e8551")
-		(property "Reference" "FB100" (at 85.0900 85.0900 90) (effects (font (size 1.00 1.00)) (justify top)))
-		(property "Value" "600R" (at 85.0900 85.0900 90) (effects (font (size 1.00 1.00)) (justify bottom)))
-		(property "Footprint" "Inductor_SMD:L_0603_1608Metric" (at 85.0900 88.9000 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+	(symbol (lib_id "BenchPower:R") (at 85.0900 88.9000 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "417aa900-648a-7ac1-cbbc-bb27ee80da43")
+		(property "Reference" "R102" (at 85.0900 85.0900 90) (effects (font (size 1.00 1.00)) (justify top)))
+		(property "Value" "0R47" (at 85.0900 85.0900 90) (effects (font (size 1.00 1.00)) (justify bottom)))
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 85.0900 88.9000 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 85.0900 88.9000 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 85.0900 88.9000 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
-		(pin "1" (uuid "b4cf2e4f-2ab3-7a96-c6f6-2372accbdf1e"))
-		(pin "2" (uuid "a38de0de-2737-85d0-512e-edd40cd7bec0"))
-		(instances (project "BenchPower" (path "/a3668339-960e-a82b-9fc2-f7cc6543549c" (reference "FB100") (unit 1)))))
+		(property "LCSC" "C326953" (at 85.0900 88.9000 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "c627e996-82f0-c274-484e-8294441ec76e"))
+		(pin "2" (uuid "e31c406c-508f-1cf8-808c-7a32030f3c84"))
+		(instances (project "BenchPower" (path "/a3668339-960e-a82b-9fc2-f7cc6543549c" (reference "R102") (unit 1)))))
 	(symbol (lib_id "BenchPower:PWR_PC_5V") (at 93.9800 86.3600 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "7a736c97-582c-d112-60af-8ac63c1d5bba")
 		(property "Reference" "#PWR" (at 93.9800 86.3600 0) (effects (font (size 1.27 1.27)) (hide yes)))
