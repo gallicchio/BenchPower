@@ -40,10 +40,31 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 | 2026-12-23 | GPT-6.3 Astra, in two sittings, started through GitHub's Copilot CLI: [report](2026-12-23_GPT-6.3-Astra/REPORT.md) | commit bb62cd9, then 3ecaaa5 with the first 25 findings fixed: the whole board | do not order, both times; 25 findings and then 36 more, two of them blockers; all answered below. It took 4,741 credits (about $47) |
 | 2026-12-23 | Kimi K3.1 Pro, through OpenRouter, with five helpers of its own: [report](2026-12-23_Kimi-K3.1-Pro/REPORT.md) and [theirs](2026-12-23_Kimi-K3.1-Pro/work) | commit cc9fa95: the whole board | do not order. Stopped by us after 36 minutes, when it had cost $16.77 and passed its limit of $15, so its report is unfinished: 9 findings in it and 33 in its helpers' reports; all answered below |
 | 2026-12-24 | Claude Fable 5.2, in the author's session but another model, with eight helpers that had only the brief: [report](2026-12-24_Claude-Fable-5.2/REPORT.md) and [theirs](2026-12-24_Claude-Fable-5.2/work) | commit c70f50c: the concept, the parts, and the whole board again | **order it.** No blocker, no major finding; 13 minor and 5 notes. One resistor's value and the assembly remark changed, the rest is firmware and the manual; two are left open for the owner |
+| 2026-12-26 | the author again (Claude Opus 5.6), with the shared guide's rules in hand and what five other boards' reviews found that day: [report](2026-12-26_Claude-Opus-5.6/REPORT.md) | commit bccf7f8 and its order files: from the concept to the pads, and the mechanical side | **order it,** with one line of the form changed (baking); 12 findings, none that would keep a board from working; six small improvements of the board wait for the owner's yes |
 
 No person has reviewed it yet.
 
 ## What was found, and what was done
+
+### From the concept to the pads, by the author again (2026-12-26)
+
+Asked for by the owner: "another big top to bottom design review yourself, from concept all the way down to PCB pads and mechanical issues". Commit `bccf7f8`. [Report](2026-12-26_Claude-Opus-5.6/REPORT.md).
+**"Drawn" below means: built and checked in a copy, and in [`board.patch`](2026-12-26_Claude-Opus-5.6/patches/board.patch); not in the board or its order files until Jason says so.**
+
+| # | Severity | Finding | Done |
+|---|---|---|---|
+| F1 | major for the order | "Bake Components: No", though the 21 lights of a board are moisture level 5a | Yes, about $8, in `mfg/order_form.py`; a check holds the row to the parts. The order files of 16:08 still say No: set it by hand, or take newer files |
+| F2 | minor | No fiducials; the table of gates did not say so | Said there now. Drawn: seven, with a check |
+| F3 | minor | A PC's cable pushed in live: 5.3 to 6.9 V at a pin that bears 6.5 (estimate) | Drawn: 0.47 ohm in the bead's place, 5.7 V at the most |
+| F4 | minor | The 12 V and 3.3 V planes 0.2 mm from the screw holes' walls | Drawn: 0.5 mm |
+| F5 | minor | The edge with the USB sockets bends 2.7 to 4.3 mm under 10 N on a plug (estimate) | Rubber feet, in the bring-up's list and the shopping list |
+| F6 | minor | A port's lock may stay open after its supply stood high while the port was off | In the manual, both simulators and a bench step that writes down which it is |
+| F7 | note | The print "3A or SUP1" | Drawn: "5V 3A / SUP1 20V" |
+| F8 | minor | Nobody asked for the USB-C sockets' shell legs to be soldered; they have no paste | Asked for in the remark and the assembly notes |
+| F9 | note | Ground pours up to 23 mm from a via | Drawn: 137 vias |
+| F10 | note | `tools/plotted.py` passed a covered leg beside an open one | Mended, with a planted fault |
+| F11 | note | The front does not say that the barrel jacks are centre positive | Left for a rev B; the back does |
+| F12 | minor | Under the USB-C sockets' grounded steel shells runs the ports' own power, up to 20 V, under solder mask alone | Drawn: ink over it, with a check |
 
 ### The concept, the parts and the whole board again, by Claude Fable 5.2 (2026-12-24)
 

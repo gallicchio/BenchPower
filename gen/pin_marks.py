@@ -501,7 +501,7 @@ def tidy_texts(board, pcbnew, keep_hidden=()):
             if s_ != side:
                 continue
             for g in fp.GraphicalItems():         # every filled silkscreen shape is a mark: a triangle, a dot
-                if g.GetClass() == "PCB_SHAPE" and g.GetLayer() == silk and (g.IsFilled() if hasattr(g, "IsFilled") else False):
+                if g.GetClass() == "PCB_SHAPE" and g.GetLayer() == silk and g.IsSolidFill():
                     keep.add(_box(g.GetBoundingBox(), mm))
             for kb in sv.rows.get(ref, {}).get("keep", ()):
                 keep.add(kb)

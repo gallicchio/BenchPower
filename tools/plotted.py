@@ -358,7 +358,7 @@ def mask(d, j, want):
             if l == "B_Cu" and not len(leads.query(g, predicate="intersects")):
                 continue
             n += 1
-            c = g.intersection(open_.at(g)).area / g.area
+            c = min(q.intersection(open_.at(q)).area / q.area for q in shapely.get_parts(g))      # a jack's legs have one number: each by itself (BenchRF found that one covered leg of two passed)
             if c < 0.5 and want.get(pad) is not None:
                 out.append("%s.%s on %s is open over only %.0f %%" % (*pad, l, 100 * c))
         bares = []
@@ -499,6 +499,8 @@ def plant(d, want, cpl):
     d["B_Cu"].append(dot(0.2, 75.0, 0.2)); out.append(("edge", "from the edge"))
     m = pad("J200", "2", "B_Cu").shape
     d["B_Mask"] = [t for t in d["B_Mask"] if not t.shape.contains(m.centroid)]; out.append(("mask", "J200.2 on B_Cu is open over only"))      # a plug's pin covered below
+    m = max((t.shape for t in d["B_Cu"] if t.pad == ("J1100", "SH") and t.kind == "flash"), key=lambda s: s.centroid.x)
+    d["B_Mask"] = [t for t in d["B_Mask"] if not t.shape.contains(m.centroid)]; out.append(("mask", "J1100.SH on B_Cu is open over only"))      # one leg of two
     m = pad("C413", "1").shape
     d["F_Mask"] = [t for t in d["F_Mask"] if not t.shape.contains(m.centroid)]; out.append(("mask", "C413.1 on F_Cu is open over only"))
     d["F_Mask"] = [t if not (t.pad and t.pad[0] == "U1202") else t._replace(shape=t.shape.buffer(0.04)) for t in d["F_Mask"]]

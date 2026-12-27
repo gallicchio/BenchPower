@@ -2,6 +2,8 @@
 
 Written by `bringup/run.py --write` from [`steps.py`](steps.py); do not edit. **No board exists yet** (2026-12-23): the steps have run on the simulated board, where planted faults show that they can fail (`test_bringup.py`).
 
+**The board stands** on five M3 columns of 10 mm and on four to six rubber feet as high, stuck under the rows of sockets: by estimate the lower edge, 191 mm between its screws, bends 2 to 4 mm under 10 N on a plug, and ceramic capacitors crack from about 1000 microstrain (700 to 1100 there).
+
 **To have ready:** the bench supply (12 V, 3 A) and, for the last steps, the 12 V, 20 A supply that the unit is for, a meter, a 10 ohm 50 W resistor on a 5.5 x 2.1 mm barrel plug, a 10 ohm 10 W resistor on a USB-A plug and on a USB-C plug, a 100 ohm 10 W resistor, an electronic load, a 9 V battery, one plug of each kind with its wires joined, two USB 2.0 flash drives, a Pico.
 
 **Start:** `python3 bringup/run.py /dev/serial/by-id/usb-Gallicchio_BenchPower*`. It says one thing to do at a time, and writes what it measured. The first three steps need no USB cable: `python3 bringup/run.py --cold`.
@@ -37,7 +39,7 @@ Written by `bringup/run.py --write` from [`steps.py`](steps.py); do not edit. **
    - *Why that number:* 5.1 k to ground on one CC wire, against the pull-ups of the offer: 0.41, 0.98 and 1.72 V at the board; the other wire stands higher, at 2.4 to 3.1 V. A wire that offers nothing lies at ground.
 10. **A supply on a USB-C port, and its lock** (`supply_to_port`)
    - *Connect:* Nothing on USB5 to USB8, or on the supplies' jacks.
-   - *Why that number:* Above 5.25 V the port refuses; unlocked it follows its supply; and off, it is locked again.
+   - *Why that number:* Above 5.25 V the port refuses; unlocked it follows its supply; and off, it is locked again. Then what the fuse's sheet does not say: its lock closes again only under 5.0 to 5.4 V. If it remembers the 9 V while the port is off, the port trips on 5.2 V (`FUSE`). Either is good; write down which. Under 5.0 V it must come back.
 11. **A board pulled out at 9 V** (`pulled_out`)
    - *Connect:* The USB-C cable with its 5.1 k plug, or a board that bears 9 V, into each of USB5 to USB8, and out again.
    - *Why that number:* An unlocked port must not leave its voltage on an open socket: the firmware looks at the CC wires fifty times a second and switches off when the board has gone.

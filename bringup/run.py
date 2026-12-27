@@ -182,6 +182,7 @@ def run(b, bench, names=(), sim=False, go_on=False):
 
 def write():
     L = ["# Bringing up a board", "", "Written by `bringup/run.py --write` from [`steps.py`](steps.py); do not edit. **No board exists yet** (2026-12-23): the steps have run on the simulated board, where planted faults show that they can fail (`test_bringup.py`).", "",
+         "**The board stands** on five M3 columns of 10 mm and on four to six rubber feet as high, stuck under the rows of sockets: by estimate the lower edge, 191 mm between its screws, bends 2 to 4 mm under 10 N on a plug, and ceramic capacitors crack from about 1000 microstrain (700 to 1100 there).", "",
          "**To have ready:** the bench supply (12 V, 3 A) and, for the last steps, the 12 V, 20 A supply that the unit is for, a meter, a 10 ohm 50 W resistor on a 5.5 x 2.1 mm barrel plug, a 10 ohm 10 W resistor on a USB-A plug and on a USB-C plug, a 100 ohm 10 W resistor, an electronic load, a 9 V battery, one plug of each kind with its wires joined, two USB 2.0 flash drives, a Pico.", "",
          "**Start:** `python3 bringup/run.py /dev/serial/by-id/usb-Gallicchio_BenchPower*`. It says one thing to do at a time, and writes what it measured. The first three steps need no USB cable: `python3 bringup/run.py --cold`.", "", "## Steps it carries out", ""]
     for k, s in enumerate(steps.STEPS, 1):

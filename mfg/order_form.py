@@ -4,7 +4,7 @@ tools/check_order_notes.py, a copy of ai-pcb-design's tools/order_form/, holds t
 runs it over the finished text, and the release stops on any fault. Jason, 2026-12-24: "If it goes line by line, saying what should be selected, I'm less likely
 to mess it up." Until then the Assembly remark had 371 characters: the box would have cut off all that it says about the parts' rotation.
 """
-import contextlib, io, os, sys
+import contextlib, io, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import check_order_notes as CON                                                                                # noqa: E402
 
@@ -17,9 +17,20 @@ def remarks(b):
     fine = " and ".join("%g" % d for d in b["fine"])
     pcb = "Fill and cap ALL plated holes of %s mm, also the %d listed as component holes: %d under each of %s. Holes of %g mm and more stay open." % (
         fine, len(chips) * min(under), min(under), " ".join(chips), b["open_from"])
-    asm = "Ball A1 at silkscreen dot, please X-ray: %s. White dot at silkscreen dot: %s. Connectors overhang to %.1f mm: rails and tabs clear of them." % (
+    asm = "Ball A1 at silk dot, X-ray: %s. White dot at silk dot: %s. Solder USB-C shell legs. Connectors overhang to %.1f mm: no rail or tab there." % (
         " ".join(b["balls"]), " ".join(b["coils"]), max(d for _, d in b["over"].values()))
     return pcb, asm
+
+
+# What takes up water from the air and bursts in the oven, by order code: moisture level 3 and up. The maker of the status lights wants the roll dried at 70 to 75 C for a day
+# before it is placed, and soldered within 24 hours (their sheet, 2.2 and 2.3). The notes said "Bake Components: No" until 2026-12-26: nobody had looked the level up.
+MOIST = {"C52917434": ("WS2812B-2020, the status lights", "5a")}
+
+
+def bake(b):
+    wet = [(MOIST[c], len(rs)) for c, rs in sorted(b["codes"].items()) if c in MOIST]
+    return ("Bake Components", "Yes" if wet else "No", "No" if wet else None, "about $8: %s are moisture level %s. Their maker asks for a day at 70 C first" % (
+        " and ".join("%d %s" % (n, w[0]) for w, n in wet), "/".join(w[1] for w, _ in wet)) if wet else "")
 
 
 def form(b):
@@ -70,7 +81,7 @@ def form(b):
             ("Fixture Storage", "No", None, ""),
             ("Parts Selection", "By Customer (Self-Service)", None, "")]),
         ("Advanced Options, row by row, left then right", [
-            ("Bake Components", "No", None, ""), ("Photo Confirmation", "No", None, ""),
+            bake(b), ("Photo Confirmation", "No", None, ""),
             ("Board Cleaning", "No", None, ""), ("Conformal Coating", "No", None, ""),
             ("Packaging", "Antistatic bubble film", None, ""), ("Special stencil", "No", None, ""),
             ("Depanel boards & edge rail before delivery", "Yes", "No", "about $2: the boards come without JLCPCB's rails"), ("Solder Paste", "High temp.", None, "lead-free"),
@@ -111,7 +122,13 @@ def monitors(b):
             "      Go back to C49851 for the next order as soon as it is in stock. The board, the placement and the firmware are the same for all three."]
 
 
-def check(text, zipped):
+def dry(text, codes):
+    """A part that has to be dried before the oven, and a form that does not ask for it."""
+    said = (re.findall(r"Bake Components \.+ (\w+)", text) + ["nothing"])[0]
+    return [] if said == "Yes" or not set(codes) & set(MOIST) else ["Bake Components says %s, and %s is moisture level %s" % (said, *MOIST[next(c for c in codes if c in MOIST)])]
+
+
+def check(text, zipped, codes):
     """The faults of the finished notes against the form, and of the Gerber zip (zipped: the names in it), which must hold the impedance table that +-10% asks for.
     And whether the check can still see one: its own planted faults, a remark of ours made too long, and our zip without its table."""
     said = io.StringIO()
@@ -122,6 +139,10 @@ def check(text, zipped):
     bare = [z for z in zipped if "imped" not in z.lower()]
     if wrong or long == text or len(CON.check(long, zipped)[0]) != len(bad) + 1 or len(CON.check(text, bare)[0]) != len(bad) + (bare != zipped):
         bad = bad + ["tools/check_order_notes.py does not see its planted faults"]
+    bad = bad + dry(text, codes)
+    row = next((x for x in text.splitlines() if "Bake Components" in x), "")
+    if len(dry(text.replace(row, row.replace("Yes", "No")), MOIST)) != 1 or dry(text, ()):
+        bad = bad + ["the check on baking does not see its planted fault"]
     notes = [x for x in notes if not x.startswith("Via Plating Method ")]   # a row of the four-layer form (ai-pcb-design, fab-package-and-order.md)
     return ["order notes: " + x for x in bad + notes]                   # a note is a row left out: this board's notes have every other row
 
@@ -159,6 +180,7 @@ def assembly(b):
           "2. ROTATION. Pin 1, or the polarity mark, of every part is marked on the silkscreen. Of two kinds our own check could not be certain:",
           "     %s: TS5USBC402YFPR, 12 balls. Ball A1 at the silkscreen dot. Please X-ray them." % " ".join(b["balls"]),
           "     %s: AOTA-B201610S3R3-101-T. The part's white dot at the silkscreen dot." % " ".join(b["coils"]), "",
-          "3. RAILS AND TABS. These connectors stand out over the board's edge, seen from the top. Please keep rails and tabs clear of them:"]
+          "3. SHELLS. The USB-C sockets' shell legs (%s) stand in plated slots without paste. Please solder all four of each: they hold the socket." % " ".join(b["shells"]), "",
+          "4. RAILS AND TABS. These connectors stand out over the board's edge, seen from the top. Please keep rails and tabs clear of them:"]
     L += ["     %s edge: %s" % (e, ", ".join("%s %.1f mm" % (r, mm) for mm, r in sorted(v, key=lambda x: (-x[0], x[1])))) for e, v in sorted(edges.items())]
     return "\n".join(L) + "\n"

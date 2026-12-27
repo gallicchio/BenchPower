@@ -847,3 +847,44 @@ The fix is on the branch `mask-web`; `mfg/release/` is untouched. It costs no ti
   session. GitHub therefore lacks everything since, this fix and the change to INA226AIDGSR included.
 
 **Still before the order:** the 55 INA226AIDGSR must reach JLCPCB (it had 5 at 11:27 to 11:45; the order needs 44).
+
+## Prompt 36 (2026-12-26, 16:44)
+
+> The design seems to have stabilized. Do another big top to bottom design review yourself, from concept all the way down to PCB pads and mechanical issues. Look for every relevant lesson in  ~/pcbs/ai-pcb-design, where my lessons on circuit, schematic, and PCB design live. Feel free to modify or add to ai-pcb-design as you learn new things. Look at my other PCBs in ~/pcbs/ and communicate with the other Claude sessions, who are reviewing other boards.before ordering. Be sure to log this, along with all other prompts in the CHAT, and log your response there and put it in the chat.
+
+## Response 36 2026-12-26 16:44 - 17:39 Claude Opus 5.6
+
+**The board is fit to order: I found nothing that would keep it from working.** One line of the order form was wrong, and six small improvements of the board are ready if you want them.
+
+**If you order with the present files (16:08), set "Bake Components" to Yes yourself, about $8.** The notes say No. The 21 status lights on each board take up moisture, and their maker asks for a day of drying before soldering. Damp ones can crack in the oven.
+
+**The six improvements** are in a separate copy, not in the board yet. Every existing track and via stays where it is.
+
+| What | Now | In the copy |
+|---|---|---|
+| PC's USB cable plugged in live | up to 6.9 V (estimate) at an isolator pin that bears 6.5 V | 5.7 V at most, with a 0.47 ohm resistor in place of the ferrite bead |
+| Copper under the USB-C sockets' grounded metal shells | the port's own power, up to 20 V on USB 5 to 8, with only solder mask between | a layer of white ink on top of the mask |
+| Inner 12 V and 3.3 V copper at the screw holes | 0.2 mm away | 0.5 mm |
+| Alignment marks for the assembly machine | none; JLCPCB puts its own on the rails | seven |
+| Ground copper in the corners | up to 23 mm from a ground via | 137 more vias, 14 mm at most |
+| Print at USB 5 to 8 | "3A or SUP1" | "5V 3A / SUP1 20V" |
+
+I recommend taking them: the order waits for the INA226 chips anyway. The copy passed the whole build and every check, order files included. The estimate goes from $978 to $993 delivered, most of it the baking.
+
+**Already changed in the project:**
+- **The board needs feet.** The edge with the USB sockets is 191 mm long between its screws. Pushing a plug with 10 N bends it 3 to 4 mm by my estimate, near where ceramic capacitors crack. Rubber feet and M3 standoffs are on the bring-up list and in `~/pcbs/BUY_FOR_LAB.md`.
+- **USB 5 to 8 may refuse to switch on** at 5.1 to 5.25 V if their supply stood higher while the port was off. The chip's data sheet doesn't say. Nothing breaks; the manual has the cure and the bring-up tests it.
+- **The order notes** now ask for baking and for the USB-C sockets' shell legs to be soldered. You get them with the next set of files.
+
+**Other boards:** I traded findings with the sessions of BenchRF, DroneSAR, RabbitEars, CostasLink-FMC and ECP5-2ADC-2DAC.
+- BenchRF has the same lights and had the same baking mistake; its session has corrected it.
+- CostasLink-FMC's alignment marks turned out to have lost their copper.
+- BenchRF's session pointed me to the copper under the USB-C shells, which seven reviews here had missed.
+
+**ai-pcb-design:** the new lessons are committed there, not pushed. They cover moisture levels, feet under long edges, screw holes on inner layers, cable plug-in surges and how to write checks.
+
+**Not checked:** nothing is measured, since no board exists. How the eight USB switch chips and three small coils are turned shows only in JLCPCB's placement preview, so look at those before paying.
+
+The report is `design_reviews/2026-12-26_Claude-Opus-5.6/REPORT.md`.
+
+Shall I put the six improvements into the BenchPower board and replace the order files in `mfg/release/` with new ones made from it?

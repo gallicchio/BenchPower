@@ -104,7 +104,7 @@ print('JSON' + json.dumps(out))""", BI.PCB], capture_output=True, text=True)
 # JLCPCB's fees as read off the ECP5-2ADC-2DAC board's cart (2026-10-09: 5 boards of 158 x 119 mm, six layers, JLC06161H-7628, ENIG, 2 assembled, the
 # same service as here); setup and stencil are half of its two sides'; a line that grows with the board is scaled by area. The guide (ai-pcb-design, manufacturing) has the cart itemised.
 AREA = 15.8 * 11.9
-FEES = dict(engineering=33.00, confirm=1.05, setup=25.75, stencil=8.27, labour=3.61, fixture=16.54, packaging=0.63, depanel=2.32)
+FEES = dict(engineering=33.00, confirm=1.05, setup=25.75, stencil=8.27, labour=3.61, fixture=16.54, packaging=0.63, depanel=2.32, bake=8.00)
 BY_AREA = dict(board=13.20, ENIG=19.00, stackup=33.08)
 MARKUP, FEEDER, PAD, SMT_BOARD, JOINT, XRAY, DUTY, SHIP = 1.0066, 2.70, 0.0017, 1.49, 0.0157, 1.65, 0.35, (45, 70)
 
@@ -133,7 +133,7 @@ def cost(rows, P, boards, assembled, refresh, joints):
         ("PCBA: feeders, %d Extended codes" % ext, ext * FEEDER),
         ("PCBA: %d SMD pads a board" % smd, (smd * PAD + SMT_BOARD) * assembled),
         ("PCBA: %d through-hole joints a board, labour, fixture" % tht, tht * JOINT * assembled + FEES["labour"] + FEES["fixture"]),
-        ("PCBA: X-ray, packaging, depanel", XRAY * assembled + FEES["packaging"] + FEES["depanel"])]
+        ("PCBA: X-ray, packaging, depanel, baking", XRAY * assembled + FEES["packaging"] + FEES["depanel"] + FEES["bake"])]
     goods = sum(v for _, v in L)
     L += [("US duty, 35 % (collected by JLCPCB)", goods * DUTY), ("shipping, $%d to $%d for about 1 kg (estimate)" % SHIP, sum(SHIP) / 2)]
     total = sum(v for _, v in L)
@@ -170,7 +170,7 @@ def order(B, rows, boards, assembled, placed, over):
     b = dict(name=BI.NAME, rev=BI.REV, tag=TAG, w=FP.W, h=FP.H, boards=boards, assembled=assembled, placed=len(placed), lines=len(rows), stack=stack.NAME, thick=sum(t for _, _, t in stack.LAYERS), finish=stack.FINISH, pair=stack.PAIR,
              fine=VIAS, vias=" and ".join("%g/%g" % x for x in sorted({(v[2], v[3]) for v in B["vias"]})), holed=HOLED, open_from=min(h for h in holes if h > 0.3), over=over,
              # Parts whose rotation nothing here can compare with a drawing of JLCPCB's, or rests on one reading of it (second review, 2026-12-24): the assembler is told in words
-             balls=of("C2872261"), coils=of("C42411119"), fets=of("C315567"), monitors=of("C49851"))
+             balls=of("C2872261"), coils=of("C42411119"), fets=of("C315567"), monitors=of("C49851"), shells=of("C165948"), codes={k[2]: rs for k, rs in rows.items()})
     assert b["balls"] and b["coils"] and b["fets"] and b["monitors"], "a part that the remark or the notes name is no longer on the board"
     return b
 
@@ -186,7 +186,7 @@ def notes(b, short, total, goods, unchecked, moved):
               sum(n for rs in b["holed"].values() for _, n in rs))]
     text = "\n".join(N) + "\n"
     open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write(text)
-    return order_form.check(text, b["zip"])
+    return order_form.check(text, b["zip"], b["codes"])
 
 
 VIAS, HOLED, ASKED = [], {}, []

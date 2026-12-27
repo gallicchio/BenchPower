@@ -33,11 +33,11 @@ void breach(const char *what)
 /* ---- the chips' registers */
 static struct { uint16_t out, config, pol; } x[N_EXPANDER];
 bool in_command;
-static bool no_reset[N_EXPANDER], reset_at_config[N_EXPANDER], reset_in_command[N_EXPANDER], no_lock[4];
+static bool no_reset[N_EXPANDER], reset_at_config[N_EXPANDER], reset_in_command[N_EXPANDER], no_lock[4], keeps_lock[4], stuck_lock[4];
 static int mute_bus = -1, mute_addr, mute_reg;
 static struct { uint16_t config, mask, limit; bool alarm; double v, i, sum, sum_i, left; bool bus; unsigned count; } mon[N_MONITOR];
 static struct { uint8_t r[8]; bool alive; double v; } conv[4];
-static struct { bool open; double v; uint64_t over, hot; } fuse[24];         /* 0 to 15 as the outlets; 20 to 23: a port's second fuse */
+static struct { bool open, ov; double v; uint64_t over, hot; } fuse[24];         /* 0 to 15 as the outlets; 20 to 23: a port's second fuse */
 static bool dropped, ctl_low;             /* the controller pulls ALLOFF_N down */
 static double alloff_v = 3.3, alloff_s = ALLOFF_S;      /* the wire's time constant: the board's, or what a test asks for ("wire") */
 static double jack_v[N_OUTLET];         /* the capacitors behind each fuse */
@@ -119,16 +119,19 @@ static double drawn(unsigned o, double v)
 
 /* One electronic fuse, TPS259474L (SLVSFC9C 7.3.5): rises at 0.43 V/ms. Over its limit it is a circuit breaker with a timer, and stays open. At twice the
  * limit it opens at once, for 30 us, and then conducts again AT its limit: that is not latched until it gets too hot (47 W: about 5 ms, est) or its monitor
- * has seen the current. */
+ * has seen the current. What opened over its lock closes again only under 1.09 / 1.20 of it (V OV(F) and V OV(R), typical). Whether the comparator remembers through
+ * "off", when most of the chip sleeps, the sheet does not say: here it forgets, and keeps_lock is the other answer. */
 static void run_fuse(int f, bool enabled, double from, double limit, double lockout, unsigned o, double dt)
 {
+    fuse[f].ov = from > lockout || (fuse[f].ov && (from > lockout * 1.09 / 1.20 || (f >= 20 && stuck_lock[f - 20])));
     if (!enabled) {
+        fuse[f].ov = fuse[f].ov && f >= 20 && keeps_lock[f - 20];
         fuse[f].open = false;
         fuse[f].v = 0;
         fuse[f].over = fuse[f].hot = 0;
         return;
     }
-    if (from > lockout || from < 2.7 || fuse[f].open)
+    if (fuse[f].ov || from < 2.7 || fuse[f].open)
         fuse[f].v = 0;
     else
         fuse[f].v = fmin(from, fuse[f].v + 430 * dt);
@@ -756,6 +759,8 @@ static const char help[] =
     "dropat N                expander N is reset just before the next write to its direction register\n"
     "dropin N                expander N is reset when the next command first speaks to it\n"
     "nolock N|ok             the comparator of port N's lock does not work\n"
+    "keeplock N              the comparator of port N's lock remembers a high supply while the port is off (a good one may)\n"
+    "stucklock N             it never closes again once it has opened\n"
     "noreset N|ok            the all-off wire does not reach expander N\n"
     "torn N; adcreset N      the next N frames of the ADCs have a wrong bit; ADC N starts again by itself\n"
     "forget A|B ADDR         a monitor loses its registers\n"
@@ -860,6 +865,10 @@ bool model_side(char *s)
         memset(no_lock, 0, sizeof no_lock);
     else if (!strcmp(c, "nolock") && sscanf(s, "%*s %d", &n) == 1 && n >= 5 && n <= 8)
         no_lock[n - 5] = true;
+    else if (!strcmp(c, "keeplock") && sscanf(s, "%*s %d", &n) == 1 && n >= 5 && n <= 8)
+        keeps_lock[n - 5] = true;
+    else if (!strcmp(c, "stucklock") && sscanf(s, "%*s %d", &n) == 1 && n >= 5 && n <= 8)
+        keeps_lock[n - 5] = stuck_lock[n - 5] = true;
     else if (!strcmp(s, "stale ok"))
         stale = -1;
     else if (!strcmp(c, "stale") && sscanf(s, "%*s %d", &n) == 1 && n >= 1 && n <= 2)

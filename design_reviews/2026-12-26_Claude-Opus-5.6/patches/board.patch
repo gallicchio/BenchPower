@@ -1,0 +1,371 @@
+diff --git a/gen/blocks.py b/gen/blocks.py
+index 2b1bacf..a3dd75d 100644
+--- a/gen/blocks.py
++++ b/gen/blocks.py
+@@ -81,7 +81,8 @@ def upstream(c):
+     k = Cell(c, 100, "upstream")
+     k.add(lib.USBC_J, GND=PCG, VBUS="PC_VBUS", CC1="PC_CC1", CC2="PC_CC2", D_P="PC_DP", D_N="PC_DM", SHIELD=PCG)
+     k.R("5k1", "PC_CC1", PCG); k.R("5k1", "PC_CC2", PCG)
+-    k.two(lib.BEAD, "PC_VBUS", "PC_5V")
++    k.two(lib.R_PLUG, "PC_VBUS", "PC_5V")          # a cable pushed in live rings the ceramics: 5.7 V at the most (estimate), with the bead that stood here until 2026-12-26 6.9; U100 bears 6.5.
++    # The bead had up to 0.45 ohm as well. 10 uF would have helped less and passed the 10 uF that USB allows (design_reviews/2026-12-26_Claude-Opus-5.6, F3)
+     k.add(lib.USBLC6, IO1="PC_DP", IO2="PC_DM", GND=PCG, VBUS="PC_5V")
+     k.C("4u7", "PC_5V", PCG, "0603"); k.C("100n", "PC_5V", PCG)
+     k.add(lib.ADUM3165, VBUS1="PC_5V", GND1=PCG, VDD1="PC_VDD1", XI1="PC_XI", XO1="PC_XO", UD_P="PC_DP", UD_N="PC_DM",
+diff --git a/gen/board.py b/gen/board.py
+index 6b8636f..8db5fc8 100644
+--- a/gen/board.py
++++ b/gen/board.py
+@@ -113,10 +113,20 @@ def place(board, comps, nets, where):
+         seed("hole%d" % k)
+         fp = load("MountingHole:MountingHole_3.2mm_M3")
+         fp.SetReference("H%d" % (k + 1)); fp.Reference().SetLayer(pcbnew.F_Fab); fp.SetValue("M3"); fp.SetPosition(P(x, y)); fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_BOARD_ONLY)
++        for pad in fp.Pads():
++            pad.SetLocalClearance(mm(0.5))                                     # the 12 V plane stood 0.2 mm from the hole's wall, which is all that JLCPCB asks, and a steel screw goes in
+         board.Add(fp)
+     return fps, info
+ 
+ 
++def fiducials(board, cu):
++    """Dots without a net and without a part; the pour stays out of the opening."""
++    for k, (x, y) in enumerate(FP.FIDUCIALS):
++        for layer, d in ((pcbnew.F_Cu, 1.0), (pcbnew.F_Mask, 2.0)):
++            s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_CIRCLE); s.SetLayer(layer); s.SetCenter(P(x, y)); s.SetEnd(P(x + d / 2, y)); s.SetFilled(True); s.SetWidth(0); board.Add(s)
++        cu.bare(["F.Cu"], [(x + 1.3 * math.cos(a * math.pi / 12), y + 1.3 * math.sin(a * math.pi / 12)) for a in range(24)], "fiducial %d" % (k + 1))
++
++
+ class Copper:
+     """What gen/copper.py draws with: tracks, vias and zones in board millimetres."""
+     def __init__(self, board, info):
+@@ -252,6 +262,34 @@ def join_islands(board, v):
+     return done, crowded
+ 
+ 
++def stitch(board, v, least=6.0):
++    """A ground via wherever the ground of both outsides is farther than this from one: an empty corner's pour hung on nothing for 23 mm, a quarter wave at 1.6 GHz (estimate),
++    on a bench with receivers. Only where both outsides are ground all round the via, so it cuts no other net's pour."""
++    fills = [[z.GetFilledPolysList(l) for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetname() == "GND" and z.IsOnLayer(l)] for l in (pcbnew.F_Cu, pcbnew.B_Cu)]
++    near = {}
++    def hold(x, y):
++        near.setdefault((int(x // least), int(y // least)), []).append((x, y))
++    for t in board.GetTracks():
++        if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND":
++            hold(*B(t.GetPosition()))
++    for f in board.GetFootprints():
++        for p in f.Pads():
++            if p.GetNetname() == "GND" and p.GetDrillSize().x:
++                hold(*B(p.GetPosition()))
++    n, r = 0, [(1.0 * math.cos(k * math.pi / 4), 1.0 * math.sin(k * math.pi / 4)) for k in range(8)] + [(0, 0)]
++    for j in range(int(FP.H)):
++        for i in range(int(FP.W)):
++            x, y = 0.75 + i, 0.75 + j
++            if x > FP.W - 1.5 or y > FP.H - 1.5 or x < 1.5 or y < 1.5 or any(math.hypot(x - a, y - b) < 5 for a, b in FP.HOLES):
++                continue
++            c = (int(x // least), int(y // least))
++            if any(math.hypot(x - a, y - b) < least for u in (-1, 0, 1) for w in (-1, 0, 1) for a, b in near.get((c[0] + u, c[1] + w), ())):
++                continue
++            if all(any(ps.Contains(P(x + dx, y + dy)) for ps in side) for dx, dy in r for side in fills) and v.put("GND", x, y, stack.VIA):
++                hold(x, y); n += 1
++    return n
++
++
+ def stackup_text():
+     """The stack-up as KiCad stores it in (setup ...): without it the Gerber job file gives the factory KiCad's default dielectrics, 0.274 mm each
+     (found on BenchRF by a design review, 2026-12-23)."""
+@@ -290,7 +328,9 @@ def main():
+     seed("copper")
+     cu = Copper(board, info)
+     cu.lock = router is not None
+-    v = copper.planned(cu, pads_of(fps), where, fills=router is None)
++    dots = [("fiducial", "", "fiducial", x, y, 2.4, 2.4, 0, False) for x, y in FP.FIDUCIALS]      # to whoever places a via, a pad of no net
++    v = copper.planned(cu, pads_of(fps) + dots, where, fills=router is None)
++    fiducials(board, cu)
+     if not planned:
+         copper.routes(cu, router[1:] if router else None)
+     if router:
+@@ -319,6 +359,7 @@ def main():
+         v.at += [(t.GetNetname(), *B(t.GetPosition()), pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu)), pcbnew.ToMM(t.GetDrillValue())) for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
+         n, crowded = join_islands(board, v)
+         print("   pieces of ground pour joined by a via of their own: %d; no room in %d" % (n, len(crowded)) + "".join("\n      " + c for c in crowded))
++        print("   ground vias where the outer ground was farther than 6 mm from one: %d" % stitch(board, v))
+         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+     if not planted_short():                                                    # either net may win, so one line or two
+         raise SystemExit("the check for shorts does not find a planted one")
+diff --git a/gen/copper.py b/gen/copper.py
+index e8a823f..9f1b96a 100644
+--- a/gen/copper.py
++++ b/gen/copper.py
+@@ -540,6 +540,7 @@ def guards():
+                 yield min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])
+     return [("F.Cu", r, False) for r in out(GUARD)] + [("F.Cu", (ux - 1.3, uy - 5.3, ux + 1.3, uy - 1.2), False) for ux, uy in FUSES] + [("F.Cu", (ux - 1.3, uy - 7.4, ux + 0.9, uy - 5.3), True) for ux, uy in FUSES] + [("F.Cu", r, True) for r in out(NECKS)] + [("B.Cu", r, False) for r in LANES] \
+         + [(l, (x - SCREW, y - SCREW, x + SCREW, y + SCREW), True) for x, y in FP.HOLES for l in ("F.Cu", "B.Cu")] + [("F.Cu", FUSE, False)] \
++        + [("F.Cu", (x - 1.3, y - 1.3, x + 1.3, y + 1.3), True) for x, y in FP.FIDUCIALS] \
+         + PINCH + [("F.Cu", r, False) for r in SHUNTS]
+ 
+ 
+diff --git a/gen/floorplan.py b/gen/floorplan.py
+index a1ce2e1..6c4a1ec 100644
+--- a/gen/floorplan.py
++++ b/gen/floorplan.py
+@@ -9,6 +9,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
+ sys.path[:0] = [HERE, os.path.join(HERE, "place")]
+ W, H, RADIUS = 200.0, 150.0, 3.0
+ HOLES = [(4.5, 4.5), (195.5, 4.5), (4.5, 145.5), (195.5, 145.5), (62.0, 80.0)]                    # M3
++# Dots for the placing machine's camera: 1 mm of copper in a 2 mm opening of the mask, 5 mm from the edge (JLCPCB's page asks that). Three in an L for the whole board, and
++# one beyond each end of the two rows of 0.4 mm ball grids (U1102 to U1402, U1503 to U1803).
++FIDUCIALS = [(5.5, 11.0), (189.5, 5.5), (10.0, 144.0), (26.5, 120.0), (81.5, 121.0), (104.5, 129.5), (160.0, 129.5)]
+ # tile, its instance (added to the references' numbers), its top left corner on the board, its turn (counter-clockwise)
+ PLACED = []
+ for n in range(8):
+diff --git a/gen/lib.py b/gen/lib.py
+index d9e68e3..ad2593b 100644
+--- a/gen/lib.py
++++ b/gen/lib.py
+@@ -58,6 +58,7 @@ C22 = C("22u", "1206", "C12891")
+ FUSE = F("25A", "2410", "C49305069")
+ NTC = two_pin("TH", "10k NTC", "0402", "C77131")
+ BEAD = FB("600R", "0603")
++R_PLUG = R("0R47", "0603", "C326953")          # damps the PC's 5 V when its cable is pushed in
+ 
+ # ---- the isolator and the hubs ---------------------------------------------------------------------------------------
+ ADUM3165 = ic("ADuM3165", """1 VBUS1 pwr; 3 VDD1 ana
+diff --git a/gen/place/tiles.json b/gen/place/tiles.json
+index 88ab195..51b356a 100644
+--- a/gen/place/tiles.json
++++ b/gen/place/tiles.json
+@@ -1715,7 +1715,7 @@
+     19.4,
+     90
+    ],
+-   "FB100": [
++   "R102": [
+     7.65,
+     20.0,
+     90
+diff --git a/gen/sheets.py b/gen/sheets.py
+index 7651ad5..99a0dd9 100644
+--- a/gen/sheets.py
++++ b/gen/sheets.py
+@@ -741,7 +741,7 @@ def draw_upstream(c):
+     v = (ps[0][0] + 2 * G, ps[0][1])
+     grounds(j, ["A1", "A12", "B1", "B12", "SH"])
+     tag(v[0] + G, v[1], "PC_VBUS", size=0.8)
+-    fb = ser(part("FB", "PC_VBUS", "PC_5V"), v[0], v[1], lead=5 * G)
++    fb = ser(part("R", "PC_VBUS", "PC_5V"), v[0], v[1], lead=5 * G)
+     W(fb, (fb[0] + 12 * G, fb[1]))
+     flagged("PC_5V", fb[0] + 2 * G, fb[1])
+     down(part("C", "PC_5V", "PC_GND", "4u7"), fb[0] + 5 * G, fb[1])
+diff --git a/gen/silk.py b/gen/silk.py
+index 096bc62..ef03280 100644
+--- a/gen/silk.py
++++ b/gen/silk.py
+@@ -173,6 +173,30 @@ def references(s, fps):
+     return shown
+ 
+ 
++def under_shells(board, P, B, fps, s):
++    """Ink under each USB-C socket. Its grounded steel shell lies on the mask, and under its front edge run the port's own power (20 V at USB 5 to 8), whose two pairs of pins
++    are joined there, and D-. Mask alone is paint: the ink is a second layer. In the socket's frame: from the pads' openings to 0.4 mm past the copper, clear of the two pegs."""
++    n = 0
++    for ref, fp in fps.items():
++        if "TYPE-C-31-M-12" not in fp.GetFPIDAsString():
++            continue
++        a = math.radians(fp.GetOrientationDegrees()); cx, cy = B(fp.GetPosition())
++        at = lambda x, y: P(cx + x * math.cos(a) + y * math.sin(a), cy - x * math.sin(a) + y * math.cos(a))      # noqa: E731, B023
++        ink = pcbnew.SHAPE_POLY_SET(); ink.NewOutline()
++        for x, y in ((-3.0, -3.16), (3.0, -3.16), (3.0, -2.2), (-3.0, -2.2)):
++            ink.Append(at(x, y))
++        for p in fp.Pads():
++            if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
++                hole = pcbnew.SHAPE_POLY_SET(); hole.NewOutline(); r = pcbnew.ToMM(p.GetDrillSize().x) / 2 + 0.15; q = B(p.GetPosition())
++                for k in range(32):
++                    hole.Append(P(q[0] + r * math.cos(k * math.pi / 16), q[1] + r * math.sin(k * math.pi / 16)))
++                ink.BooleanSubtract(hole)
++        ink.Fracture()
++        g = pcbnew.PCB_SHAPE(board); g.SetShape(pcbnew.SHAPE_T_POLY); g.SetPolyShape(ink); g.SetLayer(TOP); g.SetFilled(True); g.SetWidth(0)
++        board.Add(g); s.take(TOP, s.box(g.GetBoundingBox()), ref + " ink"); n += 1
++    assert n == 5, "%d USB-C sockets" % n
++
++
+ def draw(board, P, B, fps, where, date):
+     s = Silk(board, P, B)
+     for fp in fps.values():                                                              # off the silkscreen until each has found its place
+@@ -182,6 +206,9 @@ def draw(board, P, B, fps, where, date):
+         if f.GetReference() not in fps:
+             for layer in (TOP, BOT):
+                 s.take(layer, s.box(f.Pads()[0].GetBoundingBox(), 1.5), f.GetReference() + " screw")
++    for x, y in FP.FIDUCIALS:
++        s.take(TOP, (x - 1.3, y - 1.3, x + 1.3, y + 1.3), "a fiducial")
++    under_shells(board, P, B, fps, s)
+     _, dots, none = pin_marks.add(board, pcbnew)
+     for ref, x, y, _ in dots:
+         s.take(TOP, (x - 50 - 0.4, y - 30 - 0.4, x - 50 + 0.4, y - 30 + 0.4), ref + " pin 1")
+@@ -214,7 +241,7 @@ def draw(board, P, B, fps, where, date):
+     s.row(["USB %d" % n for n in P4], [at("J1%d00" % n) for n in P4], (-8, -14, 14, 2), 1.5, prefer=(3.5, -4), sizes=(1.3, 1.1, 1.0))
+     s.row(["USB %d" % (n + 4) for n in P4], [at("J1%d00" % (n + 4)) for n in P4], (-8, -16, 8, -4), 1.5, prefer=(0, -6), sizes=(1.3, 1.1, 1.0))
+     s.row(["5V 2A"] * 4, [at("J1%d00" % n) for n in P4], (-8, -14, 14, 2), 1.0, prefer=(3.5, -2.5), sizes=(0.8,))
+-    s.row(["3A or SUP%d" % n for n in P4], [at("J1%d00" % (n + 4)) for n in P4], (-9, -16, 9, -4), 1.0, prefer=(0, -5), sizes=(0.8,))
++    s.row(["5V 3A / SUP%d 20V" % n for n in P4], [at("J1%d00" % (n + 4)) for n in P4], (-9, -16, 9, -4), 1.0, prefer=(0, -5), sizes=(0.8,))
+     s.row(["OUT %d" % n for n in range(1, 9)], [at("J2%d00" % n) for n in range(1, 9)], (-7, 3, 7, 14), 1.5, prefer=(0, 5.5), sizes=(1.3, 1.1, 1.0))
+     s.row(["12V 3A"] * 8, [at("J2%d00" % n) for n in range(1, 9)], (-7, 3, 7, 14), 1.0, prefer=(0, 7.5), sizes=(0.8,))
+     # each supply's name beside its screw terminal, as the commands have it, and a line between one supply and the next
+diff --git a/tools/check_board.py b/tools/check_board.py
+index 326c2d7..f501efa 100644
+--- a/tools/check_board.py
++++ b/tools/check_board.py
+@@ -14,6 +14,7 @@
+     regulators  the switching node of each RP2354A's core regulator one piece of the front's copper from the pin to the coil, with no via in it
+     screws      nothing but ground within 3.5 mm of a mounting hole's middle on the two outsides: a washer is that wide, and solder mask is paint
+     shells      no track or via under a USB-C socket's metal shell on the front but ground and the socket's own nets
++    dots        three fiducials at least, not in one line, 5 mm from the edge, each the only copper in its opening of the mask
+ 
+ --planted runs each check on the board with a fault put in, and fails if it is not found. Runs inside KiCad's Python.
+ """
+@@ -22,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
+ ROOT = os.path.dirname(HERE)
+ sys.path[:0] = [HERE, os.path.join(ROOT, "gen"), os.path.join(ROOT, "gen", "place")]
+ # What one process does, in the order of the report: each loads the board (4 s) and they run side by side, which is three times as fast as one after another.
+-GROUPS = ["barrier", "pairs,bypass", "power", "loops,sense,edge", "regulators,screws,shells,heat,values,nets,necks", "fills"]
++GROUPS = ["barrier", "pairs,bypass", "power", "loops,sense,edge", "regulators,screws,shells,dots,heat,values,nets,necks", "fills"]
+ if "--inside" not in sys.argv:
+     import subprocess, kienv
+     runs = [subprocess.Popen(kienv.python() + [os.path.abspath(__file__), "--inside", g] + sys.argv[1:], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE) for g in GROUPS]
+@@ -450,6 +451,32 @@ def shells(board):
+     return out, "%d USB-C sockets" % n
+ 
+ 
++def dots(board):
++    """The placing machine's marks: a dot of copper without a net in an opening of the mask that bares nothing else."""
++    import floorplan as FP
++    out, at = [], []
++    rounds = [g for g in board.GetDrawings() if g.GetClass() == "PCB_SHAPE" and g.GetShape() == pcbnew.SHAPE_T_CIRCLE and g.IsSolidFill()]
++    for g in rounds:
++        if g.GetLayer() != pcbnew.F_Cu:
++            continue
++        c, r = g.GetCenter(), g.GetRadius()
++        x, y = B(c)
++        holes = [m.GetRadius() for m in rounds if m.GetLayer() == pcbnew.F_Mask and m.GetCenter() == c]
++        if not holes or max(holes) < 1.9 * r:
++            out.append("the dot at (%.1f, %.1f) has no opening twice as wide" % (x, y)); continue
++        if min(x, y, FP.W - x, FP.H - y) < 5:
++            out.append("the dot at (%.1f, %.1f) stands under 5 mm from the edge" % (x, y))
++        ring = pcbnew.SHAPE_POLY_SET(); ring.NewOutline()
++        for k in range(48):
++            ring.Append(int(c.x + max(holes) * math.cos(k * math.pi / 24)), int(c.y + max(holes) * math.sin(k * math.pi / 24)))
++        out += ["%s, in the opening of the dot at (%.1f, %.1f)" % (w, x, y) for w in foreign(board, ring, (pcbnew.F_Cu,), set())]
++        at.append((x, y))
++    wide = max([abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2 for a in at for b in at for c in at], default=0)
++    if wide < 0.25 * FP.W * FP.H:
++        out.append("%d dots, and no three of them span a quarter of the board" % len(at))
++    return out, "%d fiducials" % len(at)
++
++
+ def fills(board):
+     """The pours in the file are what KiCad makes of them under the project's rules: whoever opens the board and fills them changes nothing."""
+     zones = [(z, l) for z in board.Zones() if not z.GetIsRuleArea() for l in z.GetLayerSet().Seq()]
+@@ -539,7 +566,7 @@ def nets(board):
+ 
+ 
+ CHECKS = [("barrier", barrier), ("pairs", pairs), ("bypass", bypass), ("power", power), ("loops", loops), ("sense", sense), ("edge", edge),
+-          ("regulators", regulators), ("screws", screws), ("shells", shells), ("heat", heat), ("values", values), ("nets", nets), ("necks", necks), ("fills", fills)]          # fills alone: it fills the pours anew
++          ("regulators", regulators), ("screws", screws), ("shells", shells), ("dots", dots), ("heat", heat), ("values", values), ("nets", nets), ("necks", necks), ("fills", fills)]          # fills alone: it fills the pours anew
+ assert ",".join(GROUPS).split(",") == [n for n, _ in CHECKS]
+ 
+ 
+@@ -574,6 +601,8 @@ def plant(board):
+     track("3V3", (60, 77.5), (64, 77.5), pcbnew.B_Cu)
+     q = board.FindFootprintByReference("J1500").GetPosition(); x, y = B(q)
+     track("ALLOFF_N", (x - 4, y), (x + 4, y), pcbnew.F_Cu)
++    import floorplan
++    x, y = floorplan.FIDUCIALS[0]; track("GND", (x - 0.9, y - 0.9), (x - 0.9, y + 0.9), pcbnew.F_Cu)      # a ground track inside a fiducial's opening
+ 
+ 
+ def main():
+--- a/tools/plotted.py
++++ b/tools/plotted.py
+@@ -11,6 +11,7 @@
+     holes       from a plated hole's wall to another net's copper 0.20 mm on every layer; from an unplated one's to any copper 0.20 mm
+     rings       copper round every plated hole on both outsides: 0.07 mm at least
+     edge        copper 0.29 mm from the outline
++    shell       under a USB-C socket's steel shell no copper but ground, unless silkscreen ink lies over it
+     mask        every pad is open on its side; 0.10 mm of mask between two nets' openings: of a narrower web JLCPCB makes one opening ("will automatically remove
+                 the solder mask dams", its page on solder mask; the limit is on its capabilities page, both read 2026-12-26); no opening bares two nets; and from
+                 an opening to another net's copper under the mask 0.09 mm (the same capabilities page)
+@@ -178,10 +179,26 @@
+     return out
+ 
+ 
++def inked(things):
++    """The same layer without its clear shapes: each is taken from what was drawn before it."""
++    clear = [(i, t.shape) for i, (dark, t) in enumerate(things) if not dark]
++    if not clear:
++        return things
++    tree, out = STRtree([s for _, s in clear]), []
++    for i, (dark, t) in enumerate(things):
++        if dark:
++            cut = [clear[k][1] for k in tree.query(t.shape, predicate="intersects") if clear[k][0] > i]
++            s = t.shape.difference(shapely.union_all(cut)) if cut else t.shape
++            if not s.is_empty:
++                out.append((True, t._replace(shape=s)))
++    return out
++
++
+ def read(path):
+     z = zipfile.ZipFile(path)
+     t = {n.split("-", 1)[1]: z.read(n).decode() for n in z.namelist() if n.startswith("BenchPower-")}
+-    d = {n: gerber(t[n + ".gbr"]) for n in LAYERS + ["F_Mask", "B_Mask", "F_Paste", "B_Paste", "Edge_Cuts"]}
++    d = {n: gerber(t[n + ".gbr"]) for n in LAYERS + ["F_Mask", "B_Mask", "F_Paste", "B_Paste", "F_Silkscreen", "Edge_Cuts"]}
++    d["F_Silkscreen"] = inked(d["F_Silkscreen"])                             # KiCad takes the mask's openings out of the ink in clear
+     assert all(dark for things in d.values() for dark, _ in things), "something is plotted in clear"
+     d = {n: [s for _, s in v] for n, v in d.items()}
+     d["PTH"], d["NPTH"] = drill(t["PTH.drl"]), drill(t["NPTH.drl"])
+@@ -426,6 +443,32 @@
+     return out, share
+ 
+ 
++def shell(d, j, named):
++    """Under each USB-C socket's steel shell (HRO's drawing: 8.94 mm wide), from its pads' openings to its mouth, no copper but ground unless ink lies over it. BenchRF's question
++    (2026-12-26): check_board.py leaves out the socket's own nets, and those are the ones that run there."""
++    out, total, refs = [], 0, sorted({t.pad[0] for t in d["F_Cu"] if t.pad and t.pad[0] in ("J100", "J1500", "J1600", "J1700", "J1800")})
++    for ref in refs:
++        lands = [t for t in d["F_Cu"] if t.pad and t.pad[0] == ref and t.kind == "flash"]
++        pins = shapely.union_all([t.shape for t in lands if t.pad[1] not in (None, "SH", "")]); legs = shapely.union_all([t.shape for t in lands if t.pad[1] == "SH"])
++        x0, y0, x1, y1 = pins.bounds; mx, my = (x0 + x1) / 2, (y0 + y1) / 2; dx, dy = legs.centroid.x - mx, legs.centroid.y - my      # the mouth is on the legs' side of the pins
++        if abs(dy) > abs(dx):
++            under = box(mx - 4.47, y1 + 0.17, mx + 4.47, y1 + 7) if dy > 0 else box(mx - 4.47, y0 - 7, mx + 4.47, y0 - 0.17)      # ink stays 0.16 mm from a pad
++        else:
++            under = box(x1 + 0.17, my - 4.47, x1 + 7, my + 4.47) if dx > 0 else box(x0 - 7, my - 4.47, x0 - 0.17, my + 4.47)
++        under = under.difference(shapely.union_all([t.shape for t in lands]).buffer(0.17, Q))
++        ink = shapely.union_all([t.shape for t in d["F_Silkscreen"] if t.shape.intersects(under)])
++        for k in j.trees["F_Cu"].query(under, predicate="intersects"):
++            n, g = named.get(j.group("F_Cu", k)), j.tile["F_Cu"][k].intersection(under)
++            if n in ("GND", "PC_GND"):
++                continue
++            total += g.area
++            if g.difference(ink).area > 0.02:
++                out.append("%s runs bare under the shell of %s at %s, %.2f mm2" % (n, ref, where(g.difference(ink)), g.difference(ink).area))
++    if len(refs) != 5:
++        out.append("%d USB-C sockets, not 5" % len(refs))
++    return out, "%d sockets; %.1f mm2 of their own copper under the shells, all under ink" % (len(refs), total)
++
++
+ def classes(names, pats=None):
+     pats = pats if pats is not None else [p["pattern"] for p in json.load(open(os.path.join(ROOT, "hardware", "BenchPower.kicad_pro")))["net_settings"]["netclass_patterns"]]
+     return ["%s binds no net" % p for p in pats if not any(fnmatch.fnmatchcase(n, p) for n in names)], len(pats)
+@@ -469,6 +512,7 @@
+     r["balance"] = bad, "; ".join("%s %.0f %% (%s)" % (l, np.mean(share[l]), " ".join("%.0f" % x for x in share[l])) for l in LAYERS)
+     bad, n = classes(names, pats)
+     r["classes"] = bad, "%d patterns" % n
++    r["shell"] = shell(d, j, named)
+     return r, returns(d, j, named)
+ 
+ 
+@@ -509,6 +553,8 @@
+     d["F_Mask"].append(Thing(m.union(pad("R1507", "2").shape).convex_hull, "", ("R1507", None), "flash")); out.append(("mask", "one opening bares 2 nets"))
+     k = next(i for i, t in enumerate(d["F_Paste"]) if t.pad and t.pad[0] == "R1607")
+     d["F_Paste"][k] = d["F_Paste"][k]._replace(shape=translate(d["F_Paste"][k].shape, 0.3, 0.3)); out += [("paste", "F_Paste: paste of R1607"), ("paste", "R1607.")]
++    under = Point(97.25, 6.0)                                                                         # the plotted y goes up
++    d["F_Silkscreen"] = [t for t in d["F_Silkscreen"] if not (t.kind == "region" and t.shape.contains(under))]; out.append(("shell", "VBUS5 runs bare under the shell of J1500"))      # one socket's ink forgotten
+     out.append(("parts", "%s has pads and is not placed" % cpl[7]["Designator"]))
+     d["In4_Cu"] = [t for t in d["In4_Cu"] if t.kind != "region"]; out.append(("balance", "In1_Cu has"))
+     return d, cpl[:7] + cpl[8:], ["*_DP", "NOBODY_*"], out + [("classes", "NOBODY_*")]

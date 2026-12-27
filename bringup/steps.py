@@ -217,7 +217,8 @@ def usb_c(b, bench, r):
 
 
 @step("A supply on a USB-C port, and its lock", "Nothing on USB5 to USB8, or on the supplies' jacks.",
-      "Above 5.25 V the port refuses; unlocked it follows its supply; and off, it is locked again.", stop=True)
+      "Above 5.25 V the port refuses; unlocked it follows its supply; and off, it is locked again. Then what the fuse's sheet does not say: its lock closes again only under 5.0 to "
+      "5.4 V. If it remembers the 9 V while the port is off, the port trips on 5.2 V (`FUSE`). Either is good; write down which. Under 5.0 V it must come back.", stop=True)
 def supply_to_port(b, bench, r):
     for n in range(5, 9):
         fresh(b)
@@ -230,6 +231,17 @@ def supply_to_port(b, bench, r):
         r.near("V at USB%d, unlocked" % n, measure(b, "USB%d" % n)[0], 9.0, 0.25)
         b.do(":PORT %d OFF" % n)
         r.near("USB%d is locked again: error" % n, b.fails(":PORT %d ON" % n), 104, 0)
+        b.do(":SUPPly:VOLTage %d,5.2" % s); bench.wait(5)                  # with nothing but its resistor to empty it
+        b.do(":PORT %d ON" % n); bench.wait(0.3)
+        v = measure(b, "USB%d" % n)[0]
+        r.true("V at USB%d, locked, from 5.2 V that stood at 9 V before: %.3g, so its lock %s" % (n, v, "forgets while the port is off" if v > 2.5 else "remembers, as the manual says it may"),
+               abs(v - 5.2) <= 0.15 or abs(v) <= 0.3)
+        b.errors()                                                         # a lock that remembers has tripped the port: FUSE
+        b.do(":SUPPly:VOLTage %d,4.9" % s); bench.wait(5)
+        b.do(":PORT %d ON" % n); bench.wait(0.3)
+        r.near("V at USB%d, the supply under 5.0 V" % n, measure(b, "USB%d" % n)[0], 4.9, 0.15)
+        b.do(":SUPPly:VOLTage %d,5.2" % s); bench.wait(1)
+        r.near("V at USB%d, and at 5.2 V again" % n, measure(b, "USB%d" % n)[0], 5.2, 0.15)
         b.do("*RST")
 
 

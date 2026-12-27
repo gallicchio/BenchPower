@@ -26,6 +26,7 @@ FAULTS = [
     ("something leaks into OUT6", ["back OUT6 1.5"], "all_off"),
     ("a bridge from OUT3 to ground, 40 ohm", ["load OUT3 40"], "each_alone"),
     ("USB6's lock does not open", ["nolock 6"], "lock"),
+    ("USB7's lock never closes again after a high supply", ["stucklock 7"], "supply_to_port"),
     ("inputs 5 and 6 are joined by solder", ["bridge 5 6"], "inputs"),
     *[("the red button's wire does not reach X%d" % n, ["noreset %d" % n], "button") for n in range(1, 6)],
 ]
@@ -42,6 +43,13 @@ def test_a_good_board_passes(name):
     with Board() as b:
         assert failed(b, [name]) == set()
         assert not b.breaches()
+
+
+def test_a_lock_that_remembers_is_good_too():
+    """What the fuse's data sheet leaves open: the emulated board's comparators remember a high supply while the port is off, the simulated board's only when told."""
+    with Board() as b:
+        b.side("keeplock 7")
+        assert failed(b, ["supply_to_port"]) == set()
 
 
 @pytest.mark.parametrize("what, side, who", FAULTS, ids=[f[0].replace(" ", "_") for f in FAULTS])
