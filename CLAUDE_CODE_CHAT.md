@@ -1042,3 +1042,19 @@ On the next page, upload:
 2. **CPL:** `BenchPower_revA_cpl_jlcpcb_upload.csv`
 
 It should find 110 lines, all confirmed and in stock. If any line shows a shortage or no match, send me a screenshot before you pick a replacement.
+
+## Prompt 44 (2026-12-28, 00:28)
+
+> For some reason, D300 and its identical parts came up as initially unselected. Why? Should I select them for assembly?
+
+(With a screenshot of the page Bill of Materials.)
+
+## Response 44 2026-12-28 00:28 - 00:30 Claude Opus 5.6
+
+**Yes, tick that box.** D300 and its 20 twins are the status lights, and the matched part is the right one: C52917434, WS2812B-2020-V6, is the part this board was designed with. JLCPCB has about 900,000 free. After you tick it, the row should show a quantity of 44 and about $4.02.
+
+**Why it was empty:** JLCPCB unticks a part and shows the yellow mark when its name or package doesn't match the parts list closely enough ([their help page](https://jlcpcb.com/help/article/common-bom-and-cpl-matching-issues-and-explanations)). Our list says "WS2812B-2020", and theirs says "WS2812B-2020-V6" in package "SMD2020-4P". I think that's the cause, but I can't see it from the screenshot. Hover over the yellow mark to read the exact reason. If it says anything other than a name or package mismatch, send it to me before going on.
+
+**The other 18 rows I can read in full are right:** part numbers match, and every quantity covers two boards.
+
+**Before you press NEXT, look at the box beside "Select" at the top of the column.** It shows a dash now, because at least one row is unticked. Once the lights are ticked it should turn into a check mark. If it still shows a dash, another row is unticked further up or down; all 110 should be ticked.
