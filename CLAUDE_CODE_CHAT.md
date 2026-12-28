@@ -976,3 +976,30 @@ The board files and the ten existing release files are unchanged. Tell me once y
 **Correction, 2026-12-28 00:04:** the crystal may run up to about 60 millionths fast, not 10 to 24: BenchRF's session computed that for the same circuit on its own board. USB allows 2500, so the advice stays the same.
 
 **Added, 2026-12-28 00:05:** my answer left out the crystal's drive level. Its sheet says 100 uW typical and gives no maximum; our circuit may drive it at up to about 200 uW in the worst case, about 100 for an ordinary piece (computed by the EGGdyCurrents and BenchRF sessions). They and I expect faster ageing, not failure. Nobody has measured it. The advice stays the same.
+
+## Prompt 41 (2026-12-28, 00:19)
+
+> Check these options.
+
+(With three screenshots of JLCPCB's order form, filled in.)
+
+## Response 41 2026-12-28 00:19 - 00:20 Claude Opus 5.6
+
+**Everything I can see matches the order notes. I'd change one setting before you press NEXT: set Impedance Control to "No requirement".**
+
+It adds $33.08, about $45 with duty, and my notes said to drop it above $20. The USB lines are already drawn for 90 ohms on the stackup you chose, and USB allows 15 % either way. Keeping it does no harm, it only costs more. The Gerber zip still holds an impedance table, so if JLCPCB asks about it, answer "no control needed, build as drawn".
+
+**Three things I can't see in the screenshots:**
+- **Bake Components:** the text is cut off. It should include "a day at 70 C", because the lights' maker asks for that temperature.
+- **Assembly remark:** also cut off. It should end with "no rail or tab there."
+- **Advanced Options in the PCB section:** it's closed, and my notes have nothing for it. Leave it as it is.
+
+**These look odd but are fine:**
+- **200 x 160 mm:** JLCPCB adds two 5 mm rails for assembly, and you've chosen to have them removed.
+- **FR4 TG155 and the 4-Wire Kelvin Test:** the form adds both because of our 0.2 mm holes.
+
+**Price:** the bare boards come to $184.48, or $151.40 without impedance control. My estimate was $138, because I had left out the charges for the small holes. Expect about $1,246 delivered in all, or $1,290 if you keep impedance control.
+
+**Next page:** upload `BenchPower_revA_bom_IN_STOCK_2026-12-28.csv` and `BenchPower_revA_cpl_jlcpcb_upload.csv`. Once you're past this page, don't go back to the PCB tab: on an earlier order that cleared the whole form.
+
+Send me the parts page and the placement preview before you pay. When the production file comes, send me that too before you confirm it: the rails run along the two long edges, and the power plug sticks out 7.8 mm over one of them.
