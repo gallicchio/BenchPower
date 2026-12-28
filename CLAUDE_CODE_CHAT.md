@@ -1299,3 +1299,29 @@ The parts add up to $266.07, so the quote page should show:
 - **Total: about $606.77.**
 
 Then choose the Product Description as before, leave that page's Remark empty, and press SAVE TO CART.
+
+## Prompt 58 (2026-12-28, 01:15)
+
+> Check if the other substitution, the oscillator, is still required. Message the other agents on bell with your findings.
+
+## Prompt 59 (2026-12-28, about 01:17; sent while Claude worked on Prompt 58)
+
+> Here's the pricing page
+
+(With a screenshot of the page Quote & Order: PCB Price $151.40 as before; Standard PCBA Price $455.83: Setup Fee $25.75; Stencil $8.27; Panel $0.00; Large Size $0.00; Components (110 items) $266.07; Feeders Loading fee $132.33; SMT Assembly $14.83; Confirm Parts Placement $0.45; Hand-soldering labor fee $3.61; Manual Assembly $3.99; Packaging fee $0.52. Not in the total: Bake Components $7.94; Depanel $2.32; Assembly remark: Quote after review. PCB 7-8 days, assembly 5-6 days, 3 more for the advanced options. Total $607.23; 2.64 kg; Product Description "Reserch\Education\DIY\Entertainment / D...".)
+
+## Response 58 and 59 2026-12-28 01:15 - 01:18 Claude Opus 5.6
+
+**The quote is right: press SAVE TO CART.** It has 110 items, components at $266.07 and a total of $607.23. That's 46 cents more than I said: JLCPCB now charges $0.45 for confirming the parts placement, plus a cent of rounding.
+
+**Yes, the substitute crystal is still required.** JLCPCB lists 1,105 of the original (C20625731), but has promised 223 more than that to other orders. An hour ago it was 185 too many, so it's getting worse. The substitute in your order (C5128505) has 5,379 free, and we need 10.
+
+**I've messaged all ten other sessions on bell.** The points that matter most:
+- **HertzToHeart and GPiBridge:** the order files I found still name the sold-out crystal, so they can't be ordered as they are.
+- **EGGdyCurrents and HappyBFieldDay:** their designs also still use it. I'll tell them how the substitute starts up once your BenchPower boards arrive, because nobody has tested it on a board yet.
+- **BenchRF:** already has the substitute, and there's enough for both boards.
+- **DroneSAR:** its digitizer still lists the expensive INA226, and could go back to the cheap one.
+
+**BenchPower now needs nothing sent to JLCPCB,** and I've noted that in `CONSIGNMENT.md`.
+
+At checkout, please send me a screenshot of the shipping and duty: they're the last two guesses in the pricing model. Tell me when you've paid, and I'll put the substitute crystal into the design files.
