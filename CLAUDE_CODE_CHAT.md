@@ -972,3 +972,5 @@ Then follow `FABRICATION_NOTES.txt`, with two changes: skip the paragraph on the
 **If you'd rather save the $235,** Global Sourcing is the way to get the regular INA226. JLCPCB says 1 to 3 business days for a quote, then 9 to 20 for the parts. That could run past mid-January, which is about the latest to order before the Spring Festival. The price shows only in your account.
 
 The board files and the ten existing release files are unchanged. Tell me once you've ordered, and I'll put the two new part numbers into the design so that it matches the boards.
+
+**Correction, 2026-12-28 00:04:** the crystal may run up to about 60 millionths fast, not 10 to 24: BenchRF's session computed that for the same circuit on its own board. USB allows 2500, so the advice stays the same.
