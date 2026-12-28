@@ -101,12 +101,14 @@ print('JSON' + json.dumps(out))""", BI.PCB], capture_output=True, text=True)
     return json.loads(next(x for x in r.stdout.splitlines() if x.startswith("JSON"))[4:])
 
 
-# JLCPCB's fees as read off the ECP5-2ADC-2DAC board's cart (2026-10-09: 5 boards of 158 x 119 mm, six layers, JLC06161H-7628, ENIG, 2 assembled, the
-# same service as here); setup and stencil are half of its two sides'; a line that grows with the board is scaled by area. The guide (ai-pcb-design, manufacturing) has the cart itemised.
-AREA = 15.8 * 11.9
-FEES = dict(engineering=33.00, confirm=1.05, setup=25.75, stencil=8.27, labour=3.61, fixture=16.54, packaging=0.63, depanel=2.32, bake=8.00)
-BY_AREA = dict(board=13.20, ENIG=19.00, stackup=33.08)
-MARKUP, FEEDER, PAD, SMT_BOARD, JOINT, XRAY, DUTY, SHIP = 1.0066, 2.70, 0.0017, 1.49, 0.0157, 1.65, 0.35, (45, 70)
+# JLCPCB's fees as read off this board's own cart (2026-12-28: 5 boards of 200 x 150 mm, six layers, JLC06161H-7628, ENIG, 2 assembled on one side): $790.67 of goods, and
+# cost() gives that. Compared with the ECP5-2ADC-2DAC's cart (2026-10-09, 158 x 119 mm, both sides): the stack-up fee is the same, so it does not grow with the board; the feeders
+# are $132.33 on both, for 49 Extended codes there and 75 here, so that is a ceiling, reached at 49 or before; no fixture here, and no X-ray line (the assembly remark, which asks
+# for one, is "Quote after review"). The components are the parts API's prices to the cent (jlc_api.order_qty), without a markup.
+AREA = 20.0 * 15.0
+FEES = dict(engineering=33.00, stackup=33.08, material=4.10, kelvin=18.66, hole=20.51, confirm=1.05, setup=25.75, stencil=8.27, labour=3.61, packaging=0.52, depanel=2.32, bake=7.94)
+BY_AREA = dict(board=20.70, ENIG=20.30)
+FEEDER, FEEDERS_MOST, PAD, SMT_BOARD, JOINT, DUTY, SHIP = 2.7006, 132.33, 0.001618, 1.62, 0.01425, 0.35, (60, 100)
 
 
 def cost(rows, P, boards, assembled, refresh, joints):
@@ -127,19 +129,20 @@ def cost(rows, P, boards, assembled, refresh, joints):
     k = FP.W * FP.H / 100 / AREA * boards / 5
     smd, tht = joints
     L = [("PCB: engineering, six layers", FEES["engineering"])] + [("PCB: %s, %.0f x %.0f mm, %d boards" % (n, FP.W, FP.H, boards), v * k) for n, v in BY_AREA.items()] + [
+        ("PCB: stack-up, TG155, 0.2 mm holes and the 4-wire test they bring", FEES["stackup"] + FEES["material"] + FEES["hole"] + FEES["kelvin"]),
         ("PCB: confirm production file", FEES["confirm"]),
         ("PCBA: setup and stencil, Standard, one side", FEES["setup"] + FEES["stencil"]),
-        ("PCBA: components, %d codes for %d boards with JLCPCB's minimum quantities" % (len(rows), assembled), comp * MARKUP),
-        ("PCBA: feeders, %d Extended codes" % ext, ext * FEEDER),
+        ("PCBA: components, %d codes for %d boards with JLCPCB's minimum quantities" % (len(rows), assembled), comp),
+        ("PCBA: feeders, %d Extended codes" % ext, min(ext * FEEDER, FEEDERS_MOST)),
         ("PCBA: %d SMD pads a board" % smd, (smd * PAD + SMT_BOARD) * assembled),
-        ("PCBA: %d through-hole joints a board, labour, fixture" % tht, tht * JOINT * assembled + FEES["labour"] + FEES["fixture"]),
-        ("PCBA: X-ray, packaging, depanel, baking", XRAY * assembled + FEES["packaging"] + FEES["depanel"] + FEES["bake"])]
+        ("PCBA: %d through-hole joints a board, labour" % tht, tht * JOINT * assembled + FEES["labour"]),
+        ("PCBA: packaging, depanel, baking (what the assembly remark costs, JLCPCB says after its review)", FEES["packaging"] + FEES["depanel"] + FEES["bake"])]
     goods = sum(v for _, v in L)
-    L += [("US duty, 35 % (collected by JLCPCB)", goods * DUTY), ("shipping, $%d to $%d for about 1 kg (estimate)" % SHIP, sum(SHIP) / 2)]
+    L += [("US duty, 35 % (collected by JLCPCB)", goods * DUTY), ("shipping, $%d to $%d for 2.6 kg, the weight in the cart (estimate)" % SHIP, sum(SHIP) / 2)]
     total = sum(v for _, v in L)
     asked = sorted(d[9] for d in detail if d[9])
     ASKED[:] = [asked[0][:16].replace("T", " ")]
-    M = ["# What an order costs", "", "%d boards, %d assembled. An estimate: the fees are another board's cart (`mfg/make_release.py` says which), the components are" % (boards, assembled),
+    M = ["# What an order costs", "", "%d boards, %d assembled. The fees are read off this board's cart of 2026-12-28 (`mfg/make_release.py`), the components are" % (boards, assembled),
          "JLCPCB's prices asked %s to %s." % (asked[0][:16], asked[-1][:16]), "", "| | USD |", "|---|---:|"] + ["| %s | %.2f |" % x for x in L] + ["| **delivered** | **%.0f** |" % total, "",
          "Goods $%.0f before duty and shipping; $%.0f for each assembled board, the bare ones included." % (goods, total / assembled), "",
          "| costliest codes | part | value | per board | bought | unit | line | library | stock |", "|---|---|---|---:|---:|---:|---:|---|---:|"]

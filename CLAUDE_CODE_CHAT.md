@@ -1172,3 +1172,36 @@ Next, send me the Quote & Order page before you pay.
 **Nothing is missing: all 1,080 parts are on the board in JLCPCB's preview.** I checked the spot where each part belongs, and every one has a part drawn on it. The connectors on all four edges face outwards.
 
 Press **NEXT**, then send me the Quote & Order page before you pay.
+
+## Prompt 51 (2026-12-28, 00:50)
+
+> For the pricing model.
+
+(With a screenshot of JLCPCB's page Quote & Order. PCB Price $151.40: Engineering fee $33.00; Via Covering $0.00; Stackup fee $33.08; Surface Finish $20.30; Board $20.70; Material Type $4.10; 4-Wire Kelvin Test $18.66; Min via hole size/diameter $20.51; Confirm Production file $1.05. Standard PCBA Price $629.01: Setup Fee $25.75; Stencil $8.27; Panel $0.00; Large Size $0.00; Components (110 items) $439.71; Feeders Loading fee $132.33; SMT Assembly $14.83; Confirm Parts Placement $0.00; Hand-soldering labor fee $3.61; Manual Assembly $3.99; Packaging fee $0.52. Advanced Options, not in the total: Bake Components $7.94; Depanel boards & edge rail before delivery $2.32; Assembly remark: Quote after review. Build Time: PCB 7-8 days; Assembly 5-6 days; "Add 3 more days (extended by advanced options)". Total $780.41; weight 2.61 kg; Product Description to be selected.)
+
+## Response 51 2026-12-28 00:50 - 00:55 Claude Opus 5.6
+
+**The quote is right, and you can press SAVE TO CART.** It has all 110 parts for 2 boards, and both sections add up to their totals.
+
+For **Product Description**, I'd open "Reserch\Education\DIY\Entertainment" and take **Development Board**, as you did for RabbitEars. If the menu has an entry for a power supply or a test instrument, that describes this board better.
+
+Leave this page's **Remark** empty. Both of our remarks are already on the form.
+
+## Prompt 52 (2026-12-28, about 00:55; sent while Claude worked on Prompt 51)
+
+> BenchPower is in the cart. I'll put BenchRF in the cart next.
+
+## Response 52 2026-12-28 00:55 - 00:56 Claude Opus 5.6
+
+**Don't pay for BenchPower yet: the cheaper INA226 is back in stock.** JLCPCB now has 4,409 of C49851 free, and we need 44. They cost $20.78, where the substitute in your cart costs $194.42. That saves about $174, plus about $60 of duty. It's the part the board was designed with, so nothing else changes.
+
+**To swap it:**
+1. Open BenchPower from the cart for editing and go to **Bill of Materials**, not PCB. I don't know how JLCPCB's cart handles editing, so if it won't let you, upload the parts list I just sent you, `BenchPower_revA_bom_INA226_BACK_2026-12-28.csv`.
+2. In the INA226 row (U201, U230, U1101 and 19 more), click the magnifying glass, search for **C49851** and select it.
+3. Check that the row shows 44 and about $20.78, and that the status lights (D300) are still ticked.
+
+The total should drop from $780.41 to about **$607**. Keep the substitute crystal, because the original is still sold out.
+
+**BenchRF:** JLCPCB has enough of every part for both boards together. Its status lights will probably come up unticked as well, so tick them. I've told BenchRF's session what we learned tonight.
+
+**The pricing model now matches your cart to the cent:** $790.67, which is the $780.41 plus baking and removing the rails. I had guessed $880, mostly because I charged a feeder fee for all 75 special parts. That fee seems to stop at $132.33: another board paid the same for 49. JLCPCB will price our assembly remark after its review, and shipping and duty come on top.

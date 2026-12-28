@@ -102,17 +102,17 @@ Everything at once would ask 406 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](
 <!-- parts -->
 | Block | Parts | USD a board | The dearest in it |
 |---|---:|---:|---|
-| Four programmable supplies | 180 | 18.60 | 4 TPS55288 $8.58, 44 22u $2.75, 4 INA226 $2.60, 4 4u7 $1.11 |
-| Eight 12 V outputs | 136 | 17.63 | 8 TPS259474L $8.39, 8 INA226 $5.20, 8 5.5x2.1 $1.81, 8 WS2812B-2020 $0.73 |
-| Eight USB ports | 340 | 28.13 | 12 TPS259474L $12.58, 8 TS5USBC402 $5.25, 8 INA226 $5.20, 4 USB-A $0.83 |
-| Input, 5 V and 3.3 V | 66 | 10.27 | 1 LM74800 $2.56, 1 TPS56A37 $2.18, 2 INA226 $1.30, 16 22u $1.00 |
-| PC's side, isolator and hubs | 92 | 25.23 | 1 ADuM3165 $16.77, 4 USB2514B $7.19, 5 24MHz $0.48, 36 100n $0.31 |
-| Controller and two debug probes | 126 | 8.63 | 3 RP2354A $3.73, 3 12MHz $1.18, 6 SH 1x3 $1.12, 3 3u3 $1.05 |
-| Voltage inputs, contacts, sensors, lights, expanders | 140 | 20.87 | 2 ADS131M08 $8.70, 8 GAQY212GS $4.13, 4 TCA6416A $3.35, 1 TCA9539 $1.28 |
-| **All** | **1080** | **129.36** | |
+| Four programmable supplies | 180 | 17.95 | 4 TPS55288 $8.62, 44 22u $2.76, 4 INA226 $1.89, 4 4u7 $1.11 |
+| Eight 12 V outputs | 136 | 16.70 | 8 TPS259474L $8.86, 8 INA226 $3.78, 8 5.5x2.1 $1.81, 8 WS2812B-2020 $0.73 |
+| Eight USB ports | 340 | 27.48 | 12 TPS259474L $13.30, 8 TS5USBC402 $5.27, 8 INA226 $3.78, 4 USB-A $0.83 |
+| Input, 5 V and 3.3 V | 66 | 9.93 | 1 LM74800 $2.57, 1 TPS56A37 $2.19, 16 22u $1.00, 2 INA226 $0.94 |
+| PC's side, isolator and hubs | 92 | 25.35 | 1 ADuM3165 $16.83, 4 USB2514B $7.22, 5 24MHz $0.48, 36 100n $0.31 |
+| Controller and two debug probes | 126 | 8.44 | 3 RP2354A $3.74, 6 SH 1x3 $1.12, 3 3u3 $1.07, 3 12MHz $0.95 |
+| Voltage inputs, contacts, sensors, lights, expanders | 140 | 21.01 | 2 ADS131M08 $8.73, 8 GAQY212GS $4.14, 4 TCA6416A $3.37, 1 TCA9539 $1.31 |
+| **All** | **1080** | **126.86** | |
 <!-- /parts -->
 
-JLCPCB's prices on the day of the release, for two boards' worth. The rest of an order (boards, stencil, feeders for 75 codes that are not Basic, minimum quantities, duty, shipping) is in `mfg/release/COST.md`: about $693 of goods and $993 delivered for 5 boards with 2 assembled (2026-12-26); $372 of the goods (boards, stencil, feeders) is the same however many are assembled.
+JLCPCB's prices of 2026-12-28, for two boards' worth. The rest of an order (boards, stencil, feeders for 75 codes that are not Basic, minimum quantities, duty, shipping) is in JLCPCB's cart of 2026-12-28: $790.67 of goods for 5 boards with 2 assembled, before what the assembly remark may add, duty and shipping (about $1,150 delivered, an estimate). That cart has the INA226's dearer grade, C2653835; with C49851, back in stock that night, it is $174 less. $318 of the goods (boards, setup, stencil, feeders) is the same however many are assembled. `mfg/release/COST.md`, made two days earlier, says $693: it had the cheaper INA226, and an older reading of the fees.
 
 ## 7. Order of work, and where it stands
 

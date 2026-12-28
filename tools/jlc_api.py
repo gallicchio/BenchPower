@@ -253,14 +253,15 @@ def unit_price(part, qty):
 def order_qty(part, need):
     """How many JLCPCB will actually charge for.
 
-    They add `lossNumber` attrition pieces per distinct part and enforce a
-    minimum purchase, so the invoice quantity is not simply the placement
-    count.  Getting this right is the difference between an estimate and a
-    number you can check against the quote.
+    They add `lossNumber` attrition pieces per distinct part, and buy at
+    least `leastPatchNumber`, the feeder's minimum (null for some chips), and
+    `minPurchaseNum`.  With all three, BenchPower's cart of 2026-12-28 comes
+    out to the cent: 110 codes, $439.71.
     """
     loss = int(part.get("lossNumber") or 0)
+    least = int(part.get("leastPatchNumber") or 0)
     minp = int(part.get("minPurchaseNum") or 1)
-    return max(need + loss, minp, 1)
+    return max(need + loss, least, minp, 1)
 
 
 if __name__ == "__main__":
