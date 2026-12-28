@@ -1121,3 +1121,24 @@ After that, the box beside "Select" at the top should show a check mark instead 
 **After you order,** the page says the final placement appears under "DFM Analysis" in Order History, 4 to 6 hours later. The USB switches may take a day longer. Send me that view before you approve it: it's the only chance to check how those eight chips are turned.
 
 And no harm done about the warning: it was only the USB switch message.
+
+## Prompt 48 (2026-12-28, 00:47)
+
+> More
+
+(With 16 more screenshots of JLCPCB's placement preview.)
+
+## Response 48 2026-12-28 00:48 - 00:48 Claude Opus 5.6
+
+**These are all correct too, so you can press NEXT.**
+
+- **XT60 power input (J200):** it points off the top edge, with + on the right over our 12 V pad and - on the left over ground.
+- **Left edge:** the six debug sockets face outwards and sit on their pads. The PC's USB-C socket (J100) is only partly in view, but its row of pins lines up with our pads.
+- **Pin 1:** the 56 pin-1 dots I could measure this time are all on our pin 1.
+- **Polarity:** every diode, large capacitor, fuse and status light I looked at is the right way round.
+
+**The one area you haven't shown me is OUT 1 to OUT 5, and you don't need to.** In the placement file, those five blocks are exact copies of OUT 8: same parts, same rotations, only shifted sideways. OUT 8 is right.
+
+**On the Quote & Order page,** I expect about $880 for the goods and about $1,246 delivered. Those are my estimates, so a small difference is fine. Send me a screenshot of that page before you pay, especially if the total is far off.
+
+**Don't click back to the PCB tab.** On an earlier order, that cleared the whole form.
