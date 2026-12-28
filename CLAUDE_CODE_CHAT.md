@@ -1024,3 +1024,21 @@ Send me the parts page and the placement preview before you pay. When the produc
 - **Price:** they say $693 for the goods and $993 delivered. Expect about $880 and $1,246.
 
 Shall I correct those two in FABRICATION_NOTES.txt as well?
+
+## Prompt 43 (2026-12-28, 00:25)
+
+> Now it's
+
+(With a screenshot of the form's upper half: impedance control gone, $151.40.)
+
+## Response 43 2026-12-28 00:25 - 00:25 Claude Opus 5.6
+
+**$151.40 is what I expected without impedance control, and everything visible in this screenshot matches the notes. Press NEXT.**
+
+Your message stops after "Now it's", so if you meant to ask something else, send it again.
+
+On the next page, upload:
+1. **BOM:** `BenchPower_revA_bom_IN_STOCK_2026-12-28.csv`
+2. **CPL:** `BenchPower_revA_cpl_jlcpcb_upload.csv`
+
+It should find 110 lines, all confirmed and in stock. If any line shows a shortage or no match, send me a screenshot before you pick a replacement.
