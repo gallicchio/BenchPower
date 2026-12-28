@@ -107,8 +107,11 @@ print('JSON' + json.dumps(out))""", BI.PCB], capture_output=True, text=True)
 # for one, is "Quote after review"). The second cart that night, with the cheaper INA226, had $0.45 for Confirm Parts Placement, where the first had $0.00. The components are the parts API's prices to the cent (jlc_api.order_qty), without a markup.
 AREA = 20.0 * 15.0
 FEES = dict(engineering=33.00, stackup=33.08, material=4.10, kelvin=18.66, hole=20.51, confirm=1.05, setup=25.75, stencil=8.27, labour=3.61, packaging=0.52, placement=0.45, depanel=2.32, bake=7.94)
+# Duty, fee and tax: JLCPCB's page of the order submitted on 2026-12-28, eight boards of four projects in one batch: goods $3526.74, shipping $128.24, duty $1231.25, duty
+# disbursement fee $30.78, sales tax $360.56. The fee is 2.5 % of the duty. Duty is 35 % and tax 10.25 % of one and the same $3518, which is $9 less than the goods; why is not
+# known, and the 10.25 % is worked out from that, not read. Shipping for this board alone was never quoted: SHIP is an estimate, and has to be less than the $128 of all eight.
 BY_AREA = dict(board=20.70, ENIG=20.30)
-FEEDER, FEEDERS_MOST, PAD, SMT_BOARD, JOINT, DUTY, SHIP = 2.7006, 132.33, 0.001618, 1.62, 0.01425, 0.35, (60, 100)
+FEEDER, FEEDERS_MOST, PAD, SMT_BOARD, JOINT, DUTY, DUTY_FEE, TAX, SHIP = 2.7006, 132.33, 0.001618, 1.62, 0.01425, 0.35, 0.025, 0.1025, (60, 100)
 
 
 def cost(rows, P, boards, assembled, refresh, joints):
@@ -138,7 +141,7 @@ def cost(rows, P, boards, assembled, refresh, joints):
         ("PCBA: %d through-hole joints a board, labour" % tht, tht * JOINT * assembled + FEES["labour"]),
         ("PCBA: packaging, confirming the placement, depanel, baking (what the assembly remark costs, JLCPCB says after its review)", FEES["packaging"] + FEES["placement"] + FEES["depanel"] + FEES["bake"])]
     goods = sum(v for _, v in L)
-    L += [("US duty, 35 % (collected by JLCPCB)", goods * DUTY), ("shipping, $%d to $%d for 2.6 kg, the weight in the cart (estimate)" % SHIP, sum(SHIP) / 2)]
+    L += [("US duty, 35 % (collected by JLCPCB)", goods * DUTY), ("the fee for paying the duty, 2.5 % of it", goods * DUTY * DUTY_FEE), ("sales tax, 10.25 %", goods * TAX), ("shipping, $%d to $%d for 2.6 kg, the weight in the cart (estimate)" % SHIP, sum(SHIP) / 2)]
     total = sum(v for _, v in L)
     asked = sorted(d[9] for d in detail if d[9])
     ASKED[:] = [asked[0][:16].replace("T", " ")]

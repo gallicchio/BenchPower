@@ -6,7 +6,7 @@ and measures all of it.
 
 ![BenchPower seen from its USB side: eight USB ports in front, four supplies on the right, eight 12 V jacks and the yellow 12 V input behind, debug sockets on the left](docs/images/render_hero.webp)
 
-> **Rev A is designed, simulated and ready to order (2026-12-24). No board exists yet, and nothing here has been measured.** The pictures are renders of
+> **Rev A is designed, simulated and submitted to JLCPCB (2026-12-28), but not paid for: it waits for a financial approval. No board exists yet, and nothing here has been measured.** The pictures are renders of
 > the real design files.
 
 ## Why
@@ -78,7 +78,7 @@ All commands are in [`docs/COMMANDS.md`](docs/COMMANDS.md).
 | **Isolation** | a 5 mm gap; **60 V is all we claim until it is tested** | | |
 | **Input** | 12 V, 20 A, XT60 | plugged in live, 35.6 V at the worst across a switch that bears 40 ([`sim/spice/input.py`](sim/spice/input.py)) | |
 | **Board** | 200 × 150 mm, six layers, 1080 parts, all on top; five M3 holes, no enclosure yet | | |
-| **Cost** | about $990 delivered for 5 boards, 2 of them assembled by JLCPCB (estimate, 2026-12-26) | | |
+| **Cost** | about $980 delivered for 5 boards, 2 of them assembled by JLCPCB ($607 on its quote of 2026-12-28; duty and tax as charged, shipping estimated) | | |
 
 Where each value on the board comes from: [`docs/DESIGN_NUMBERS.md`](docs/DESIGN_NUMBERS.md).
 

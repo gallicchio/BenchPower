@@ -1325,3 +1325,21 @@ Then choose the Product Description as before, leave that page's Remark empty, a
 **BenchPower now needs nothing sent to JLCPCB,** and I've noted that in `CONSIGNMENT.md`.
 
 At checkout, please send me a screenshot of the shipping and duty: they're the last two guesses in the pricing model. Tell me when you've paid, and I'll put the substitute crystal into the design files.
+
+## Prompt 60 (2026-12-28, about 03:32, relayed by bell-panthalassa)
+
+> Mark all of these orders as being in some sort of horrible financial approval limbo.
+
+(With that session's facts from Jason's PDF of JLCPCB's order page: submitted at 03:09 as part of one order of eight boards, "Awaiting Payment"; BenchPower $151.40 and $455.82; the whole batch $5,277.57, of which goods $3,526.74, shipping $128.24, duty $1,231.25, fee for paying the duty $30.78, sales tax $360.56. And its request: leave the uploaded release files as they are until it is paid, because Jason wants this very order to go through.)
+
+## Response 60 2026-12-28 03:32 - 03:36 Claude Opus 5.6
+
+**BenchPower is now marked "submitted, not paid", waiting for financial approval.** That's in the README, the plan, the hand-off, and BenchPower's sections of `CONSIGNMENT.md` and `BUY_FOR_LAB.md`.
+
+**The order can still go through as it is.** At 03:33 JLCPCB had enough of every part in it, including 5,379 of the substitute crystal. Nothing is known to be reserved until you pay, so ask me to check the stock again just before you do.
+
+- **Uploaded files:** they're unchanged, and I made a read-only copy in `build/submitted_2026-12-28/`. The hand-off now warns other sessions not to run a full build, because that would overwrite the originals.
+- **Substitute crystal:** I'll put it into the design files once you've paid, not before.
+- **Price model:** it now uses the duty and tax from your order page. BenchPower on its own would come to about $980 delivered, with shipping still an estimate.
+
+The commit is local; nothing is pushed.
