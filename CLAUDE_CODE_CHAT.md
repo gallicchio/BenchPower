@@ -1003,3 +1003,24 @@ It adds $33.08, about $45 with duty, and my notes said to drop it above $20. The
 **Next page:** upload `BenchPower_revA_bom_IN_STOCK_2026-12-28.csv` and `BenchPower_revA_cpl_jlcpcb_upload.csv`. Once you're past this page, don't go back to the PCB tab: on an earlier order that cleared the whole form.
 
 Send me the parts page and the placement preview before you pay. When the production file comes, send me that too before you confirm it: the rails run along the two long edges, and the power plug sticks out 7.8 mm over one of them.
+
+## Prompt 42 (2026-12-28, 00:24)
+
+> I changed Impedance Control to “No requirement”. Update that in FABRICATION_NOTES.txt. The Bake Components note is yours: "21 WS2812B-2020, the status lights are moisture level 5a. Their maker asks for a day at 70 C first"
+> as is the assembly remark:
+> "Ball A1 at silk dot, X-ray: U1102 U1202 U1302 U1402 U1503 U1603 U1703 U1803. White dot at silk dot: L300 L350 L400. Solder USB-C shell legs. Connectors overhang to 7.8 mm: no rail or tab there."
+> Maybe I mistyped the dimensions. Should I type 200x150 in the box?
+
+## Response 42 2026-12-28 00:24 - 00:24 Claude Opus 5.6
+
+**No, leave it at 200 x 160.** You didn't mistype anything: the form added 10 mm for the two 5 mm rails, as its grey notice under "Edge Rails/Fiducials" says. The board itself stays 200 x 150, and JLCPCB cuts the rails off before shipping.
+
+**Both texts are complete and exactly as in my notes.** With Impedance Control changed, the options are ready: press NEXT.
+
+**`FABRICATION_NOTES.txt` now says "No requirement" for Impedance Control.** I also added to its Dimensions line that the form shows 200 x 160 and that this is right. The script that writes the file has the same changes, so the next build keeps them. No other release file changed.
+
+**Two things in those notes are still out of date for this order:**
+- **Parts list:** they name `BenchPower_revA_bom.csv`. Upload `BenchPower_revA_bom_IN_STOCK_2026-12-28.csv` instead, with `BenchPower_revA_cpl_jlcpcb_upload.csv`.
+- **Price:** they say $693 for the goods and $993 delivered. Expect about $880 and $1,246.
+
+Shall I correct those two in FABRICATION_NOTES.txt as well?

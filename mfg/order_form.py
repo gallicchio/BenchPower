@@ -42,7 +42,7 @@ def form(b):
         ("PCB", [
             ("Base Material", "FR-4", None, ""),
             ("Layers", "6", "2", "in the row High Precision PCB"),
-            ("Dimensions", "%.0f x %.0f mm" % (b["w"], b["h"]), None, "the form reads it from the Gerbers"),
+            ("Dimensions", "%.0f x %.0f mm" % (b["w"], b["h"]), None, "the form reads it from the Gerbers, and shows %.0f x %.0f with the two rails that JLCPCB adds: leave that" % (b["w"], b["h"] + 10)),
             ("PCB Qty", "%d" % b["boards"], None, ""),
             ("Product Type", "Industrial/Consumer electronics", None, "")]),
         ("PCB Specifications", [
@@ -60,7 +60,7 @@ def form(b):
             ("Specify Layer Sequence", "No", None, "only if the form shows it"),
             ("Specify Stackup", "Yes", "No", ""),
             ("Layer Stackup", b["stack"], "No requirement", "a reminder says that it is %.4f mm thick, not 1.6: answer Yes, nothing clamps this board's edge" % b["thick"]),
-            ("Impedance Control", "+-10%", "No requirement", "the table that it asks for is in the Gerber zip. If it adds more than $20: No requirement"),
+            ("Impedance Control", "No requirement", None, "+-10% costs $33 (2026-12-28), and the USB pairs are drawn for 90 ohm on this stack-up. If JLCPCB asks about the zip's table: no control, build as drawn"),
             ("Impedance Test Report", "No", None, ""),
             ("Via Covering", "Epoxy Filled & Capped", None, "not Plugged, not Tented: vias stand in pads. Free on six layers"),
             ("Min via hole size/diameter", "0.2mm/(0.3/0.35mm)" if min(b["fine"]) < 0.25 else "0.25mm/(0.35/0.4mm)", "0.3mm/(0.4/0.45mm)", "ours are %s mm" % b["vias"]),
@@ -129,15 +129,16 @@ def dry(text, codes):
 
 
 def check(text, zipped, codes):
-    """The faults of the finished notes against the form, and of the Gerber zip (zipped: the names in it), which must hold the impedance table that +-10% asks for.
-    And whether the check can still see one: its own planted faults, a remark of ours made too long, and our zip without its table."""
+    """The faults of the finished notes against the form, and of the Gerber zip (zipped: the names in it), which must hold the impedance table if +-10% is asked for.
+    And whether the check can still see one: its own planted faults, a remark of ours made too long, and +-10% with no table in the zip."""
     said = io.StringIO()
     with contextlib.redirect_stdout(said):
         wrong = CON.self_test()
     bad, notes = CON.check(text, zipped)
     long = text.replace('stay open."', 'stay open.%s"' % (" x" * CON.LIMIT))
     bare = [z for z in zipped if "imped" not in z.lower()]
-    if wrong or long == text or len(CON.check(long, zipped)[0]) != len(bad) + 1 or len(CON.check(text, bare)[0]) != len(bad) + (bare != zipped):
+    ohms = re.sub(r"(?m)^.*Impedance Control \.+.*$", "  >> Impedance Control ... +-10%", text)      # ours asks for none since 2026-12-28: the fault is planted in a form that does
+    if wrong or long == text or len(CON.check(long, zipped)[0]) != len(bad) + 1 or ohms == text or len(CON.check(ohms, bare)[0]) != len(CON.check(ohms, bare + ["IMPEDANCE_TABLE.txt"])[0]) + 1:
         bad = bad + ["tools/check_order_notes.py does not see its planted faults"]
     bad = bad + dry(text, codes)
     row = next((x for x in text.splitlines() if "Bake Components" in x), "")
