@@ -974,3 +974,5 @@ Then follow `FABRICATION_NOTES.txt`, with two changes: skip the paragraph on the
 The board files and the ten existing release files are unchanged. Tell me once you've ordered, and I'll put the two new part numbers into the design so that it matches the boards.
 
 **Correction, 2026-12-28 00:04:** the crystal may run up to about 60 millionths fast, not 10 to 24: BenchRF's session computed that for the same circuit on its own board. USB allows 2500, so the advice stays the same.
+
+**Added, 2026-12-28 00:05:** my answer left out the crystal's drive level. Its sheet says 100 uW typical and gives no maximum; our circuit may drive it at up to about 200 uW in the worst case, about 100 for an ordinary piece (computed by the EGGdyCurrents and BenchRF sessions). They and I expect faster ageing, not failure. Nobody has measured it. The advice stays the same.
