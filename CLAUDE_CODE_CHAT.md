@@ -1095,3 +1095,29 @@ After that, the box beside "Select" at the top should show a check mark instead 
 - **Q3100 to Q3401** (eight power transistors, right side): the leads must sit on their pads.
 - **L300, L350 and L400** (three small coils): JLCPCB may show only a placeholder for these too.
 - **Y300, Y350 and Y400** (the substitute crystals): they should sit squarely on their four pads.
+
+## Prompt 47 (2026-12-28, 00:42)
+
+> Sorry, the "capacitor warning" referred to the message in the screenshot that I pasted in, which may not actually have been for capacitors. I'll send you some previews here to look at.
+
+(With 20 screenshots of JLCPCB's placement preview.)
+
+## Response 47 2026-12-28 00:43 - 00:45 Claude Opus 5.6
+
+**Everything in your 20 screenshots is placed correctly.** Please send two more views before you press NEXT, because about 150 of the 1,080 parts weren't in any of them:
+
+1. **The top edge,** with the yellow XT60 power input (J200) and the OUT 1 to OUT 8 jacks. The XT60 matters most: its mouth must point off the top edge of the board, with + on the right.
+2. **The left edge,** with the PC's USB-C socket (J100) and the six small debug sockets (J300, J301, J350, J351, J400, J401). Their openings must face left, off the board.
+
+**What I checked against the board file:**
+- **Pin 1:** I measured 99 of JLCPCB's pin-1 dots, on 66 parts, and all of them sit on our pin 1. That includes the substitute crystals, the three small coils and the power transistors I was worried about. The current sensors that I could measure, also substitutes, are right too.
+- **Polarity:** each kind of diode, large capacitor and status light is the right way round.
+- **Connectors:** the USB, barrel, screw-terminal and Qwiic sockets sit on their pads and face outwards.
+
+**Two kinds of part show only a black and white checkerboard,** because JLCPCB has no drawing of them:
+- **The eight USB switches** (U1102 and its twins), as their message said. The placeholder is centred on the pads, but it can't show which way the chip is turned.
+- **Four plain 866 ohm resistors** (R1504, R1604, R1704, R1804). Their message didn't mention these. They work either way round, so there is nothing to check.
+
+**After you order,** the page says the final placement appears under "DFM Analysis" in Order History, 4 to 6 hours later. The USB switches may take a day longer. Send me that view before you approve it: it's the only chance to check how those eight chips are turned.
+
+And no harm done about the warning: it was only the USB switch message.
