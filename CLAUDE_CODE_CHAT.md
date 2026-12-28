@@ -1142,3 +1142,21 @@ And no harm done about the warning: it was only the USB switch message.
 **On the Quote & Order page,** I expect about $880 for the goods and about $1,246 delivered. Those are my estimates, so a small difference is fine. Send me a screenshot of that page before you pay, especially if the total is far off.
 
 **Don't click back to the PCB tab.** On an earlier order, that cleared the whole form.
+
+## Prompt 49 (2026-12-28, 00:49)
+
+> Two more of more of the edges.
+
+(With two more screenshots of the placement preview: the top left of the board, and the lower left edge.)
+
+## Response 49 2026-12-28 00:49 - 00:49 Claude Opus 5.6
+
+**Both are right, and that finishes the placement check. Press NEXT.**
+
+- **OUT 1 to OUT 8:** all eight jacks open off the top edge, and OUT 1 to OUT 5 match OUT 8, as the file said they would.
+- **PC's USB-C socket (J100):** now fully in view, on its pads, opening off the left edge.
+- **Debug and Qwiic sockets:** all on their pads and opening to the left.
+
+The one thing still open is the eight USB switches, which JLCPCB can only draw after you pay.
+
+Next, send me the Quote & Order page before you pay.
