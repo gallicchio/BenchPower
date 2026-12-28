@@ -1205,3 +1205,24 @@ The total should drop from $780.41 to about **$607**. Keep the substitute crysta
 **BenchRF:** JLCPCB has enough of every part for both boards together. Its status lights will probably come up unticked as well, so tick them. I've told BenchRF's session what we learned tonight.
 
 **The pricing model now matches your cart to the cent:** $790.67, which is the $780.41 plus baking and removing the rails. I had guessed $880, mostly because I charged a feeder fee for all 75 special parts. That fee seems to stop at $132.33: another board paid the same for 49. JLCPCB will price our assembly remark after its review, and shipping and duty come on top.
+
+## Prompt 53 (2026-12-28, 01:02)
+
+> I had to delete the whole order and start again. Make sure that the bom is updated with the less expensive, non-automotive fuses.
+
+## Response 53 2026-12-28 01:02 - 01:05 Claude Opus 5.6
+
+**The parts list is updated: upload `BenchPower_revA_bom.csv` from `mfg/release/`.** It now has the cheaper, non-automotive part, which is the INA226 current sensor (C49851), not a fuse. I'm sorry the swap cost you the whole order.
+
+- **In stock:** at 01:04 JLCPCB had enough of all 110 parts, including 4,407 of the INA226. We need 44.
+- **Crystal:** the list also has the substitute crystal (C5128505), because the original is still sold out.
+- **No wrong list left to pick:** I moved the expensive version out of the folder. `BenchPower_revA_bom_INA226_BACK_2026-12-28.csv`, which I sent you earlier, is the same as the new list, so either one is fine.
+
+The Gerber zip and the placement file, `BenchPower_revA_cpl_jlcpcb_upload.csv`, haven't changed.
+
+**As you fill in the form again:**
+1. Set every line marked `>>` in `FABRICATION_NOTES.txt`, and paste both remarks from there. Leave Impedance Control at "No requirement". Skip the notes' points 3 and 5: their stock and price figures are out of date.
+2. On the parts page, tick the status lights (D300 and its twins), which will probably come up unticked again. Check that the INA226 row says C49851, 44 pieces, about $20.78.
+3. The bare boards should come to **$151.40** again, and the total to about **$607**.
+
+If those two prices match, the form is very likely set as before. Send me the parts page and the quote page and I'll check them before you pay.
