@@ -940,3 +940,35 @@ Every stage of the build passed again: KiCad's rules, 272 tests on the simulated
 - Before paying, check in the placement preview how the eight USB switch chips and the three small coils are turned.
 
 Everything is committed in main on this computer, not pushed.
+
+## Prompt 39 (2026-12-27, 23:53)
+
+> I'd like to try to oder this. Check the stock on all parts. What, if anything, do I need to use Global Sourcing for? Or can I order this as it is in mfg/release ?
+
+## Prompt 40 (2026-12-27, about 23:57, while the answer to 39 was in work)
+
+> Check if there are substitutes for the out of stock parts such that I can order this now.
+
+## Response 39 and 40 2026-12-27 23:53 - 00:02 Claude Opus 5.6
+
+**Yes, you can order now, and nothing needs Global Sourcing. But don't use the parts list as it is: two parts are out of stock.** I made a second parts list with a substitute for each. At 00:01 JLCPCB had enough of all 110 parts on it.
+
+| Out of stock | Need | Substitute | Free | Difference |
+|---|---|---|---|---|
+| INA226AIDGSR, current monitor (C49851) | 44 | INA226AQDGSRQ1 (C2653835) | 2,289 | TI's automotive version, with the same pins, registers and accuracy. **It adds about $235, duty included.** |
+| ABM8-272-T3, 12 MHz crystal (C20625731), oversold since yesterday | 6 | Starwave X322541201210A (C5128505) | 5,379 | Same size and pins, different maker |
+
+By JLCPCB's own drawings, both substitutes sit correctly on our pads with the same placement file.
+
+**The crystal is the one small risk.** All three controllers use it, and Raspberry Pi advises against any but the original. By the data sheets, the substitute should start about as easily as the original, and run 10 to 24 millionths fast (my estimate), which USB tolerates easily. I can't test that without a board. If one doesn't start, the original can be soldered on in its place.
+
+**Upload these from `mfg/release/`:**
+1. `BenchPower_revA_gerbers.zip`
+2. `BenchPower_revA_bom_IN_STOCK_2026-12-28.csv`, **not** `BenchPower_revA_bom.csv`
+3. `BenchPower_revA_cpl_jlcpcb_upload.csv`
+
+Then follow `FABRICATION_NOTES.txt`, with two changes: skip the paragraph on the current monitor in point 3, and expect about $867 for the goods and $1,228 delivered instead of $693 and $993. Before paying, check in the placement preview how the eight USB switch chips and the three small coils are turned.
+
+**If you'd rather save the $235,** Global Sourcing is the way to get the regular INA226. JLCPCB says 1 to 3 business days for a quote, then 9 to 20 for the parts. That could run past mid-January, which is about the latest to order before the Spring Festival. The price shows only in your account.
+
+The board files and the ten existing release files are unchanged. Tell me once you've ordered, and I'll put the two new part numbers into the design so that it matches the boards.
