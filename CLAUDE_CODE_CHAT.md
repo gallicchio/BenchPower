@@ -1074,3 +1074,24 @@ The likely reason is moisture. The lights are level 5a, so they have to be dried
 **Look for a second row like this:** the 220 uF capacitors, C205, C206 and eight more (C72497), further up the list. In JLCPCB's parts data, only they and the lights carry a different type number from our other 108 parts. If that row is unticked with the same message, tick it too. If it says something else, send it to me.
 
 After that, the box beside "Select" at the top should show a check mark instead of a dash, and you can press NEXT. On the placement page, send me a screenshot before you pay.
+
+## Prompt 46 (2026-12-28, 00:34)
+
+> Only the diode row was like that, not any capacitor row. I clicked next. Then I did get a warning about capacitors, but I'll proceed.
+
+(With a screenshot of the placement page's message: "Footprints and models of C2872261 will be completed after the order paid. Note: The preview shown by the placeholder, for reference only. Note: The PCBA build time adds one more day to design the footprints and models.")
+
+## Response 46 2026-12-28 00:34 Claude Opus 5.6
+
+**Close this message and carry on: it was expected.** C2872261 is the USB switch chip, the eight tiny ones JLCPCB has no drawing for. They'll make the drawing after you pay, which adds a day.
+
+**That changes one thing I told you.** You can't check how those eight chips are turned before paying. You set "Confirm Parts Placement" to Yes, so JLCPCB should send you the finished placement to approve. Send it to me before you approve it. With the USB sockets at the bottom, ball A1 of each chip must be at its **lower right**, at the dots printed on the board.
+
+**The strip of board in your screenshot looks right.** The sockets sit on their pads, and the plus signs of C243 and C244 match the print. Those two are 220 uF capacitors, so that part is on the board.
+
+**What did the capacitor warning say?** If it was "difficult to process", as with the lights, going on was fine. If it said a part is short, not selected or won't be placed, don't pay yet.
+
+**Before you press NEXT, please send me the rest of the preview,** zoomed in like this strip. Three things matter most, and you can check them before paying:
+- **Q3100 to Q3401** (eight power transistors, right side): the leads must sit on their pads.
+- **L300, L350 and L400** (three small coils): JLCPCB may show only a placeholder for these too.
+- **Y300, Y350 and Y400** (the substitute crystals): they should sit squarely on their four pads.
