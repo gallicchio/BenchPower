@@ -1251,3 +1251,31 @@ The 200 x 160 mm size is right too: it includes JLCPCB's two rails.
 The form is offering coupons for $20 and $16. I can't see their conditions, so try them at checkout.
 
 Send me the parts page and the quote page. The total should be about **$607**.
+
+## Prompt 55 (2026-12-28, 01:11)
+
+> I did not go through each part individually, since I didn't change anything last time.
+
+(With two screenshots: the message that the footprints and models of C2872261 are completed after payment and add one day, and the whole board in the placement preview.)
+
+## Prompt 56 (2026-12-28, about 01:12; sent while Claude worked on Prompt 55)
+
+(No words: a screenshot of the page Bill of Materials, searched for INA226: rows from R3201 to U505, all ticked, the INA226 row C49851, 44, $20.7812; the box beside "Select" at the top shows a dash.)
+
+## Response 55 and 56 2026-12-28 01:11 - 01:13 Claude Opus 5.6
+
+**The placement is good, and you didn't need to go through the parts again. But check one tick box before you pay: the status lights (D300) may still be unticked.**
+
+In your parts list screenshot, the box beside **Select** at the top shows a dash, not a check mark. That means at least one row is unticked. Every row I can see is ticked, so it's one above or below. Last time it was D300 and its twins, which JLCPCB unticks by itself.
+
+- **To check:** scroll to the D300 row and tick it if it's empty. It should then show 44 pieces and $4.02.
+- **To confirm:** the quote page should say **Components (110 items)** and a total of about **$607**. If it says 109 items and about $603, the lights are missing.
+
+The lights do appear in your placement picture, but I don't know whether JLCPCB hides unticked parts there, so that doesn't settle it.
+
+**What I checked:**
+- **INA226:** it's now C49851, 44 pieces for $20.78. JLCPCB draws this version differently, so I compared all 22 with our board file, and pin 1 is in the right place on each.
+- **Other parts:** they have the same part numbers and the same placement file as last time, when we checked them closely. I saw nothing missing or moved.
+- **Parts list:** the 15 rows I can read in full have the right part numbers, quantities and prices.
+
+**The C2872261 message is the same as last time, and harmless.** Those are the eight USB switches. JLCPCB draws them after you pay, which adds a day. Send me that placement picture when it arrives.
