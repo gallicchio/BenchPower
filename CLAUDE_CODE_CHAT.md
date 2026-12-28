@@ -1058,3 +1058,19 @@ It should find 110 lines, all confirmed and in stock. If any line shows a shorta
 **The other 18 rows I can read in full are right:** part numbers match, and every quantity covers two boards.
 
 **Before you press NEXT, look at the box beside "Select" at the top of the column.** It shows a dash now, because at least one row is unticked. Once the lights are ticked it should turn into a check mark. If it still shows a dash, another row is unticked further up or down; all 110 should be ticked.
+
+## Prompt 45 (2026-12-28, 00:31)
+
+> The yellow mark gave
+
+(With a screenshot of the mark's text: "The processing of this component is difficult. *After placing an order, it will be reviewed. If PCBA advanced option is required, additional fees will be charged. The review result will be notified to you by email.")
+
+## Response 45 2026-12-28 00:31 Claude Opus 5.6
+
+**Still tick it.** My guess about the name was wrong: JLCPCB is saying these lights need special handling, not that the part is a bad match.
+
+The likely reason is moisture. The lights are level 5a, so they have to be dried before soldering, and you've already set "Bake Components" to Yes for that. JLCPCB will review the order after you place it and may add a fee. I can't tell how much. **Watch your email after ordering,** because an unanswered question would hold up the boards.
+
+**Look for a second row like this:** the 220 uF capacitors, C205, C206 and eight more (C72497), further up the list. In JLCPCB's parts data, only they and the lights carry a different type number from our other 108 parts. If that row is unticked with the same message, tick it too. If it says something else, send it to me.
+
+After that, the box beside "Select" at the top should show a check mark instead of a dash, and you can press NEXT. On the placement page, send me a screenshot before you pay.
