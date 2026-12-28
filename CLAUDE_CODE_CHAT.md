@@ -1279,3 +1279,23 @@ The lights do appear in your placement picture, but I don't know whether JLCPCB 
 - **Parts list:** the 15 rows I can read in full have the right part numbers, quantities and prices.
 
 **The C2872261 message is the same as last time, and harmless.** Those are the eight USB switches. JLCPCB draws them after you pay, which adds a day. Send me that placement picture when it arrives.
+
+## Prompt 57 (2026-12-28, 01:14)
+
+> All boxes look ticked, but the minus is still on top.
+
+(With six screenshots of the page Bill of Materials from the first row to the last; at the top: "Total 110 parts detected, 111 Parts confirmed".)
+
+## Response 57 2026-12-28 01:14 - 01:14 Claude Opus 5.6
+
+**You're right: every box is ticked, so ignore the minus and press NEXT.** I was wrong to read it as an unticked row.
+
+The minus is probably a counting slip on JLCPCB's side. The top of the page says "110 parts detected" but "**111** parts confirmed". My guess is that ticking the lights by hand counted them twice, so the two numbers don't match and the box never becomes a check mark.
+
+**All 110 rows are right.** I checked each one in your screenshots against our parts list. The part numbers match, the quantities cover two boards, and the prices are what I expected. The lights are ticked, at 44 pieces and $4.02.
+
+The parts add up to $266.07, so the quote page should show:
+- **Components (110 items): $266.07.** If it says 111 items or a different price, send it to me before you save it to the cart.
+- **Total: about $606.77.**
+
+Then choose the Product Description as before, leave that page's Remark empty, and press SAVE TO CART.
