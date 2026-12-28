@@ -1160,3 +1160,15 @@ And no harm done about the warning: it was only the USB switch message.
 The one thing still open is the eight USB switches, which JLCPCB can only draw after you pay.
 
 Next, send me the Quote & Order page before you pay.
+
+## Prompt 50 (2026-12-28, 00:49)
+
+> The whole thing
+
+(With a screenshot of the whole board in the placement preview.)
+
+## Response 50 2026-12-28 00:49 - 00:50 Claude Opus 5.6
+
+**Nothing is missing: all 1,080 parts are on the board in JLCPCB's preview.** I checked the spot where each part belongs, and every one has a part drawn on it. The connectors on all four edges face outwards.
+
+Press **NEXT**, then send me the Quote & Order page before you pay.
