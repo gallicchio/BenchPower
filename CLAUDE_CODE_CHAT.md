@@ -1388,3 +1388,24 @@ What I fixed:
 **Checks:** the schematic still has the same parts and connections and matches the board. The board file and the files you uploaded are unchanged. All 272 firmware tests and all 280 on the emulated chip pass with the new value. A new check in the build compares 26 of the README's numbers with their sources.
 
 The commits are local; nothing is pushed.
+
+## Prompt 63 (2026-12-29, about 13:15, typed to bell-panthalassa's session and relayed at 13:20)
+
+> The order has gone through, but make these changes for a rev B, which we'll almost certainly need to make.
+
+(The rev B is the RACON's. That session reads the order as W2026122819088694, the only one that was waiting, and so as paid; Jason named no number and did not say "paid".)
+
+## Response 63 2026-12-29 13:20 - 13:26 Claude Opus 5.6
+
+**BenchPower rev A is now marked "ordered"** in the README, the plan, the hand-off and its sections of `CONSIGNMENT.md` and `BUY_FOR_LAB.md`. This rests on your words to the RACON's session, "The order has gone through". I haven't seen JLCPCB's page, so the hand-off says that too.
+
+**The design now names the crystal you ordered,** the substitute C5128505. That changed one hidden part-number field on each of the three crystals. The copper, solder mask and print are as ordered, and the board still matches the schematic. The files you uploaded are untouched, and the hand-off says to keep them that way until the boards arrive.
+
+**What JLCPCB may send you next** (the times and amounts are from the RACON's session):
+- **Placement pictures,** under DFM Analysis, 4 to 6 hours after payment. Send them to me and I'll check them.
+- **An extra charge,** about $33 for the whole batch, for baking and the assembly remarks.
+- **"Confirm Production file".** Before you approve it, check that no rail or break-away tab sits at a connector, above all at the yellow XT60. I can check that the 63 holes under the chips are filled if you send me the file.
+
+One line is left: `AGENTS.md` still says "not ordered". It is an instruction file for the agents, so I change it only on your word.
+
+Nothing is pushed.

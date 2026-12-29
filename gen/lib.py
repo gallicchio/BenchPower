@@ -151,7 +151,9 @@ RP2354A = ic("RP2354A", "; ".join("%d GPIO%d io" % (p, g) for g, p in GPIO_PIN.i
 
 def crystal(value, lcsc, mpn):
     return ic(value, "1 X1 pas; 3 X2 pas; 2,4 GND gnd", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", lcsc, prefix="Y", mpn=mpn, desc="crystal")
-X12, X24 = crystal("12MHz", "C20625731", "ABM8-272-T3"), crystal("24MHz", "C70583", "X322524MMB4SI")
+# X12: Raspberry Pi's choice for the RP2350 is the ABM8-272-T3 (C20625731), oversold at JLCPCB on the day of rev A's order; the boards have Starwave's X322541201210A
+# (HANDOFF.md section 2 has the comparison). For another order take the ABM8 again if it is there.
+X12, X24 = crystal("12MHz", "C5128505", "X322541201210A"), crystal("24MHz", "C70583", "X322524MMB4SI")
 
 # ---- connectors -----------------------------------------------------------------------------------------------------
 def conn(value, pins, fp, lcsc, desc, mpn=None, prefix="J"):

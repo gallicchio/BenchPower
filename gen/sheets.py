@@ -1180,7 +1180,7 @@ def draw_control(c):
                 (NOTE, "%s, an RP2354A: a microcontroller with 2 MB of flash inside. It takes commands as text over USB, runs every sequence, keeps the limits and the budget of power, and writes the monitors' alarms." % u.ref, 58),
                 (WHY, "WHY A CRASH OF THIS CHIP DOES NO HARM\nIt switches through the expanders, which hold their last state while it restarts. And the current limits are not its work: a fuse opens by itself, and a monitor pulls the enable low by a wire. After a restart it reads back what is on.", 58),
                 (WHY, "WHY NOT SWITCH FROM ITS OWN PINS\n%d lines have to be switched, and it has 30 pins. And a pin that is reset lets go: every board on the bench would lose its power at each restart." % sum(len(v[3]) for v in pins.EXPANDER.values()), 58),
-                (WHY, "WHY SO FEW PARTS ROUND IT\nThis is Raspberry Pi's minimal circuit, laid out as theirs: the 1.1 V converter's coil and capacitors, 12 MHz with 1 kohm in the drive, 27 ohm in the USB wires. The flash is inside.", 58),
+                (WHY, "WHY SO FEW PARTS ROUND IT\nThis is Raspberry Pi's minimal circuit, laid out as theirs: the 1.1 V converter's coil and capacitors, 12 MHz with 1 kohm in the drive, 27 ohm in the USB wires. The flash is inside. Rev A has another maker's crystal: theirs was sold out.", 58),
                 (NOTE, "BOOT held while RUN is pressed: the chip waits for a new program over USB. A command does the same with nobody at the bench.", 58))
     cw, ch = pw + 172.72 + 5.08, max(b[3], low) + 5.08 - y0
     section(x0, y0, cw, ch, "THE CONTROLLER", "commands from the PC -> two I2C buses, the lights, the inputs, the probes")
@@ -1401,7 +1401,7 @@ def draw_probes(c):
             continue
         tx = x0 + pw + 7.62
         low = shelf(tx + 7.62, y + 15.24, 228.6,
-                    (NOTE, "The parts round the chip are Raspberry Pi's minimal circuit, laid out as theirs: the coil and capacitors of its own 1.1 V converter, a 12 MHz crystal with 1 kohm in its drive, 27 ohm in each USB wire.", 58),
+                    (NOTE, "The parts round the chip are Raspberry Pi's minimal circuit, laid out as theirs: the coil and capacitors of its own 1.1 V converter, a 12 MHz crystal (another maker's on rev A) with 1 kohm in its drive, 27 ohm in each USB wire.", 58),
                     (WHY, "WHY THE SAME CHIP THREE TIMES\nThe controller of this unit is an RP2354A too. One part to buy, one block of copper to get right, and it is a block that Raspberry Pi has tried.", 58),
                     (WHY, "WHY NO FLASH CHIP BESIDE IT\nThe RP2354A is an RP2350A with its flash inside: one part fewer, and of its fast wires only the select wire comes out, for BOOT.", 58))
         section(tx, y, 238.76, low + 5.08 - y, "BOTH PROBES", "the same circuit twice")
