@@ -4871,7 +4871,7 @@
 	(text_box "Qwiic: SparkFun's four-wire socket for I2C sensors, 3.3 V\nonly. The controller asks here for any sensor or chip that\na program names. Each socket has a bus of its own: two\nboards with the same address do not meet." (exclude_from_sim no) (at 27.9400 561.3400 0) (size 123.1900 20.3200)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 2.50 2.50)) (justify left top)) (uuid "e70f9318-4f3e-df7f-b0ff-2f6d81fe4008"))
-	(text_box "U720, a TPS2553: it puts 3.3 V on pin 2 when a\nprogram asks, stops near 330 mA, and blocks\nbackwards." (exclude_from_sim no) (at 153.6700 561.3400 0) (size 105.4100 15.2400)
+	(text_box "U720, a TPS2553: it puts 3.3 V on pin 2 when a\nprogram asks, stops near 330 mA, and blocks\nbackwards. 250 are meant for the board there." (exclude_from_sim no) (at 153.6700 561.3400 0) (size 105.4100 15.2400)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 2.50 2.50)) (justify left top)) (uuid "c5b3befb-ea59-7102-2cfb-6b71e74346a1"))
 	(text_box "WHY THE PULL-UPS GO TO PIN 2, NOT TO THE 3.3 V RAIL\nIf the board feeds pin 2 itself, the bus follows that\nboard's supply. And with nothing on pin 2 there is\nnothing on the bus." (exclude_from_sim no) (at 261.6200 561.3400 0) (size 123.1900 20.3200)

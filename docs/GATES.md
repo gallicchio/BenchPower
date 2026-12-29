@@ -35,7 +35,8 @@ one opening, D+ beside D-, with nothing but 0.17 mm of bare glass to hold the so
 | 2, 2c, 3 | Pins against the data sheet; every path walked | `tools/check_pins.py` (KiCad's own symbols as the second witness); six reviews (`design_reviews/`) |
 | 5 | DRC as strict as the house, with parity | `tools/drc.py --parity --strict`: 0 of any kind |
 | 6 | Pads where KiCad puts them, 3D models | `gen/models3d.py`; the pictures looked at |
-| 7, 10, 18 | Silkscreen; revision and date | `gen/silk.py`, `tools/silk_marks.py` |
+| 7, 10, 18 | Silkscreen; revision and date | `gen/silk.py`, `tools/silk_marks.py`. On 2026-12-29 each of the 149 printed words was held against the net of the nearest connector's pin: all right |
+| - | The README against the files | `tools/readme_check.py`: its counts, simulated results and limits, and a planted error in each |
 | 8, 9, 12, 17 | Codes, stock, land patterns, placements, the release read | `mfg/make_release.py`, `mfg/release_checks.py`; `tools/plotted.py` holds the placement list against the plotted pads: the same 1080 parts |
 | 11 | Each rail's width against its current | `sim/pi/dc.py` ([COPPER.md](COPPER.md)); `power` in `tools/check_board.py` |
 | 13, 14 | No one-pin nets; the sums against the netlist | `gen/model.py`, `gen/design.py` |

@@ -122,7 +122,16 @@ def parts():
             b.inputs["Metallic"].default_value = 0; b.inputs["Roughness"].default_value = 0.45
         m["kind"] = kind or ""
     n = 0
-    for me in {o.data for o in new if o.type == "MESH" and max(o.dimensions) > 12 and any(s.material and s.material.get("kind") == "steel" for s in o.material_slots)}:
+    sockets = {o.data: o for o in new if o.type == "MESH" and max(o.dimensions) > 12 and any(s.material and s.material.get("kind") == "steel" for s in o.material_slots)}
+    for me, o in sockets.items():                                        # and that insulator reaches 2.3 mm behind the pins, over the print "5V 2A"; the DS1095 ends 1.0 mm behind them
+        back, inv = max((o.matrix_world @ Vector(c)).y for c in o.bound_box), o.matrix_world.inverted()
+        cut = S["usb_a_back"]
+        assert 0.5 < back - cut < 2, (back, cut)
+        bm = bmesh.new(); bm.from_mesh(me)
+        got = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=inv @ Vector((0, cut, 0)), plane_no=(inv.to_3x3() @ Vector((0, 1, 0))).normalized(), clear_outer=True)
+        bmesh.ops.holes_fill(bm, edges=[e for e in got["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]); bm.to_mesh(me); bm.free()
+    print("NOTE %d kinds of USB-A socket cut to the ordered part's depth" % len(sockets))
+    for me in sockets:
         for k, m in enumerate(me.materials):                             # KiCad's USB-A socket has a black insulator; the one ordered (DS1095-W...) a white one
             if m.get("kind") == "chip":
                 me.materials[k] = MAT["white"]; n += 1

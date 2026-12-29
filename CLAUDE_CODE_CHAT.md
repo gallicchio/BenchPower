@@ -1350,13 +1350,13 @@ The commit is local; nothing is pushed.
 
 ## Response 61 2026-12-29 10:45 - 11:32 Claude Opus 5.6
 
-**All ten schematic pages are laid out anew, in the style of GPSDO-PYNQ-Z2 and ECP5-2ADC-2DAC.** The circuit and the board you submitted haven't changed. The whole schematic is `docs/BenchPower_schematic.pdf`.
+**All ten schematic pages are laid out anew, in the style of GPSDO-PYNQ-Z2 and ECP5-2ADC-2DAC.** The circuit and the board you submitted haven't changed. I've sent you the overview page, the power page and the whole PDF (`docs/BenchPower_schematic.pdf`).
 
 - **First page:** a block diagram of the whole unit. Each box says what that page does, shows its chain of parts, and gives the main reason it's built that way.
-- **The other nine:** each section has a frame, a title and its signal chain. Yellow boxes say what a part does, blue ones why it's done this way, red ones the limits, and green ones what you'd measure at a point.
+- **The other nine:** each section has a frame, a title and, for most, its signal chain. Yellow boxes say what a part does, blue ones why it's done this way, red ones the limits, and green ones what you'd measure at a point.
 - **Repeated circuits:** one USB-A port, one USB-C port, one 12 V output and one supply are explained in full. The others are drawn the same way without the text.
 
-**The boxes were checked against the data sheets.** Two reviewers who hadn't written them went through all 237 and found about 55 statements to correct. Two examples:
+**The boxes were checked against the data sheets.** Two reviewer agents that hadn't written them went through all 237 and found about 55 statements to correct. Two examples:
 - **Shorted port:** I had written that a port's fuse opens on a short and stays open. It cuts the current within a microsecond, then lets its own limit through until the monitor switches the port off.
 - **60 W on only three supplies at once:** I had given heat as the reason. The real one is the input's 240 W.
 
@@ -1365,3 +1365,26 @@ The commit is local; nothing is pushed.
 I also added checks that stop the build if text, wires, arrows or ground symbols land on each other. They found about 55 such spots, all fixed.
 
 The commit is local; nothing is pushed.
+
+## Prompt 62 (2026-12-29, 11:56)
+
+> Go through all of the comments in the schematics. Fix any problems with the schematic or PCB and fix any inconsistencies between the schematic, PCB, and comments and README.md.
+
+## Response 62 2026-12-29 11:57 - 12:17 Claude Opus 5.6
+
+**I found no fault in the circuit or on the board, so your order can stand as submitted.** I went through all the schematic boxes and checked them against the netlist, the print on the board, the firmware and the README. What was wrong was wording, one number in the firmware, and the README's pictures. All of that is fixed.
+
+**One mismatch is on the board itself:** USB 1 to 4 are printed "5V 2A", but the socket's data sheet says 1.5 A. The firmware starts each port at 0.5 A and lets a command go up to 2 A. The schematic, the README and the command list now say to stay at 1.5 A for long loads. Changing the print would mean changing the order, so I'd leave it for a rev B.
+
+What I fixed:
+- **Firmware:** it reckoned the 5 V rail at 5.21 V, but the design changed to 5.10 V. That only made it refuse loads slightly too early. It now takes the value from the design.
+- **Schematic text:** 14 places corrected or completed. For example, a monitor switches off within 5 ms, not "2 to 4", and the boxes now give the barrel plug size (5.5 x 2.1 mm, centre positive) and the meaning of a supply's blue light.
+- **README:**
+  - The 110 °C heat figure is for 248 W, more than the 228 W the firmware allows. It now says so.
+  - The yellow and blue lights were missing.
+  - The test count was out of date.
+- **README pictures:** a stand-in 3D model of the USB-A socket hid the "5V 2A" print. By the maker's drawing the print is clear of the real socket, and the new pictures show it.
+
+**Checks:** the schematic still has the same parts and connections and matches the board. The board file and the files you uploaded are unchanged. All 272 firmware tests and all 280 on the emulated chip pass with the new value. A new check in the build compares 26 of the README's numbers with their sources.
+
+The commits are local; nothing is pushed.

@@ -197,13 +197,13 @@ def draw_out12(c):
                 (NOTE, fuse_words(u.ref, V_["R_ILM_12V"], ilm, "it opens at %.1f A."), 50),
                 (NOTE, monitor_words(m.ref, "20 mohm", "jack"), 42),
                 (NOTE, "%s, a clamp, takes what passes 22 V: a spark, a surge.\n%s, a Schottky diode, keeps the jack from going far below ground when the current in a long cable has to stop. The fuse is made for 0.8 V below, for a microsecond; by simulation it sees up to 2.8, as in its maker's own circuit.\n4.7 kohm empty the capacitor when the output is off." % tuple(sorted(gp, key=lambda q: sch.M.parts[q].type.value)), 48),
-                (WHY, "WHY TWO LIMITS\nThe monitor's is the one that a command sets, up to %.1f A. It acts in 2 to 4 ms, slowly on purpose: a board that fills its capacitors may draw more for a moment. The fuse's %.1f A is a resistor. It needs no program, and has a dead short down to that within a microsecond; the monitor then switches off." % (V_["MOST_A"]["OUT12"], ilm), 50),
+                (WHY, "WHY TWO LIMITS\nThe monitor's is the one that a command sets, up to %.1f A. It acts within 5 ms, slowly on purpose: a board that fills its capacitors may draw more for a moment. The fuse's %.1f A is a resistor. It needs no program, and has a dead short down to that within a microsecond; the monitor then switches off." % (V_["MOST_A"]["OUT12"], ilm), 50),
                 (WHY, "WHY EVERYTHING IS OFF AT FIRST\nThe enable comes from an expander, a chip whose lines are inputs after power-up and after ALL OFF. Then 100 kohm hold the enable low. No program has to run for that.", 42),
                 (WHY, "WHY 10 kohm BEFORE THE ENABLE\nThe expander may still be driving it high when the alarm comes. Through 10 kohm the alarm wins.", 40),
                 (WHY, "WHY SUCH A SLOW RISE\nA board with 1000 uF takes only 0.43 A while it fills, so nothing trips when it is switched on. 12 V are there after 28 ms.", 42),
                 (WHY, "WHY A FUSE THAT ALSO BLOCKS BACKWARDS\nA board may have a battery, or a second supply. Its current must not come back into the 12 V bus and from there into the other boards.", 44))
     low = shelf(nx, low + G, nw,
-                (WARN, "3 A EACH, 8 A FOR ALL EIGHT\nThe firmware keeps the sum. The jack's centre is positive.", 44),
+                (WARN, "3 A EACH, 8 A FOR ALL EIGHT\nThe firmware keeps the sum. The limit can be set to %.1f A, so that 3 A pass it. The jack takes plugs of 5.5 x 2.1 mm, centre positive." % V_["MOST_A"]["OUT12"], 44),
                 (WARN, "THE VOLTAGE IS THE BENCH SUPPLY'S\nNothing here regulates. The input's cut-off lets up to 16.1 V through at the worst.", 44))
     lb = x0 + 45.72
     note(xy(m, "IN+")[0] + 24 * G, y + 25 * G, "The light: green, told to be on; yellow, told to be off but a voltage stands there; red, it went off by itself.", cols=36)
@@ -325,8 +325,8 @@ def draw_usba(c):
                 (NOTE, fuse_words(u.ref, V_["R_ILM_USBA"], ilm, "it opens at %.1f A.") + "\n- OVLO: it opens too if the 5 V rail itself passes %.1f V." % ov, 58),
                 (NOTE, monitor_words(m.ref, "20 mohm", "socket"), 48),
                 (WHY, "WHY A FUSE FOR EACH PORT\nIn a common hub one short can take all ports down. Here it takes one, and the program sees which.", 58),
-                (WHY, "WHY TWO LIMITS\nThe monitor's is set by a command and acts in 2 to 4 ms. The fuse's is a resistor and needs no program. See output 1 of the 12 V page.", 48),
-                (WARN, "THE SOCKET IS MADE FOR 1.5 A\nThe ports go to %.0f A when a command asks, and no further." % V_["MOST_A"]["USBA"], 58))
+                (WHY, "WHY TWO LIMITS\nThe monitor's is set by a command and acts within 5 ms. The fuse's is a resistor and needs no program. See output 1 of the 12 V page.", 48),
+                (WARN, "THE SOCKET IS MADE FOR 1.5 A\nThe board prints 2 A: a command can set the limit to %.0f, and no further. For hours stay at 1.5." % V_["MOST_A"]["USBA"], 58))
     low = shelf(nx, xy(d, "D_P")[1] - 8 * G, nw,
                 (NOTE, "%s, a TS5USBC402: two switches for the pair, in one chip.\n- OE high: both lines are open. 100 kohm hold it there until a program pulls it low.\n- SEL1 and SEL2: D+ and D- change places." % d.ref, 54),
                 (WHY, "WHY A SWITCH THAT BEARS 18 V\nA likely accident on a new board is a short from its supply to a data line. This switch opens by itself at about 4.8 V; the hub behind it bears 5.5. In the microsecond before it opens, more can pass.", 50),
@@ -447,8 +447,8 @@ def draw_usbc(c):
     sig(xy(m, "IN+")[0] + 20 * G, y0 + 12.7, "5 V, or 2.8 to 20 V", at=(xy(m, "IN+")[0] + 30 * G, y), cols=24)
     nx, nw = x0 + XW + 10.16, XW - 10.16
     low = shelf(nx, y0 + 15.24, nw,
-                (NOTE, "Two TPS259474L, electronic fuses, with their outputs joined.\n- %s passes 5 V and opens at %.2f A.\n- %s passes the programmable supply and opens at %.2f A.\n- Both block backwards, so neither source feeds the other." % (u.ref, 3334 / V_["R_ILM_USBC"], u2.ref, 3334 / V_["R_ILM_SUP"]), 58),
-                (NOTE, "%s, an INA226, measures for both, across 10 mohm. Past the limit its ALERT opens both: %s, two diodes, leads one alarm to two enables and keeps the enables apart." % (m.ref, b.ref), 50),
+                (NOTE, "Two TPS259474L, electronic fuses, with their outputs joined.\n- %s passes 5 V. It opens at %.2f A, or if the 5 V rail passes %.1f V.\n- %s passes the programmable supply and opens at %.2f A.\n- Both block backwards, so neither source feeds the other." % (u.ref, 3334 / V_["R_ILM_USBC"], ov, u2.ref, 3334 / V_["R_ILM_SUP"]), 58),
+                (NOTE, "%s, an INA226, measures for both, across 10 mohm. Past the limit, which a command sets up to %.1f A, its ALERT opens both: %s, two diodes, leads one alarm to two enables and keeps the enables apart." % (m.ref, V_["MOST_A"]["USBC"], b.ref), 50),
                 (WARN, "THE INTERLOCK: NO MORE THAN 5 V UNLESS UNLOCKED\nOVLO of %s keeps that fuse open while its supply stands above %.1f V. Only UNLOCK, through %s, takes this away, by a command that names the port, and only until the port goes off or its board is pulled out. A 5 V board is not killed by a voltage that somebody set for another." % (u2.ref, ov, q.ref), 54),
                 (WHY, "WHY A SECOND SOURCE, AND NOT USB POWER DELIVERY\nWith Power Delivery the board asks and the source answers. To bring a board up that is not needed, and it is one more chip and program that could be wrong. Here a command, not the board, says what stands on VBUS.", 58),
                 (WHY, "WHY THE SECOND FUSE HAS 22 uF AT ITS INPUT\nIts supply is up to 165 mm of copper away. When it cuts off a short at 20 V, 1 uF would not hold its pin.", 50),
@@ -649,15 +649,16 @@ def draw_supplies(c):
                 (WHY, "WHY NO ELECTRONIC FUSE BEFORE THE JACK\nThe fuse of the other outlets passes nothing below 2.7 V. This chip limits its current by itself, and its output starts switched off.", 46),
                 (WHY, "WHY THE TWO TRANSISTORS IN THE BUS\nA converter that is off has no supply, and its bus pins then may stand only 0.3 V above ground. The two 2N7002, driven by the chip's own VCC, let go of the bus when it goes off. The others on the bus work on.", 50),
                 (WHY, "WHY %s IN ONE GATE AND 2.2 ohm WITH 1 nF AT THE COIL\nThe nodes switch within nanoseconds and ring. By simulation, without these the coil's right end could pass the 25 V that the chip bears, and the lower transistor its 30 V. Not in both gates: then the lower transistor turns on by itself." % design.fmt_r(V_["R_GATE_SUP"]), 58),
-                (WHY, "WHY THE FULL 60 W ONLY WITH THREE\nFour would ask 258 W of an input that gives 240: the firmware refuses the fourth. Heat is not the reason: by calculation the chips of all four stay under 100 C in a room of 25 C, with no fan.", 46),
+                (WHY, "WHY THE FULL 60 W ONLY WITH THREE\nFour would ask 258 W of an input that gives 240: the firmware refuses the fourth. Heat is not the reason: by calculation the chips of all four, with nothing else on, stay under 100 C in a room of 25 C, with no fan.", 46),
                 (WHY, "WHY %s, 47 nF AND 100 pF AT COMP\nNobody knows what capacitors a board will add. The loop is slow on purpose, so that it stays steady with none and with many; it was tried in simulation with both." % comp, 50),
-                (WARN, "CENTRE POSITIVE. THE JACK IS MADE FOR 5 A\nThe screw terminal beside it, the same output, bears 15 A: use it for 5 A by the hour. 50 mV are lost before the jack at 5 A: the converter regulates before its shunt.", 54),
+                (WARN, "CENTRE POSITIVE. THE JACK IS MADE FOR 5 A\nIt takes plugs of 5.5 x 2.1 mm. The screw terminal beside it, the same output, bears 15 A: use it for 5 A by the hour. 50 mV are lost before the jack at 5 A: the converter regulates before its shunt.", 54),
                 (WARN, "BELOW 1.1 V LESS THAN 5 A\nThere the chip lowers its coil's limit. At 0.8 V it gives %.1f A at the least, by estimate." % design.most_amps(.8, design.SPREAD), 46))
     tx, ty = x0 + SW + 7.62, y0 + 2 * (SH + 7.62)
     low = shelf(tx + 7.62, ty + 15.24, SW - 12.7,
                 (NOTE, "The four circuits differ only in names and addresses. Only two addresses can be chosen for this chip, so two sit on each bus:\n" + ", ".join("supply %d bus %s 0x%02X" % (n, *pins.SUPPLY[n]) for n in range(1, 5))
                  + ".\nTheir monitors: " + ", ".join("bus %s 0x%02X" % pins.MONITOR["SUP%d" % n][:2] for n in range(1, 5)) + ".", 58),
                 (NOTE, "The enables EN_SUP1 to EN_SUP4 come from expander X4, on the page of the controller. Each output also goes to a USB-C port: supply 1 to port 5, 2 to 6, 3 to 7, 4 to 8.", 54),
+                (NOTE, "A supply's light: green, it is on; blue, on and holding its current at the limit; yellow, off, but a voltage stands there; red, it went off by itself.", 54),
                 (WHY, "WHY OFF WITH NO PROGRAM\nThree things keep an output off: 100 kohm hold the enable low; the chip's own output bit is 0 when it wakes; and the expander's lines are inputs after power-up.", 54),
                 (WHY, "WHY A SUPPLY IS EMPTIED BEFORE IT IS DISABLED\nWith its enable still high and its output off, the chip sinks about 100 mA and empties the capacitors in some 50 ms, 0.13 s at the most. With the enable gone only 4.7 kohm do it, in 4 s from 20 V.", 58))
     section(tx, ty, SW, max(low + 5.08 - ty, SH - 34 - 25.4), "WHICH IS WHICH, AND HOW THEY GO OFF")
@@ -666,7 +667,7 @@ def draw_supplies(c):
 # ---- the input and the rails -----------------------------------------------------------------------------------------------------
 def draw_power(c):
     page_title("Power: 12 V in, and the two rails made from it",
-               "One 12 V supply feeds the whole unit. It is checked, cut off if it is wrong, and measured; then two converters make 5.1 V for the USB ports and 3.3 V for this board's own chips.")
+               "One 12 V supply feeds the whole bench side. It is checked, cut off if it is wrong, and measured; then two converters make 5.1 V for the USB ports and 3.3 V for this board's own chips.")
     tile(200, 20)
     x, y = 48.26, 88.9
     j = chip(the("XT60"), x, y, pin="P")
@@ -757,7 +758,7 @@ def draw_power(c):
     sig(b[0] - 5.08, 66.0, "12 V, 20 A at most", at=(b[0] + 2 * G, y))
     sig(far[0] - 10 * G, 66.0, "20 mV at 20 A", at=(far[0] - 4 * G, y), cols=20)
     note(ub[2] + 5.08, ub[3] - 25.0, "U200, an LM74800, drives two MOSFETs.\n- Q200 is an ideal diode: it conducts one way only, so a supply plugged in backwards never reaches the board.\n- Q201 is a switch: it closes from %.1f V, and opens below %.1f V and above %.1f V, as the two dividers say." % (uv_in, uv_off, ov_in), cols=46)
-    note(far[0] + 22 * G, y + 12 * G, "%s, an INA226: it measures the bus, and across 1 mohm the current of the whole unit. Past the limit its ALERT pulls ALLOFF_N low, and every output drops at once. No program stands in between." % m.ref, cols=46)
+    note(far[0] + 22 * G, y + 12 * G, "%s, an INA226: it measures the bus, and across 1 mohm the current of the whole unit. Past 21 A its ALERT pulls ALLOFF_N low, and every output drops at once. No program stands in between." % m.ref, cols=46)
     note(27.94, y + 14 * G, "F200, a slow 25 A fuse, soldered in. It is for a short on this board, not for an overload: the monitor and the outputs' own fuses act long before it.", cols=36)
     low = shelf(27.94, ub[3] + 15.24, 365.76,
                 (WARN, "ONLY A 12 V SUPPLY\nThe unit starts at %.1f V and runs from %.1f to %.1f V. Outside that it stays off and takes no harm, backwards included. Above 26.7 V the clamp %s conducts: it is made for sparks, not for a supply of that voltage." % (uv_in, uv_off, ov_in, clamp), 44),
@@ -822,7 +823,7 @@ def draw_power(c):
     port(p_[0] + 10 * G, p_[1], "PG_3V3", face="right", shape="output", size=1.1)
     finish(u, stub=2 * G, size=1.1)
     ub = box_of(u)
-    note(27.94, y3 + 11 * G, "U220, a TPS62933P: a buck converter for 3 A. This board takes %.1f A at the very most, 0.5 A of that for what stands on the two Qwiic sockets." % V_["I_3V3"], cols=30)
+    note(27.94, y3 + 11 * G, "U220, a TPS62933P: a buck converter for 3 A. This board takes %.1f A at the most, 0.5 A of that for the two Qwiic sockets at 250 mA each." % V_["I_3V3"], cols=30)
     warn(ub[2] + 18 * G, yo + 8 * G, "3.5 V WOULD BE TOO MUCH\nThe USB isolator's bench side may not see more before the PC's side is up. This rail stays under 3.43 V.", cols=40)
     sig(xe - 6 * G, yo - 9 * G, "3.33 V", at=(xe - 2 * G, yo), cols=20)
     low3 = shelf(27.94, ub[3] + 15.24, 238.76,
@@ -1387,7 +1388,7 @@ def draw_probes(c):
             sig(xy(ju, "P1")[0] - 20 * G, y + 15.24, "sent: 0 or 3.3 V", at=(xy(ju, "P1")[0] - 6 * G, xy(ju, "P1")[1]), cols=26)
             sig(xy(jd, "P3")[0] - 20 * G, xy(jd, "P3")[1] - 13 * G, "read: from 0 or 1.8 V up to 0 or 3.3 V", at=(xy(jd, "P3")[0] - 7 * G, xy(jd, "P3")[1]), cols=20)
             low = shelf(x0 + pw + 2.54, y + 15.24, 233.68,
-                        (NOTE, "%s, an RP2354A: a microcontroller with 2 MB of flash inside. It runs Raspberry Pi's debugprobe program, with one file of ours added, and has the Debug Probe's pin numbers: SWCLK 12, SWDIO 14 and read back on 13, UART 4 and 5." % u.ref, 58),
+                        (NOTE, "%s, an RP2354A: a microcontroller with 2 MB of flash inside. It runs Raspberry Pi's debugprobe program, with two small files of ours added, and has the Debug Probe's pin numbers: SWCLK 12, SWDIO 14 and read back on 13, UART 4 and 5." % u.ref, 58),
                         (NOTE, "The sockets are those of Raspberry Pi's 3-pin debug cable: JST SH, 1 mm. The upper one is the serial port, the lower one SWD; ground is in the middle. A host's socket mirrors a target's: here pin 1 of the serial port sends.", 58),
                         (NOTE, "%s and %s, SN74LV1T34: buffers that take 1.8 V logic for high while they run from 3.3 V." % tuple(sorted(lv)), 50),
                         (WHY, "WHY THE BUFFERS\nMany boards run at 1.8 V. The RP2354A promises to see a high only from 2.0 V.", 50),
@@ -1579,7 +1580,7 @@ def draw_inputs(c):
     qw = max(snap(b[2] + 7.62 - x0), hw + 7.62 + kw, lw + 7.62 + aw)
     low = shelf(x0 + 7.62, snap(b[3] + 7.62), qw - 12.7,
                 (NOTE, "Qwiic: SparkFun's four-wire socket for I2C sensors, 3.3 V only. The controller asks here for any sensor or chip that a program names. Each socket has a bus of its own: two boards with the same address do not meet.", 58),
-                (NOTE, "%s, a TPS2553: it puts 3.3 V on pin 2 when a program asks, stops near 330 mA, and blocks backwards." % sw.ref, 46),
+                (NOTE, "%s, a TPS2553: it puts 3.3 V on pin 2 when a program asks, stops near 330 mA, and blocks backwards. 250 are meant for the board there." % sw.ref, 46),
                 (WHY, "WHY THE PULL-UPS GO TO PIN 2, NOT TO THE 3.3 V RAIL\nIf the board feeds pin 2 itself, the bus follows that board's supply. And with nothing on pin 2 there is nothing on the bus.", 56),
                 (WHY, "WHY THE CLAMP'S SUPPLY PIN IS OPEN\nAs at the probes: a live board on a unit that is off must find no way into its 3.3 V.", 48),
                 (WARN, "3.3 V ONLY\n5 V on these wires is more than the sockets are made for.", 34))

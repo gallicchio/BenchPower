@@ -139,7 +139,7 @@ def name_connectors():
     group("T", ["J2%d00" % n for n in range(1, 9)], ORANGE, "Eight 12 V outputs", "3 A each, 8 A together, each switched and measured", reach=6)
     group("T", ["J200"], ORANGE, "12 V in", "20 A")
     group("R", ["J3%d0%d" % (n, m) for n in range(1, 5) for m in (0, 1)], ORANGE, "Four supplies", "0.8 to 20 V, set", "by software", "5 A, 60 W each", "screw terminal", "and jack")
-    group("B", ["J1%d00" % n for n in range(1, 5)], BLUE, "USB-A, ports 1 to 4", "5 V, 1.5 A", reach=8)
+    group("B", ["J1%d00" % n for n in range(1, 5)], BLUE, "USB-A, ports 1 to 4", "5 V, 1.5 A (2 A by command)", reach=8)
     group("B", ["J1%d00" % n for n in range(5, 9)], BLUE, "USB-C, ports 5 to 8", "5 V, 3 A, or what a supply gives, up to 20 V", reach=6)
     group("L", ["J100"], VIOLET, "To the PC", "the only link:", "isolated USB")
     group("L", ["J350", "J351"], VIOLET, "Debug probe 1", "SWD and UART")

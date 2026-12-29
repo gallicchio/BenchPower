@@ -19,7 +19,8 @@ EM = os.environ.get("BENCHPOWER_EM") or os.path.expanduser("~/.local/micromamba/
 PAGE, SIZE, THICK, DPMM = (50.0, 30.0), (200.0, 150.0), 1.6, 32          # the board's corner on KiCad's page, its size, and the plots' dots a millimetre
 LAYERS = ["%s.%s" % (s, l) for s in "FB" for l in ("Cu", "Mask", "Paste", "Silkscreen")]
 OURS = "${KIPRJMOD}/lib/BenchPower.3dshapes/%s.wrl"
-# a KiCad model of the same outline as the plain body the board file names: the same pins and shell, to 0.03 mm in width and depth (the LQFP is 0.3 mm taller than our TQFP)
+# a KiCad model of the same outline as the plain body the board file names: the same pins and shell, to 0.03 mm in width and depth (the LQFP is 0.3 mm taller than our TQFP;
+# the Molex socket's insulator reaches further back than the DS1095's, and render3d/scene.py cuts it: 14.0 - 2.71 - 10.28 = 1.01 mm behind the pins, by Connfly's drawing)
 SAME = {"DS1095": "Connector_USB.3dshapes/USB_A_Molex_67643_Horizontal.step", "TYPE-C-31-M-12": "Connector_USB.3dshapes/USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step",
         "TQFP-32_5x5": "Package_QFP.3dshapes/LQFP-32_5x5mm_P0.5mm.step"}
 # view: (size in pixels, where the camera looks from as (degrees round from the board's right, degrees up), millimetres of the picture's width at the board, what it looks at, lens or 0 for a flat view)
@@ -137,7 +138,8 @@ def main(argv):
             json.dump(dict(put=put, holes=holes, joints=joints), open(os.path.join(WORK, "put.json"), "w"))
             list(ex.map(lambda s: subprocess.run([EM, os.path.abspath(__file__), "--surface", s], check=True), "FB"))
     out = os.path.join(WORK, "draft") if draft else os.path.join(WORK, "full"); os.makedirs(out, exist_ok=True)
-    spec = dict(json.load(open(os.path.join(WORK, "put.json"))), work=WORK, size=SIZE, thick=THICK, samples=48 if draft else 256, threads=max(2, (os.cpu_count() or 4) - 4),
+    pins = float(re.search(r'\n\t\(footprint "[^"]*DS1095"[\s\S]*?\n\t\t\(at [-\d.]+ ([-\d.]+)', open(os.path.join(HW, "BenchPower.kicad_pcb")).read()).group(1))
+    spec = dict(json.load(open(os.path.join(WORK, "put.json"))), work=WORK, size=SIZE, thick=THICK, usb_a_back=PAGE[1] - pins + 1.01, samples=48 if draft else 256, threads=max(2, (os.cpu_count() or 4) - 4),
                 views=[dict(VIEWS[v], out=os.path.join(out, v + ".png"), scale=0.5 if draft else 1.0) for v in want])
     json.dump(spec, open(os.path.join(WORK, "scene.json"), "w"), indent=1)
     r = subprocess.run(["nice", "blender", "-b", "--factory-startup", "-P", os.path.join(HERE, "render3d", "scene.py"), "--", os.path.join(WORK, "scene.json")], capture_output=True, text=True)

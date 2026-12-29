@@ -40,7 +40,7 @@ Not in rev A: USB 3, USB Power Delivery, flipping a USB-C plug, quiet analog rai
                                                                                       └─ [locked cell] ─ USB-C VBUS 5..8
 ```
 
-1. **The power cell, twenty times.** A TPS259474L electronic fuse, a shunt, an INA226 monitor. The monitor's alarm pulls the fuse's own enable low, so a limit set by command trips in hardware, in 2 to 4 ms (so long because a board that charges its capacitors at its start must not trip it; the input's and the 5 V rail's own monitors act within 1 ms). The fuse's fixed limit stands behind it. Both latch.
+1. **The power cell, twenty times.** A TPS259474L electronic fuse, a shunt, an INA226 monitor. The monitor's alarm pulls the fuse's own enable low, so a limit set by command trips in hardware, within 5 ms (so long because a board that charges its capacitors at its start must not trip it; the input's and the 5 V rail's own monitors act within 1 ms). The fuse's fixed limit stands behind it. Both latch.
 2. **Everything is off without firmware.** Every enable has a pull-down. The enables come from I2C expanders whose lines are inputs after power-up and after RESET. **The "all off" button is that RESET line.** (The 3.3 V converter's power-good holds the first two hubs in reset until 3.3 V is up.) The expanders keep their outputs while the controller restarts, so a firmware update does not power-cycle a board.
 3. **USB-C VBUS has two sources:** the 5 V rail, and one programmable supply through a second fuse whose over-voltage lock-out opens at 5.7 V. **That lock-out is the interlock.** One line per port, off by default, disables it. Both fuses block reverse current.
 4. **A programmable supply goes straight to its jack,** not through a fuse, because the fuse cannot pass less than 2.7 V. The TPS55288 has its own limit (50 mA steps), its own discharge, and an output-enable bit that is 0 at power-up.
@@ -87,7 +87,7 @@ Ratings from the data sheets; nothing is measured. The first column is the last 
 
 **The 5 V rail's two 220 uF cans are not to be replaced by polymers, nor its 150 pF left out:** the converter's loop needs their resistance and that lead (68 degrees with both, 20 without the 150 pF; `sim/spice/loops.py`).
 
-Everything at once would ask 406 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](docs/DESIGN_NUMBERS.md)). With the 5 V rail and the 12 V outputs at their totals, 92 W is left for the four supplies. The firmware keeps the sum of the promises inside the input's 20 A and refuses a command that would pass it. The 5 V rail gives 8 A, watched by a thermistor. **Three supplies at 60 W, 5 V at 8 A and 20 A at the input together** put the hottest chip at 109 C in a room of 25 C (`sim/thermal.py`, not measured): no fan.
+Everything at once would ask 406 W of a 240 W input ([`docs/DESIGN_NUMBERS.md`](docs/DESIGN_NUMBERS.md)). With the 5 V rail and the 12 V outputs at their totals, 92 W is left for the four supplies. The firmware keeps the sum of the promises inside the input's 20 A and refuses a command that would pass it. The 5 V rail gives 8 A, watched by a thermistor. **Three supplies at 60 W, 5 V at 8 A and 20 A at the input together,** 248 W by the firmware's sum and so more than it allows, put the hottest chip at 110 C in a room of 25 C (`sim/thermal.py`, not measured): no fan.
 
 ## 6. The board
 

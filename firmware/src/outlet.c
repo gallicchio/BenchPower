@@ -17,7 +17,6 @@ supply_state sup[4];
 float budget_most;
 const char *const why_words[] = {"NONE", "LIMIT", "FUSE", "BUTTON", "INPUT", "RAIL5", "LOST", "HOT", "HOST", "UNPLUGGED"};
 
-#define V_RAIL 5.21f                    /* docs/DESIGN_NUMBERS.md */
 #define EFF_RAIL 0.90f                  /* est. of both converters, on the careful side */
 #define EFF_SUPPLY 0.92f
 #define OWN_WATTS 7.0f
@@ -33,8 +32,8 @@ const char *const why_words[] = {"NONE", "LIMIT", "FUSE", "BUTTON", "INPUT", "RA
                                          * the second review, was 10 mV under the lowest with the converter's 2 %, and a port that opened once stayed open */
 #define LOCKED_READS 5.52f              /* and what may stand there when it is switched on: the converter's 2 % */
 #define PORT_LEAST 2.8f                 /* its fuse needs 2.7 */
-/* C at the thermistor of the 5 V converter, of the supplies and of the input: above it everything goes off. They watch the board: with all that the budget allows, in a room
-   of 40 C, sim/thermal.py finds 84 at the 5 V converter's and 80 at the supplies', and no chip over 125. One supply alone that has gone wrong is not seen there in time: its chip
+/* C at the thermistor of the 5 V converter, of the supplies and of the input: above it everything goes off. They watch the board: with more than the budget allows, in a room
+   of 40 C, sim/thermal.py finds 84 at the 5 V converter's, 83 at the supplies' and 93 at the input's, and no chip over 125. One supply alone that has gone wrong is not seen there in time: its chip
    stops itself at 175. To be set again from the first board (bringup/steps.py, "The supplies' heat") */
 static const float hot_limit[] = {[T_5V] = 90.0f, [T_SUPPLIES] = 85.0f, [T_INPUT] = 95.0f};
 
@@ -86,7 +85,7 @@ static bool bad_line(unsigned o)
 static float watts_of(unsigned o, float limit)
 {
     if (is_usb(o))
-        return ports[o].from == FROM_SUPPLY ? 0 : limit * V_RAIL / EFF_RAIL;        /* a supply's own promise covers it */
+        return ports[o].from == FROM_SUPPLY ? 0 : limit * RAIL_VOLTS / EFF_RAIL;        /* a supply's own promise covers it */
     if (is_12v(o))
         return limit * 12;
     return present((int)(o - SUP1)) * limit / EFF_SUPPLY;       /* on its way down it still gives what it had */

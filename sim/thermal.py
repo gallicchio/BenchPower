@@ -4,7 +4,8 @@
     ~/.local/micromamba/envs/em/bin/python sim/thermal.py [--plot]        about a minute; exits 1 past a limit
 
 It asks three things. How hot does a supply's chip get at 60 W, alone and with the others? What does the supplies' one thermistor TH501 read then, so where must the
-firmware's limit be? And the same for the 5 V converter and TH500, the input and TH502. A limit must let everything through that the firmware allows, in a room of 40 C, and
+firmware's limit be? And the same for the 5 V converter and TH500, the input and TH502. The fullest load here, supplies 1 to 3 at 60 W and 5 V at 8 A, is 248 W by the
+firmware's sum, more than the 228 that it allows. A limit must let through what the firmware allows, in a room of 40 C, and
 stop the board before a chip that shares its copper is over 150 C.
 
 Losses are worked out part by part from the data sheets below; TI's own board loses 3 % at 12 V to 20 V and 3 A, and the sum here is held against that. The board lies in
@@ -267,7 +268,7 @@ def main(only="", limits=None, plot=False):
         trips = times == 1 and (sup > LIMIT_SUP - 3 or five > LIMIT_5V - 3 or P.at(T, "TH502") > LIMIT_IN - 3)
         bad += trips
         bad += over
-        print("%-52s %4.1f W, board %3.0f to %3.0f C%s%s%s" % (name, sum(w.values()), T[0][P.inside].min(), T[0][P.inside].max(), says, t5, "   <- hotter than 150 and nothing stops it" if over else "   <- the firmware stops what it has allowed" if trips else ""))
+        print("%-52s %4.1f W, board %3.0f to %3.0f C%s%s%s" % (name, sum(w.values()), T[0][P.inside].min(), T[0][P.inside].max(), says, t5, "   <- hotter than 150 and nothing stops it" if over else "   <- within 3 C of a limit that switches everything off" if trips else ""))
         if name == "1 to 3, and 5 V at 8 A":
             keep = T, die
         if name.startswith("only"):

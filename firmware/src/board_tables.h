@@ -156,3 +156,5 @@ extern const uint8_t led_of[N_OUTLET];
 #define MOST_USBC 3.30f
 #define MOST_OUT12 3.50f
 #define MOST_SUP 5.00f
+/* the 5 V rail, V: the converter's 0.6 V and its feedback divider */
+#define RAIL_VOLTS 5.10f

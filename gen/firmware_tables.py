@@ -122,6 +122,7 @@ def main():
     h += "/* the ADCs' clock, and a voltage input: 1 M over %s and the ADC's own resistance at that clock */\n#define ADC_CLOCK_HZ %d\n#define INPUT_GAIN %.5f\n#define INPUT_FULL %.1f\n" % (design.fmt_r(design.V["R_VIN_BOT"]), design.V["MCLK_HZ"], (1e6 + rb) / rb, 1.2 * (1e6 + rb) / rb)
     h += "/* the electronic fuses' own limits, A: 3334 / R(ILM) */\n#define FUSE_USBA %.2ff\n#define FUSE_USBC %.2ff\n#define FUSE_12V %.2ff\n#define FUSE_SUP %.2ff\n" % tuple(3334 / design.V[k] for k in ("R_ILM_USBA", "R_ILM_USBC", "R_ILM_12V", "R_ILM_SUP"))
     h += "/* the highest limits that a command may set, A (gen/design.py holds the fuses to them) */\n" + "".join("#define MOST_%s %.2ff\n" % x for x in design.MOST.items())
+    h += "/* the 5 V rail, V: the converter's 0.6 V and its feedback divider */\n#define RAIL_VOLTS %.2ff\n" % (0.6 * (1 + design.V["R_FB_5V"] / 10e3))
     write("board_tables.h", h)
     c = NOTE + '#include "board_tables.h"\n\n'
     c += "const i2c_at expanders[N_EXPANDER] = {%s};\n" % ", ".join("{%d, 0x%02x}" % (BUS[b], a) for b, a, _, _ in pins.EXPANDER.values())

@@ -50,6 +50,8 @@ STEPS = [
     ("firmware", "firmware/build.py --emu", ["firmware/build.py --test"]),
     ("firmware", "bringup/run.py --write", ["firmware/build.py --test"]),
     ("firmware", "bringup/run.py --sim", ["bringup/run.py --write"]),
+    ("firmware", "tools/readme_check.py", ["schematic", "board"]),
+    ("firmware", "tools/readme_check.py --planted", ["schematic", "board"]),
     ("release", "mfg/make_release.py", ["board", "firmware"]),
     ("release", "mfg/check_lands.py %s mfg/lands.json --report mfg/release/FOOTPRINT_CHECK.txt" % PCB, ["mfg/make_release.py"]),
     ("release", "tools/plotted.py", ["mfg/make_release.py"]),

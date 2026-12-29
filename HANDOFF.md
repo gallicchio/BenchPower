@@ -142,6 +142,9 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **The schematic was laid out anew on 2026-12-29, after the order was submitted, and nothing else changed:** the same 1080 parts and 806 nets as before, the board file untouched, parity 0.
   It takes only `gen/draw.py`, `tools/readme_figures.py sch` and the two `--planted` runs, none of which writes into `mfg/release/`. Each page explains one of its repeated blocks and draws the others alike.
   Two readers held the 237 boxes against the data sheets and corrected some 55 statements; whoever changes a box does the same.
+- **Every box was then held against the netlist, the print, the README and the firmware (2026-12-29, Prompt 62). No fault of the circuit or the board came out of it;** what was wrong was words, one figure in the firmware
+  (it counted the 5 V rail at 5.21 V, its value before the lights' limit was found; now `RAIL_VOLTS` comes from `gen/design.py`) and the README's pictures (a stand-in socket hid the print "5V 2A").
+  - **For a rev B:** print "5V 1.5A" at USB 1 to 4, or fit a socket made for 2 A. The DS1095 is rated 1.5 A and a command can allow 2, as printed. The boxes, `docs/COMMANDS.md` and the README say so.
 
 - **Placement decides routability here, not the router.** Twenty-two chips on I2C and 100 lines from expanders: the first placement had 19 nets the router could not finish, and moving each expander beside what it switches brought that to 6. After any change of placement run `tools/assign_pins.py --write`, then `build.py`.
 - **The supplies' plane is three regions on one layer** (12 V, 5 V, 3.3 V). Parts over another supply's region get theirs from tracks, routed as a stage of their own before the signals.
