@@ -139,6 +139,10 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Decisions that are not obvious from the files
 
+- **The schematic was laid out anew on 2026-12-29, after the order was submitted, and nothing else changed:** the same 1080 parts and 806 nets as before, the board file untouched, parity 0.
+  It takes only `gen/draw.py`, `tools/readme_figures.py sch` and the two `--planted` runs, none of which writes into `mfg/release/`. Each page explains one of its repeated blocks and draws the others alike.
+  Two readers held the 237 boxes against the data sheets and corrected some 55 statements; whoever changes a box does the same.
+
 - **Placement decides routability here, not the router.** Twenty-two chips on I2C and 100 lines from expanders: the first placement had 19 nets the router could not finish, and moving each expander beside what it switches brought that to 6. After any change of placement run `tools/assign_pins.py --write`, then `build.py`.
 - **The supplies' plane is three regions on one layer** (12 V, 5 V, 3.3 V). Parts over another supply's region get theirs from tracks, routed as a stage of their own before the signals.
 - **After a change to a net or the plan, `python3 tools/route.py mend NET ...`** lays only those nets and whatever crosses a guard, in about 5 minutes; all the stages take 30. Then `gen/board.py`, `tools/check_board.py`, `tools/drc.py`, `sim/pi/dc.py`, or simply `build.py` (15 minutes).

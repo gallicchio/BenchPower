@@ -21,7 +21,7 @@ import board_info as BI, kienv                                                  
 EM = os.environ.get("BENCHPOWER_EM") or os.path.expanduser("~/.local/micromamba/envs/em/bin/python")
 OUT, WORK, FULL = os.path.join(ROOT, "docs", "images"), os.path.join(ROOT, "build", "figures"), os.path.join(ROOT, "build", "render3d", "full")
 PDF = os.path.join(ROOT, "docs", BI.NAME + "_schematic.pdf")
-WINDOW = ("usbc", (22, 43, 412, 284))                                                                      # the sheet, and the window on it in mm: USB port 5
+WINDOW = ("usbc", (17, 47, 673, 290))                                                                      # the sheet, and the window on it in mm: USB port 5
 INK, SOFT, PAPER, BLUE, ORANGE, AQUA, VIOLET = "#191919", "#5c5c5c", "#ffffff", "#257de0", "#f47230", "#00b894", "#6a4ce2"
 
 

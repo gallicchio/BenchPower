@@ -26,7 +26,8 @@ that touches the design, and read `git diff` afterwards.
     pins, footprints and order codes; `gen/passives.json`: the resistors' and capacitors'.
   - `gen/pins.py`: which controller pin and which expander line does what. The firmware's
     tables and the simulator's wiring come from it (`gen/firmware_tables.py`).
-  - `gen/sheets.py`: the drawing of the schematic. KiCad's netlist of it must equal the model.
+  - `gen/sheets.py`: the drawing of the schematic, `gen/sch_root.py` its first page. KiCad's netlist of it must equal the model. `gen/draw.py --only power` shows one page in seconds.
+    What a box says is a claim: compute its numbers, and hold it against the data sheet. `gen/symbol_ids.json` keeps the symbols' IDs, by which the board's parts name them: do not delete it.
   - `gen/floorplan.py`: where the blocks go. `gen/place/tiles.py`: the rules of a repeated
     block; `gen/place/solve.py` solves them into `tiles.json`.
   - `gen/copper.py`: planes, pours, current paths, USB pairs' starts. `gen/silk.py`: text.

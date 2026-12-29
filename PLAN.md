@@ -74,7 +74,7 @@ Ratings from the data sheets; nothing is measured. The first column is the last 
 
 | The board does | What takes it | Its rating |
 |---|---|---|
-| Shorts VBUS | the cell's fuse: fast trip at twice the limit in 0.5 us, then latched | 23 V, 5.5 A |
+| Shorts VBUS | the cell's fuse: fast trip at twice the limit in 0.5 us, then held at its own limit until the monitor latches it off | 23 V, 5.5 A |
 | Puts 20 V on VBUS | both fuses block (output to 28 V, 21 V above the input at most); the monitor stands 40 V | OUT - IN is 15 V on the 5 V path. With the unit off 21 V is the fuse's limit: 20 V, not more |
 | Puts more than 20 V on VBUS or a supply | a TVS diode, but only from 22 V, and at its rated surge it lets 32 V through | **more than the fuse's 28 V and the converter's 25 V stand:** it takes sparks of a plug, not a supply of 24 V |
 | Shorts its 5 V to D+ or D- | the data switch opens at 4.8 V | 18 V recommended |

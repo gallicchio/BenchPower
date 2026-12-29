@@ -1343,3 +1343,25 @@ At checkout, please send me a screenshot of the shipping and duty: they're the l
 - **Price model:** it now uses the duty and tax from your order page. BenchPower on its own would come to about $980 delivered, with shipping still an estimate.
 
 The commit is local; nothing is pushed.
+
+## Prompt 61 (2026-12-29, 10:44)
+
+> Make sure that the schematics are laid out nicely, and that they are annotated with helpful boxes about what each section does and why this is the correct way to do. They are laid out nicely in GPSDO-PYNQ-Z2 and ECP5-2ADC-2DAC, so look there to see what I'm talking about.
+
+## Response 61 2026-12-29 10:45 - 11:32 Claude Opus 5.6
+
+**All ten schematic pages are laid out anew, in the style of GPSDO-PYNQ-Z2 and ECP5-2ADC-2DAC.** The circuit and the board you submitted haven't changed. The whole schematic is `docs/BenchPower_schematic.pdf`.
+
+- **First page:** a block diagram of the whole unit. Each box says what that page does, shows its chain of parts, and gives the main reason it's built that way.
+- **The other nine:** each section has a frame, a title and its signal chain. Yellow boxes say what a part does, blue ones why it's done this way, red ones the limits, and green ones what you'd measure at a point.
+- **Repeated circuits:** one USB-A port, one USB-C port, one 12 V output and one supply are explained in full. The others are drawn the same way without the text.
+
+**The boxes were checked against the data sheets.** Two reviewers who hadn't written them went through all 237 and found about 55 statements to correct. Two examples:
+- **Shorted port:** I had written that a port's fuse opens on a short and stays open. It cuts the current within a microsecond, then lets its own limit through until the monitor switches the port off.
+- **60 W on only three supplies at once:** I had given heat as the reason. The real one is the input's 240 W.
+
+**Your order isn't affected.** The schematic still has the same 1,080 parts and 806 nets, the electrical rules check finds nothing, and it matches the board with no differences. The board file and the files you uploaded to JLCPCB are unchanged.
+
+I also added checks that stop the build if text, wires, arrows or ground symbols land on each other. They found about 55 such spots, all fixed.
+
+The commit is local; nothing is pushed.

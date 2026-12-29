@@ -379,6 +379,8 @@ def make_power(lib_id, net, down=False):
 # ---------------------------------------------------------------------------
 # A sheet
 # ---------------------------------------------------------------------------
+SYMBOL_IDS = {}                  # reference -> the ID its symbol keeps wherever it stands (gen/sch.py fills it)
+
 class Sch:
     def __init__(self, project, filename, paper="A2", title="", rev="A",
                  company="", comments=(), root=None, sheet_box_uuid=None, date=""):
@@ -397,6 +399,7 @@ class Sch:
             self.W, self.H = [float(v) for v in paper.split()[1:]]
         else:
             self.W, self.H = PAPER[paper]
+        self.part_texts = []       # those of them that are a part's name or value: no wire may run through one (gen/sch.py done)
         self.texts = []            # (x0, y0, x1, y1, what) for overlap checks
         self.pinpts = []
         self.lcsc = {}            # ref -> LCSC code, for the BOM           # (x, y, ref, pin, is_power) every placed pin, for the touch check
@@ -506,7 +509,9 @@ class Sch:
             y0 = y - 1.5 - w if rot == 90 else y + 1.5
             self.texts.append((x - h / 2, y0, x + h / 2, y0 + w, s))
             return
-        self._note_text(x + (1.5 if rot == 0 else -1.5), y, s, rot, justify, size)
+        w, h = text_w(s, size), text_h(s, size) * 1.3                  # the flag is centred on the wire, its outline past the letters
+        x0 = x + 0.5 if rot == 0 else x - 1.5 - w
+        self.texts.append((x0, y - h / 2, x0 + w + 1.0, y + h / 2, s))
 
     def _note_text(self, x, y, s, rot, justify, size):
         w, h = text_w(s, size), text_h(s, size)
@@ -556,6 +561,12 @@ class Sch:
                          % (pts, width, style, q(self._u("r", x, y))))
         return self
 
+    def band(self, x, y, w, h, color):
+        """A filled rectangle without an edge, behind the wires that it marks."""
+        self.body.append('\t(rectangle (start %s %s) (end %s %s) (stroke (width -0.0001) (type default)) (fill (type color) (color %d %d %d 1)) (uuid %s))'
+                         % (g(x), g(y), g(x + w), g(y + h), color[0], color[1], color[2], q(self._u("band", x, y))))
+        return self
+
     def line(self, x0, y0, x1, y1, width=0.15, style="default"):
         self.body.append('\t(polyline (pts (xy %s %s) (xy %s %s)) (stroke (width %.3f) (type %s)) (uuid %s))'
                          % (g(x0), g(y0), g(x1), g(y1), width, style, q(self._u("pl", x0, y0, x1, y1))))
@@ -571,7 +582,7 @@ class Sch:
         Returns a handle with .pin(n) -> (x, y)."""
         x, y = snap(x), snap(y)
         self.libs.add(lib_id)
-        u = self._u("s", ref or lib_id, x, y, unit)
+        u = SYMBOL_IDS.get(ref) if unit == 1 and ref in SYMBOL_IDS else self._u("s", ref or lib_id, x, y, unit)
         node, pins = SYMS.get(lib_id)
         fang = (-rot) % 360
         if fang >= 180:
@@ -588,7 +599,8 @@ class Sch:
         if mirror == "y":
             flip = not flip
         j_eff = {"left": "right", "right": "left"}.get(justify, justify) if flip else justify
-        below, above = ("top", "bottom") if flip else ("bottom", "top")   # "bottom" = text sits above its anchor
+        vflip = (((rot % 360) + fang) % 360 == 180) != (mirror == "x")        # a mirror to the left and right turns no text upside down
+        below, above = ("top", "bottom") if vflip else ("bottom", "top")   # "bottom" = text sits above its anchor
         jh = "" if j_eff == "center" else j_eff + " "
         if ref_at is None:
             ref_at = (bx0, by0 - 0.6)
@@ -603,8 +615,8 @@ class Sch:
         props = []
 
         def prop(name, v, at, just, hide=False, size=fsize):
-            props.append('\t\t(property %s %s (at %s %s %d) %s)'
-                         % (q(name), q(v), g(at[0]), g(at[1]), fang, _eff(size, hide=hide, justify=just)))
+            props.append('\t\t(property %s %s (at %.4f %.4f %d) %s)'            # not rounded to the grid: the two lines would fall on each other
+                         % (q(name), q(v), at[0], at[1], fang, _eff(size, hide=hide, justify=just)))
         prop("Reference", ref or "#U", ref_at, rjust, hide=hide_ref)
         prop("Value", value, val_at, vjust, hide=hide_value)
         prop("Footprint", footprint, (x, y), "left", hide=True)
@@ -623,10 +635,12 @@ class Sch:
             w = text_w(ref, fsize)
             rx = _x0(ref_at[0], w)
             self.texts.append((rx, ref_at[1] - fsize * 1.4, rx + w, ref_at[1], ref))
+            self.part_texts.append(self.texts[-1])
         if not hide_value and value:
             w = text_w(value, fsize)
             vx = _x0(val_at[0], w)
             self.texts.append((vx, val_at[1], vx + w, val_at[1] + fsize * 1.4, value))
+            self.part_texts.append(self.texts[-1])
         pintxt = "".join('\t\t(pin %s (uuid %s))\n' % (q(p["num"]), q(self._u("pin", ref, p["num"], p["unit"])))
                          for p in pins)
         mir = " (mirror %s)" % mirror if mirror else ""
@@ -699,8 +713,8 @@ class Sch:
         return (x, y)
 
     # -- child sheet box -------------------------------------------------------
-    def sheet(self, x, y, w, h, name, filename, page, pins=()):
-        """A sheet symbol.  pins = [(name, shape, side, offset)], side in l/r/t/b,
+    def sheet(self, x, y, w, h, name, filename, page, pins=(), fill=None, name_at=None, name_size=1.524, file_at=None):
+        """A sheet symbol. fill: the box's colour (r, g, b); name_at: where its name stands instead of above the box.  pins = [(name, shape, side, offset)], side in l/r/t/b,
         offset along that side from the box's top-left corner."""
         u = uuid_for(self.project, "sheetbox", filename)
         x, y, w, h = snap(x), snap(y), snap(w), snap(h)
@@ -725,17 +739,29 @@ class Sch:
             pos[pname] = (snap(px), snap(py))
         self.body.append(
             '\t(sheet (at %s %s) (size %s %s) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)\n'
-            '\t\t(stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000)) (uuid %s)\n'
-            '\t\t(property "Sheetname" %s (at %s %s 0) (effects (font (size 1.524 1.524)) (justify left bottom)))\n'
+            '\t\t(stroke (width 0.1524) (type solid)) (fill (color %s)) (uuid %s)\n'
+            '\t\t(property "Sheetname" %s (at %s %s 0) (effects (font (size %.3f %.3f)) (justify left bottom)))\n'
             '\t\t(property "Sheetfile" %s (at %s %s 0) (effects (font (size 1.27 1.27)) (justify left top)))\n'
             '%s\n'
             '\t\t(instances (project %s (path %s (page %s)))))'
-            % (g(x), g(y), g(w), g(h), q(u), q(name), g(x), g(y - 0.8), q(filename), g(x), g(y + h + 0.8),
+            % (g(x), g(y), g(w), g(h), "%d %d %d 1" % tuple(fill) if fill else "0 0 0 0.0000", q(u), q(name),
+               g(name_at[0] if name_at else x), g(name_at[1] if name_at else y - 0.8), name_size, name_size, q(filename), g(file_at[0] if file_at else x), g(file_at[1] if file_at else y + h + 0.8),
                "\n".join(ptxt), q(self.project), q("/" + self.uuid), q(str(page))))
         self.items.append((x, y, x + w, y + h, "sheet:" + name))
         return u, pos
 
     # -- output ----------------------------------------------------------------
+    @staticmethod
+    def _lines(segs):
+        """The wires by the line they lie on: {("v", x): [index]}, {("h", y): [index]}; a point can only be inside one of its own column or row."""
+        on = {}
+        for i, (x0, y0, x1, y1) in enumerate(segs):
+            if abs(x0 - x1) < 1e-6:
+                on.setdefault(("v", round(x0, 4)), []).append(i)
+            if abs(y0 - y1) < 1e-6:
+                on.setdefault(("h", round(y0, 4)), []).append(i)
+        return on
+
     def touches(self):
         """Pins that land in the INTERIOR of a wire, and pins that coincide
         with another pin: both make a connection nobody drew.  A power flag on
@@ -744,19 +770,12 @@ class Sch:
         msgs = []
         segs = list(self._segs)
 
-        def interior(seg, p):
-            x0, y0, x1, y1 = seg
-            px, py = p
-            if abs(x0 - x1) < 1e-6 and abs(px - x0) < 1e-6:
-                return min(y0, y1) + 1e-6 < py < max(y0, y1) - 1e-6
-            if abs(y0 - y1) < 1e-6 and abs(py - y0) < 1e-6:
-                return min(x0, x1) + 1e-6 < px < max(x0, x1) - 1e-6
-            return False
         ends = set(self._manual_j)
+        on = self._lines(segs)
         for (x, y, ref, num, pw) in self.pinpts:
             if (x, y) in ends:
                 continue                      # a junction was asked for here: an intended T
-            for sg in segs:
+            for sg in (segs[i] for i in sorted(on.get(("v", round(x, 4)), []) + on.get(("h", round(y, 4)), []))):
                 if interior(sg, (x, y)):
                     msgs.append("%s pin %s at (%.2f, %.2f) lands inside a wire (%.1f,%.1f)-(%.1f,%.1f)"
                                 % (ref, num, x, y, *sg))
@@ -797,43 +816,35 @@ class Sch:
         for x0, y0, x1, y1 in segs:
             ends[(x0, y0)] += 1; ends[(x1, y1)] += 1
 
-        def interior(seg, p):
-            x0, y0, x1, y1 = seg
-            px, py = p
-            if abs(x0 - x1) < 1e-6 and abs(px - x0) < 1e-6:
-                return min(y0, y1) + 1e-6 < py < max(y0, y1) - 1e-6
-            if abs(y0 - y1) < 1e-6 and abs(py - y0) < 1e-6:
-                return min(x0, x1) + 1e-6 < px < max(x0, x1) - 1e-6
-            return False
         auto = set()
+        on = self._lines(segs)
         for p_ in list(ends):
-            if any(interior(sg, p_) for sg in segs):
+            if any(interior(segs[i], p_) for i in on.get(("v", round(p_[0], 4)), []) + on.get(("h", round(p_[1], 4)), [])):
                 pts.add(p_); auto.add(p_)
         # collinear overlapping segments are a connection KiCad makes and nobody drew
         overl = []
-        for i in range(len(segs)):
-            for j in range(i + 1, len(segs)):
-                a, b = segs[i], segs[j]
-                if abs(a[1] - a[3]) < 1e-6 and abs(b[1] - b[3]) < 1e-6 and abs(a[1] - b[1]) < 1e-6:
-                    lo, hi = max(min(a[0], a[2]), min(b[0], b[2])), min(max(a[0], a[2]), max(b[0], b[2]))
+        for (way, _), idx in on.items():
+            k = 1 if way == "v" else 0
+            for m, i in enumerate(idx):
+                for j in idx[m + 1:]:
+                    a, b = segs[i], segs[j]
+                    lo, hi = max(min(a[k], a[k + 2]), min(b[k], b[k + 2])), min(max(a[k], a[k + 2]), max(b[k], b[k + 2]))
                     if hi - lo > 1e-3:
-                        overl.append((a, b))
-                if abs(a[0] - a[2]) < 1e-6 and abs(b[0] - b[2]) < 1e-6 and abs(a[0] - b[0]) < 1e-6:
-                    lo, hi = max(min(a[1], a[3]), min(b[1], b[3])), min(max(a[1], a[3]), max(b[1], b[3]))
-                    if hi - lo > 1e-3:
-                        overl.append((a, b))
+                        overl.append((i, j))
+        overl = [(segs[i], segs[j]) for i, j in sorted(overl)]
         # split at junction points
-        changed = True
-        while changed:
-            changed = False
-            out = []
-            for sg in segs:
-                cut = next((q for q in pts if interior(sg, q)), None)
-                if cut:
-                    out.append((sg[0], sg[1], cut[0], cut[1])); out.append((cut[0], cut[1], sg[2], sg[3])); changed = True
-                else:
-                    out.append(sg)
-            segs = out
+        col, row = defaultdict(list), defaultdict(list)
+        for q_ in pts:
+            col[round(q_[0], 4)].append(q_)
+            row[round(q_[1], 4)].append(q_)
+        out = []
+        for sg in segs:
+            upright = abs(sg[0] - sg[2]) < 1e-6
+            cuts = [q_ for q_ in (col[round(sg[0], 4)] if upright else row[round(sg[1], 4)] if abs(sg[1] - sg[3]) < 1e-6 else []) if interior(sg, q_)]
+            k = 1 if upright else 0
+            stops = [(sg[0], sg[1])] + sorted(set(cuts), key=lambda c: c[k], reverse=sg[k] > sg[k + 2]) + [(sg[2], sg[3])]
+            out.extend((a[0], a[1], b[0], b[1]) for a, b in zip(stops, stops[1:]))
+        segs = out
         for x0, y0, x1, y1 in segs:
             union(("p", x0, y0), ("p", x1, y1))
         names = defaultdict(set)
@@ -961,6 +972,12 @@ class Sch:
                     continue
                 if a[0] < b[2] - 0.3 and b[0] < a[2] - 0.3 and a[1] < b[3] - 0.3 and b[1] < a[3] - 0.3:
                     msgs.append("text on symbol: %r on %s at (%.0f,%.0f)" % (a[4][:20], b[4], a[0], a[1]))
+        # a ground symbol on a part's body, or touching it: it hides pin names
+        parts_ = [b for b in self.items if not b[4].startswith(("#", "sheet:"))]
+        for a in (i for i in self.items if i[4] == "#gnd"):
+            for b in parts_:
+                if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]:
+                    msgs.append("a ground symbol on %s at (%.0f,%.0f)" % (b[4], a[0], a[1]))
         # a wire through a note: it strikes through the text, or the box hides it
         for (x0, y0, x1, y1, s) in T:
             if not s.startswith("note:"):
@@ -980,6 +997,17 @@ class Sch:
         if text_w(self.company, 1.5) > 98:
             msgs.append("title block: the company line is too long (%.0f of 98 mm)" % text_w(self.company, 1.5))
         return msgs
+
+
+def interior(seg, p):
+    """Whether the point p lies on the wire seg, not at its ends."""
+    x0, y0, x1, y1 = seg
+    px, py = p
+    if abs(x0 - x1) < 1e-6 and abs(px - x0) < 1e-6:
+        return min(y0, y1) + 1e-6 < py < max(y0, y1) - 1e-6
+    if abs(y0 - y1) < 1e-6 and abs(py - y0) < 1e-6:
+        return min(x0, x1) + 1e-6 < px < max(x0, x1) - 1e-6
+    return False
 
 
 def _xform(px, py, rot, mirror):

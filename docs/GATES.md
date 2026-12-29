@@ -31,7 +31,7 @@ one opening, D+ beside D-, with nothing but 0.17 mm of bare glass to hold the so
 
 | Gate | Asks | Here |
 |---|---|---|
-| 1, 4 | ERC; no overlaps on the sheets | `gen/draw.py`: 0 ([SCHEMATIC_CHECKS.md](SCHEMATIC_CHECKS.md)) |
+| 1, 4 | ERC; no overlaps on the sheets | `gen/draw.py`: 0 ([SCHEMATIC_CHECKS.md](SCHEMATIC_CHECKS.md)); `tools/sch_text_check.py` reads the words of the PDF: 0 on another, 0 on a box that is not theirs |
 | 2, 2c, 3 | Pins against the data sheet; every path walked | `tools/check_pins.py` (KiCad's own symbols as the second witness); six reviews (`design_reviews/`) |
 | 5 | DRC as strict as the house, with parity | `tools/drc.py --parity --strict`: 0 of any kind |
 | 6 | Pads where KiCad puts them, 3D models | `gen/models3d.py`; the pictures looked at |
