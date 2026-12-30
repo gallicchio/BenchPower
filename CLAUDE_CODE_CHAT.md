@@ -1460,3 +1460,11 @@ Of your own boards, BenchPower has 22 on each assembled unit, once they arrive. 
 **One warning for your other boards:** the current sensor INA226AIDGSR (C49851) is running down again, from 4,407 free early on 2026-12-28 to 529 now. The only board I know of that still needs it is DroneChirp-ECP5's rev B (7 pieces, on hold).
 
 I bought and ordered nothing.
+
+## Prompt 68 (2026-12-30, about 09:48, typed to bell-ECP5-white-rabbit's session and relayed)
+
+> Check all of the other bell-* agents and remake the table of parts I should pre-order like this and other parts that I need to globally source, like you did yesterday. I'll then buy these now if I can.
+
+## Response 68 2026-12-30 09:48 - 09:48 Claude Opus 5.6
+
+**Buy nothing for BenchPower.** Rev A is ordered and paid, with every part from JLCPCB's shelf, and no rev B is planned. I've told the ECP5-white-rabbit session, and its list (`~/pcbs/GLOBAL_SOURCING.md`) already shows BenchPower as ordered.
