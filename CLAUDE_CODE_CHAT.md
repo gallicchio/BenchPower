@@ -1436,3 +1436,15 @@ It's committed locally; nothing is pushed, so the public README on GitHub is sti
 While looking this up I corrected two outdated statements in `firmware/README.md`. It said the firmware had never run on a real chip, but it ran on another board's RP2354A on 2026-12-25. It also gave "about 1 ms" for every overload trip; at the ports and 12 V outputs it's within 5 ms.
 
 Committed locally, not pushed.
+
+## Prompt 66 (2026-12-29, about 17:25)
+
+> Which real board has a INA226 to test on a real chip?
+
+## Response 66 2026-12-29 17:25 - 17:25 Claude Opus 5.6
+
+**The ZCU102.** Each one carries 18 INA226s, which measure the board's own supply rails, so your two have 36 between them.
+
+I used one of them on 2026-12-25: U76 on the first ZCU102, which watches the processor rail VCCPSINTFP at about 1.25 A. Linux on that board can reach the chip over I2C, so nothing had to be wired or moved. The test changed only that chip's settings and put them back afterwards.
+
+Of your own boards, BenchPower has 22 on each assembled unit, once they arrive. DroneChirp-ECP5's parts list has it too, but that board is on hold.

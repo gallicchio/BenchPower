@@ -17,7 +17,7 @@ sudo ./real_ina226 /dev/i2c-2 0x40 pin /dev/i2c-0 0x21 6      # and the ALERT pi
 
 ## What the real chip said
 
-2026-12-25, 17:11: the INA226 U76 of a ZCU102 (maker 5449, die 2260), on the rail VCCPSINTFP at 1.25 A through 5 mohm, by its Linux, I2C at 400 kHz.
+2026-12-25, 17:11: the INA226 U76 of the first of the two ZCU102s at `bell` (maker 5449, die 2260), on the rail VCCPSINTFP at 1.25 A through 5 mohm, by its Linux, I2C at 400 kHz.
 
 | | our model | the real chip |
 |---|---|---|
