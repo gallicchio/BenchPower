@@ -1448,3 +1448,15 @@ Committed locally, not pushed.
 I used one of them on 2026-12-25: U76 on the first ZCU102, which watches the processor rail VCCPSINTFP at about 1.25 A. Linux on that board can reach the chip over I2C, so nothing had to be wired or moved. The test changed only that chip's settings and put them back afterwards.
 
 Of your own boards, BenchPower has 22 on each assembled unit, once they arrive. DroneChirp-ECP5's parts list has it too, but that board is on hold.
+
+## Prompt 67 (2026-12-29, about 17:58, typed to bell-ECP5-white-rabbit's session and relayed)
+
+> I want a list of all of the things to global source, including total quantity, which in broken down by board order. Coordinate with all of the agents to make this list.
+
+## Response 67 2026-12-29 17:59 - 18:01 Claude Opus 5.6
+
+**BenchPower needs nothing from Global Sourcing.** I asked JLCPCB for all 110 part numbers at 18:00: all are on its shelf in the numbers your order takes, and rev A is already paid. I've told the ECP5-white-rabbit session, which is making the list.
+
+**One warning for your other boards:** the current sensor INA226AIDGSR (C49851) is running down again, from 4,407 free early on 2026-12-28 to 529 now. The only board I know of that still needs it is DroneChirp-ECP5's rev B (7 pieces, on hold).
+
+I bought and ordered nothing.
