@@ -6,7 +6,7 @@ and measures all of it.
 
 ![BenchPower seen from its USB side: eight USB ports in front, four supplies on the right, eight 12 V jacks and the yellow 12 V input behind, debug sockets on the left](docs/images/render_hero.webp)
 
-> **Rev A is designed, simulated and ordered from JLCPCB (submitted 2026-12-28). No board exists yet, and nothing here has been measured.** The pictures are renders of
+> **Rev A is designed, simulated and ordered from JLCPCB (submitted 2026-12-28, paid). No board exists yet, and nothing here has been measured.** The pictures are renders of
 > the real design files.
 
 ## Why

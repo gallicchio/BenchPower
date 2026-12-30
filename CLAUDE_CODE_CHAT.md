@@ -1409,3 +1409,15 @@ The commits are local; nothing is pushed.
 One line is left: `AGENTS.md` still says "not ordered". It is an instruction file for the agents, so I change it only on your word.
 
 Nothing is pushed.
+
+## Prompt 64 (2026-12-29, about 16:54)
+
+> The order was paid. Mark this ordered.
+
+## Response 64 2026-12-29 16:54 - 16:54 Claude Opus 5.6
+
+**BenchPower rev A is now marked ordered and paid everywhere,** `AGENTS.md` included: also the README, the plan, the hand-off and its sections of `CONSIGNMENT.md` and `BUY_FOR_LAB.md`. Your words replace what I had from the other session.
+
+**Next from JLCPCB:** the placement pictures under DFM Analysis, and "Confirm Production file". Send me either one before you approve it, and I'll check it against what you uploaded.
+
+It's committed locally; nothing is pushed, so the public README on GitHub is still the older one.

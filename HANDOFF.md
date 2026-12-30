@@ -112,7 +112,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 **`PLAN.md` section 7 says where things stand; this section says what is not in it.** Start with `AGENTS.md`, then `python3 build.py`, but read the next paragraph first.
 
-**ORDERED: rev A, 5 boards, 2 of them assembled.** Jason submitted it to JLCPCB on 2026-12-28 at 03:09, in one order with seven boards of other projects (W2026122819088694; this board is Y33 and SMT026122862385), and it waited for a financial approval. On 2026-12-29 at about 13:15 Jason typed to bell-panthalassa's session: "The order has gone through". No number, amount or time came with it, and JLCPCB's page has not been seen since: that this order is meant, and paid, is that session's reading (it was the only one waiting).
+**ORDERED AND PAID: rev A, 5 boards, 2 of them assembled.** Jason submitted it to JLCPCB on 2026-12-28 at 03:09, in one order with seven boards of other projects (W2026122819088694; this board is Y33 and SMT026122862385), and it is paid: Jason, 2026-12-29, "The order was paid. Mark this ordered."
 
 - **`mfg/release/` stays as Jason uploaded it, until the boards are here.** `python3 build.py`, `python3 build.py STAGE` (it runs all the later stages too) and `--only release` each wipe and rewrite it. `--only` with another stage leaves it alone. A read-only copy with its checksums is in `build/submitted_2026-12-28/`, on `bell` only, as git ignores `build/`. Gerber zip: sha256 834e09fe1a34db80...
 - **The board file has changed since in three hidden fields and nothing else:** the 12 MHz crystals' order code, C5128505 as ordered, where it said C20625731 (Y300, Y350, Y400). As it was at the order: sha256 dd7335720382a948..., in every commit from c5356b6 to 871d3d1.

@@ -4,7 +4,8 @@ BenchPower is an isolated USB hub and power unit for bringing up boards with nob
 room: eight switched, measured USB ports, four programmable supplies, eight switched 12 V
 outputs, and debug sockets, all behind one USB cable to the bench PC.
 
-**Rev A, designed from 2026-12-23, not ordered; nothing is measured yet.** Section 2 of
+**Rev A, designed from 2026-12-23, is ordered and paid (submitted 2026-12-28); no board exists
+yet and nothing is measured.** Section 2 of
 [`HANDOFF.md`](HANDOFF.md) says where things stand; [`PLAN.md`](PLAN.md) says what was
 decided and why. `python3 build.py` makes and checks everything; run it before a commit
 that touches the design, and read `git diff` afterwards.
