@@ -59,7 +59,8 @@ FreeRTOS told of one; the file for the board is the one above, for two.
 
 ## What no test has run
 
-- **A real chip.** `hal_rp2350.c`, `main.c` and `usb_descriptors.c` run on the emulated one only.
-- **Times:** a whole round of the 22 monitors is computed at about 12 ms, so a trip is *reported* within 25 ms. The trip itself is the hardware's, about 1 ms.
+- **The firmware at real pins.** It has run on a real RP2354A, another board's, on 2026-12-25 ([`owl/README.md`](owl/README.md)): 63 points and all 138 tests of that day, but with every pin shut and BenchPower itself a model.
+  Of the chips round it one has been tried for real, an INA226 ([`test/real_ina226/`](test/real_ina226/README.md)).
+- **Times:** a whole round of the 22 monitors is computed at about 12 ms, so a trip is *reported* within 25 ms. The trip itself is the hardware's: within 5 ms at a port or a 12 V output, about 1 ms at a supply, the 5 V rail and the input.
 - **The fuses' and converters' real behaviour** in an overload is modelled from typical values. `bringup/` has the list.
 - **An INA237 in place of an INA226** (same pins, other registers) is not supported: it counts as missing, and its outlet stays off.

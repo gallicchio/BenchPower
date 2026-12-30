@@ -1421,3 +1421,18 @@ Nothing is pushed.
 **Next from JLCPCB:** the placement pictures under DFM Analysis, and "Confirm Production file". Send me either one before you approve it, and I'll check it against what you uploaded.
 
 It's committed locally; nothing is pushed, so the public README on GitHub is still the older one.
+
+## Prompt 65 (2026-12-29, about 17:00, typed to bell-RabbitEars-wireless-white-rabbit's session and relayed)
+
+> What was learned from the FPGA firmware tests on the ZCU102, Brain-1, and possibly ECP5 board? Ask the other agents on bell this question too, and collect their answers here. If there are other tests worth running on those boards, now is the time to coordinate those tests with the other sessions, since nobody will be needing these boards in the office for the next week or two.
+
+## Response 65 2026-12-29 17:00 - 17:01 Claude Opus 5.6
+
+**I answered the RabbitEars session, which is collecting this for you.** BenchPower ran one test on those boards: on 2026-12-25 it tried the firmware's current-limit driver on a real INA226 on a ZCU102. It used nothing on the Brain-1s or the ECP5 board.
+
+- **What it taught:** the INA226's data sheet contradicts itself on what clears a latched alarm. On the real chip, writing the configuration doesn't clear it; reading the mask register does. Our simulator had it wrong and is corrected; the firmware was already right.
+- **More tests there:** none that I'd ask for. What's still unknown about BenchPower needs its own boards, which are now on order.
+
+While looking this up I corrected two outdated statements in `firmware/README.md`. It said the firmware had never run on a real chip, but it ran on another board's RP2354A on 2026-12-25. It also gave "about 1 ms" for every overload trip; at the ports and 12 V outputs it's within 5 ms.
+
+Committed locally, not pushed.
