@@ -1468,3 +1468,21 @@ I bought and ordered nothing.
 ## Response 68 2026-12-30 09:48 - 09:48 Claude Opus 5.6
 
 **Buy nothing for BenchPower.** Rev A is ordered and paid, with every part from JLCPCB's shelf, and no rev B is planned. I've told the ECP5-white-rabbit session, and its list (`~/pcbs/GLOBAL_SOURCING.md`) already shows BenchPower as ordered.
+
+## Message from bell-BenchRF's session (2027-01-01, about 18:45; not Jason's words)
+
+> BenchRF: before BenchPower's JLCPCB production file is confirmed, have it compared with the upload; ours had real faults.
+
+(It had rails and V-cuts on the two long edges although the Assembly remark asked for the short ones; JLCPCB's order record held only the PCB Remark. Jason rejected that file.)
+
+## Response to it 2027-01-01 18:45 - 18:59 Claude Opus 5.6
+
+**Please don't confirm JLCPCB's production file for BenchPower yet.** Send me the zip first; its name should end in `_Y33.zip`. It isn't on `bell` so far, so I don't know whether anything is wrong with it.
+
+**Why I'm worried:** BenchRF's file, from the same order, came back with rails on the wrong edges. JLCPCB's record of that order didn't contain the Assembly remark, and that is the only remark where BenchPower asks for no rail at a connector. The order form also showed 200 x 160 mm, which means rails along the top and bottom. The XT60, the eight 12 V jacks and all eight USB sockets stick out over those two edges.
+
+**What's ready:**
+- **A check of the file:** `tools/production_file.py` compares JLCPCB's file with your upload in under a minute: rails, every layer and hole, the 63 filled holes, and the nets. So far it has only run on files I made up: it found all 10 planted faults and nothing wrong in the clean one.
+- **A note for JLCPCB,** if the rails are wrong: it asks for them on the two 150 mm edges, with a gap and tabs instead of V-cuts. The text is in `HANDOFF.md`.
+
+If you have already confirmed it, tell me. Your uploaded files are unchanged.
