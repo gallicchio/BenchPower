@@ -48,3 +48,6 @@ __pycache__/
 
 # What goes to JLCPCB: made by build.py, not kept.
 /mfg/release/
+
+# JLCPCB's production files and what went back with them: large, and theirs. The check is mfg/PRODUCTION_FILE_CHECK.md.
+/mfg/production_*/*.zip

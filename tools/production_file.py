@@ -5,7 +5,8 @@
     python3 tools/production_file.py --planted                            a made-up production file without a fault, and one with a fault for every check
 
 The zip holds ok/ (their artwork, one file a layer, RS-274X in inches: tl l2 l3 l4 l5 bl copper, ts bs mask, to bo ink, drl holes, sk the holes to be
-filled, ko the outline and the rails, vcut, qrt qrb the places of QR codes) and YG/ (the upload, echoed, and 4te.json, the order's record in GBK).
+filled, ko the outline and the rails, vcut, qrt qrb the places of QR codes) and YG/ or yg/ (the upload, echoed, and 4te.json, the order's record in GBK, which
+BenchPower's own zip of 2027-01-01 does not have).
 
     echo        every file of the echoed upload is ours, byte for byte
     record      layers, thickness, copper, finish, colour, fill, the stack-up's sum, the filled holes in their remark; the remark is printed to be read
@@ -257,6 +258,18 @@ def picture(ko, vcut, wide, over, body, holes, real):
     return p
 
 
+def record(r, tell, out):
+    want = {"layers": 6, "thickness": 1.6, "cu_outer": 1.0, "cu_inner": 0.5, "finished": "沉金", "color_sm": "绿", "color_ss": "白色", "via": "过孔塞树脂", "board_type": "FR-4"}
+    bad = ["%s: %s, not %s" % (k, r.get(k), v) for k, v in want.items() if r.get(k) != v]
+    L = r.get("camLaminatedConstructionDetailsList") or []
+    cores = [s for s in L if s["materialType"] == 2]                         # a core is listed once for each of its two sides
+    total = sum(s["topConductorThick"] + s["botConductorThick"] for s in L) - sum(s["botConductorThick"] for s in cores) + sum(s["dielectricThick"] for s in L) - sum(s["dielectricThick"] for s in cores) / 2
+    bad += [] if not L or abs(total - 1.5544) < 0.002 else ["the stack-up adds up to %.4f mm; JLC06161H-7628 has 1.5544" % total]
+    bad += [] if "63" in r["orderRemark"] and "U300" in r["orderRemark"] else ["their remark does not name the 63 holes under the chips"]
+    tell("record", bad, ("stack-up %.4f mm" % total if L else "no stack-up in the record: read it on the order's page") + "; material %s" % r.get("tgBoardLevel"))
+    out("         their remark: " + r["orderRemark"])
+
+
 def compare(path, body, draw=True, out=print):
     """{check: [what is to be asked]} of one zip."""
     asked = {}
@@ -271,20 +284,17 @@ def compare(path, body, draw=True, out=print):
 
     # ---- the echo and the record
     bad, seen = [], 0
-    for n in [n for n in z.namelist() if re.fullmatch(r"YG/.*\.zip", n)]:
+    for n in [n for n in z.namelist() if re.fullmatch(r"(?i)yg/.*\.zip", n)]:
         e = zipfile.ZipFile(io.BytesIO(z.read(n))); got = {i.split("/")[-1]: e.read(i) for i in e.namelist() if not i.endswith("/")}; seen += 1
         bad += ["%s differs or is missing in %s" % (k, n) for k in mine.namelist() if got.get(k) != mine.read(k)] + ["%s is not ours" % k for k in set(got) - set(mine.namelist())]
     tell("echo", bad or ([] if seen else ["no echo in the zip"]), "%d files, in %d copies" % (len(mine.namelist()), seen))
-    r = json.loads(z.read("YG/4te.json").decode("gbk"))
-    want = {"layers": 6, "thickness": 1.6, "cu_outer": 1.0, "cu_inner": 0.5, "finished": "沉金", "color_sm": "绿", "color_ss": "白色", "via": "过孔塞树脂", "board_type": "FR-4"}
-    bad = ["%s: %s, not %s" % (k, r.get(k), v) for k, v in want.items() if r.get(k) != v]
-    L = r.get("camLaminatedConstructionDetailsList") or []
-    cores = [s for s in L if s["materialType"] == 2]                         # a core is listed once for each of its two sides
-    total = sum(s["topConductorThick"] + s["botConductorThick"] for s in L) - sum(s["botConductorThick"] for s in cores) + sum(s["dielectricThick"] for s in L) - sum(s["dielectricThick"] for s in cores) / 2
-    bad += [] if not L or abs(total - 1.5544) < 0.002 else ["the stack-up adds up to %.4f mm; JLC06161H-7628 has 1.5544" % total]
-    bad += [] if "63" in r["orderRemark"] and "U300" in r["orderRemark"] else ["their remark does not name the 63 holes under the chips"]
-    tell("record", bad, ("stack-up %.4f mm" % total if L else "no stack-up in the record: read it on the order's page") + "; material %s" % r.get("tgBoardLevel"))
-    out("         their remark: " + r["orderRemark"])
+    loose = {n.split("/")[-1]: z.read(n) for n in z.namelist() if re.fullmatch(r"(?i)yg/[^/]+\.(gbr|drl|txt|gbrjob)", n)}       # the first real file had the upload unpacked as well
+    asked["echo"] += ["%s, unpacked beside it, differs" % k for k in mine.namelist() if loose and loose.get(k) != mine.read(k)]
+    there = [n for n in z.namelist() if n.lower().endswith("4te.json")]
+    if there:
+        record(json.loads(z.read(there[0]).decode("gbk")), tell, out)
+    else:
+        out("record   NOT IN THE ZIP: layers, thickness, finish, stack-up and their remark have to be read on the order's page")
 
     # ---- the panel: the board's place in it is the shift that lays our holes on theirs
     lone = lambda n: [(s, k, w) for dark, s, k, w in artwork(ok[n])] if n in ok else []                      # noqa: E731

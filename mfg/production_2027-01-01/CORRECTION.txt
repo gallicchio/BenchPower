@@ -1,0 +1,32 @@
+﻿BenchPower rev A (Y33): CORRECTION OF YOUR PRODUCTION FILE. The drawing is CORRECTION.png.
+
+Please do NOT produce the file you sent. Please correct it and send a new one to confirm.
+The Gerber and drill files in this zip are the same as in our order: nothing in them has changed.
+
+1. THE RAILS ARE ON THE WRONG EDGES.
+   - Remove both rails and both V-cuts from the two 200 mm edges (top and bottom). Connectors stand out over these edges:
+     top: J200 (XT60) by 7.8 mm, J2100 to J2800 (DC jacks) by 0.6 mm; bottom: J1100 to J1800 (USB sockets) by 0.4 to 0.5 mm.
+   - Put the rails on the two 150 mm edges (left and right) only, joined by tabs with a routed gap of 2 mm or more. No V-cut.
+   - Left edge: tabs only at 8 to 42, 54 to 62 and 138 to 147 mm, measured down from the top left corner, seen from the top.
+   - Right edge: tabs only at 3 to 7.5 and 108 to 147 mm, measured down from the top right corner. J3101 to J3401 stand out by 1.3 mm there.
+
+2. Please change nothing else. The filled and capped holes are right as they are.
+
+If you cannot put the rails on the 150 mm edges, please ask us before you make anything.
+
+----------------------------------------------------------------------------------------------------------------------
+中文:
+
+请不要按您发来的生产稿生产。请修改后重新发给我们确认。
+本压缩包中的 Gerber 和钻孔文件与原订单完全相同，没有任何改动。
+
+1. 工艺边加错了位置。
+   - 请删除两条 200 mm 边（上边和下边）上的工艺边和 V-cut。这两条边上有连接器伸出板外：
+     上边：J200（XT60）伸出 7.8 mm，J2100 至 J2800（DC 插座）伸出 0.6 mm；下边：J1100 至 J1800（USB 插座）伸出 0.4 至 0.5 mm。
+   - 工艺边只能加在两条 150 mm 边（左边和右边）上，用锣槽加连接筋的方式连接，锣槽宽度不小于 2 mm，不要 V-cut。
+   - 左边：连接筋只能放在从左上角向下（顶视图）8 至 42、54 至 62、138 至 147 mm 处。
+   - 右边：连接筋只能放在从右上角向下（顶视图）3 至 7.5、108 至 147 mm 处。J3101 至 J3401 在这条边伸出 1.3 mm。
+
+2. 其他内容请不要改动。树脂塞孔并盖帽的孔没有问题，请保持不变。
+
+如果无法把工艺边加在 150 mm 边上，请在生产之前先与我们联系。

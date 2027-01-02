@@ -1486,3 +1486,26 @@ I bought and ordered nothing.
 - **A note for JLCPCB,** if the rails are wrong: it asks for them on the two 150 mm edges, with a gap and tabs instead of V-cuts. The text is in `HANDOFF.md`.
 
 If you have already confirmed it, tell me. Your uploaded files are unchanged.
+
+## Prompt 69 (2027-01-01, about 19:31)
+
+> Confirm or reject the production file BenchPower_revA_gerbers_Y33.zip in mfg.
+
+## Response 69 2027-01-01 19:31 - 19:38 Claude Opus 5.6
+
+**Reject it.** JLCPCB put the rails on the top and bottom edges, joined by V-cuts. The XT60, the eight 12 V jacks and all eight USB sockets stick out over those edges. They may not sit flat on a rail, and a rail can't be snapped off cleanly once they're soldered.
+
+**To reject it,** paste this note (434 characters; their box takes about 500) and attach `mfg/production_2027-01-01/BenchPower_correction.zip`, which I've also sent you here:
+
+> Do NOT produce this file. Rails and V-cuts are on the two 200 mm edges (top and bottom): wrong, connectors overhang there (XT60 by 7.8 mm, 8 DC jacks, 8 USB sockets). Remove them. Put rails on the two 150 mm edges (left and right) only, with a 2 mm routed gap and tabs, no V-cut. Change nothing else on the board. Tab positions: CORRECTION.txt and CORRECTION.png in the zip; its Gerbers are unchanged. Then send a new file to confirm.
+
+The zip holds your 18 uploaded files unchanged, instructions in English and Chinese, and a drawing of wrong and right.
+
+**Everything else in their file is fine:**
+- **Holes:** all are there, and all 3,953 small ones are set to be filled, including the 63 under the chips.
+- **Circuit:** all 633 nets are intact and none are shorted together.
+- **Solder mask and printing:** no pad is newly covered, and the printing matches.
+
+**Not checked:** this zip doesn't state thickness, copper weight, finish or stack-up. Compare those on the order page: 1.6 mm, 1 oz outer and 0.5 oz inner copper, ENIG, JLC06161H-7628.
+
+When the corrected file comes, put it in `mfg` and I'll check it the same way before you confirm. The full check is in `mfg/PRODUCTION_FILE_CHECK.md`.
